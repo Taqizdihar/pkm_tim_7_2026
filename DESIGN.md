@@ -23,9 +23,9 @@ Gunakan sans-serif bulat yang sudah tersedia di proyek, dengan bobot tegas untuk
 
 ### Multi-Pet
 
-Pet adalah budidaya nyata milik anggota; spesies adalah isi katalog bersama. Beranda mempertahankan habitat statis dan tiga aksi Rawat, Foto kondisi, Jadwal. Tab Tanaman/Ikan/Ayam hanya mengganti kategori. Tombol Pilih Pet memilih rekaman milik anggota; kategori kosong tidak menampilkan budidaya bawaan. Pet Saya berada di bawah Beranda, dengan pencarian nama/jenis/lokasi, filter kategori dan Aktif/Arsip. Nama Pet menjadi judul; jenis, mode, jumlah dan lokasi memberi konteks yang membedakan Pet sejenis.
+Pet adalah budidaya nyata milik anggota; spesies adalah isi katalog bersama. Beranda mempertahankan kartu habitat dan tiga aksi Rawat, Foto kondisi, Jadwal. Tab Tanaman/Ikan/Ayam hanya mengganti kategori. Tombol Pilih Pet memilih rekaman milik anggota; kategori kosong tidak menampilkan budidaya bawaan. Pet Saya berada di bawah Beranda, dengan pencarian nama/jenis/lokasi, filter kategori dan Aktif/Arsip. Nama Pet menjadi judul; jenis, mode, jumlah dan lokasi memberi konteks yang membedakan Pet sejenis.
 
-Formulir tambah memakai kategori lalu jenis terbit, nama saran yang dapat diubah, mode, jumlah, lokasi opsional dan konfirmasi kepemilikan. Rawat Bersama membatasi satu jenis dan membedakan jumlah rekaman Pet dari jumlah tanaman/ekor. Tombol simpan melaporkan sukses sesudah respons backend. Indikator dilabeli catatan virtual. Ilustrasi yang tersedia tetap digunakan; jenis tanpa aset memakai simbol kategori dan nama yang benar. `PetVisual` terpisah dari kepemilikan agar renderer Layered 2D dapat ditambahkan kelak; tidak ada animasi baru pada tahap ini.
+Formulir tambah memakai kategori lalu jenis terbit, nama saran yang dapat diubah, mode, jumlah, lokasi opsional dan konfirmasi kepemilikan. Rawat Bersama membatasi satu jenis dan membedakan jumlah rekaman Pet dari jumlah tanaman/ekor. Tombol simpan melaporkan sukses sesudah respons backend. Indikator dilabeli catatan virtual. Ilustrasi yang tersedia tetap digunakan; jenis tanpa aset memakai simbol kategori dan nama yang benar. `PetVisual` terpisah dari kepemilikan dan memilih rig Layered 2D hanya untuk Ayam Petelur dengan gambar katalog yang kompatibel.
 
 Formulir menampilkan pratinjau statis dari ilustrasi katalog beserta nama, jenis, mode dan jumlah yang sedang diisi. Pratinjau tidak membuat rekaman Pet. Pilihan satu tanaman/hewan menyembunyikan isian jumlah dan menyimpan nilai satu; isian jumlah hanya tampil untuk kelompok. Formulir tambah, ubah dan tinjau memakai renderer yang sama, termasuk pengganti netral untuk ilustrasi yang belum tersedia.
 
@@ -48,6 +48,8 @@ Rincian implementasi dan hasil pemeriksaan ada di [`docs/responsive-ui-verificat
 
 Gerakan singkat menegaskan aksi pengguna—merawat, memilih peliharaan, atau membuka konsultasi. Hormati `prefers-reduced-motion`; animasi dekoratif tidak boleh menghalangi isi atau kontrol.
 
+Ayam Petelur bernapas dan berkedip dengan gerak kecil. Telur, jerami, dan bayangan menambatkan ilustrasi ke habitat. Satu ilustrasi mewakili satu Pet, termasuk Pet kelompok yang tetap berlabel jumlah ekor. Tombol **Elus** memberi respons dekoratif dan tombol jeda menghentikan gerak. Gerak perawatan mengikuti respons backend. Pratinjau administrator memakai warna dan kontrol CMS, dengan ruang setara untuk membandingkan pose pada layar lebar.
+
 Pada layar hingga 600 px, semua dialog menjadi panel bawah yang meluncur naik saat dibuka. Pegangan di atas panel dapat ditarik ke bawah untuk menutup; tarikan pendek mengembalikan panel ke posisinya. Isi tetap dapat digulir, dan tarikan pada isi hanya mengambil alih saat posisi gulir berada di atas. Escape, tombol tutup, fokus keyboard, dan preferensi pengurangan gerak tetap didukung. Dialog pada layar lebih lebar tetap berada di tengah.
 
 ## Kejujuran produk
@@ -64,7 +66,7 @@ Gunakan bahasa Indonesia yang singkat dan sopan. Tulisan isi memakai ukuran seki
 
 Tanaman harus dikenali jenisnya dan tidak diberi mata, hidung, atau wajah. Hewan memakai proporsi alami tanpa topi atau aksesori. Pertahankan ilustrasi spesies yang transparan. Kartu utama Tanaman, Ikan, dan Ayam memakai latar warna polos yang lembut tanpa pemandangan kebun, kolam, atau kandang. Tiga kartu aksi beranda memakai ikon garis hijau berbentuk penyiram tanaman, kamera, dan kalender; ikon tidak menggantikan label.
 
-ENERGY 2 / RHYTHM 2 / MOTION 1. Kehangatan berasal dari warna daun, bahan terakota, dan ilustrasi spesies. Spesies menjadi fokus visual pada kartu utama, kartu aksi dikelompokkan setara, lalu catatan harian mendapat ruang baca tersendiri. Gerak hanya berupa respons singkat saat hover atau tekan. Tidak ada karakter melayang atau animasi dekoratif berulang.
+ENERGY 2 / RHYTHM 2 / MOTION 1. Kehangatan berasal dari warna daun, bahan terakota, dan ilustrasi spesies. Spesies menjadi fokus visual pada kartu utama, kartu aksi dikelompokkan setara, lalu catatan harian mendapat ruang baca tersendiri. Gerak antarmuka berupa respons singkat saat hover atau tekan. Siklus napas Ayam Petelur memakai amplitudo kecil agar kartu tetap nyaman dibaca.
 
 Ikon garis dipakai untuk mengenali tindakan dan tujuan navigasi. Latar krem di atas ilustrasi menjaga kontras nama spesies. Sorgum dengan catatan air rendah ditampilkan berdaun kuning dan layu; setelah Siram dicatat, ilustrasinya kembali hijau. Perubahan ini menggambarkan progres latihan lokal, bukan diagnosis kondisi tanaman nyata. Sudut bundar menyatukan elemen yang disentuh; lingkaran hanya untuk ikon kecil, bukan seluruh komponen.
 

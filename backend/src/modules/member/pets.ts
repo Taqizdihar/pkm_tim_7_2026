@@ -15,10 +15,10 @@ export async function catalogDescriptor(db:DB,speciesId:string){
   if(!s)throw new HttpError(404,'Jenis budidaya tidak ditemukan.');
   const types=await typeMap(db);
   const media=await rows(db,`SELECT sm.state_key,a.storage_path FROM species_media sm JOIN media_assets a ON a.id=sm.media_asset_id WHERE sm.species_id=? AND a.visibility='public' ORDER BY sm.sort_order,sm.id`,[speciesId]);
-  const actions=await rows(db,`SELECT ca.id,sca.id AS association_id,sca.slot_key,ca.name,COALESCE(sca.description,ca.description,'') AS description,ca.icon_key FROM species_care_actions sca JOIN care_actions ca ON ca.id=sca.care_action_id WHERE sca.species_id=? AND sca.is_active=1 AND ca.is_active=1 ORDER BY sca.sort_order,sca.id`,[speciesId]);
+  const actions=await rows(db,`SELECT ca.id,sca.id AS association_id,sca.slot_key,ca.code,ca.name,COALESCE(sca.description,ca.description,'') AS description,ca.icon_key FROM species_care_actions sca JOIN care_actions ca ON ca.id=sca.care_action_id WHERE sca.species_id=? AND sca.is_active=1 AND ca.is_active=1 ORDER BY sca.sort_order,sca.id`,[speciesId]);
   const guides=await rows(db,"SELECT title,body_text FROM cultivation_guides WHERE species_id=? AND status='published' ORDER BY sort_order,id",[speciesId]);
   return {id:String(s.id),slug:s.slug,name:s.name,type:types[String(s.category_id)]||null,categoryName:s.category_name,status:s.status,
-    images:Object.fromEntries([...media].reverse().map(m=>[m.state_key,m.storage_path])),careActions:actions.map(a=>({id:String(a.id),associationId:String(a.association_id),slot:a.slot_key,label:a.name,description:a.description,icon:a.icon_key})),guides:guides.map(g=>({title:g.title,bodyText:g.body_text}))};
+    images:Object.fromEntries([...media].reverse().map(m=>[m.state_key,m.storage_path])),careActions:actions.map(a=>({id:String(a.id),associationId:String(a.association_id),slot:a.slot_key,code:a.code,label:a.name,description:a.description,icon:a.icon_key})),guides:guides.map(g=>({title:g.title,bodyText:g.body_text}))};
 }
 export async function listPets(db:DB,user:string){
   const records=await rows(db,'SELECT * FROM user_cultivations WHERE user_id=? ORDER BY id',[user]);

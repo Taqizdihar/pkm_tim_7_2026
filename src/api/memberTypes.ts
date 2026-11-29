@@ -3,7 +3,7 @@ import type {CareSlot} from '../data/care.ts';
 export interface MemberSession {id:string;name:string;must_change_password:number;csrfToken:string}
 export interface PetSpecies {
   id:string;slug:string;name:string;type:PetType|null;categoryName:string;status:string;images:Record<string,string>;
-  careActions:{id:string;associationId:string;slot:CareSlot;label:string;description:string;icon:string}[];
+  careActions:{id:string;associationId:string;slot:CareSlot;code?:string;label:string;description:string;icon:string}[];
   guides:{title:string;bodyText:string}[];
 }
 export interface Cultivation {
@@ -25,5 +25,5 @@ export interface MemberBootstrap {
   profile:UserProfile;cultivations:Cultivation[];selectedCultivations:Record<PetType,string|null>;activePetType:PetType;
   schedules:InstanceSchedule[];careRecords:JournalActivity[];journalTotal:number;journalHasMore:boolean;multiPetReady:boolean;bulkCareMaxPets?:number;
   totalCareCount:number;totalPoints:number;streakDays:number;dailyRewardDate:string;createdCultivationId?:string;
-  careResult?:{batchId:string|null;affectedPetCount:number;representedQuantity:number|null;updatedCultivationIds:string[];alreadyCompleted?:boolean};
+  careResult?:{batchId:string|null;affectedPetCount:number;representedQuantity:number|null;updatedCultivationIds:string[];alreadyCompleted?:boolean;actionCode?:string};
 }

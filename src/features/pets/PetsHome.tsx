@@ -1,17 +1,52 @@
-import {useState} from 'react';
+import {useEffect,useState} from 'react';
 import {Bell,Bird,BookOpen,Check,ChevronRight,CloudSun,Fish,History,NotebookPen,Plus,Sprout,Trophy,Users,Volume2,VolumeX} from 'lucide-react';
 import type {ActiveScreen,PetType,UserProfile} from '../../types/index.ts';
 import type {Cultivation,InstanceSchedule} from '../../api/memberTypes.ts';
+import {primePetAudio} from '../../utils/audioEffects.ts';
 import {Brand} from '../../components/ui/Brand.tsx';
 import {HomeActionIcon} from '../../components/garden/HomeActionIcon.tsx';
 import {PET_CATEGORIES,PetVisual,petDescription} from './PetVisual.tsx';
 import {InstanceScheduleItems} from './PetSchedules.tsx';
 import {PetDialogFrame} from './PetDialogs.tsx';
+import {canAnimateOwnedPet} from './careAnimation.ts';
+import {PetMotionToggle,type PetPlaybackSettings} from './PetPlayback.tsx';
+import type {PetAnimationEvent} from './animation/types.ts';
 
 const icons={tunas:Sprout,koki:Fish,kuning:Bird};
-export function PetsHome({pet,pets,type,ready,profile,now,schedules,totalCareCount,totalPoints,streakDays,dailyClaimed,onSelectCategory,onPick,onAdd,onDetail,onCare,onBulk,onPhoto,onComplete,onNavigate,onSound,onReward}:{
+function HabitatPet({pet,playback,obscured,onDetail}: {
+  pet:Cultivation;playback:PetPlaybackSettings;obscured:boolean;onDetail:()=>void;
+}) {
+  const [event,setEvent]=useState<PetAnimationEvent>();
+  const [status,setStatus]=useState('loading');
+  const animated=canAnimateOwnedPet(pet);
+  useEffect(()=>{
+    if(!event)return;
+    const timer=setTimeout(()=>setEvent(undefined),2000);
+    return ()=>clearTimeout(timer);
+  },[event]);
+  const petHen=()=>{
+    if(event||obscured)return;
+    if(!playback.paused)primePetAudio(playback.sound);
+    setEvent({id:crypto.randomUUID(),clip:'petting',priority:1});
+  };
+  return <>
+    <button type="button" className="gh-subject" aria-label={`Lihat detail ${pet.nickname}`} onClick={onDetail}>
+      <PetVisual pet={pet} animated={animated} paused={obscured||playback.paused}
+        sound={playback.sound} event={playback.paused?undefined:event} onStatus={setStatus}/>
+    </button>
+    {animated && <div className="pet-motion-controls">
+      {status==='ready'&&<button type="button" className="text-button" aria-label={`Elus ${pet.nickname}`}
+        aria-disabled={!!event} onClick={petHen}>Elus</button>}
+      {status==='ready' && <PetMotionToggle playback={playback}/>}
+      <span className="pet-petting-status" role="status">{event?'Dielus':''}</span>
+    </div>}
+  </>;
+}
+
+export function PetsHome({pet,pets,type,ready,profile,now,schedules,totalCareCount,totalPoints,streakDays,dailyClaimed,playback,obscured,onSelectCategory,onPick,onAdd,onDetail,onCare,onBulk,onPhoto,onComplete,onNavigate,onSound,onReward}:{
   pet?:Cultivation;pets:Cultivation[];type:PetType;ready:boolean;profile:UserProfile;now:{date:string;time:string};schedules:InstanceSchedule[];
   totalCareCount:number;totalPoints:number;streakDays:number;dailyClaimed:boolean;onSelectCategory:(type:PetType)=>void;onPick:()=>void;onAdd:()=>void;onDetail:()=>void;onCare:()=>void;onBulk:()=>void;onPhoto:()=>void;
+  playback:PetPlaybackSettings;obscured:boolean;
   onComplete:(entry:InstanceSchedule)=>Promise<unknown>;onNavigate:(screen:ActiveScreen)=>void;onSound:()=>void;onReward:()=>void;
 }){
   const [weather,setWeather]=useState(false),entries=schedules.filter(s=>s.enabled),pending=entries.filter(s=>s.doneOn!==now.date),due=profile.reminderEnabled?pending.filter(s=>s.time<=now.time):[];
@@ -21,7 +56,7 @@ export function PetsHome({pet,pets,type,ready,profile,now,schedules,totalCareCou
     <div className="gh-greeting"><p>{greeting}, {profile.name.split(' ')[0]}.</p><h1>Kebun hari ini</h1><button className="gh-schedule-bell" aria-label={due.length?`Buka jadwal, ${due.length} kegiatan sudah waktunya`:'Buka jadwal perawatan'} onClick={()=>onNavigate('jadwal')}><Bell size={21}/>{due.length>0&&<span>{due.length}</span>}</button></div>
     <section className="gh-garden" aria-label="Tanaman dan ternak Anda"><div className="gh-categories" role="group" aria-label="Kategori Pet">{(Object.keys(PET_CATEGORIES) as PetType[]).map(key=>{const Icon=icons[key];return <button type="button" key={key} aria-pressed={type===key} className={type===key?'is-active':''} onClick={()=>onSelectCategory(key)}><Icon size={19}/><span>{PET_CATEGORIES[key]}</span></button>;})}</div>
       <div className={`gh-habitat gh-habitat--${type}`}>
-        {!ready?<div className="pet-habitat-empty"><Sprout size={48}/><h2>Pet sedang disiapkan</h2><p>Hubungi pengelola untuk mengaktifkan pengelolaan Pet. Tanya Tani tetap bisa digunakan.</p></div>:pet?<><div className="gh-habitat-heading"><div><span>{PET_CATEGORIES[type]} Anda</span><h2>{pet.nickname}</h2></div><button type="button" onClick={onPick}>Pilih Pet <ChevronRight size={15}/></button></div><button className="gh-subject" aria-label={`Lihat detail ${pet.nickname}`} onClick={onDetail}><PetVisual pet={pet}/></button><div className="pet-habitat-caption"><strong>{petDescription(pet)}</strong>{pet.locationLabel&&<span>{pet.locationLabel}</span>}{!pet.ownershipConfirmed&&<button className="text-button" onClick={onDetail}>Perlu konfirmasi · Tinjau Pet</button>}<span className="pet-help">Ilustrasi dan indikator menggambarkan catatan virtual.</span></div></>:<div className="pet-habitat-empty"><Sprout size={48}/><h2>Belum ada Pet {PET_CATEGORIES[type].toLocaleLowerCase('id-ID')}</h2><p>Tambahkan tanaman atau hewan yang benar-benar Anda rawat.</p><button className="app-button" onClick={onAdd}><Plus size={18}/>Tambah Pet</button></div>}
+        {!ready?<div className="pet-habitat-empty"><Sprout size={48}/><h2>Pet sedang disiapkan</h2><p>Hubungi pengelola untuk mengaktifkan pengelolaan Pet. Tanya Tani tetap bisa digunakan.</p></div>:pet?<><div className="gh-habitat-heading"><div><span>{PET_CATEGORIES[type]} Anda</span><h2>{pet.nickname}</h2></div><button type="button" onClick={onPick}>Pilih Pet <ChevronRight size={15}/></button></div><HabitatPet key={pet.id} pet={pet} playback={playback} obscured={obscured||weather} onDetail={onDetail}/><div className="pet-habitat-caption"><strong>{petDescription(pet)}</strong>{pet.locationLabel&&<span>{pet.locationLabel}</span>}{!pet.ownershipConfirmed&&<button className="text-button" onClick={onDetail}>Perlu konfirmasi · Tinjau Pet</button>}<span className="pet-help">Ilustrasi dan indikator menggambarkan catatan virtual.</span></div></>:<div className="pet-habitat-empty"><Sprout size={48}/><h2>Belum ada Pet {PET_CATEGORIES[type].toLocaleLowerCase('id-ID')}</h2><p>Tambahkan tanaman atau hewan yang benar-benar Anda rawat.</p><button className="app-button" onClick={onAdd}><Plus size={18}/>Tambah Pet</button></div>}
       </div><div className="pet-home-links"><button onClick={()=>onNavigate('pet_saya')}><Sprout size={20}/><span><strong>Pet Saya</strong><small>{count} Pet aktif</small></span><ChevronRight size={18}/></button><button aria-label="Rawat Bersama" onClick={onBulk} disabled={!ready||!pets.some(p=>p.status==='active'&&p.ownershipConfirmed&&p.species.careActions.length)}><Users size={21}/><span><strong>Rawat Bersama</strong><small>Pilih Pet sejenis</small></span></button></div>
     </section>
     <section className="gh-main-actions" aria-label="Kegiatan utama"><button aria-label="Rawat" disabled={!ready||!pet||!pet.ownershipConfirmed} onClick={onCare}><span className="gh-action-art"><HomeActionIcon action="care"/></span><strong>Rawat</strong><span>Catat kegiatan</span></button><button aria-label="Foto kondisi" onClick={onPhoto}><span className="gh-action-art"><HomeActionIcon action="photo"/></span><strong>Foto kondisi</strong><span>Tanya Tani AI</span></button><button onClick={()=>onNavigate('jadwal')}><span className="gh-action-art"><HomeActionIcon action="schedule"/></span><strong>Jadwal</strong><span>Rutinitas harian</span></button></section>

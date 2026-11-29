@@ -4,10 +4,10 @@ export function petFixture(){
   const state={pets:[] as any[],logs:[] as any[],schedules:[] as any[],preferences:{unrelated:'preserved'} as any,ready:true,next:'9007199254740993',failLog:0};
   const categories=[{id:'1',parent_id:null,habitat_key:'kandang',is_active:1},{id:'2',parent_id:null,habitat_key:'kebun',is_active:1},{id:'3',parent_id:null,habitat_key:'kolam',is_active:1}];
   const species=[{id:'10',slug:'petelur',name:'Ayam petelur',category_id:'1',status:'published'},{id:'11',slug:'sawi',name:'Sawi',category_id:'2',status:'published'},{id:'12',slug:'baru-dinamis',name:'Jenis CMS baru',category_id:'3',status:'published'}];
-  const actions=[{id:'51',species_id:'10',care_action_id:'31',slot_key:'action1',name:'Beri makan',effect_config_json:{stat1:30,stat3:15}},{id:'52',species_id:'10',care_action_id:'32',slot_key:'action2',name:'Beri minum',effect_config_json:{stat2:30}},{id:'61',species_id:'11',care_action_id:'41',slot_key:'action1',name:'Siram',effect_config_json:{stat2:30,stat3:15}},{id:'71',species_id:'12',care_action_id:'31',slot_key:'action1',name:'Beri makan',effect_config_json:{stat1:30}}];
+  const actions=[{id:'51',species_id:'10',care_action_id:'31',slot_key:'action1',code:'beri_makan',name:'Beri makan',effect_config_json:{stat1:30,stat3:15}},{id:'52',species_id:'10',care_action_id:'32',slot_key:'action2',code:'beri_minum',name:'Beri minum',effect_config_json:{stat2:30}},{id:'61',species_id:'11',care_action_id:'41',slot_key:'action1',code:'siram',name:'Siram',effect_config_json:{stat2:30,stat3:15}},{id:'71',species_id:'12',care_action_id:'31',slot_key:'action1',code:'beri_makan',name:'Beri makan',effect_config_json:{stat1:30}}];
   const joined=(pet:any)=>({...pet,category_id:species.find(s=>s.id===pet.species_id)!.category_id,species_name:species.find(s=>s.id===pet.species_id)!.name});
   const ownLogs=(user:string)=>state.logs.filter(l=>state.pets.some(p=>p.id===l.user_cultivation_id&&p.user_id===user));
-  const joinLog=(l:any)=>({...l,...{nickname:state.pets.find(p=>p.id===l.user_cultivation_id)?.nickname},...(()=>{const pet=state.pets.find(p=>p.id===l.user_cultivation_id),s=species.find(s=>s.id===pet?.species_id),a=actions.find(a=>a.id===l.species_care_action_id);return {species_name:s?.name,slug:s?.slug,category_id:s?.category_id,action_label:a?.name,slot_key:a?.slot_key};})()});
+  const joinLog=(l:any)=>({...l,...{nickname:state.pets.find(p=>p.id===l.user_cultivation_id)?.nickname},...(()=>{const pet=state.pets.find(p=>p.id===l.user_cultivation_id),s=species.find(s=>s.id===pet?.species_id),a=actions.find(a=>a.id===l.species_care_action_id);return {species_name:s?.name,slug:s?.slug,category_id:s?.category_id,action_label:a?.name,slot_key:a?.slot_key,action_code:a?.code};})()});
   const query=async(sql:string,p:any[]=[])=>{
     if(sql.includes('information_schema.TABLE_CONSTRAINTS'))return [[...['uq_uc_create_request','chk_uc_mode_quantity','uq_care_logs_client_event'].map(CONSTRAINT_NAME=>({CONSTRAINT_NAME}))]];
     if(sql.includes('FROM users u JOIN user_preferences'))return [[{name:'Anggota',email:null,username:null,phone_number:'081234567890',avatar_url:null,region:'Bandung',care_focus_json:['tanaman'],text_size:'medium',sound_enabled:0,reminder_enabled:0}]];
@@ -26,7 +26,7 @@ export function petFixture(){
       let matching=actions.filter(a=>a.species_id===String(p[0]));
       if(sql.includes('ca.id=?'))matching=matching.filter(a=>a.care_action_id===p[1]);
       if(sql.includes('sca.slot_key=?'))matching=matching.filter(a=>a.slot_key===p[1]);
-      return [matching.map(a=>sql.includes('association_id')?{...a,id:a.care_action_id,association_id:a.id,icon_key:'feed',description:''}:a)];
+      return [matching.map(a=>sql.includes('association_id')?{...a,id:a.care_action_id,association_id:a.id,icon_key:'feed',description:''}:{...a,action_code:a.code})];
     }
     if(sql.includes('create_request_hash FROM user_cultivations'))return [state.pets.filter(c=>c.user_id===p[0]&&c.create_request_id===p[1])];
     if(sql.startsWith('SELECT * FROM user_cultivations WHERE id='))return [state.pets.filter(c=>c.id===p[0]&&c.user_id===p[1])];

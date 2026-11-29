@@ -2,6 +2,7 @@ import {useState} from 'react';
 import {ArrowLeft,Plus,Search,Users,MapPin} from 'lucide-react';
 import type {Cultivation} from '../../api/memberTypes.ts';
 import {PET_CATEGORIES,PetVisual,petDescription,quantityLabel} from './PetVisual.tsx';
+import {PetPreview,type PetPlaybackSettings} from './PetPlayback.tsx';
 import {PetDialogFrame,archiveLabels,type PetMutation} from './PetDialogs.tsx';
 import type {PetType} from '../../types/index.ts';
 
@@ -20,10 +21,10 @@ export function PetLibrary({pets,ready,onBack,onAdd,onDetail,onBulk}:{pets:Culti
     </>}
   </main>;
 }
-export function PetDetail({pet,mutate,onClose,onEdit,onArchive,onCare,onSchedule,onPhoto,onJournal}:{pet:Cultivation;mutate:PetMutation;onClose:()=>void;onEdit:()=>void;onArchive:()=>void;onCare:()=>void;onSchedule:()=>void;onPhoto:()=>void;onJournal:()=>void}){
+export function PetDetail({pet,playback,mutate,onClose,onEdit,onArchive,onCare,onSchedule,onPhoto,onJournal}:{pet:Cultivation;playback:PetPlaybackSettings;mutate:PetMutation;onClose:()=>void;onEdit:()=>void;onArchive:()=>void;onCare:()=>void;onSchedule:()=>void;onPhoto:()=>void;onJournal:()=>void}){
   const [busy,setBusy]=useState(false),[error,setError]=useState('');
   const names=pet.species.type==='tunas'?['Nutrisi','Air','Perawatan']:['Pakan',pet.species.type==='koki'?'Air':'Kandang','Perawatan'];
-  return <PetDialogFrame title={pet.nickname} busy={busy} onClose={onClose}><div className={`pet-detail-visual gh-habitat--${pet.species.type||'tunas'}`}><PetVisual pet={pet}/></div><p><strong>{petDescription(pet)}</strong></p>
+  return <PetDialogFrame title={pet.nickname} busy={busy} onClose={onClose}><PetPreview pet={pet} playback={playback}/><p><strong>{petDescription(pet)}</strong></p>
     <dl className="pet-detail-facts"><div><dt>Lokasi</dt><dd>{pet.locationLabel||'Belum diisi'}</dd></div><div><dt>Status</dt><dd>{pet.status==='archived'?'Arsip':pet.ownershipConfirmed?'Aktif':'Perlu konfirmasi'}</dd></div><div><dt>Mulai dicatat</dt><dd>{new Date(pet.startedAt).toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta'})}</dd></div>{pet.archivedAt&&<div><dt>Alasan arsip</dt><dd>{archiveLabels[pet.archiveReason||'']||'Tidak dicatat'}</dd></div>}</dl>
     {pet.species.status!=='published'&&<p className="status-note">Jenis ini sudah tidak tersedia untuk Pet baru. Pet Anda dan riwayatnya tetap disimpan.</p>}
     {!pet.ownershipConfirmed&&<p className="status-note">Tinjau catatan lama ini sebelum menambah perawatan atau jadwal.</p>}

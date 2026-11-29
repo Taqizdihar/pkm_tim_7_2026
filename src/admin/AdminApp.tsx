@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Leaf, LogOut, Plus, ArrowLeft, LayoutDashboard, Sprout, ListChecks, BookOpen, Settings2, Menu, X, Layers3, CheckCircle2, FilePenLine, Users } from 'lucide-react';
+import { Leaf, LogOut, Plus, ArrowLeft, LayoutDashboard, Sprout, ListChecks, BookOpen, Settings2, Menu, X, Layers3, CheckCircle2, FilePenLine, Users, Film } from 'lucide-react';
 import {AIDiagnostics} from './AIDiagnostics.tsx';
 import {Members} from './Members.tsx';
+import {PetAnimationMetadata, PetAnimationPreview, petAnimationPreviewPath} from './PetAnimationPreview.tsx';
 import { api, ApiError } from './api.ts';
 import './admin.css';
 import './admin-refined.css';
@@ -13,6 +14,7 @@ const navigation = [
   { url: '/admin/care-actions', label: 'Tindakan Perawatan', icon: ListChecks },
   { url: '/admin/guides', label: 'Panduan Budidaya', icon: BookOpen },
   { url: '/admin/members', label: 'Kelola Anggota KWT', icon: Users },
+  { url: petAnimationPreviewPath, label: 'Pratinjau Animasi Pet', icon: Film },
   { url: '/admin/settings', label: 'Pengaturan', icon: Settings2 },
 ];
 const statusOptions = [['draft','Draf'],['published','Terbit'],['archived','Arsip']];
@@ -66,7 +68,7 @@ export default function AdminApp() {
     {menuOpen && <button type="button" className="admin-nav-backdrop" aria-label="Tutup menu administrasi" onClick={() => { setMenuOpen(false); menuButtonRef.current?.focus(); }} />}
     <div className="admin-layout"><nav id="admin-navigation" className={menuOpen ? 'is-open' : ''} aria-label="Administrasi" role={menuOpen ? 'dialog' : undefined} aria-modal={menuOpen ? true : undefined}><a href="/admin" className="admin-brand admin-sidebar-brand"><span className="admin-brand-mark"><Leaf aria-hidden="true" /></span><span>Dewi Sri<small>Ruang administrator</small></span></a><p className="admin-nav-caption">Katalog budidaya</p><div className="admin-nav-links">{navigation.map(({url,label,icon:Icon}) => <a key={url} href={url} aria-current={(path===url || (url==='/admin/pets' && path==='/admin/categories')) ? 'page' : undefined}><Icon size={19} aria-hidden="true" /><span>{label}</span></a>)}</div><div className="admin-nav-account"><span className="admin-account-avatar" aria-hidden="true">{String(user.name || 'A').slice(0, 1).toUpperCase()}</span><span><strong>{user.name}</strong><small>Administrator</small></span></div><button type="button" className="admin-logout" onClick={logout}><LogOut size={18} />Keluar</button></nav>
       <main id="admin-main"><p className="admin-eyebrow">Ruang kerja internal · {user.name}</p><ErrorNote text={error} />
-        {!known ? <><h1>Halaman tidak ditemukan</h1><a href="/admin">Kembali ke dashboard</a></> : path==='/admin' ? <Dashboard /> : path==='/admin/members' ? <Members /> : path==='/admin/settings' ? <Settings /> : <Manager key={path} resource={path==='/admin/pets' ? 'species' : path.split('/').pop()!} />}
+        {!known ? <><h1>Halaman tidak ditemukan</h1><a href="/admin">Kembali ke dashboard</a></> : path==='/admin' ? <Dashboard /> : path==='/admin/members' ? <Members /> : path===petAnimationPreviewPath ? <PetAnimationPreview suspended={menuOpen} /> : path==='/admin/settings' ? <Settings /> : <Manager key={path} resource={path==='/admin/pets' ? 'species' : path.split('/').pop()!} />}
       </main></div>
   </div>;
 }
@@ -149,6 +151,7 @@ function SpeciesExtras({id,detail,onChanged}:{id:string;detail:Row;onChanged:()=
     <form onSubmit={async event=>{event.preventDefault();setBusy(true);setError('');const form=event.currentTarget;const body=new FormData(form);body.set('species_id',id);try{await api('/media','POST',body);await onChanged();setMessage('Ilustrasi tersimpan.');setPreview('');form.reset();}catch(err){setError((err as Error).message);}finally{setBusy(false);}}}>
       <label>Keadaan visual<input name="state_key" defaultValue="normal" required pattern="[a-z][a-z0-9_-]{0,49}" maxLength={50}/><small>normal, wilted, sick, atau keadaan tambahan</small></label><label>Teks alternatif<input name="alt_text" maxLength={255}/></label><label>Gambar (maksimal 5 MB)<input name="image" type="file" accept="image/png,image/jpeg,image/webp" required onChange={event => { const file=event.target.files?.[0]; setPreview(file ? URL.createObjectURL(file) : ''); }} /></label>{preview && <figure className="admin-upload-preview"><img src={preview} alt="Pratinjau ilustrasi yang dipilih" /><figcaption>Pratinjau sebelum diunggah</figcaption></figure>}<button disabled={busy}>{busy ? 'Mengunggah…' : 'Unggah ilustrasi'}</button>
     </form>
+    <PetAnimationMetadata slug={detail.slug} source={detail.media?.find((m:Row) => m.state_key==='normal')?.storage_path} />
     <h2>Tindakan perawatan</h2><p>Atur paling banyak tiga tindakan. Efek menambah indikator lokal dari 0 sampai 100.</p>
     <form onSubmit={async event=>{event.preventDefault();setBusy(true);setError('');try{await api(`/species/${id}/care-actions`,'PUT',assigned.map((a,index)=>({care_action_id:a.care_action_id,slot_key:`action${index+1}`,description:a.description||null,effect_config_json:a.effect_config_json||{},sort_order:index+1})).filter(a=>a.care_action_id));await onChanged();setMessage('Tindakan tersimpan.');}catch(err){setError((err as Error).message);}finally{setBusy(false);}}}>
       {[0,1,2].map(index=><fieldset key={index}><legend>Tindakan {index+1}</legend><label>Tindakan<select value={assigned[index]?.care_action_id||''} onChange={e=>update(index,{care_action_id:e.target.value})}><option value="">Tidak digunakan</option>{actions.filter(a=>a.is_active).map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label><label>Petunjuk khusus<input value={assigned[index]?.description||''} maxLength={255} onChange={e=>update(index,{description:e.target.value})}/></label><div className="admin-effects">{['stat1','stat2','stat3'].map((stat,i)=><label key={stat}>{['Nutrisi / pakan','Air / kandang','Senang'][i]}<input type="number" min={0} max={100} value={assigned[index]?.effect_config_json?.[stat]||0} onChange={e=>update(index,{effect_config_json:{...assigned[index]?.effect_config_json,[stat]:Number(e.target.value)}})}/></label>)}</div></fieldset>)}

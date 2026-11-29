@@ -1,0 +1,96 @@
+import {useEffect, useState} from 'react';
+import {validatePetAnimationManifest} from './manifest.ts';
+import type {PetAnimationEntry, PetAnimationPackage, PetAnimationStatus} from './types.ts';
+
+const registry: readonly PetAnimationEntry[] = [{
+  speciesSlug: 'petelur',
+  sourceImages: ['/assets/generated/ayam-petelur.webp'],
+  manifestUrl: '/assets/pets/petelur/v1/manifest.json',
+}];
+const packages = new Map<PetAnimationEntry, Promise<PetAnimationPackage>>();
+const loaded = new Map<PetAnimationEntry, PetAnimationPackage>();
+
+export function getPetAnimationPackage(species: {slug?: string; images: Readonly<Record<string, string>>}) {
+  return registry.find(entry => entry.speciesSlug === species.slug && entry.sourceImages.includes(species.images.normal));
+}
+
+export function petAnimationAssetUrl(entry: PetAnimationEntry, path: string) {
+  return entry.manifestUrl.slice(0, entry.manifestUrl.lastIndexOf('/') + 1) + path;
+}
+
+async function loadTexture(url: string) {
+  const image = new Image();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await new Promise<void>((resolve, reject) => {
+      timer = setTimeout(() => reject(new Error('Pet animation texture timed out')), 10000);
+      image.onload = () => {
+        if (typeof image.decode === 'function') image.decode().then(resolve, reject);
+        else resolve();
+      };
+      image.onerror = () => reject(new Error('Could not load Pet animation texture'));
+      image.src = url;
+    });
+  } finally {
+    clearTimeout(timer);
+    image.onload = null;
+    image.onerror = null;
+  }
+}
+
+function freeze<T>(value: T): T {
+  if (value !== null && typeof value === 'object') {
+    for (const child of Object.values(value)) freeze(child);
+    Object.freeze(value);
+  }
+  return value;
+}
+
+export function loadPetAnimationPackage(entry: PetAnimationEntry) {
+  const cached = packages.get(entry);
+  if (cached) return cached;
+  const promise = (async () => {
+    const response = await fetch(entry.manifestUrl, {signal: AbortSignal.timeout(7500)});
+    if (!response.ok) throw new Error('Could not load Pet animation manifest');
+    const manifest = validatePetAnimationManifest(await response.json());
+    if (manifest.speciesSlug !== entry.speciesSlug || !entry.sourceImages.includes(manifest.sourceImage)) {
+      throw new Error('Pet animation package is incompatible');
+    }
+    const textures = new Set([manifest.staticFallback]);
+    for (const layer of manifest.layers) {
+      if (layer.asset) textures.add(layer.asset);
+      for (const variant of Object.values(layer.variants ?? {})) textures.add(variant);
+    }
+    await Promise.all([...textures].map(path => loadTexture(petAnimationAssetUrl(entry, path))));
+    const pkg = Object.freeze({entry: freeze(entry), manifest: freeze(manifest)});
+    loaded.set(entry, pkg);
+    return pkg;
+  })();
+  packages.set(entry, promise);
+  void promise.catch(() => packages.delete(entry));
+  return promise;
+}
+
+interface PackageState {
+  entry?: PetAnimationEntry;
+  status: PetAnimationStatus;
+  pkg?: PetAnimationPackage;
+}
+
+export function usePetAnimationPackage(entry?: PetAnimationEntry, enabled = true): PackageState {
+  const target = enabled ? entry : undefined;
+  const [result, setResult] = useState<PackageState>({status: 'static'});
+  useEffect(() => {
+    if (!target) return;
+    let active = true;
+    loadPetAnimationPackage(target).then(
+      pkg => { if (active) setResult({entry: target, pkg, status: 'ready'}); },
+      () => { if (active) setResult({entry: target, status: 'failed'}); },
+    );
+    return () => { active = false; };
+  }, [target]);
+  if (!target) return {status: 'static'};
+  const cached = loaded.get(target);
+  if (cached) return {entry: target, status: 'ready', pkg: cached};
+  return result.entry === target ? result : {entry: target, status: 'loading'};
+}

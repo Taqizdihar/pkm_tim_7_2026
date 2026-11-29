@@ -100,7 +100,7 @@ CMS terminology is Katalog Pet & Kategori / jenis budidaya. The dashboard separa
 
 Gemini provider routing, fallback keys, sessions, private WebP media, rate limits and durable chat turns remain in place. The local nickname/species label may be displayed in Tanya Tani. Photo context passes only an existing optional species identifier available in the consultation selector; an unavailable archived species is omitted. Nickname, location, metrics and care history are not automatically inserted into external prompts. General chat works with no Pets. AI consent and demo-ID allowlist requirements are not reintroduced. The creation/review checkbox confirms real Pet ownership only.
 
-`PetVisual` is a static rendering boundary suitable for a later layered renderer. No new generated assets, animation editor, 3D, IoT, live weather, additional AI provider or RAG implementation was added.
+`PetVisual` provided the static rendering boundary for this Multi-Pet release. The later [Ayam Petelur V1 pilot](pet-animation/petelur-v1.md) adds layered motion to eligible hen previews.
 
 ## Automated and visual evidence
 
@@ -196,4 +196,4 @@ These are instructions for the developer, not a claim that live account writes w
 
 The code and mocks are reviewable before manually applying SQL 06. End-to-end MySQL mutation/locking behavior and migrated real legacy records still require the developer's manual/isolated verification. Browser checks simulate devices; physical device keyboards and assistive technology were not certified. Groups represent one shared care state, not an inventory of every animal/plant or quantity history independent of care snapshots. Pet nicknames need not be unique. Quantity edits affect current representation only; historical care snapshots remain immutable.
 
-PKM review should confirm the terms Pet/individual/group, whether these group boundaries match members' real work, the one-activity-per-batch rank policy, physical action confirmation wording, legacy ownership review, archive reasons/restoration of unpublished species, quantity/selection limits and what read-only member monitoring administrators actually need. Static visual indicators remain educational care records, never a real health diagnosis. Layered 2D animation and real inventory tracking are later decisions.
+PKM review should confirm the terms Pet/individual/group, whether these group boundaries match members' real work, the one-activity-per-batch rank policy, physical action confirmation wording, legacy ownership review, archive reasons/restoration of unpublished species, quantity/selection limits and what read-only member monitoring administrators actually need. Visual indicators describe educational care records. The Ayam Petelur pilot tests the suitability of existing artwork for Layered 2D animation. Inventory tracking remains a separate product decision.

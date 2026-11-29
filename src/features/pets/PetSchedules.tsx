@@ -7,7 +7,24 @@ import {petDescription} from './PetVisual.tsx';
 
 export function InstanceScheduleItems({entries,today,onComplete,onEdit}:{entries:InstanceSchedule[];today:string;onComplete:(entry:InstanceSchedule)=>Promise<unknown>;onEdit?:(entry:InstanceSchedule)=>void}){
   const [busy,setBusy]=useState<string|null>(null),[error,setError]=useState('');
-  return <div className="pet-schedule-list">{entries.map(s=>{const done=s.doneOn===today,blocked=s.petStatus!=='active'||!s.ownershipConfirmed;return <article key={s.id} className={`pet-schedule ${done?'is-done':''}`}><span className="pet-schedule-time"><Clock3 size={18}/>{s.time}</span><div><h3>{s.actionLabel} · {s.nickname}</h3><p>{s.speciesName} · {s.quantity.toLocaleString('id-ID')} {s.enabled?'· Setiap hari':'· Nonaktif'}</p>{blocked&&<small>{s.petStatus==='archived'?'Pet diarsipkan':'Pet perlu dikonfirmasi'}</small>}</div><div className="pet-schedule-actions">{s.enabled&&<button type="button" className="app-button app-button--secondary" disabled={done||blocked||!!busy} onClick={async()=>{setBusy(s.id);setError('');try{await onComplete(s);}catch(e){setError((e as Error).message);}finally{setBusy(null);}}}>{done?<><Check size={17}/>Selesai</>:busy===s.id?'Menyimpan…':'Sudah dirawat'}</button>}{onEdit&&<button className="icon-button" aria-label={`Ubah jadwal ${s.actionLabel} ${s.nickname}`} onClick={()=>onEdit(s)}><Pencil size={18}/></button>}</div></article>;})}{error&&<p role="alert" className="status-note status-note--warning">{error}</p>}</div>;
+  const complete=async(entry:InstanceSchedule)=>{
+    setBusy(entry.id);setError('');
+    try {await onComplete(entry);}
+    catch(e) {setError((e as Error).message);}
+    finally {setBusy(null);}
+  };
+  return <div className="pet-schedule-list">{entries.map(s=>{
+    const done=s.doneOn===today,blocked=s.petStatus!=='active'||!s.ownershipConfirmed;
+    return <article key={s.id} className={`pet-schedule ${done?'is-done':''}`}>
+      <span className="pet-schedule-time"><Clock3 size={18}/>{s.time}</span>
+      <div><h3>{s.actionLabel} · {s.nickname}</h3><p>{s.speciesName} · {s.quantity.toLocaleString('id-ID')} {s.enabled?'· Setiap hari':'· Nonaktif'}</p>{blocked&&<small>{s.petStatus==='archived'?'Pet diarsipkan':'Pet perlu dikonfirmasi'}</small>}</div>
+      <div className="pet-schedule-actions">
+        {s.enabled&&<button type="button" className="app-button app-button--secondary" disabled={blocked} aria-disabled={done||!!busy}
+          onClick={()=>{if(!done&&!busy)void complete(s);}}>{done?<><Check size={17}/>Selesai</>:busy===s.id?'Menyimpan…':'Sudah dirawat'}</button>}
+        {onEdit&&<button className="icon-button" aria-label={`Ubah jadwal ${s.actionLabel} ${s.nickname}`} onClick={()=>onEdit(s)}><Pencil size={18}/></button>}
+      </div>
+    </article>;
+  })}{error&&<p role="alert" className="status-note status-note--warning">{error}</p>}</div>;
 }
 export function PetSchedules({pets,schedules,today,ready,initialPetId,onManage,onComplete,mutate}:{pets:Cultivation[];schedules:InstanceSchedule[];today:string;ready:boolean;initialPetId?:string;onManage:()=>void;onComplete:(entry:InstanceSchedule)=>Promise<unknown>;mutate:PetMutation}){
   const [filter,setFilter]=useState<'all'|'pending'|'done'|'disabled'>('all'),[petId,setPetId]=useState(initialPetId||''),[editor,setEditor]=useState<InstanceSchedule|'new'|null>(null);

@@ -3,8 +3,9 @@ export function fixturePet(id:string,slug='sorgum',extra:Record<string,unknown>=
   const type=/ayam|petelur/.test(slug)?'kuning':/lele|nila|mas/.test(slug)?'koki':'tunas';
   const name=({sorgum:'Sorgum',sawi:'Sawi',lele:'Lele',petelur:'Ayam petelur'} as Record<string,string>)[slug]||slug.split('-').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
   const slots=type==='tunas'?['Siram','Beri pupuk','Cek kondisi']:type==='koki'?['Beri pakan','Ganti air','Cek kondisi']:['Beri makan','Beri minum','Bersihkan kandang'];
+  const codes=type==='tunas'?['siram','beri_pupuk','cek_kondisi']:type==='koki'?['beri_pakan','ganti_air','cek_kondisi']:['beri_makan','beri_minum','bersihkan_kandang'];
   return {id,nickname:name,petMode:'individual',quantity:1,locationLabel:'Pekarangan',ownershipConfirmed:true,status:'active',visualState:'normal',metrics:{stat1:40,stat2:40,stat3:40},startedAt:'2026-11-01T00:00:00Z',archivedAt:null,archiveReason:null,
-    species:{id:slug,slug,name,type,status:'published',categoryName:type,images:{normal:`/assets/generated/${slug==='petelur'?'ayam-petelur':slug}.webp`},careActions:slots.map((label,i)=>({id:String(i+1),associationId:String(i+1),slot:`action${i+1}`,label,description:'Catat perawatan yang sudah dilakukan',icon:'plant'})),guides:[{title:`Panduan ${name}`,bodyText:'Periksa kondisi budidaya secara rutin.'}]},...extra};
+    species:{id:slug,slug,name,type,status:'published',categoryName:type,images:{normal:`/assets/generated/${slug==='petelur'?'ayam-petelur':slug}.webp`},careActions:slots.map((label,i)=>({id:String(i+1),associationId:String(i+1),slot:`action${i+1}`,code:codes[i],label,description:'Catat perawatan yang sudah dilakukan',icon:'plant'})),guides:[{title:`Panduan ${name}`,bodyText:'Periksa kondisi budidaya secara rutin.'}]},...extra};
 }
 export const fixtureCatalog={categories:[{id:'1',parentId:null,slug:'tanaman',habitatKey:'kebun'},{id:'2',parentId:null,slug:'ikan',habitatKey:'kolam'},{id:'3',parentId:null,slug:'ayam',habitatKey:'kandang'}],species:['sorgum','sawi','lele','petelur'].map(slug=>{const pet=fixturePet(slug,slug);return {slug,name:pet.species.name,categoryId:pet.species.type==='tunas'?'1':pet.species.type==='koki'?'2':'3',shortNote:'',media:[{stateKey:'normal',storagePath:pet.species.images.normal}],careActions:[]};})};
 
@@ -38,13 +39,15 @@ export async function memberFixture(page:Page,authenticated=true,options:{empty?
     const record=(ids:string[],slot:string,event:string,batch=false,scheduleId?:string)=>{
       const existing=data.careRecords.find((a:any)=>a.event===event);if(existing)return existing;
       const entries=ids.map(id=>{const pet=data.cultivations.find((c:any)=>c.id===id),action=pet.species.careActions.find((a:any)=>a.slot===slot);pet.metrics.stat2=Math.min(100,pet.metrics.stat2+30);return {id:`log-${event}-${id}`,cultivationId:id,petName:pet.nickname,quantity:pet.quantity,petMode:pet.petMode,speciesName:pet.species.name,speciesSlug:pet.species.slug,type:pet.species.type,actionLabel:action?.label||slot,slot,createdAt:new Date().toISOString(),scheduleId:scheduleId||null};});
-      const activity={id:`activity-${event}`,event,batchId:batch?event:null,createdAt:new Date().toISOString(),actionLabel:entries[0].actionLabel,representedQuantity:entries.reduce((n:number,e:any)=>n+e.quantity,0),entries};
+      const actionCode=data.cultivations.find((pet:any)=>pet.id===ids[0]).species.careActions.find((action:any)=>action.slot===slot)?.code;
+      const activity={id:`activity-${event}`,event,batchId:batch?event:null,createdAt:new Date().toISOString(),actionLabel:entries[0].actionLabel,actionCode,representedQuantity:entries.reduce((n:number,e:any)=>n+e.quantity,0),entries};
       const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta'}).format(new Date());
       for(const id of ids){const schedule=data.schedules.find((s:any)=>s.cultivationId===id&&s.slot===slot&&s.enabled&&s.doneOn!==today&&(!scheduleId||s.id===scheduleId));if(schedule)schedule.doneOn=today;}
       data.careRecords.unshift(activity);data.totalCareCount++;data.journalTotal=data.careRecords.length;return activity;
     };
-    if(p==='/member/cultivations/bulk-care'){const pet=data.cultivations.find((c:any)=>c.id===b.cultivation_ids[0]),slot=pet.species.careActions.find((a:any)=>a.id===b.care_action_id).slot,a=record(b.cultivation_ids,slot,b.client_event_id,true);return send({...data,careResult:{batchId:a.batchId,affectedPetCount:a.entries.length,representedQuantity:a.representedQuantity,updatedCultivationIds:b.cultivation_ids}});}
-    if(/\/care-actions$/.test(p)){const id=p.split('/')[3];record([id],b.slot,b.client_event_id);return send(data);}
+    const withCareResult=(activity:any)=>send({...data,careResult:{batchId:activity.batchId,affectedPetCount:activity.entries.length,representedQuantity:activity.representedQuantity,updatedCultivationIds:activity.entries.map((entry:any)=>entry.cultivationId),actionCode:activity.actionCode}});
+    if(p==='/member/cultivations/bulk-care'){const pet=data.cultivations.find((c:any)=>c.id===b.cultivation_ids[0]),slot=pet.species.careActions.find((a:any)=>a.id===b.care_action_id).slot;return withCareResult(record(b.cultivation_ids,slot,b.client_event_id,true));}
+    if(/\/care-actions$/.test(p)){const id=p.split('/')[3];return withCareResult(record([id],b.slot,b.client_event_id));}
     if(p.startsWith('/member/cultivations/')){
       const id=p.split('/')[3],pet=data.cultivations.find((p:any)=>p.id===id);
       if(p.endsWith('/archive')){pet.status='archived';pet.archivedAt=new Date().toISOString();pet.archiveReason=b.reason;data.schedules.filter((s:any)=>s.cultivationId===id).forEach((s:any)=>s.enabled=false);for(const key of Object.keys(data.selectedCultivations))if(data.selectedCultivations[key]===id)data.selectedCultivations[key]=data.cultivations.find((p:any)=>p.status==='active'&&p.species.type===key)?.id||null;}
@@ -53,7 +56,17 @@ export async function memberFixture(page:Page,authenticated=true,options:{empty?
       return send(data);
     }
     if(p==='/member/schedules'&&req.method()==='POST'){const pet=data.cultivations.find((p:any)=>p.id===b.cultivation_id);data.schedules.push({id:String(data.schedules.length+1),cultivationId:pet.id,nickname:pet.nickname,speciesName:pet.species.name,quantity:pet.quantity,petStatus:pet.status,ownershipConfirmed:pet.ownershipConfirmed,actionLabel:pet.species.careActions.find((a:any)=>a.slot===b.slot)?.label,slot:b.slot,time:b.time,enabled:b.enabled});return send(data);}
-    if(p.startsWith('/member/schedules/')){const schedule=data.schedules.find((s:any)=>s.id===p.split('/')[3]);if(p.endsWith('/complete')){if(!schedule.doneOn)record([schedule.cultivationId],schedule.slot,b.client_event_id,false,schedule.id);}else Object.assign(schedule,b);return send(data);}
+    if(p.startsWith('/member/schedules/')){
+      const schedule=data.schedules.find((s:any)=>s.id===p.split('/')[3]);
+      if(p.endsWith('/complete')){
+        const existing=data.careRecords.find((activity:any)=>activity.event===b.client_event_id);
+        if(existing)return withCareResult(existing);
+        const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta'}).format(new Date());
+        if(schedule.doneOn===today)return send({...data,careResult:{batchId:null,affectedPetCount:0,representedQuantity:0,updatedCultivationIds:[],alreadyCompleted:true}});
+        return withCareResult(record([schedule.cultivationId],schedule.slot,b.client_event_id,false,schedule.id));
+      }
+      Object.assign(schedule,b);return send(data);
+    }
     if(p==='/member/journal')return send({items:data.careRecords.slice(Number(new URL(req.url()).searchParams.get('offset')||0)),total:data.careRecords.length,hasMore:false});
     if(p==='/member/rewards/daily'){if(!data.dailyRewardDate){data.totalPoints=5;data.dailyRewardDate=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta'}).format(new Date());}return send(data);}
     if(p==='/member/chat/media')return send({id:'1'});

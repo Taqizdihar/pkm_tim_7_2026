@@ -13,21 +13,21 @@ export function assertCareEligible(pet:Record<string,any>){
 export async function recordCare(db:DB,user:string,input:CareRequest){
   const ids=orderedIds(input.ids),fingerprint=createHash('sha256').update(JSON.stringify({operation:input.operation,ids,slot:input.slot||null,actionId:input.actionId||null,scheduleId:input.scheduleId||null})).digest('hex');
   // The authenticated member row is already locked by auth.mutate, across all server processes.
-  const previous=await rows(db,`SELECT cl.*,sca.slot_key FROM care_logs cl JOIN user_cultivations uc ON uc.id=cl.user_cultivation_id JOIN species_care_actions sca ON sca.id=cl.species_care_action_id
+  const previous=await rows(db,`SELECT cl.*,sca.slot_key,ca.code AS action_code FROM care_logs cl JOIN user_cultivations uc ON uc.id=cl.user_cultivation_id JOIN species_care_actions sca ON sca.id=cl.species_care_action_id JOIN care_actions ca ON ca.id=sca.care_action_id
     WHERE uc.user_id=? AND (cl.client_event_id=? OR cl.batch_id=?) ORDER BY cl.user_cultivation_id`,[user,input.event,input.event]);
-  const summary=(records:Record<string,any>[])=>({batchId:records[0]?.batch_id||null,affectedPetCount:records.length,representedQuantity:records.every(r=>r.quantity_at_care!=null)?records.reduce((n,r)=>n+Number(r.quantity_at_care),0):null,updatedCultivationIds:records.map(r=>String(r.user_cultivation_id))});
+  const summary=(records:Record<string,any>[],actionCode:string)=>({batchId:records[0]?.batch_id||null,affectedPetCount:records.length,representedQuantity:records.every(r=>r.quantity_at_care!=null)?records.reduce((n,r)=>n+Number(r.quantity_at_care),0):null,updatedCultivationIds:records.map(r=>String(r.user_cultivation_id)),actionCode});
   if(previous.length){
     const same=previous.length===ids.length&&orderedIds(previous.map(r=>String(r.user_cultivation_id))).every((key,i)=>key===ids[i]);
     const hashes=previous.map(r=>careNotes(r.notes).fingerprint);
     const legacy=same&&previous.length===1&&!previous[0].batch_id&&input.operation!=='bulk'&&previous[0].slot_key===input.slot&&(!input.scheduleId||String(previous[0].schedule_id)===input.scheduleId);
     if(!same||!(hashes.every(h=>h===fingerprint)||hashes.every(h=>!h)&&legacy))throw new HttpError(409,'ID perawatan sudah dipakai untuk kegiatan atau Pet berbeda.','REQUEST_CONFLICT');
-    return summary(previous);
+    return summary(previous,previous[0].action_code);
   }
   const pets=await rows(db,`SELECT uc.*,s.category_id,s.name AS species_name FROM user_cultivations uc JOIN species s ON s.id=uc.species_id WHERE uc.user_id=? AND uc.id IN (${ids.map(()=>'?').join(',')}) ORDER BY uc.id FOR UPDATE`,[user,...ids]);
   if(pets.length!==ids.length)throw new HttpError(404,'Pet tidak ditemukan.');
   for(const pet of pets)assertCareEligible(pet);
   if(new Set(pets.map(p=>String(p.species_id))).size!==1)throw new HttpError(422,'Rawat Bersama hanya untuk satu jenis budidaya.');
-  const action=(await rows(db,`SELECT sca.id,sca.slot_key,sca.effect_config_json,ca.id AS care_action_id,ca.name FROM species_care_actions sca JOIN care_actions ca ON ca.id=sca.care_action_id
+  const action=(await rows(db,`SELECT sca.id,sca.slot_key,sca.effect_config_json,ca.id AS care_action_id,ca.code AS action_code,ca.name FROM species_care_actions sca JOIN care_actions ca ON ca.id=sca.care_action_id
     WHERE sca.species_id=? AND ${input.actionId?'ca.id=?':'sca.slot_key=?'} AND sca.is_active=1 AND ca.is_active=1 ORDER BY sca.sort_order,sca.id LIMIT 1`,[pets[0].species_id,input.actionId||input.slot]))[0];
   if(!action)throw new HttpError(422,'Tindakan tidak tersedia untuk jenis ini.');
   const types=await typeMap(db),saved:Record<string,any>[]=[];
@@ -50,6 +50,6 @@ export async function recordCare(db:DB,user:string,input:CareRequest){
       VALUES (?,?,?,?,?,?,?,?,UTC_TIMESTAMP(3),?,UTC_TIMESTAMP(3))`,[pet.id,action.id,scheduleId||null,input.event,batchId,name,pet.quantity,JSON.stringify({fingerprint,operation:input.operation,petMode:pet.pet_mode}),day]);
     saved.push({user_cultivation_id:pet.id,batch_id:batchId,pet_name_at_care:name,quantity_at_care:pet.quantity});
   }
-  return summary(saved);
+  return summary(saved,action.action_code);
 }
 export const performCare=(db:DB,user:string,key:string,slot:string,event:string,scheduleId?:string)=>recordCare(db,user,{ids:[key],slot,event,scheduleId,operation:scheduleId?'schedule':'individual'});

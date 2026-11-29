@@ -3,9 +3,13 @@
 
 let audioCtx: AudioContext | null = null;
 let appSoundEnabled = true;
+let primedPetContext: AudioContext | null = null;
+let petNoise: AudioBuffer | undefined;
+const activePetVoices = new Set<() => void>();
 
 export function setAudioEnabled(enabled: boolean) {
   appSoundEnabled = enabled;
+  if (!enabled) activePetVoices.forEach(cancel => cancel());
 }
 
 function getAudioContext(): AudioContext | null {
@@ -17,9 +21,125 @@ function getAudioContext(): AudioContext | null {
     }
   }
   if (audioCtx && audioCtx.state === 'suspended') {
-    audioCtx.resume();
+    void audioCtx.resume().catch(() => {});
   }
   return audioCtx;
+}
+
+export function primePetAudio(soundEnabled = true) {
+  if (!appSoundEnabled || !soundEnabled) return;
+  try {
+    primedPetContext = getAudioContext();
+  } catch {
+    primedPetContext = null;
+  }
+}
+
+type PetVoice =
+  | { filter: number; resonance: number; volume: number; duration: number; delay?: number }
+  | { pitch: [number, number]; wave?: OscillatorType; volume: number; duration: number; delay?: number };
+
+const henVoices: Record<string, PetVoice[]> = {
+  'hen-feed-peck': [
+    {filter: 1150, resonance: 1.25, volume: .075, duration: .085},
+    {pitch: [310, 190], volume: .025, duration: .061},
+  ],
+  'hen-feed-rustle': [
+    {filter: 1320, resonance: .7, volume: .048, duration: .20},
+    {filter: 1680, resonance: .8, volume: .024, duration: .12, delay: .075},
+  ],
+  'hen-drink': [
+    {pitch: [405, 760], volume: .039, duration: .15},
+    {pitch: [465, 850], volume: .025, duration: .11, delay: .087},
+    {filter: 1150, resonance: .7, volume: .022, duration: .17},
+  ],
+  'hen-petting': [
+    {pitch: [290, 440], wave: 'triangle', volume: .038, duration: .077},
+    {pitch: [410, 260], wave: 'triangle', volume: .051, duration: .12, delay: .068},
+    {pitch: [340, 245], wave: 'triangle', volume: .033, duration: .10, delay: .198},
+    {filter: 950, resonance: 1.4, volume: .022, duration: .105, delay: .085},
+  ],
+  'hen-wing-flutter': [
+    {filter: 680, resonance: .75, volume: .058, duration: .18},
+    {filter: 930, resonance: .8, volume: .045, duration: .17, delay: .105},
+    {filter: 790, resonance: .7, volume: .027, duration: .14, delay: .22},
+  ],
+  'hen-step': [
+    {filter: 475, resonance: .8, volume: .055, duration: .105},
+    {pitch: [170, 102], volume: .027, duration: .08},
+  ],
+  'hen-clean': [
+    {filter: 1450, resonance: .55, volume: .051, duration: .32},
+    {filter: 1120, resonance: .75, volume: .034, duration: .25, delay: .17},
+  ],
+};
+
+function noiseBuffer(ctx: AudioContext) {
+  if (petNoise) return petNoise;
+  petNoise = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * .4), ctx.sampleRate);
+  const samples = petNoise.getChannelData(0);
+  for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+  return petNoise;
+}
+
+export function playPetAudioCue(id: string, soundEnabled = true): (() => void) | undefined {
+  const ctx = primedPetContext;
+  if (!appSoundEnabled || !soundEnabled || !ctx || ctx.state !== 'running' ||
+      !Object.hasOwn(henVoices, id) || activePetVoices.size >= 2) return;
+
+  const nodes = new Set<AudioScheduledSourceNode>();
+  const cancel = () => {
+    if (!activePetVoices.delete(cancel)) return;
+    for (const node of nodes) {
+      node.stop();
+      node.disconnect();
+    }
+  };
+  activePetVoices.add(cancel);
+  try {
+    for (const voice of henVoices[id]) {
+      const start = ctx.currentTime + (voice.delay ?? 0);
+      const end = start + voice.duration;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(.0001, start);
+      gain.gain.exponentialRampToValueAtTime(voice.volume, start + Math.min(.035, voice.duration * .18));
+      gain.gain.exponentialRampToValueAtTime(.0001, end);
+      gain.connect(ctx.destination);
+
+      let source: AudioScheduledSourceNode;
+      let filter: BiquadFilterNode | undefined;
+      if ('filter' in voice) {
+        const noise = ctx.createBufferSource();
+        noise.buffer = noiseBuffer(ctx);
+        filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = voice.filter;
+        filter.Q.value = voice.resonance;
+        noise.connect(filter).connect(gain);
+        source = noise;
+      } else {
+        const tone = ctx.createOscillator();
+        tone.type = voice.wave ?? 'sine';
+        tone.frequency.setValueAtTime(voice.pitch[0], start);
+        tone.frequency.exponentialRampToValueAtTime(voice.pitch[1], end);
+        tone.connect(gain);
+        source = tone;
+      }
+      source.onended = () => {
+        source.disconnect();
+        filter?.disconnect();
+        gain.disconnect();
+        nodes.delete(source);
+        if (!nodes.size) activePetVoices.delete(cancel);
+      };
+      source.start(start);
+      nodes.add(source);
+      source.stop(end);
+    }
+    return cancel;
+  } catch {
+    cancel();
+  }
 }
 
 export function playWaterDrop(soundEnabled = true) {

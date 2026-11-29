@@ -37,6 +37,8 @@ test('legacy review preserves identity, metrics, schedules, logs and gives no ac
 test('individual care is isolated, clamps CMS effects and replays after rename/archive without reapplying',async()=>{
   const f=petFixture(),ids=await three(f),event=randomUUID();const before=structuredClone(f.state.pets[1].metrics_json);
   const result=await performCare(f.db,'1',ids[0],'action1',event);assert.equal(result.representedQuantity,12);assert.equal(f.state.pets[0].metrics_json.stat1,45);assert.deepEqual(f.state.pets[1].metrics_json,before);
+  assert.ok('actionCode' in result && result.actionCode==='beri_makan');
+  assert.equal((await listPets(f.db,'1'))[0].species.careActions[0].code,'beri_makan');
   f.actions[0].effect_config_json={stat1:300,stat3:-300};await performCare(f.db,'1',ids[1],'action1',randomUUID());assert.deepEqual(f.state.pets[1].metrics_json,{stat1:100,stat2:40,stat3:0});
   await savePet(f.db,'1',ids[0],petInfo.parse({nickname:'Nama baru',pet_mode:'group',quantity:10}));await archivePet(f.db,'1',ids[0],'sold');
   assert.deepEqual(await performCare(f.db,'1',ids[0],'action1',event),result);assert.equal(f.state.logs[0].pet_name_at_care,'Kandang Belakang');assert.equal(f.state.logs[0].quantity_at_care,12);
@@ -45,6 +47,7 @@ test('individual care is isolated, clamps CMS effects and replays after rename/a
 test('bulk care commits three records representing fourteen animals, one activity, and stable concurrent retries',async()=>{
   const f=petFixture(),ids=await three(f),event=randomUUID(),b={ids,event,operation:'bulk' as const,actionId:'31'};
   const [a,retry]=await Promise.all([f.transaction(()=>recordCare(f.db,'1',b)),f.transaction(()=>recordCare(f.db,'1',{...b,ids:[...ids].reverse()}))]);assert.deepEqual(a,retry);assert.equal(a.affectedPetCount,3);assert.equal(a.representedQuantity,14);assert.equal(f.state.logs.length,3);assert.equal(new Set(f.state.logs.map(l=>l.batch_id)).size,1);assert.equal((await progress(f.db,'1')).totalCareCount,1);
+  assert.ok('actionCode' in a && a.actionCode==='beri_makan');assert.deepEqual(a.updatedCultivationIds,ids);
   for(const changed of [{...b,ids:ids.slice(0,2)},{...b,actionId:'32'},{...b,operation:'individual' as const}])await assert.rejects(f.transaction(()=>recordCare(f.db,'1',changed)),e=>(e as any).status===409);
   await savePet(f.db,'1',ids[0],petInfo.parse({nickname:'Nama baru',pet_mode:'group',quantity:10}));await archivePet(f.db,'1',ids[0],'harvested');assert.deepEqual(await recordCare(f.db,'1',b),a);assert.equal(f.state.logs.length,3);
 });
@@ -62,7 +65,8 @@ test('per-instance schedules, manual/bulk matching, occurrence deduplication, ex
   const first=f.state.schedules.find(s=>s.user_cultivation_id===ids[0]&&s.species_care_action_id==='51')!;
   f.state.schedules.push({...first,id:'99'});
   await performCare(f.db,'1',ids[0],'action1',randomUUID());assert.equal(f.state.logs[0].schedule_id,first.id);assert.equal(f.state.logs.length,1);
-  await performCare(f.db,'1',ids[0],'action1',randomUUID(),first.id);assert.equal(f.state.logs.length,1);
+  const completed=await performCare(f.db,'1',ids[0],'action1',randomUUID(),first.id);assert.equal(f.state.logs.length,1);
+  assert.ok('alreadyCompleted' in completed && completed.alreadyCompleted);assert.deepEqual(completed.updatedCultivationIds,[]);
   await recordCare(f.db,'1',{ids,event:randomUUID(),operation:'bulk',actionId:'31'});assert.equal(f.state.logs.length,4);assert.equal(f.state.logs[1].schedule_id,'99');assert.ok(!f.state.logs.some(l=>l.species_care_action_id==='52'));assert.ok(f.state.logs.every(l=>l.local_date===localDate()));
   await performCare(f.db,'1',ids[0],'action1',randomUUID());assert.equal(f.state.logs.length,5);assert.equal(f.state.logs[4].schedule_id,null);
   f.state.preferences={...f.state.preferences,selectedCultivations:{kuning:ids[0]},activePetType:'kuning'};await archivePet(f.db,'1',ids[0],'sold');assert.equal(f.state.schedules.filter(s=>s.user_cultivation_id===ids[0]&&s.is_enabled).length,0);assert.notEqual(f.state.preferences.selectedCultivations.kuning,ids[0]);

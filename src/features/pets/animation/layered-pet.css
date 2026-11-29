@@ -1,0 +1,35 @@
+.layered-pet {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.pet-visual > .layered-pet {
+  max-height: 260px;
+}
+
+.layered-pet__debug {
+  pointer-events: none;
+}
+
+.layered-pet__debug line {
+  stroke: #235e43;
+  stroke-width: 2;
+  stroke-dasharray: 6 3;
+}
+
+.layered-pet__debug circle {
+  fill: #fff8f5;
+  stroke: #235e43;
+  stroke-width: 2;
+}
+
+.layered-pet__debug text {
+  fill: #2b1704;
+  stroke: #fff8f5;
+  stroke-width: 3;
+  paint-order: stroke;
+  font-size: 15px;
+  font-weight: 700;
+}
