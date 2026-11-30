@@ -12,7 +12,7 @@ import {createRig, transformPoint} from '../features/pets/animation/rig.ts';
 import type {PetAnimationEvent, PetAnimationPackage, PetAnimationProgress, PetAnimationStatus, Point} from '../features/pets/animation/types.ts';
 import {playPetAudioCue, primePetAudio} from '../utils/audioEffects.ts';
 import {animationPreviewProfile, animationPreviewProfiles, previewClipLabel} from './petAnimationPreviewProfiles.ts';
-import type {AnimationPreviewProfile} from './petAnimationPreviewProfiles.ts';
+import type {AnimationPreviewProfile, PreviewVersion} from './petAnimationPreviewProfiles.ts';
 import {botanicalContactGuides, botanicalTrajectories} from './botanicalAnimationGuides.ts';
 import './pet-animation-preview.css';
 
@@ -27,7 +27,7 @@ const sizes = {
   desktop: 'Habitat desktop',
 };
 
-function contactGuides(pkg: PetAnimationPackage, clip: string, {aquatic, botanical}: AnimationPreviewProfile): PetSceneGuides {
+function contactGuides(pkg: PetAnimationPackage, clip: string, aquatic: AnimationPreviewProfile['aquatic'], botanical: PreviewVersion['botanical']): PetSceneGuides {
   const {manifest} = pkg;
   if (botanical) return botanicalContactGuides(manifest, clip, botanical, botanical.props);
   if (aquatic) {
@@ -67,7 +67,7 @@ function contactGuides(pkg: PetAnimationPackage, clip: string, {aquatic, botanic
   ]};
 }
 
-function motionPaths(pkg: PetAnimationPackage, clip: string, {aquatic, botanical}: AnimationPreviewProfile): NonNullable<PetSceneGuides['paths']> {
+function motionPaths(pkg: PetAnimationPackage, clip: string, aquatic: AnimationPreviewProfile['aquatic'], botanical: PreviewVersion['botanical']): NonNullable<PetSceneGuides['paths']> {
   const {manifest} = pkg;
   const controller = new AnimationController(manifest);
   const rig = createRig(manifest.layers, manifest.plantedFeet);
@@ -158,8 +158,9 @@ function PlaybackStatus({status, name}: {status: PetAnimationStatus; name: strin
 interface PreviewModeProps {profile: AnimationPreviewProfile; suspended: boolean; reducedMotion: boolean}
 
 function ProductionPlayback({profile, suspended, reducedMotion}: PreviewModeProps) {
-  const {species, actions, botanical} = profile;
+  const {species, actions} = profile;
   const productionEntry = getPetAnimationPackage(species);
+  const botanical = Boolean(productionEntry?.wiltedFallback);
   const [visualState, setVisualState] = useState('normal');
   const [recover, setRecover] = useState(true);
   const [group, setGroup] = useState(false);
@@ -262,9 +263,10 @@ function ProductionPlayback({profile, suspended, reducedMotion}: PreviewModeProp
 }
 
 function ClipInspection({profile, suspended, reducedMotion}: PreviewModeProps) {
-  const {species, originalSize, versions, botanical} = profile;
+  const {species, originalSize, versions, aquatic} = profile;
   const [versionId, setVersionId] = useState(versions[0].id);
   const version = versions.find(item => item.id === versionId) ?? versions[0];
+  const {botanical} = version;
   const {status, pkg} = usePetAnimationPackage(version.entry);
   const [failedVersion, setFailedVersion] = useState<string>();
   const renderFailed = failedVersion === version.id;
@@ -291,9 +293,9 @@ function ClipInspection({profile, suspended, reducedMotion}: PreviewModeProps) {
   const selected = ready?.manifest.clips[clip] ? clip : 'idle';
   const guides = useMemo(() => {
     if (!ready || !(contact || arcs)) return undefined;
-    const markers = contact ? contactGuides(ready, selected, profile) : {fixed: [], moving: []};
-    return {...markers, paths: arcs ? motionPaths(ready, selected, profile) : undefined};
-  }, [ready, contact, arcs, selected, profile]);
+    const markers = contact ? contactGuides(ready, selected, aquatic, botanical) : {fixed: [], moving: []};
+    return {...markers, paths: arcs ? motionPaths(ready, selected, aquatic, botanical) : undefined};
+  }, [ready, contact, arcs, selected, aquatic, botanical]);
   const reportProgress = (clipId: string, timeMs: number) => {
     activeClip.current = clipId;
     if (clipId !== selected) return;

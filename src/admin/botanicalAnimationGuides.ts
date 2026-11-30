@@ -10,6 +10,8 @@ export interface BotanicalPreviewGeometry {
   leafTips: Landmark[];
   panicle?: Landmark;
   canopy?: Landmark[];
+  basalCrown?: Landmark;
+  foliage?: (Landmark & {label: string})[];
   wiltedReference: {src: string; label: string; size: Point};
 }
 
@@ -38,9 +40,15 @@ export function botanicalContactGuides(
     if (index === 0) moving.push({label: 'Ujung daun', layer, point: [point[0], point[1]]});
   }
   moving.push(...new Map(chains.flatMap(chain => chain.points.map(point => [point.layer, point] as const))).values());
+  if (geometry.basalCrown) {
+    const {layer, point: [x, y]} = geometry.basalCrown;
+    moving.push({label: 'Pangkal rumpun', layer, point: [x, y]});
+  }
   const upper = geometry.panicle ? [{...geometry.panicle, label: 'Ujung malai'}] :
     (geometry.canopy ?? []).map((point, index) => ({...point, label: `Tajuk ${index + 1}`}));
-  for (const {label, layer, point} of upper) moving.push({label, layer, point: [point[0], point[1]]});
+  for (const {label, layer, point} of [...upper, ...(geometry.foliage ?? [])]) {
+    moving.push({label, layer, point: [point[0], point[1]]});
+  }
 
   const addProp = (label: string, layer: keyof PlantPropLandmarks, [x, y]: number[]) => {
     const bounds = layers.get(layer)?.bounds;

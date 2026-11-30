@@ -1,0 +1,1011 @@
+{
+  "sourceDimensions": [
+    512,
+    560
+  ],
+  "normalizedAlphaBounds": [
+    3,
+    0,
+    508,
+    557
+  ],
+  "soilTarget": [
+    245,
+    474
+  ],
+  "sourceFiles": {
+    "kangkung.png": {
+      "dimensions": [
+        1199,
+        1312
+      ],
+      "mode": "RGBA",
+      "bytes": 1480900,
+      "sha256": "19c78d59b7c63a774650091c4b44735f7c30e1ce88a04b4c9121eb952a60fdf0",
+      "alphaBounds": [
+        0,
+        0,
+        1193,
+        1312
+      ],
+      "alphaBoundsAt5": [
+        7,
+        0,
+        1190,
+        1304
+      ],
+      "alphaPixelCounts": {
+        "transparent": 943590,
+        "translucent": 628865,
+        "opaque": 633
+      }
+    },
+    "kangkung.webp": {
+      "dimensions": [
+        512,
+        560
+      ],
+      "mode": "RGBA",
+      "bytes": 82128,
+      "sha256": "c1056f62f3b57631ef848b3513e8b5c33e98645e5e666f9bb339758d35e93f48",
+      "alphaBounds": [
+        0,
+        0,
+        509,
+        560
+      ],
+      "alphaBoundsAt5": [
+        3,
+        0,
+        508,
+        557
+      ],
+      "alphaPixelCounts": {
+        "transparent": 177413,
+        "translucent": 105611,
+        "opaque": 3696
+      }
+    }
+  },
+  "rootContacts": [
+    [
+      244,
+      461
+    ],
+    [
+      217,
+      449
+    ],
+    [
+      271,
+      450
+    ]
+  ],
+  "stemChains": [
+    {
+      "label": "Daun belakang",
+      "layers": [
+        "shoot-core",
+        "leaf-rear-right"
+      ]
+    },
+    {
+      "label": "Kiri atas",
+      "layers": [
+        "shoot-core",
+        "leaf-top-left"
+      ]
+    },
+    {
+      "label": "Kiri bawah",
+      "layers": [
+        "shoot-core",
+        "shoot-left",
+        "leaf-lower-left"
+      ]
+    },
+    {
+      "label": "Tengah atas",
+      "layers": [
+        "shoot-core",
+        "leaf-top-center"
+      ]
+    },
+    {
+      "label": "Kanan atas",
+      "layers": [
+        "shoot-core",
+        "leaf-upper-right"
+      ]
+    },
+    {
+      "label": "Kiri depan",
+      "layers": [
+        "shoot-core",
+        "leaf-wide-left"
+      ]
+    },
+    {
+      "label": "Kanan bawah",
+      "layers": [
+        "shoot-core",
+        "shoot-right",
+        "leaf-lower-right"
+      ]
+    }
+  ],
+  "pivots": {
+    "shoot-core": [
+      244,
+      461
+    ],
+    "shoot-left": [
+      217,
+      449
+    ],
+    "shoot-right": [
+      271,
+      450
+    ],
+    "leaf-rear-right": [
+      304,
+      114
+    ],
+    "leaf-top-left": [
+      184,
+      116
+    ],
+    "leaf-lower-left": [
+      179,
+      285
+    ],
+    "leaf-top-center": [
+      313,
+      133
+    ],
+    "leaf-upper-right": [
+      355,
+      133
+    ],
+    "leaf-wide-left": [
+      147,
+      193
+    ],
+    "leaf-lower-right": [
+      356,
+      226
+    ],
+    "soil-root": [
+      245,
+      474
+    ]
+  },
+  "leafTips": [
+    {
+      "layer": "leaf-rear-right",
+      "point": [
+        435,
+        58
+      ]
+    },
+    {
+      "layer": "leaf-top-left",
+      "point": [
+        233,
+        18
+      ]
+    },
+    {
+      "layer": "leaf-lower-left",
+      "point": [
+        51,
+        359
+      ]
+    },
+    {
+      "layer": "leaf-top-center",
+      "point": [
+        239,
+        8
+      ]
+    },
+    {
+      "layer": "leaf-upper-right",
+      "point": [
+        493,
+        163
+      ]
+    },
+    {
+      "layer": "leaf-wide-left",
+      "point": [
+        7,
+        253
+      ]
+    },
+    {
+      "layer": "leaf-lower-right",
+      "point": [
+        485,
+        302
+      ]
+    }
+  ],
+  "canopy": [
+    {
+      "layer": "leaf-top-left",
+      "point": [
+        233,
+        18
+      ]
+    },
+    {
+      "layer": "leaf-top-center",
+      "point": [
+        239,
+        8
+      ]
+    },
+    {
+      "layer": "leaf-upper-right",
+      "point": [
+        493,
+        163
+      ]
+    }
+  ],
+  "layers": [
+    {
+      "id": "shoot-core",
+      "parent": "soil-root",
+      "pivot": [
+        244,
+        461
+      ],
+      "bounds": [
+        20,
+        57,
+        475,
+        419
+      ],
+      "zIndex": 0,
+      "asset": "layers/shoot-core.webp"
+    },
+    {
+      "id": "shoot-core-wilted",
+      "parent": "shoot-core",
+      "pivot": [
+        244,
+        461
+      ],
+      "bounds": [
+        20,
+        57,
+        475,
+        419
+      ],
+      "zIndex": 1,
+      "asset": "variants/shoot-core-wilted.webp",
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "shoot-left",
+      "parent": "shoot-core",
+      "pivot": [
+        217,
+        449
+      ],
+      "bounds": [
+        171,
+        279,
+        53,
+        181
+      ],
+      "zIndex": 2,
+      "asset": "layers/shoot-left.webp"
+    },
+    {
+      "id": "shoot-left-wilted",
+      "parent": "shoot-left",
+      "pivot": [
+        217,
+        449
+      ],
+      "bounds": [
+        171,
+        279,
+        53,
+        181
+      ],
+      "zIndex": 3,
+      "asset": "variants/shoot-left-wilted.webp",
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "shoot-right",
+      "parent": "shoot-core",
+      "pivot": [
+        271,
+        450
+      ],
+      "bounds": [
+        262,
+        222,
+        169,
+        239
+      ],
+      "zIndex": 4,
+      "asset": "layers/shoot-right.webp"
+    },
+    {
+      "id": "shoot-right-wilted",
+      "parent": "shoot-right",
+      "pivot": [
+        271,
+        450
+      ],
+      "bounds": [
+        262,
+        222,
+        169,
+        239
+      ],
+      "zIndex": 5,
+      "asset": "variants/shoot-right-wilted.webp",
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "leaf-rear-right",
+      "parent": "shoot-core",
+      "pivot": [
+        304,
+        114
+      ],
+      "bounds": [
+        299,
+        53,
+        147,
+        65
+      ],
+      "zIndex": 6,
+      "asset": "layers/leaf-rear-right.webp"
+    },
+    {
+      "id": "leaf-rear-right-wilted",
+      "parent": "leaf-rear-right",
+      "pivot": [
+        304,
+        114
+      ],
+      "bounds": [
+        299,
+        53,
+        147,
+        65
+      ],
+      "zIndex": 7,
+      "asset": "variants/leaf-rear-right-wilted.webp",
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "leaf-top-left",
+      "parent": "shoot-core",
+      "pivot": [
+        184,
+        116
+      ],
+      "bounds": [
+        173,
+        16,
+        64,
+        107
+      ],
+      "zIndex": 8,
+      "asset": "layers/leaf-top-left.webp"
+    },
+    {
+      "id": "leaf-top-left-wilted",
+      "parent": "leaf-top-left",
+      "pivot": [
+        184,
+        116
+      ],
+      "bounds": [
+        173,
+        16,
+        64,
+        107
+      ],
+      "zIndex": 9,
+      "asset": "variants/leaf-top-left-wilted.webp",
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "leaf-lower-left",
+      "parent": "shoot-left",
+      "pivot": [
+        179,
+        285
+      ],
+      "bounds": [
+        47,
+        267,
+        142,
+        97
+      ],
+      "zIndex": 10,
+      "asset": "layers/leaf-lower-left.webp"
+    },
+    {
+      "id": "leaf-lower-left-wilted",
+      "parent": "leaf-lower-left",
+      "pivot": [
+        179,
+        285
+      ],
+      "bounds": [
+        47,
+        267,
+        142,
+        97
+      ],
+      "zIndex": 11,
+      "asset": "variants/leaf-lower-left-wilted.webp",
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "leaf-top-center",
+      "parent": "shoot-core",
+      "pivot": [
+        313,
+        133
+      ],
+      "bounds": [
+        235,
+        2,
+        117,
+        155
+      ],
+      "zIndex": 12,
+      "asset": "layers/leaf-top-center.webp"
+    },
+    {
+      "id": "leaf-top-center-wilted",
+      "parent": "leaf-top-center",
+      "pivot": [
+        313,
+        133
+      ],
+      "bounds": [
+        235,
+        2,
+        117,
+        155
+      ],
+      "zIndex": 13,
+      "asset": "variants/leaf-top-center-wilted.webp",
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "leaf-upper-right",
+      "parent": "shoot-core",
+      "pivot": [
+        355,
+        133
+      ],
+      "bounds": [
+        347,
+        112,
+        161,
+        67
+      ],
+      "zIndex": 14,
+      "asset": "layers/leaf-upper-right.webp"
+    },
+    {
+      "id": "leaf-upper-right-wilted",
+      "parent": "leaf-upper-right",
+      "pivot": [
+        355,
+        133
+      ],
+      "bounds": [
+        347,
+        112,
+        161,
+        67
+      ],
+      "zIndex": 15,
+      "asset": "variants/leaf-upper-right-wilted.webp",
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "leaf-wide-left",
+      "parent": "shoot-core",
+      "pivot": [
+        147,
+        193
+      ],
+      "bounds": [
+        4,
+        171,
+        168,
+        87
+      ],
+      "zIndex": 16,
+      "asset": "layers/leaf-wide-left.webp"
+    },
+    {
+      "id": "leaf-wide-left-wilted",
+      "parent": "leaf-wide-left",
+      "pivot": [
+        147,
+        193
+      ],
+      "bounds": [
+        4,
+        171,
+        168,
+        87
+      ],
+      "zIndex": 17,
+      "asset": "variants/leaf-wide-left-wilted.webp",
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "leaf-lower-right",
+      "parent": "shoot-right",
+      "pivot": [
+        356,
+        226
+      ],
+      "bounds": [
+        341,
+        197,
+        155,
+        120
+      ],
+      "zIndex": 18,
+      "asset": "layers/leaf-lower-right.webp"
+    },
+    {
+      "id": "leaf-lower-right-wilted",
+      "parent": "leaf-lower-right",
+      "pivot": [
+        356,
+        226
+      ],
+      "bounds": [
+        341,
+        197,
+        155,
+        120
+      ],
+      "zIndex": 19,
+      "asset": "variants/leaf-lower-right-wilted.webp",
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "soil-root",
+      "parent": null,
+      "pivot": [
+        245,
+        474
+      ],
+      "bounds": [
+        139,
+        438,
+        210,
+        119
+      ],
+      "zIndex": 20,
+      "asset": "layers/soil-root.webp"
+    }
+  ],
+  "wiltedLayers": [
+    "shoot-core-wilted",
+    "shoot-left-wilted",
+    "shoot-right-wilted",
+    "leaf-rear-right-wilted",
+    "leaf-top-left-wilted",
+    "leaf-lower-left-wilted",
+    "leaf-top-center-wilted",
+    "leaf-upper-right-wilted",
+    "leaf-wide-left-wilted",
+    "leaf-lower-right-wilted"
+  ],
+  "wiltedPose": {
+    "shoot-core": 1.7,
+    "shoot-left": -2.0,
+    "shoot-right": 2.5,
+    "leaf-rear-right": 11,
+    "leaf-top-left": 9,
+    "leaf-lower-left": -12,
+    "leaf-top-center": -9,
+    "leaf-upper-right": 12,
+    "leaf-wide-left": -12,
+    "leaf-lower-right": 12
+  },
+  "junctions": [
+    {
+      "parentLayer": "soil-root",
+      "childLayer": "shoot-core",
+      "parentContact": [
+        244,
+        471
+      ],
+      "childContact": [
+        244,
+        471
+      ],
+      "maximumGapPx": 2,
+      "sampleRadiusPx": 6
+    },
+    {
+      "parentLayer": "shoot-core",
+      "childLayer": "shoot-left",
+      "parentContact": [
+        217,
+        449
+      ],
+      "childContact": [
+        217,
+        449
+      ],
+      "maximumGapPx": 1,
+      "sampleRadiusPx": 6
+    },
+    {
+      "parentLayer": "shoot-core",
+      "childLayer": "shoot-right",
+      "parentContact": [
+        271,
+        450
+      ],
+      "childContact": [
+        271,
+        450
+      ],
+      "maximumGapPx": 1,
+      "sampleRadiusPx": 6
+    },
+    {
+      "parentLayer": "shoot-core",
+      "childLayer": "leaf-rear-right",
+      "parentContact": [
+        304,
+        114
+      ],
+      "childContact": [
+        304,
+        114
+      ],
+      "maximumGapPx": 1,
+      "sampleRadiusPx": 6
+    },
+    {
+      "parentLayer": "shoot-core",
+      "childLayer": "leaf-top-left",
+      "parentContact": [
+        184,
+        116
+      ],
+      "childContact": [
+        184,
+        116
+      ],
+      "maximumGapPx": 1,
+      "sampleRadiusPx": 6
+    },
+    {
+      "parentLayer": "shoot-left",
+      "childLayer": "leaf-lower-left",
+      "parentContact": [
+        179,
+        285
+      ],
+      "childContact": [
+        179,
+        285
+      ],
+      "maximumGapPx": 1,
+      "sampleRadiusPx": 6
+    },
+    {
+      "parentLayer": "shoot-core",
+      "childLayer": "leaf-top-center",
+      "parentContact": [
+        313,
+        133
+      ],
+      "childContact": [
+        313,
+        133
+      ],
+      "maximumGapPx": 1,
+      "sampleRadiusPx": 6
+    },
+    {
+      "parentLayer": "shoot-core",
+      "childLayer": "leaf-upper-right",
+      "parentContact": [
+        355,
+        133
+      ],
+      "childContact": [
+        355,
+        133
+      ],
+      "maximumGapPx": 1,
+      "sampleRadiusPx": 6
+    },
+    {
+      "parentLayer": "shoot-core",
+      "childLayer": "leaf-wide-left",
+      "parentContact": [
+        147,
+        193
+      ],
+      "childContact": [
+        147,
+        193
+      ],
+      "maximumGapPx": 1,
+      "sampleRadiusPx": 6
+    },
+    {
+      "parentLayer": "shoot-right",
+      "childLayer": "leaf-lower-right",
+      "parentContact": [
+        356,
+        226
+      ],
+      "childContact": [
+        356,
+        226
+      ],
+      "maximumGapPx": 1,
+      "sampleRadiusPx": 6
+    }
+  ],
+  "leafSpines": [
+    {
+      "layer": "leaf-rear-right",
+      "points": [
+        [
+          308,
+          108
+        ],
+        [
+          325,
+          86
+        ],
+        [
+          357,
+          75
+        ],
+        [
+          390,
+          65
+        ],
+        [
+          435,
+          58
+        ]
+      ]
+    },
+    {
+      "layer": "leaf-top-left",
+      "points": [
+        [
+          185,
+          110
+        ],
+        [
+          188,
+          97
+        ],
+        [
+          195,
+          71
+        ],
+        [
+          207,
+          50
+        ],
+        [
+          219,
+          34
+        ],
+        [
+          233,
+          18
+        ]
+      ]
+    },
+    {
+      "layer": "leaf-lower-left",
+      "points": [
+        [
+          178,
+          284
+        ],
+        [
+          158,
+          286
+        ],
+        [
+          137,
+          293
+        ],
+        [
+          113,
+          305
+        ],
+        [
+          84,
+          328
+        ],
+        [
+          51,
+          359
+        ]
+      ]
+    },
+    {
+      "layer": "leaf-top-center",
+      "points": [
+        [
+          313,
+          131
+        ],
+        [
+          306,
+          110
+        ],
+        [
+          299,
+          90
+        ],
+        [
+          290,
+          64
+        ],
+        [
+          282,
+          48
+        ],
+        [
+          260,
+          24
+        ],
+        [
+          239,
+          8
+        ]
+      ]
+    },
+    {
+      "layer": "leaf-upper-right",
+      "points": [
+        [
+          356,
+          132
+        ],
+        [
+          376,
+          125
+        ],
+        [
+          404,
+          122
+        ],
+        [
+          433,
+          125
+        ],
+        [
+          461,
+          139
+        ],
+        [
+          493,
+          163
+        ]
+      ]
+    },
+    {
+      "layer": "leaf-wide-left",
+      "points": [
+        [
+          145,
+          193
+        ],
+        [
+          120,
+          190
+        ],
+        [
+          99,
+          187
+        ],
+        [
+          74,
+          195
+        ],
+        [
+          50,
+          211
+        ],
+        [
+          21,
+          240
+        ],
+        [
+          7,
+          253
+        ]
+      ]
+    },
+    {
+      "layer": "leaf-lower-right",
+      "points": [
+        [
+          356,
+          226
+        ],
+        [
+          376,
+          224
+        ],
+        [
+          399,
+          226
+        ],
+        [
+          426,
+          239
+        ],
+        [
+          453,
+          263
+        ],
+        [
+          485,
+          302
+        ]
+      ]
+    }
+  ],
+  "reconstructedAlphaPixelsAt128": {
+    "leaf-rear-right": 477,
+    "shoot-right": 1096,
+    "shoot-left": 647,
+    "shoot-core": 1993
+  },
+  "neutralMetrics": {
+    "silhouetteIoUAt5": 0.976326,
+    "silhouetteIoUAt128": 0.981985,
+    "meanAbsoluteRgbDifference": 1.9023
+  }
+}

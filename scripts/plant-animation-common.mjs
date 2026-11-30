@@ -220,12 +220,12 @@ function careClip(anatomy, parts, action, spec, appearance) {
   return {durationMs, tracks: {...Object.fromEntries([...joints, ...overlays]), ...tracks}, cues};
 }
 
-export async function buildPlant(slug, geometry, style) {
+export async function buildPlant(slug, geometry, style, {directory = 'v1', version = '1.0.0'} = {}) {
   const {validatePetAnimationManifest} = await tsImport('../src/features/pets/animation/manifest.ts', import.meta.url);
-  const anatomy = JSON.parse(readFileSync(new URL(`./${slug}-v1-layers.json`, import.meta.url), 'utf8'));
+  const anatomy = JSON.parse(readFileSync(new URL(`./${slug}-${directory}-layers.json`, import.meta.url), 'utf8'));
   const {parts, ambient, clips} = botanicalMotion(anatomy, style);
   const sourceImage = `/assets/generated/${slug}.webp`;
-  const packageDirectory = new URL(`../public/assets/pets/${slug}/v1/`, import.meta.url);
+  const packageDirectory = new URL(`../public/assets/pets/${slug}/${directory}/`, import.meta.url);
   const soil = anatomy.soilTarget.map((node, axis) => node + geometry.origin[axis]);
   const care = botanicalProps(soil, geometry.care);
   for (const [action, spec] of Object.entries(care.clips)) {
@@ -237,14 +237,14 @@ export async function buildPlant(slug, geometry, style) {
     defaults: {x: geometry.origin[0], y: geometry.origin[1]}};
   const layers = [plantOrigin, ...anatomy.layers.map(layer => layer.parent ? layer : {...layer, parent: plantOrigin.id}), ...care.layers];
   const manifest = validatePetAnimationManifest({
-    schemaVersion: 1, assetVersion: '1.0.0', speciesSlug: slug, renderer: 'layered-2d',
+    schemaVersion: 1, assetVersion: version, speciesSlug: slug, renderer: 'layered-2d',
     sourceImage, staticFallback: sourceImage, canvas: {width: geometry.width, height: geometry.height}, layers,
     states: {normal: 'idle', needsCare: 'needs-care', resting: 'rest'},
     actions: {siram: 'water', beri_pupuk: 'fertilize', cek_cahaya: 'sunlight'},
     transitionMs: 250, clips, ambient, group: {representatives: 1},
   });
   const shared = new URL('../public/assets/pets/sorgum/v1/', import.meta.url);
-  if (slug !== 'sorgum') {
+  if (packageDirectory.href !== shared.href) {
     mkdirSync(new URL('props/', packageDirectory), {recursive: true});
     for (const layer of care.layers) {
       for (const asset of [layer.asset, ...Object.values(layer.variants ?? {})]) {
@@ -257,5 +257,6 @@ export async function buildPlant(slug, geometry, style) {
   mkdirSync(review, {recursive: true});
   const contacts = {...care.contact, canvas: manifest.canvas,
     cues: Object.fromEntries(Object.entries(care.clips).map(([action, clip]) => [action, clip.cues]))};
-  writeFileSync(new URL(`${slug}-care-contact.json`, review), JSON.stringify(contacts, null, 2) + '\n');
+  const name = directory === 'v1' ? slug : `${slug}-${directory}`;
+  writeFileSync(new URL(`${name}-care-contact.json`, review), JSON.stringify(contacts, null, 2) + '\n');
 }

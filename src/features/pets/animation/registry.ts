@@ -43,6 +43,11 @@ export const sorgumAnimationV1: PetAnimationEntry = {
   assetVersion: '1.0.0',
   wiltedFallback: '/assets/generated/sorgum-wilted.webp',
 };
+export const sorgumAnimationV11: PetAnimationEntry = {
+  ...sorgumAnimationV1,
+  manifestUrl: '/assets/pets/sorgum/v1.1/manifest.json',
+  assetVersion: '1.1.0',
+};
 export const kangkungAnimationV1: PetAnimationEntry = {
   speciesSlug: 'kangkung',
   sourceImages: ['/assets/generated/kangkung.webp'],
@@ -50,8 +55,21 @@ export const kangkungAnimationV1: PetAnimationEntry = {
   assetVersion: '1.0.0',
   wiltedFallback: '/assets/pets/kangkung/v1/wilted.webp',
 };
+export const kangkungAnimationV11: PetAnimationEntry = {
+  ...kangkungAnimationV1,
+  manifestUrl: '/assets/pets/kangkung/v1.1/manifest.json',
+  assetVersion: '1.1.0',
+  wiltedFallback: '/assets/pets/kangkung/v1.1/wilted.webp',
+};
+export const sawiAnimationV1: PetAnimationEntry = {
+  speciesSlug: 'sawi',
+  sourceImages: ['/assets/generated/sawi.webp'],
+  manifestUrl: '/assets/pets/sawi/v1/manifest.json',
+  assetVersion: '1.0.0',
+  wiltedFallback: '/assets/pets/sawi/v1/wilted.webp',
+};
 const registry: readonly PetAnimationEntry[] = [
-  petelurAnimationV12, leleAnimationV1, nilaAnimationV1, masAnimationV1, sorgumAnimationV1, kangkungAnimationV1,
+  petelurAnimationV12, leleAnimationV1, nilaAnimationV1, masAnimationV1, sorgumAnimationV11, kangkungAnimationV11, sawiAnimationV1,
 ];
 const packages = new Map<PetAnimationEntry, Promise<PetAnimationPackage>>();
 const loaded = new Map<PetAnimationEntry, PetAnimationPackage>();

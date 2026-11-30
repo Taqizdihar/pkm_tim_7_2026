@@ -102,7 +102,7 @@ test('Nila V1.0 inspection shows all clips and displays its measured aquatic con
   await page.goto(preview);
   const species = page.getByRole('combobox', {name: 'Jenis Pet'});
   await expect(species).toHaveValue('nila');
-  await expect(species.locator('option')).toHaveText(['Ayam Petelur', 'Lele', 'Nila', 'Ikan Mas', 'Sorgum', 'Kangkung']);
+  await expect(species.locator('option')).toHaveText(['Ayam Petelur', 'Lele', 'Nila', 'Ikan Mas', 'Sorgum', 'Kangkung', 'Sawi']);
   await page.getByRole('button', {name: 'Inspeksi Animasi', exact: true}).click();
   const animated = page.getByRole('img', {name: 'Nila saat dianimasikan'});
   await expect(animated).toHaveAttribute('data-pet-version', version, {timeout: 12_000});

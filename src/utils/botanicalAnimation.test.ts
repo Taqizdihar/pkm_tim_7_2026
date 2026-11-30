@@ -1,32 +1,46 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
-import kangkungGeometry from '../../scripts/kangkung-v1-layers.json';
+import kangkungGeometry from '../../scripts/kangkung-v1.1-layers.json';
 import props from '../../scripts/plant-care-props.json';
-import sorgumGeometry from '../../scripts/sorgum-v1-layers.json';
+import sawiGeometry from '../../scripts/sawi-v1-layers.json';
+import sorgumGeometry from '../../scripts/sorgum-v1.1-layers.json';
 import {AnimationController, getPersistentClip} from '../features/pets/animation/animationController.ts';
 import {botanicalEvent, plantCareState, showBotanicalBasePose} from '../features/pets/animation/botanicalPlayback.ts';
 import {validatePetAnimationManifest} from '../features/pets/animation/manifest.ts';
-import {getPetAnimationPackage, kangkungAnimationV1, sorgumAnimationV1} from '../features/pets/animation/registry.ts';
+import {getPetAnimationPackage, kangkungAnimationV1, kangkungAnimationV11, sawiAnimationV1, sorgumAnimationV1, sorgumAnimationV11} from '../features/pets/animation/registry.ts';
 import {createRig, transformPoint} from '../features/pets/animation/rig.ts';
 import type {PetAnimationEvent, Point} from '../features/pets/animation/types.ts';
 
 const semanticActions = {siram: 'water', beri_pupuk: 'fertilize', cek_cahaya: 'sunlight'};
-const entries = [sorgumAnimationV1, kangkungAnimationV1];
+const entries = [
+  {entry: sorgumAnimationV11, geometry: sorgumGeometry, special: 'panicle-sway'},
+  {entry: kangkungAnimationV11, geometry: kangkungGeometry, special: 'canopy-sway'},
+  {entry: sawiAnimationV1, geometry: sawiGeometry, special: 'rosette-sway'},
+];
 
-test('only the two compatible botanical sources resolve a versioned rig and wilted fallback', () => {
-  for (const entry of entries) {
+test('only compatible botanical sources resolve an active rig and wilted fallback', () => {
+  for (const {entry} of entries) {
     const {speciesSlug: slug, sourceImages: [normal]} = entry;
     assert.equal(getPetAnimationPackage({slug, images: {normal, wilted: '/catalog/weathered.webp'}}), entry);
-    assert.equal(getPetAnimationPackage({slug, images: {normal: '/assets/generated/sawi.webp'}}), undefined);
+    assert.equal(getPetAnimationPackage({slug, images: {normal: '/assets/generated/selada.webp'}}), undefined);
     assert.equal(readFileSync(`public${entry.wiltedFallback}`).toString('ascii', 8, 12), 'WEBP');
   }
-  for (const slug of ['sawi', 'selada', 'melon', 'semangka', 'cabai']) {
+  for (const historical of [kangkungAnimationV1, sorgumAnimationV1]) {
+    assert.notEqual(getPetAnimationPackage({slug: historical.speciesSlug, images: {normal: historical.sourceImages[0]}}), historical);
+  }
+  for (const slug of ['selada', 'melon', 'semangka', 'cabai']) {
     assert.equal(getPetAnimationPackage({slug, images: {normal: `/assets/generated/${slug}.webp`}}), undefined);
   }
 });
 
-for (const entry of entries) {
+test('Sorgum V1.1 preserves the approved V1.0 motion and layer geometry', () => {
+  const original = validatePetAnimationManifest(JSON.parse(readFileSync(`public${sorgumAnimationV1.manifestUrl}`, 'utf8')));
+  const refined = validatePetAnimationManifest(JSON.parse(readFileSync(`public${sorgumAnimationV11.manifestUrl}`, 'utf8')));
+  assert.deepEqual({...refined, assetVersion: original.assetVersion}, original);
+});
+
+for (const {entry, geometry, special} of entries) {
   const slug = entry.speciesSlug;
   const manifest = validatePetAnimationManifest(JSON.parse(readFileSync(`public${entry.manifestUrl}`, 'utf8')));
   const wilt = manifest.layers.flatMap((layer, index) => layer.id.endsWith('-wilted') ? [index] : []);
@@ -39,13 +53,15 @@ for (const entry of entries) {
     assert.deepEqual(manifest.actions, semanticActions);
     assert.deepEqual(manifest.group, {representatives: 1});
     assert.ok(root >= 0 && soil >= 0 && wilt.length >= 3);
-    assert.ok(manifest.clips[slug === 'sorgum' ? 'panicle-sway' : 'canopy-sway']);
+    assert.equal(manifest.assetVersion, entry.assetVersion);
+    assert.equal(Object.keys(manifest.clips).length, 23);
+    assert.ok(manifest.clips[special]);
     const controller = new AnimationController(manifest);
     const neutral = rig.calculate(controller.pose);
     const textures = new Set(manifest.layers.flatMap(layer => [layer.asset, ...Object.values(layer.variants ?? {})]
       .filter((asset): asset is string => Boolean(asset))));
     for (const asset of textures) {
-      const path = asset.startsWith('/') ? `public${asset}` : `public/assets/pets/${slug}/v1/${asset}`;
+      const path = `public${asset.startsWith('/') ? asset : entry.manifestUrl.replace('manifest.json', asset)}`;
       assert.equal(readFileSync(path).toString('ascii', 8, 12), 'WEBP', asset);
     }
     for (const [clip, {durationMs}] of Object.entries(manifest.clips)) {
@@ -126,7 +142,6 @@ for (const entry of entries) {
 
   test(`${slug} visible water and fertilizer flow from the transformed outlet to the soil`, () => {
     const controller = new AnimationController(manifest);
-    const geometry = slug === 'sorgum' ? sorgumGeometry : kangkungGeometry;
     const indexOf = (id: string) => manifest.layers.findIndex(layer => layer.id === id);
     const atTexture = (index: number, [x, y]: number[]): Point => {
       const [left, top] = manifest.layers[index].bounds!;

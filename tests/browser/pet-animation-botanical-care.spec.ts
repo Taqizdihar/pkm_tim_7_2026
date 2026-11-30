@@ -3,12 +3,16 @@ import {fixtureCatalog, fixturePet, memberFixture} from './memberFixture.ts';
 
 test.use({viewport: {width: 390, height: 844}, reducedMotion: 'no-preference'});
 
-const slugs = ['sorgum', 'kangkung'] as const;
+const slugs = ['sorgum', 'kangkung', 'sawi'] as const;
 type Plant = typeof slugs[number];
 type State = 'normal' | 'wilted';
 const notice = (dialog: Locator) => dialog.getByRole('button', {name: 'Catat kegiatan baru', exact: true});
 const svg = (slug: Plant) => `svg[data-pet-species="${slug}"]`;
-const fallback = {sorgum: '/assets/generated/sorgum-wilted.webp', kangkung: '/assets/pets/kangkung/v1/wilted.webp'};
+const directory = (slug: Plant) => slug === 'sawi' ? 'v1' : 'v1.1';
+const fallback = {
+  sorgum: '/assets/generated/sorgum-wilted.webp', kangkung: '/assets/pets/kangkung/v1.1/wilted.webp',
+  sawi: '/assets/pets/sawi/v1/wilted.webp',
+};
 
 function plant(slug: Plant, state: State, id = '7', extra: Record<string, unknown> = {}) {
   const pet = fixturePet(id, slug, {visualState: state, ...extra});
@@ -49,7 +53,7 @@ async function openCare(page: Page, slug: Plant) {
   await page.getByRole('button', {name: 'Rawat', exact: true}).click();
   const dialog = page.getByRole('dialog');
   const visual = dialog.locator(svg(slug));
-  await expect(visual).toHaveAttribute('data-pet-motion', 'playing');
+  await expect(visual).toHaveAttribute('data-pet-motion', 'playing', {timeout: 12_000});
   return {dialog, visual};
 }
 
@@ -110,11 +114,11 @@ for (const slug of slugs) {
     await setup(page, slug, 'wilted');
     let allow: () => void;
     const waiting = new Promise<void>(resolve => {allow = resolve;});
-    await page.route(`**/assets/pets/${slug}/v1/manifest.json`, async route => {
+    await page.route(`**/assets/pets/${slug}/${directory(slug)}/manifest.json`, async route => {
       await waiting;
       await route.continue();
     });
-    await page.route(`**/assets/pets/${slug}/v1/layers/*.webp`, route => route.fulfill({status: 404}));
+    await page.route(`**/assets/pets/${slug}/${directory(slug)}/layers/*.webp`, route => route.fulfill({status: 404}));
     await page.goto('/?screen=beranda');
     const subject = page.locator('.gh-subject');
     await expect(subject.locator('[data-pet-visual]')).toHaveAttribute('data-pet-visual', 'loading');
@@ -144,7 +148,7 @@ for (const slug of slugs) {
     });
     await page.goto('/?screen=beranda');
     const visual = page.locator('.gh-subject').locator(svg(slug));
-    await expect(visual).toHaveAttribute('data-pet-motion', 'static');
+    await expect(visual).toHaveAttribute('data-pet-motion', 'static', {timeout: 12_000});
     await expect(visual).toHaveAttribute('data-pet-clip', 'needs-care');
     expect(await wiltAmount(visual)).toBeCloseTo(1, 2);
     await page.getByRole('button', {name: 'Rawat', exact: true}).click();
@@ -209,10 +213,10 @@ test('confirmed fertilizer and light recovery interrupt wilted ambient motion an
   expect(member.careRecords).toHaveLength(2);
 });
 
-test('Bulk Care and schedule completion use one affected group representative with its prior condition', async ({page}) => {
+test('Sawi Bulk Care and schedule completion use one affected group representative with its prior condition', async ({page}) => {
   await freeze(page);
-  const {pet, member} = await setup(page, 'kangkung', 'wilted', {nickname: 'Rumpun depan', petMode: 'group', quantity: 80});
-  const other = plant('kangkung', 'wilted', '8', {nickname: 'Rumpun belakang'});
+  const {pet, member} = await setup(page, 'sawi', 'wilted', {nickname: 'Rumpun depan', petMode: 'group', quantity: 80});
+  const other = plant('sawi', 'wilted', '8', {nickname: 'Rumpun belakang'});
   member.cultivations.push(other);
   await page.route('**/api/v1/member/cultivations/bulk-care', route => {
     if (route.request().postDataJSON().cultivation_ids.includes('7')) pet.visualState = 'normal';
@@ -226,7 +230,7 @@ test('Bulk Care and schedule completion use one affected group representative wi
     for (const name of targets) await dialog.locator('.pet-bulk-choice').filter({hasText: name}).getByRole('checkbox').check();
     await dialog.getByLabel(/Saya sudah melakukan siram/).check();
     await dialog.getByRole('button', {name: 'Catat siram bersama'}).click();
-    const representation = dialog.locator(svg('kangkung'));
+    const representation = dialog.locator(svg('sawi'));
     await expect(representation).toHaveCount(targets.length - 1);
     if (targets.length > 1) {
       await expect(representation).toHaveAttribute('data-pet-clip', 'water-recover');
@@ -243,7 +247,7 @@ test('Bulk Care and schedule completion use one affected group representative wi
   });
   await page.goto('/?screen=jadwal');
   await page.getByRole('button', {name: 'Sudah dirawat'}).click();
-  const scheduled = dialog.locator(svg('kangkung'));
+  const scheduled = dialog.locator(svg('sawi'));
   await expect(scheduled).toHaveAttribute('data-pet-clip', 'water-recover');
   expect(await wiltAmount(scheduled)).toBeCloseTo(1, 2);
 });
@@ -289,7 +293,7 @@ test('incompatible replacement art remains static without downloading the old wi
 
 test('invalid botanical manifests fall back to the correct wilted still', async ({page}) => {
   await setup(page, 'kangkung', 'wilted');
-  await page.route('**/assets/pets/kangkung/v1/manifest.json', route => route.fulfill({json: {schemaVersion: 2}}));
+  await page.route('**/assets/pets/kangkung/v1.1/manifest.json', route => route.fulfill({json: {schemaVersion: 2}}));
   await page.goto('/?screen=beranda');
   const subject = page.locator('.gh-subject');
   await expect(subject.locator('[data-pet-visual]')).toHaveAttribute('data-pet-visual', 'failed');
@@ -298,16 +302,16 @@ test('invalid botanical manifests fall back to the correct wilted still', async 
 
 test('automatic wind and keyboard petting on a group never submit care records', async ({page}) => {
   await freeze(page);
-  const {member} = await setup(page, 'sorgum', 'wilted', {nickname: 'Sorgum halaman', petMode: 'group', quantity: 90});
+  const {member} = await setup(page, 'sawi', 'wilted', {nickname: 'Sawi halaman', petMode: 'group', quantity: 90});
   await page.goto('/?screen=beranda');
   const habitat = page.locator('.gh-habitat');
-  const visual = habitat.locator(svg('sorgum'));
+  const visual = habitat.locator(svg('sawi'));
   await expect(visual).toHaveCount(1);
   await expect(visual).toHaveAttribute('data-pet-motion', 'playing');
   await expect(habitat).toContainText('90 tanaman');
   await page.clock.runFor(5136);
   await expect(visual).toHaveAttribute('data-pet-clip', 'wilted-breeze');
-  const elus = habitat.getByRole('button', {name: 'Elus Sorgum halaman'});
+  const elus = habitat.getByRole('button', {name: 'Elus Sawi halaman'});
   await elus.focus();
   await page.keyboard.press('Enter');
   await expect(visual).toHaveAttribute('data-pet-clip', 'petting-wilted');

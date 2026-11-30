@@ -34,7 +34,7 @@ test('Nila V1.0 uses its approved illustration and its own validated texture pac
   assert.equal(resolve('nila', '/assets/generated/lele.webp'), undefined);
   assert.equal(resolve('lele', '/assets/generated/lele.webp'), leleAnimationV1);
   assert.equal(resolve('petelur', '/assets/generated/ayam-petelur.webp'), petelurAnimationV12);
-  for (const slug of ['ikan-mas', 'sawi', 'tomat']) {
+  for (const slug of ['ikan-mas', 'selada', 'tomat']) {
     assert.equal(resolve(slug, `/assets/generated/${slug}.webp`), undefined);
   }
   assert.equal(manifest.speciesSlug, nilaAnimationV1.speciesSlug);

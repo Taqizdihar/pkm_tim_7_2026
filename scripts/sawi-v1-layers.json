@@ -1,0 +1,1098 @@
+{
+  "sourceDimensions": [
+    512,
+    532
+  ],
+  "sourceFiles": {
+    "sawi.png": {
+      "dimensions": [
+        1230,
+        1278
+      ],
+      "bytes": 1897512,
+      "sha256": "615180693c53f43279c19dedfb1fe71a67a58837cd8607fdb42daad66dd5e214",
+      "alphaBoundsAt5": [
+        15,
+        15,
+        1217,
+        1263
+      ]
+    },
+    "sawi.webp": {
+      "dimensions": [
+        512,
+        532
+      ],
+      "bytes": 68892,
+      "sha256": "8047dced9b5f2a805eb2fad8cc20f66e844553aa075a3c277d7be87342257cc3",
+      "alphaBoundsAt5": [
+        7,
+        7,
+        506,
+        526
+      ]
+    }
+  },
+  "basalCrown": {
+    "layer": "crown-base",
+    "point": [
+      251,
+      397
+    ]
+  },
+  "rootContacts": [
+    [
+      252,
+      410
+    ],
+    [
+      232,
+      415
+    ],
+    [
+      271,
+      416
+    ]
+  ],
+  "soilTarget": [
+    247,
+    432
+  ],
+  "stemChains": [
+    {
+      "label": "Tengah belakang",
+      "layers": [
+        "petiole-center-rear",
+        "leaf-center-rear"
+      ]
+    },
+    {
+      "label": "Kiri belakang",
+      "layers": [
+        "petiole-left-rear",
+        "leaf-left-rear"
+      ]
+    },
+    {
+      "label": "Kanan belakang",
+      "layers": [
+        "petiole-right-rear",
+        "leaf-right-rear"
+      ]
+    },
+    {
+      "label": "Kiri luar",
+      "layers": [
+        "petiole-left-outer",
+        "leaf-left-outer"
+      ]
+    },
+    {
+      "label": "Kanan luar",
+      "layers": [
+        "petiole-right-outer",
+        "leaf-right-outer"
+      ]
+    },
+    {
+      "label": "Tengah depan",
+      "layers": [
+        "petiole-center-front",
+        "leaf-center-front"
+      ]
+    }
+  ],
+  "pivots": {
+    "soil-root": [
+      247,
+      432
+    ],
+    "petiole-center-rear": [
+      245,
+      393
+    ],
+    "leaf-center-rear": [
+      252,
+      171
+    ],
+    "inner-right": [
+      319,
+      233
+    ],
+    "petiole-left-rear": [
+      241,
+      394
+    ],
+    "leaf-left-rear": [
+      139,
+      145
+    ],
+    "inner-left": [
+      163,
+      180
+    ],
+    "petiole-right-rear": [
+      256,
+      395
+    ],
+    "leaf-right-rear": [
+      355,
+      188
+    ],
+    "petiole-left-outer": [
+      237,
+      395
+    ],
+    "leaf-left-outer": [
+      153,
+      224
+    ],
+    "petiole-right-outer": [
+      266,
+      394
+    ],
+    "leaf-right-outer": [
+      344,
+      281
+    ],
+    "petiole-center-front": [
+      252,
+      395
+    ],
+    "leaf-center-front": [
+      267,
+      237
+    ],
+    "crown-base": [
+      251,
+      397
+    ]
+  },
+  "leafTips": [
+    {
+      "layer": "leaf-center-rear",
+      "point": [
+        269,
+        12
+      ]
+    },
+    {
+      "layer": "leaf-left-rear",
+      "point": [
+        68,
+        60
+      ]
+    },
+    {
+      "layer": "leaf-right-rear",
+      "point": [
+        472,
+        77
+      ]
+    },
+    {
+      "layer": "leaf-left-outer",
+      "point": [
+        17,
+        202
+      ]
+    },
+    {
+      "layer": "leaf-right-outer",
+      "point": [
+        474,
+        341
+      ]
+    },
+    {
+      "layer": "leaf-center-front",
+      "point": [
+        314,
+        137
+      ]
+    }
+  ],
+  "leafSpines": [
+    {
+      "layer": "leaf-center-rear",
+      "points": [
+        [
+          252,
+          171
+        ],
+        [
+          251,
+          146
+        ],
+        [
+          252,
+          111
+        ],
+        [
+          253,
+          77
+        ],
+        [
+          255,
+          43
+        ],
+        [
+          269,
+          12
+        ]
+      ]
+    },
+    {
+      "layer": "leaf-left-rear",
+      "points": [
+        [
+          139,
+          145
+        ],
+        [
+          129,
+          124
+        ],
+        [
+          116,
+          104
+        ],
+        [
+          93,
+          88
+        ],
+        [
+          73,
+          73
+        ],
+        [
+          68,
+          60
+        ]
+      ]
+    },
+    {
+      "layer": "leaf-right-rear",
+      "points": [
+        [
+          355,
+          188
+        ],
+        [
+          379,
+          173
+        ],
+        [
+          402,
+          140
+        ],
+        [
+          425,
+          111
+        ],
+        [
+          451,
+          93
+        ],
+        [
+          472,
+          77
+        ]
+      ]
+    },
+    {
+      "layer": "leaf-left-outer",
+      "points": [
+        [
+          153,
+          224
+        ],
+        [
+          130,
+          210
+        ],
+        [
+          99,
+          205
+        ],
+        [
+          67,
+          181
+        ],
+        [
+          33,
+          178
+        ],
+        [
+          17,
+          202
+        ]
+      ]
+    },
+    {
+      "layer": "leaf-right-outer",
+      "points": [
+        [
+          344,
+          281
+        ],
+        [
+          368,
+          268
+        ],
+        [
+          393,
+          266
+        ],
+        [
+          419,
+          277
+        ],
+        [
+          444,
+          301
+        ],
+        [
+          474,
+          341
+        ]
+      ]
+    },
+    {
+      "layer": "leaf-center-front",
+      "points": [
+        [
+          267,
+          237
+        ],
+        [
+          272,
+          214
+        ],
+        [
+          283,
+          196
+        ],
+        [
+          296,
+          173
+        ],
+        [
+          306,
+          151
+        ],
+        [
+          314,
+          137
+        ]
+      ]
+    }
+  ],
+  "foliage": [
+    {
+      "layer": "inner-left",
+      "point": [
+        149,
+        144
+      ],
+      "label": "Daun sela kiri"
+    },
+    {
+      "layer": "inner-right",
+      "point": [
+        329,
+        123
+      ],
+      "label": "Daun belakang"
+    },
+    {
+      "layer": "leaf-center-front",
+      "point": [
+        280,
+        190
+      ],
+      "label": "Daun depan"
+    }
+  ],
+  "junctions": [
+    {
+      "parentLayer": "soil-root",
+      "childLayer": "crown-base",
+      "parentContact": [
+        252,
+        410
+      ],
+      "childContact": [
+        252,
+        410
+      ],
+      "maximumGapPx": 0.1,
+      "sampleRadiusPx": 2
+    },
+    {
+      "parentLayer": "crown-base",
+      "childLayer": "petiole-center-rear",
+      "parentContact": [
+        245,
+        393
+      ],
+      "childContact": [
+        245,
+        393
+      ],
+      "maximumGapPx": 0.1,
+      "sampleRadiusPx": 2
+    },
+    {
+      "parentLayer": "crown-base",
+      "childLayer": "petiole-left-rear",
+      "parentContact": [
+        241,
+        394
+      ],
+      "childContact": [
+        241,
+        394
+      ],
+      "maximumGapPx": 0.1,
+      "sampleRadiusPx": 2
+    },
+    {
+      "parentLayer": "crown-base",
+      "childLayer": "petiole-right-rear",
+      "parentContact": [
+        256,
+        395
+      ],
+      "childContact": [
+        256,
+        395
+      ],
+      "maximumGapPx": 0.1,
+      "sampleRadiusPx": 2
+    },
+    {
+      "parentLayer": "crown-base",
+      "childLayer": "petiole-left-outer",
+      "parentContact": [
+        237,
+        395
+      ],
+      "childContact": [
+        237,
+        395
+      ],
+      "maximumGapPx": 0.1,
+      "sampleRadiusPx": 2
+    },
+    {
+      "parentLayer": "crown-base",
+      "childLayer": "petiole-right-outer",
+      "parentContact": [
+        266,
+        394
+      ],
+      "childContact": [
+        266,
+        394
+      ],
+      "maximumGapPx": 0.1,
+      "sampleRadiusPx": 2
+    },
+    {
+      "parentLayer": "crown-base",
+      "childLayer": "petiole-center-front",
+      "parentContact": [
+        252,
+        395
+      ],
+      "childContact": [
+        252,
+        395
+      ],
+      "maximumGapPx": 0.1,
+      "sampleRadiusPx": 2
+    },
+    {
+      "parentLayer": "petiole-center-rear",
+      "childLayer": "leaf-center-rear",
+      "parentContact": [
+        252,
+        171
+      ],
+      "childContact": [
+        252,
+        171
+      ],
+      "maximumGapPx": 0.1,
+      "sampleRadiusPx": 2
+    },
+    {
+      "parentLayer": "petiole-left-rear",
+      "childLayer": "leaf-left-rear",
+      "parentContact": [
+        139,
+        145
+      ],
+      "childContact": [
+        139,
+        145
+      ],
+      "maximumGapPx": 0.1,
+      "sampleRadiusPx": 2
+    },
+    {
+      "parentLayer": "petiole-right-rear",
+      "childLayer": "leaf-right-rear",
+      "parentContact": [
+        355,
+        188
+      ],
+      "childContact": [
+        355,
+        188
+      ],
+      "maximumGapPx": 0.1,
+      "sampleRadiusPx": 2
+    },
+    {
+      "parentLayer": "petiole-left-outer",
+      "childLayer": "leaf-left-outer",
+      "parentContact": [
+        153,
+        224
+      ],
+      "childContact": [
+        153,
+        224
+      ],
+      "maximumGapPx": 0.1,
+      "sampleRadiusPx": 2
+    },
+    {
+      "parentLayer": "petiole-right-outer",
+      "childLayer": "leaf-right-outer",
+      "parentContact": [
+        344,
+        281
+      ],
+      "childContact": [
+        344,
+        281
+      ],
+      "maximumGapPx": 0.1,
+      "sampleRadiusPx": 2
+    },
+    {
+      "parentLayer": "petiole-center-front",
+      "childLayer": "leaf-center-front",
+      "parentContact": [
+        267,
+        237
+      ],
+      "childContact": [
+        267,
+        237
+      ],
+      "maximumGapPx": 0.1,
+      "sampleRadiusPx": 2
+    }
+  ],
+  "wiltedLayers": [
+    "leaf-center-rear-wilted",
+    "inner-right-wilted",
+    "leaf-left-rear-wilted",
+    "inner-left-wilted",
+    "leaf-right-rear-wilted",
+    "petiole-left-outer-wilted",
+    "leaf-left-outer-wilted",
+    "petiole-right-outer-wilted",
+    "leaf-right-outer-wilted",
+    "leaf-center-front-wilted"
+  ],
+  "wiltedPose": {
+    "petiole-center-rear": -0.6,
+    "leaf-center-rear": -3,
+    "petiole-left-rear": -1.5,
+    "leaf-left-rear": -6.5,
+    "petiole-right-rear": 1.4,
+    "leaf-right-rear": 6.2,
+    "petiole-left-outer": -3.2,
+    "leaf-left-outer": -10,
+    "petiole-right-outer": 3.3,
+    "leaf-right-outer": 11,
+    "petiole-center-front": 0.75,
+    "leaf-center-front": 3.5
+  },
+  "neutralMetrics": {
+    "silhouetteIoUAt5": 1.0,
+    "silhouetteIoUAt128": 1.0,
+    "meanAbsoluteRgbDifference": 1.5417
+  },
+  "reconstructedPixels": {
+    "soil-root": 1290,
+    "petiole-center-rear": 2301,
+    "leaf-center-rear": 2252,
+    "inner-right": 7677,
+    "petiole-left-rear": 3233,
+    "leaf-left-rear": 2121,
+    "inner-left": 3163,
+    "petiole-right-rear": 1578,
+    "leaf-right-rear": 0,
+    "petiole-left-outer": 1559,
+    "leaf-left-outer": 0,
+    "petiole-right-outer": 1096,
+    "leaf-right-outer": 0,
+    "petiole-center-front": 1119,
+    "leaf-center-front": 0,
+    "crown-base": 0
+  },
+  "layers": [
+    {
+      "id": "soil-root",
+      "parent": null,
+      "pivot": [
+        247,
+        432
+      ],
+      "bounds": [
+        139,
+        396,
+        355,
+        130
+      ],
+      "zIndex": 0,
+      "asset": "layers/soil-root.webp"
+    },
+    {
+      "id": "petiole-center-rear",
+      "parent": "crown-base",
+      "pivot": [
+        245,
+        393
+      ],
+      "bounds": [
+        230,
+        164,
+        30,
+        240
+      ],
+      "zIndex": 2,
+      "asset": "layers/petiole-center-rear.webp"
+    },
+    {
+      "id": "leaf-center-rear",
+      "parent": "petiole-center-rear",
+      "pivot": [
+        252,
+        171
+      ],
+      "bounds": [
+        169,
+        4,
+        184,
+        184
+      ],
+      "zIndex": 4,
+      "asset": "layers/leaf-center-rear.webp"
+    },
+    {
+      "id": "leaf-center-rear-wilted",
+      "parent": "leaf-center-rear",
+      "pivot": [
+        252,
+        171
+      ],
+      "bounds": [
+        169,
+        4,
+        184,
+        184
+      ],
+      "zIndex": 5,
+      "asset": "variants/leaf-center-rear-wilted.webp",
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "inner-right",
+      "parent": "petiole-center-rear",
+      "pivot": [
+        319,
+        233
+      ],
+      "bounds": [
+        244,
+        88,
+        130,
+        319
+      ],
+      "zIndex": 6,
+      "asset": "layers/inner-right.webp"
+    },
+    {
+      "id": "inner-right-wilted",
+      "parent": "inner-right",
+      "pivot": [
+        319,
+        233
+      ],
+      "bounds": [
+        244,
+        88,
+        130,
+        319
+      ],
+      "zIndex": 7,
+      "asset": "variants/inner-right-wilted.webp",
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "petiole-left-rear",
+      "parent": "crown-base",
+      "pivot": [
+        241,
+        394
+      ],
+      "bounds": [
+        132,
+        138,
+        119,
+        266
+      ],
+      "zIndex": 8,
+      "asset": "layers/petiole-left-rear.webp"
+    },
+    {
+      "id": "leaf-left-rear",
+      "parent": "petiole-left-rear",
+      "pivot": [
+        139,
+        145
+      ],
+      "bounds": [
+        30,
+        36,
+        147,
+        166
+      ],
+      "zIndex": 10,
+      "asset": "layers/leaf-left-rear.webp"
+    },
+    {
+      "id": "leaf-left-rear-wilted",
+      "parent": "leaf-left-rear",
+      "pivot": [
+        139,
+        145
+      ],
+      "bounds": [
+        30,
+        36,
+        147,
+        166
+      ],
+      "zIndex": 11,
+      "asset": "variants/leaf-left-rear-wilted.webp",
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "inner-left",
+      "parent": "petiole-left-rear",
+      "pivot": [
+        163,
+        180
+      ],
+      "bounds": [
+        87,
+        120,
+        159,
+        284
+      ],
+      "zIndex": 12,
+      "asset": "layers/inner-left.webp"
+    },
+    {
+      "id": "inner-left-wilted",
+      "parent": "inner-left",
+      "pivot": [
+        163,
+        180
+      ],
+      "bounds": [
+        87,
+        120,
+        159,
+        284
+      ],
+      "zIndex": 13,
+      "asset": "variants/inner-left-wilted.webp",
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "petiole-right-rear",
+      "parent": "crown-base",
+      "pivot": [
+        256,
+        395
+      ],
+      "bounds": [
+        246,
+        178,
+        120,
+        228
+      ],
+      "zIndex": 14,
+      "asset": "layers/petiole-right-rear.webp"
+    },
+    {
+      "id": "leaf-right-rear",
+      "parent": "petiole-right-rear",
+      "pivot": [
+        355,
+        188
+      ],
+      "bounds": [
+        329,
+        17,
+        178,
+        228
+      ],
+      "zIndex": 16,
+      "asset": "layers/leaf-right-rear.webp"
+    },
+    {
+      "id": "leaf-right-rear-wilted",
+      "parent": "leaf-right-rear",
+      "pivot": [
+        355,
+        188
+      ],
+      "bounds": [
+        329,
+        17,
+        178,
+        228
+      ],
+      "zIndex": 17,
+      "asset": "variants/leaf-right-rear-wilted.webp",
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "petiole-left-outer",
+      "parent": "crown-base",
+      "pivot": [
+        237,
+        395
+      ],
+      "bounds": [
+        142,
+        213,
+        106,
+        193
+      ],
+      "zIndex": 18,
+      "asset": "layers/petiole-left-outer.webp"
+    },
+    {
+      "id": "petiole-left-outer-wilted",
+      "parent": "petiole-left-outer",
+      "pivot": [
+        237,
+        395
+      ],
+      "bounds": [
+        142,
+        213,
+        106,
+        193
+      ],
+      "zIndex": 19,
+      "asset": "variants/petiole-left-outer-wilted.webp",
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "leaf-left-outer",
+      "parent": "petiole-left-outer",
+      "pivot": [
+        153,
+        224
+      ],
+      "bounds": [
+        0,
+        137,
+        195,
+        233
+      ],
+      "zIndex": 20,
+      "asset": "layers/leaf-left-outer.webp"
+    },
+    {
+      "id": "leaf-left-outer-wilted",
+      "parent": "leaf-left-outer",
+      "pivot": [
+        153,
+        224
+      ],
+      "bounds": [
+        0,
+        137,
+        195,
+        233
+      ],
+      "zIndex": 21,
+      "asset": "variants/leaf-left-outer-wilted.webp",
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "petiole-right-outer",
+      "parent": "crown-base",
+      "pivot": [
+        266,
+        394
+      ],
+      "bounds": [
+        257,
+        270,
+        99,
+        134
+      ],
+      "zIndex": 22,
+      "asset": "layers/petiole-right-outer.webp"
+    },
+    {
+      "id": "petiole-right-outer-wilted",
+      "parent": "petiole-right-outer",
+      "pivot": [
+        266,
+        394
+      ],
+      "bounds": [
+        257,
+        270,
+        99,
+        134
+      ],
+      "zIndex": 23,
+      "asset": "variants/petiole-right-outer-wilted.webp",
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "leaf-right-outer",
+      "parent": "petiole-right-outer",
+      "pivot": [
+        344,
+        281
+      ],
+      "bounds": [
+        304,
+        218,
+        204,
+        162
+      ],
+      "zIndex": 24,
+      "asset": "layers/leaf-right-outer.webp"
+    },
+    {
+      "id": "leaf-right-outer-wilted",
+      "parent": "leaf-right-outer",
+      "pivot": [
+        344,
+        281
+      ],
+      "bounds": [
+        304,
+        218,
+        204,
+        162
+      ],
+      "zIndex": 25,
+      "asset": "variants/leaf-right-outer-wilted.webp",
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "petiole-center-front",
+      "parent": "crown-base",
+      "pivot": [
+        252,
+        395
+      ],
+      "bounds": [
+        237,
+        226,
+        42,
+        185
+      ],
+      "zIndex": 26,
+      "asset": "layers/petiole-center-front.webp"
+    },
+    {
+      "id": "leaf-center-front",
+      "parent": "petiole-center-front",
+      "pivot": [
+        267,
+        237
+      ],
+      "bounds": [
+        218,
+        130,
+        111,
+        139
+      ],
+      "zIndex": 28,
+      "asset": "layers/leaf-center-front.webp"
+    },
+    {
+      "id": "leaf-center-front-wilted",
+      "parent": "leaf-center-front",
+      "pivot": [
+        267,
+        237
+      ],
+      "bounds": [
+        218,
+        130,
+        111,
+        139
+      ],
+      "zIndex": 29,
+      "asset": "variants/leaf-center-front-wilted.webp",
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "crown-base",
+      "parent": "soil-root",
+      "pivot": [
+        251,
+        397
+      ],
+      "bounds": [
+        220,
+        387,
+        65,
+        39
+      ],
+      "zIndex": 30,
+      "asset": "layers/crown-base.webp"
+    }
+  ]
+}
