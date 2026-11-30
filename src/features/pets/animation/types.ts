@@ -30,9 +30,33 @@ export interface AnimationClip {
   cues?: {at: number; id: string}[];
 }
 
-export interface AmbientSchedule {
+export interface IntervalAmbientSchedule {
+  mode?: 'interval';
   intervalMs: {min: number; max: number};
   variations: {clip: string; weight: number; cooldownMs?: number}[];
+}
+
+export interface FixedAmbientSchedule {
+  mode: 'fixed-segments';
+  segmentDurationMs: number;
+  alternateBase: true;
+  selection: 'round-robin';
+  variations: {clip: string}[];
+}
+
+export type AmbientSchedule = IntervalAmbientSchedule | FixedAmbientSchedule;
+
+export type PetAnimationPlaybackKind = 'base' | 'event' | 'ambient' | 'inspection';
+
+export interface PetAnimationSegment {
+  elapsedMs: number;
+  durationMs: number;
+  nextClipId: string;
+}
+
+export interface PetAnimationProgress {
+  kind: PetAnimationPlaybackKind | undefined;
+  segment: PetAnimationSegment | undefined;
 }
 
 export interface PlantedFoot {

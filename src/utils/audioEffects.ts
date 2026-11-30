@@ -64,6 +64,14 @@ const henVoices: Record<string, PetVoice[]> = {
     {filter: 930, resonance: .8, volume: .045, duration: .17, delay: .105},
     {filter: 790, resonance: .7, volume: .027, duration: .14, delay: .22},
   ],
+  'hen-scratch': [
+    {filter: 980, resonance: .8, volume: .048, duration: .13},
+    {filter: 540, resonance: 1, volume: .021, duration: .09, delay: .07},
+  ],
+  'hen-feather-settle': [
+    {filter: 1430, resonance: .65, volume: .024, duration: .16},
+    {filter: 810, resonance: .6, volume: .017, duration: .13, delay: .07},
+  ],
   'hen-step': [
     {filter: 475, resonance: .8, volume: .055, duration: .105},
     {pitch: [170, 102], volume: .027, duration: .08},

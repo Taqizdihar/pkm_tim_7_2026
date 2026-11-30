@@ -3,7 +3,8 @@ import {fixtureCatalog,fixturePet,memberFixture} from './memberFixture';
 
 const rig = 'svg[data-pet-clip]';
 const home = '.gh-subject';
-const reviewPath = '.artifacts/pet-animation/petelur-v1.1/browser';
+const texturePreflightTimeout = 12000;
+const reviewPath = '.artifacts/pet-animation/petelur-v1.2/browser';
 test.use({reducedMotion:'no-preference'});
 
 async function setup(page:Page) {
@@ -37,7 +38,7 @@ test('keyboard petting is decorative and confirmed individual care uses the sema
   await page.setViewportSize({width:390,height:844});
   await page.goto('/?screen=beranda');
   const habitatHen = page.locator(home).locator(rig);
-  await expect(habitatHen).toHaveAttribute('data-pet-clip','needs-care');
+  await expect(habitatHen).toHaveAttribute('data-pet-clip','needs-care',{timeout:texturePreflightTimeout});
   await page.screenshot({path:`${reviewPath}/member-needs-care-390x844.png`});
   const petting = page.getByRole('button',{name:/^Elus /});
   await petting.focus();
@@ -88,7 +89,7 @@ test('Bulk Care shows one representative only when the visible hen is affected',
   await page.setViewportSize({width:390,height:844});
   await page.goto('/?screen=beranda');
   const habitatHen = page.locator(home).locator(rig);
-  await expect(habitatHen).toHaveCount(1);
+  await expect(habitatHen).toHaveCount(1,{timeout:texturePreflightTimeout});
   await expect(page.locator('.pet-habitat-caption')).toContainText('Kelompok · 12 ekor');
 
   const open = page.getByRole('button',{name:'Rawat Bersama',exact:true});

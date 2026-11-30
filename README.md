@@ -54,11 +54,11 @@ Katalog publik memuat kategori, Pet terbit, ilustrasi, tindakan, dan panduan dar
 
 Panduan langkah awal, API, CLI, keamanan, dan hosting tersedia di [backend/README.md](backend/README.md). Hasil pengujian dan batas verifikasi langsung tercatat di [docs/cms-verification.md](docs/cms-verification.md).
 
-## Animasi Ayam Petelur V1.1
+## Animasi Ayam Petelur V1.2
 
-Beranda, detail, dan perawatan Ayam Petelur dengan ilustrasi bawaan memakai animasi 2D berlapis. Napas, kedipan, dan gerak spontan berjalan saat ayam terlihat. Saat makan dan minum, badan ikut menunduk dan kaki menyesuaikan pijakan. Satu ayam mewakili setiap Pet, termasuk kelompok. Daftar, katalog, dan jenis lain memakai ilustrasi statis. Respons makan, minum, dan pembersihan berjalan setelah backend mengonfirmasi pencatatan.
+Beranda, detail, dan perawatan Ayam Petelur dengan ilustrasi bawaan memakai animasi 2D berlapis. Saat Pet terlihat, segmen lima detik bergantian antara gerak tenang dan perilaku seperti menoleh kiri, mengais, membuka sayap, atau merapikan bulu. Saat makan dan minum, badan ikut menunduk dan kaki menjaga pijakan. Satu ayam mewakili setiap Pet, termasuk kelompok. Daftar, katalog, dan jenis lain memakai ilustrasi statis. Respons makan, minum, dan pembersihan berjalan setelah backend mengonfirmasi pencatatan.
 
-Masuk sebagai administrator untuk membuka `/admin/pet-animation-preview` atau **Katalog Pet → Edit Ayam Petelur → Visual dan Animasi**. Pemilih versi, ukuran adegan, dan posisi klip memudahkan pemeriksaan V1 dan V1.1. Lihat [catatan animasi V1.1](docs/pet-animation/petelur-v1.1.md), [dokumentasi pilot V1](docs/pet-animation/petelur-v1.md), dan [hasil pemeriksaan tata letak V1.1](docs/responsive-refinement-v1.1.md).
+Masuk sebagai administrator untuk membuka `/admin/pet-animation-preview` atau **Katalog Pet → Edit Ayam Petelur → Visual dan Animasi**. **Simulasi Tampilan Anggota** memakai gerak otomatis yang sama dengan aplikasi. **Inspeksi Animasi** menyediakan posisi klip, panduan rig, dan perbandingan V1, V1.1, dan V1.2. Lihat [animasi V1.2](docs/pet-animation/petelur-v1.2.md), [perbandingan V1.1](docs/pet-animation/petelur-v1.1.md), dan [dokumentasi pilot V1](docs/pet-animation/petelur-v1.md).
 
 Frontend React dan TypeScript untuk merawat tanaman, ikan, dan ayam. Profil dan aktivitas pengguna dimuat dari API anggota; katalog publik memiliki cache lokal.
 

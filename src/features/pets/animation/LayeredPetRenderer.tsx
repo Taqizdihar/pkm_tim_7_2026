@@ -2,12 +2,13 @@ import {useLayoutEffect, useRef} from 'react';
 import {AnimationController, getPersistentClip} from './animationController.ts';
 import {petAnimationAssetUrl} from './registry.ts';
 import {createRig, transformPoint} from './rig.ts';
-import type {PetAnimationEvent, PetAnimationPackage, PetAnimationLayer, Point} from './types.ts';
+import type {PetAnimationEvent, PetAnimationPackage, PetAnimationLayer, PetAnimationProgress, Point} from './types.ts';
 import './layered-pet.css';
 
 export interface PetSceneGuides {
   fixed: {label: string; point: Point}[];
   moving: {label: string; point: Point; layer: string}[];
+  paths?: {label: string; points: Point[]}[];
 }
 
 interface LayeredPetRendererProps {
@@ -24,7 +25,7 @@ interface LayeredPetRendererProps {
   isolatedLayer?: string | null;
   ambient?: boolean;
   inspection?: {clip: string; timeMs: number};
-  onProgress?: (clip: string, timeMs: number) => void;
+  onProgress?: (clip: string, timeMs: number, progress: PetAnimationProgress) => void;
   sound?: boolean;
   onCue?: (id: string) => (() => void) | void;
   onError?: () => void;
@@ -153,7 +154,7 @@ function connectRenderer(svg: SVGSVGElement, initial: LayeredPetRendererProps) {
     frame = 0;
     try {
       const speed = props.speed !== undefined && Number.isFinite(props.speed) ? Math.max(0.1, Math.min(3, props.speed)) : 1;
-      const sounds = controller.advance(Math.min(now - (previous ?? now), 100) * speed, Boolean(props.sound));
+      const sounds = controller.advance(Math.max(0, now - (previous ?? now)) * speed, Boolean(props.sound));
       for (const id of sounds) {
         const cancel = props.onCue?.(id);
         if (cancel) cancellations.add(cancel);
@@ -170,7 +171,7 @@ function connectRenderer(svg: SVGSVGElement, initial: LayeredPetRendererProps) {
   function draw() {
     painter.draw(controller, props);
     if (svg.dataset.petClip !== controller.clipId) svg.dataset.petClip = controller.clipId;
-    props.onProgress?.(controller.clipId, controller.elapsedMs);
+    props.onProgress?.(controller.clipId, controller.elapsedMs, {kind: controller.kind, segment: controller.segment});
   }
 
   function sync(next = props) {
@@ -253,6 +254,7 @@ export function LayeredPetRenderer(props: LayeredPetRendererProps) {
     role="img"
     aria-label={label}
     focusable="false"
+    data-pet-version={pkg.manifest.assetVersion}
   >
     {[...manifest.layers].sort((a, b) => a.zIndex - b.zIndex).map(layer => {
       if (!layer.asset || !layer.bounds) return null;
@@ -282,6 +284,7 @@ export function LayeredPetRenderer(props: LayeredPetRendererProps) {
       </g>)}
     </g>}
     {guides && <g className="layered-pet__debug layered-pet__guides" aria-hidden="true">
+      {guides.paths?.map(({label, points}) => <polyline key={label} points={points.map(point => point.join(',')).join(' ')}><title>{label}</title></polyline>)}
       {guides.fixed.map(({label, point: [x, y]}) => <g key={label} transform={`translate(${x} ${y})`}>
         <line x1="-16" x2="16" />
         <text x="-8" y="-10" textAnchor="end">{label}</text>

@@ -8,11 +8,17 @@ export const petelurAnimationV1: PetAnimationEntry = {
   manifestUrl: '/assets/pets/petelur/v1/manifest.json',
   assetVersion: '1.0.0',
 };
-const registry: readonly PetAnimationEntry[] = [{
+export const petelurAnimationV11: PetAnimationEntry = {
   ...petelurAnimationV1,
   manifestUrl: '/assets/pets/petelur/v1.1/manifest.json',
   assetVersion: '1.1.0',
-}];
+};
+export const petelurAnimationV12: PetAnimationEntry = {
+  ...petelurAnimationV11,
+  manifestUrl: '/assets/pets/petelur/v1.2/manifest.json',
+  assetVersion: '1.2.0',
+};
+const registry: readonly PetAnimationEntry[] = [petelurAnimationV12];
 const packages = new Map<PetAnimationEntry, Promise<PetAnimationPackage>>();
 const loaded = new Map<PetAnimationEntry, PetAnimationPackage>();
 

@@ -10,7 +10,7 @@
 }
 
 .pet-home .gh-subject:has(> .pet-visual--layered) {
-  height: clamp(212px, 59vw, 260px);
+  height: var(--layered-pet-habitat-height, clamp(212px, 59vw, 260px));
 }
 
 .pet-detail-visual:has(> .pet-visual--layered) {
@@ -44,4 +44,5 @@
 }
 
 .layered-pet__guides line { stroke: #703a18; }
+.layered-pet__guides polyline { fill: none; stroke: #703a18; stroke-width: 2; stroke-dasharray: 5 3; }
 .layered-pet__guides circle { fill: #ffeed4; stroke: #703a18; }

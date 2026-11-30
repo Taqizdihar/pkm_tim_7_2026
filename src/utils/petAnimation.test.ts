@@ -5,7 +5,7 @@ import {AnimationController, getPersistentClip} from '../features/pets/animation
 import {validatePetAnimationManifest} from '../features/pets/animation/manifest.ts';
 import {getPetAnimationPackage, loadPetAnimationPackage, petelurAnimationV1} from '../features/pets/animation/registry.ts';
 import {createRig, transformPoint} from '../features/pets/animation/rig.ts';
-import type {PetAnimationManifest} from '../features/pets/animation/types.ts';
+import type {FixedAmbientSchedule, PetAnimationManifest} from '../features/pets/animation/types.ts';
 
 function fixtureManifest(): PetAnimationManifest {
   return {
@@ -66,7 +66,7 @@ test('manifest checks paths, reference cycles, variants, and keyframe bounds', (
 
 test('only the pilot slug with its exact registered source image receives the rig', () => {
   const images = {normal: '/assets/generated/ayam-petelur.webp'};
-  assert.equal(getPetAnimationPackage({slug: 'petelur', images})?.manifestUrl, '/assets/pets/petelur/v1.1/manifest.json');
+  assert.equal(getPetAnimationPackage({slug: 'petelur', images})?.manifestUrl, '/assets/pets/petelur/v1.2/manifest.json');
   assert.equal(getPetAnimationPackage({slug: 'other-chicken', images}), undefined);
   assert.equal(getPetAnimationPackage({slug: 'petelur', images: {normal: '/api/v1/media/replacement.webp'}}), undefined);
   assert.equal(getPetAnimationPackage({slug: 'petelur', images: {normal: images.normal + '?new=1'}}), undefined);
@@ -104,7 +104,7 @@ test('texture preflight rejects incomplete packages and evicts rejected loads', 
   }
 });
 
-test('production package rejects a V1 manifest served at the V1.1 address', async t => {
+test('production package rejects a V1 manifest served at the V1.2 address', async t => {
   const source = fixtureManifest();
   const entry = {...getPetAnimationPackage({slug: source.speciesSlug, images: {normal: source.sourceImage}})!};
   t.mock.method(globalThis, 'fetch', async () => Response.json(source));
@@ -169,27 +169,29 @@ function ambientManifest() {
     durationMs: 360, tracks: {neck: [{at: 180, rotation: 30}, {at: 360, rotation: 0}]},
     cues: [{at: 180, id: 'hen-wing-flutter'}],
   };
-  manifest.ambient = {
-    idle: {
-      intervalMs: {min: 1150, max: 1150},
-      variations: [{clip: 'stretch', weight: 5, cooldownMs: 5000}, {clip: 'blink', weight: 1}],
+  return {
+    ...manifest,
+    ambient: {
+      idle: {
+        intervalMs: {min: 1150, max: 1150},
+        variations: [{clip: 'stretch', weight: 5, cooldownMs: 5000}, {clip: 'blink', weight: 1}],
+      },
     },
   };
-  return manifest;
 }
 
 test('ambient profiles validate bounds, persistent profiles and eligible clips', () => {
   assert.doesNotThrow(() => validatePetAnimationManifest(ambientManifest()));
   const manifest = ambientManifest();
-  manifest.ambient!.idle.intervalMs.max = 1000;
+  manifest.ambient.idle.intervalMs.max = 1000;
   assert.throws(() => validatePetAnimationManifest(manifest), /ambient interval/);
-  manifest.ambient!.idle.intervalMs.max = 1150;
-  manifest.ambient!.idle.variations[0].clip = 'feed';
+  manifest.ambient.idle.intervalMs.max = 1150;
+  manifest.ambient.idle.variations[0].clip = 'feed';
   assert.throws(() => validatePetAnimationManifest(manifest), /ambient temporary clip/);
-  manifest.ambient!.idle.variations[0].clip = 'blink';
+  manifest.ambient.idle.variations[0].clip = 'blink';
   assert.throws(() => validatePetAnimationManifest(manifest), /ambient variation clip/);
-  manifest.ambient!.idle.variations[0].clip = 'stretch';
-  manifest.ambient!.idle.variations[0].weight = Infinity;
+  manifest.ambient.idle.variations[0].clip = 'stretch';
+  manifest.ambient.idle.variations[0].weight = Infinity;
   assert.throws(() => validatePetAnimationManifest(manifest), /ambient variation weight or cooldown/);
 });
 
@@ -231,6 +233,120 @@ test('petting and confirmed care preempt ambient motion and return to the latest
   assert.equal(controller.clipId, 'needs-care');
   controller.advance(20000, true);
   assert.equal(controller.clipId, 'needs-care');
+});
+
+function fixedManifest() {
+  const manifest = fixtureManifest();
+  manifest.clips.idle.durationMs = 5000;
+  manifest.clips['needs-care'].durationMs = 5000;
+  manifest.clips.rest = {durationMs: 5000, loop: true, tracks: {head: [{at: 0, y: 9}]}};
+  manifest.states.resting = 'rest';
+  manifest.layers[0].variants = {oblique: 'layers/head-oblique.webp', left: 'layers/head-left.webp'};
+  manifest.clips.look = {
+    durationMs: 5000, transitionMs: 320,
+    tracks: {head: [
+      {at: 0, x: 4, variant: 'default'}, {at: 350, x: 6, variant: 'oblique'},
+      {at: 900, x: -6, variant: 'left'}, {at: 2600, x: -2, variant: 'oblique'},
+      {at: 3300, x: 0, variant: 'default'}, {at: 5000, x: 0},
+    ]},
+  };
+  manifest.clips.stretch = {durationMs: 5000, tracks: {neck: [{at: 850, rotation: 16}, {at: 5000, rotation: 0}]},
+    cues: [{at: 400, id: 'hen-wing-flutter'}]};
+  manifest.clips.scratch = {durationMs: 5000, tracks: {neck: [{at: 800, rotation: -14}, {at: 5000, rotation: 0}]}};
+  const sequence = (clips: string[]): FixedAmbientSchedule => ({
+    mode: 'fixed-segments', segmentDurationMs: 5000, alternateBase: true, selection: 'round-robin',
+    variations: clips.map(clip => ({clip})),
+  });
+  return {...manifest, ambient: {idle: sequence(['look', 'stretch', 'scratch']), 'needs-care': sequence(['look'])}};
+}
+
+test('fixed profiles validate clip duration, alternation, selection, and transition budget', () => {
+  const manifest = fixedManifest();
+  assert.equal(validatePetAnimationManifest(manifest), manifest);
+  const idle = manifest.ambient.idle;
+  for (const invalid of [
+    {...idle, mode: 'unknown'}, {...idle, alternateBase: false}, {...idle, selection: 'random'},
+    {...idle, segmentDurationMs: 4999}, {...idle, intervalMs: {min: 5000, max: 5000}},
+    {...idle, variations: [{clip: 'blink'}]}, {...idle, variations: [{clip: 'look', cooldownMs: 6000}]},
+    {...idle, variations: [{clip: 'look'}, {clip: 'look'}]},
+  ]) {
+    assert.throws(() => validatePetAnimationManifest({...manifest, ambient: {idle: invalid}}), /ambient/);
+  }
+  manifest.clips.look.durationMs = 500;
+  manifest.clips.look.tracks = {};
+  assert.throws(() => validatePetAnimationManifest(manifest), /fixed ambient duration/);
+  manifest.clips.look.transitionMs = 500;
+  manifest.clips.idle.durationMs = 500;
+  manifest.clips.idle.tracks = {};
+  manifest.ambient.idle = {...idle, segmentDurationMs: 500, variations: [{clip: 'look'}]};
+  assert.throws(() => validatePetAnimationManifest(manifest), /fixed ambient transition/);
+});
+
+test('fixed segments alternate all variations, blend inside the five seconds, and stay silent', () => {
+  const controller = new AnimationController(fixedManifest());
+  controller.setBase('idle');
+  const order = ['idle', 'look', 'idle', 'stretch', 'idle', 'scratch', 'idle', 'look', 'idle', 'stretch',
+    'idle', 'scratch', 'idle', 'look'];
+  for (let index = 0; index < order.length - 1; index++) {
+    assert.equal(controller.clipId, order[index]);
+    assert.deepEqual(controller.segment, {elapsedMs: 0, durationMs: 5000, nextClipId: order[index + 1]});
+    assert.equal(controller.ticking, true);
+    assert.deepEqual(controller.advance(160, true), []);
+    if (order[index] === 'look') assert.ok(controller.pose[0].x > 0 && controller.pose[0].x < 3);
+    controller.setBase('idle');
+    assert.deepEqual(controller.advance(4839, true), []);
+    assert.equal(controller.segment?.elapsedMs, 4999);
+    assert.equal(controller.clipId, order[index]);
+    assert.deepEqual(controller.advance(1, true), []);
+  }
+  assert.equal(controller.clipId, 'look');
+});
+
+test('equivalent active time selects identical tracks, blends, and variants across frame sizes', () => {
+  const manifest = fixedManifest();
+  const quick = new AnimationController(manifest, () => 0.01);
+  const step = new AnimationController(manifest, () => 0.99);
+  quick.setBase('idle');
+  step.setBase('idle');
+  let elapsed = 0;
+  for (const target of [4999, 5000, 5165, 5350, 5900, 7600, 8300, 20075, 65600]) {
+    quick.advance(target - elapsed, false);
+    for (let time = elapsed; time < target; time += 17) step.advance(Math.min(17, target - time), false);
+    assert.equal(step.clipId, quick.clipId);
+    assert.deepEqual(step.segment, quick.segment);
+    assert.deepEqual(step.pose, quick.pose);
+    if (target === 5350) assert.equal(step.pose[0].variant, 'oblique');
+    if (target === 5900) assert.equal(step.pose[0].variant, 'left');
+    elapsed = target;
+  }
+});
+
+test('fixed playback restores the authoritative pose after care and progresses to the next behavior', () => {
+  const controller = new AnimationController(fixedManifest());
+  controller.setBase('idle');
+  controller.advance(5900, false);
+  const look = controller.pose;
+  assert.equal(controller.pose[0].variant, 'left');
+  assert.equal(controller.receive({id: 'rub', clip: 'blink', priority: 1}), true);
+  assert.deepEqual(controller.pose, look);
+  assert.equal(Boolean(controller.segment), false);
+  assert.equal(controller.receive({id: 'care', action: 'beri_makan', cueLimit: 1}), true);
+  assert.equal(controller.receive({id: 'rub2', clip: 'blink', priority: 1}), false);
+  controller.setBase('rest');
+  assert.deepEqual(controller.advance(575, true), ['hen-feed-peck']);
+  assert.equal(controller.clipId, 'rest');
+  assert.equal(controller.elapsedMs, 75);
+  assert.equal(controller.receive({id: 'care', action: 'beri_makan'}), false);
+  controller.setBase('idle');
+  assert.equal(controller.segment?.nextClipId, 'stretch');
+  controller.advance(5000, true);
+  assert.equal(controller.clipId, 'stretch');
+  controller.setAmbientEnabled(false);
+  controller.advance(15000, true);
+  assert.equal(controller.segment, undefined);
+  assert.equal(controller.clipId, 'idle');
+  controller.setAmbientEnabled(true);
+  assert.deepEqual(controller.segment, {elapsedMs: 0, durationMs: 5000, nextClipId: 'scratch'});
 });
 
 test('timeline inspection holds a pose and resumes without replaying cues at or before the scrub time', () => {

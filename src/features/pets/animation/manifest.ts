@@ -5,6 +5,7 @@ const identifier = /^[a-z][a-z0-9_-]{0,47}$/;
 const version = /^[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}$/;
 const assetPath = /^(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.(?:webp|png|jpe?g)$/i;
 const sharedPetelurLayer = /^\/assets\/pets\/petelur\/v1\/layers\/[a-z0-9_-]+\.webp$/;
+const sharedPetelurV11Asset = /^\/assets\/pets\/petelur\/v1\.1\/(?:layers|props)\/[a-z0-9_-]+\.webp$/;
 const sharedPetelurPreview = '/assets/pets/petelur/v1/preview.webp';
 const easings = new Set(['linear', 'smooth', 'in', 'out']);
 const record = (value: unknown): value is Record<string, unknown> => (
@@ -64,9 +65,11 @@ export function validatePetAnimationManifest(value: unknown): PetAnimationManife
   check(id(value.speciesSlug), 'species');
   check(typeof value.sourceImage === 'string' && value.sourceImage.startsWith('/assets/') &&
     asset(value.sourceImage.slice('/assets/'.length)), 'source path');
-  const usesSharedPetelurArt = value.speciesSlug === 'petelur' && value.assetVersion === '1.1.0';
+  const petelurV12 = value.speciesSlug === 'petelur' && value.assetVersion === '1.2.0';
+  const usesSharedPetelurArt = petelurV12 || (value.speciesSlug === 'petelur' && value.assetVersion === '1.1.0');
   const layerAsset = (path: unknown) => asset(path) || (
-    usesSharedPetelurArt && typeof path === 'string' && path.length <= 160 && sharedPetelurLayer.test(path)
+    usesSharedPetelurArt && typeof path === 'string' && path.length <= 160 &&
+    (sharedPetelurLayer.test(path) || (petelurV12 && sharedPetelurV11Asset.test(path)))
   );
   check(asset(value.staticFallback) || (usesSharedPetelurArt && value.staticFallback === sharedPetelurPreview),
     'fallback path');
@@ -184,22 +187,42 @@ export function validatePetAnimationManifest(value: unknown): PetAnimationManife
     const persistentClips = new Set(Object.values(states));
     const actionClips = new Set(Object.values(value.actions));
     for (const [base, schedule] of Object.entries(value.ambient)) {
-      check(persistentClips.has(base) && record(clips[base]) && clips[base].loop === true &&
-        record(schedule) && fields(schedule, ['intervalMs', 'variations']), 'ambient base clip');
-      const interval = schedule.intervalMs;
-      check(record(interval) && fields(interval, ['min', 'max']) &&
-        integer(interval.min, 1000, 60000) && integer(interval.max, interval.min, 60000), 'ambient interval');
+      const baseClip = clips[base];
+      check(persistentClips.has(base) && record(baseClip) && baseClip.loop === true && record(schedule),
+        'ambient base clip');
+      const fixed = schedule.mode === 'fixed-segments';
+      let duration: number | undefined;
+      if (fixed) {
+        check(fields(schedule, ['mode', 'segmentDurationMs', 'alternateBase', 'selection', 'variations']) &&
+          schedule.alternateBase === true && schedule.selection === 'round-robin', 'fixed ambient settings');
+        check(integer(schedule.segmentDurationMs, 50, 15000) && baseClip.durationMs === schedule.segmentDurationMs,
+          'fixed ambient duration');
+        duration = schedule.segmentDurationMs;
+        check(value.transitionMs < duration && (Number(baseClip.transitionMs ?? 0)) < duration,
+          'fixed ambient transition');
+      } else {
+        check(fields(schedule, ['mode', 'intervalMs', 'variations']) &&
+          (schedule.mode === undefined || schedule.mode === 'interval'), 'ambient mode');
+        const interval = schedule.intervalMs;
+        check(record(interval) && fields(interval, ['min', 'max']) &&
+          integer(interval.min, 1000, 60000) && integer(interval.max, interval.min, 60000), 'ambient interval');
+      }
       const variations = schedule.variations;
       check(Array.isArray(variations) && variations.length > 0 && variations.length <= 12, 'ambient variations');
       const selected = new Set<string>();
       for (const variation of variations) {
-        check(record(variation) && fields(variation, ['clip', 'weight', 'cooldownMs']) &&
+        check(record(variation) && fields(variation, fixed ? ['clip'] : ['clip', 'weight', 'cooldownMs']) &&
           has(clips, variation.clip) && !selected.has(variation.clip), 'ambient variation clip');
         const clip = clips[variation.clip];
         check(record(clip) && !clip.loop && !persistentClips.has(variation.clip) &&
           !actionClips.has(variation.clip), 'ambient temporary clip');
-        check(within(variation.weight, 0.01, 100) &&
-          (variation.cooldownMs === undefined || integer(variation.cooldownMs, 0, 120000)), 'ambient variation weight or cooldown');
+        if (duration !== undefined) {
+          check(clip.durationMs === duration, 'fixed ambient duration');
+          check(Number(clip.transitionMs ?? 0) < duration, 'fixed ambient transition');
+        } else {
+          check(within(variation.weight, 0.01, 100) &&
+            (variation.cooldownMs === undefined || integer(variation.cooldownMs, 0, 120000)), 'ambient variation weight or cooldown');
+        }
         selected.add(variation.clip);
       }
     }

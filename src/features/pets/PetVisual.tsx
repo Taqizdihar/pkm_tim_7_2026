@@ -5,7 +5,7 @@ import type {Cultivation,PetSpecies} from '../../api/memberTypes.ts';
 import {playPetAudioCue} from '../../utils/audioEffects.ts';
 import {LayeredPetRenderer} from './animation/LayeredPetRenderer.tsx';
 import {getPetAnimationPackage, usePetAnimationPackage} from './animation/registry.ts';
-import type {PetAnimationEvent, PetAnimationStatus} from './animation/types.ts';
+import type {PetAnimationEvent, PetAnimationProgress, PetAnimationStatus} from './animation/types.ts';
 
 export const PET_CATEGORIES={tunas:'Tanaman',koki:'Ikan',kuning:'Ayam'} as const;
 export const quantityLabel=(pet:{quantity:number;species:Pick<PetSpecies,'type'>})=>`${pet.quantity.toLocaleString('id-ID')} ${pet.species.type==='tunas'?'tanaman':'ekor'}`;
@@ -24,6 +24,7 @@ interface PetVisualProps {
   event?: PetAnimationEvent;
   sound?: boolean;
   onStatus?: (status: PetAnimationStatus) => void;
+  onProgress?: (clip: string, timeMs: number, progress: PetAnimationProgress) => void;
 }
 
 class PetVisualBoundary extends Component<{fallback: () => void; children: ReactNode}, {failed: boolean}> {
@@ -48,7 +49,7 @@ export function PetVisual(props: PetVisualProps) {
 }
 
 function PetVisualContent({
-  pet, compact = false, animated = false, paused, reducedMotion, event, sound, onStatus,
+  pet, compact = false, animated = false, paused, reducedMotion, event, sound, onStatus, onProgress,
 }: PetVisualProps) {
   const {species, visualState} = pet;
   const [failedImage, setFailedImage] = useState('');
@@ -74,6 +75,7 @@ function PetVisualContent({
         reducedMotion={reducedMotion}
         sound={sound}
         onCue={playPetAudioCue}
+        onProgress={onProgress}
         onError={rejectPackage}
       />
     </PetVisualBoundary> : image && failedImage !== image
