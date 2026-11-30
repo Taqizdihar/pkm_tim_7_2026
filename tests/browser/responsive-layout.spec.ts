@@ -1,8 +1,12 @@
 import { test, expect, type Page } from '@playwright/test';
-import { memberFixture } from './memberFixture';
+import { fixtureCatalog, memberFixture } from './memberFixture';
 
-const sizes = [[360, 800], [393, 852], [412, 915], [430, 932], [667, 375], [768, 1024], [1024, 768], [1440, 900], [1920, 1080]];
-const screens = ['beranda', 'jadwal', 'jurnal', 'chat_ai', 'chat_history', 'pengaturan', 'rank_petani', 'edit_profile'];
+const sizes = [
+  [320, 568], [341, 760], [360, 800], [390, 844], [393, 852], [412, 915], [430, 932],
+  [600, 960], [667, 375], [768, 1024], [820, 1180], [1024, 768],
+  [1280, 720], [1366, 768], [1440, 900], [1600, 900], [1920, 1080],
+];
+const screens = ['beranda', 'pet_saya', 'jadwal', 'jurnal', 'chat_ai', 'chat_history', 'pengaturan', 'rank_petani', 'edit_profile'];
 const errors = new WeakMap<Page, string[]>();
 test.beforeEach(({ page }) => {
   const list: string[] = [];
@@ -50,7 +54,25 @@ async function checkComposer(page: Page, width: number) {
       return nav.top - form.bottom;
     })).toBeGreaterThanOrEqual(width < 768 ? 0 : 8);
   }
+  if (width >= 768) {
+    expect(await page.evaluate(() => {
+      const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+      const main = box('.consultation-main');
+      return ['.consultation-header-inner', '.consultation-entry-actions button', '.consultation-composer'].every(selector => {
+        const bounds = box(selector);
+        return Math.abs(bounds.left - main.left) < 1 && Math.abs(bounds.right - main.right) < 1;
+      });
+    })).toBe(true);
+  }
   await noOverflow(page);
+}
+
+async function closeStackGap(page: Page, upper: string, lower: string) {
+  const gap = await page.evaluate(([upper, lower]) => (
+    document.querySelector(lower)!.getBoundingClientRect().top - document.querySelector(upper)!.getBoundingClientRect().bottom
+  ), [upper, lower]);
+  expect(gap).toBeGreaterThan(0);
+  expect(gap).toBeLessThanOrEqual(30);
 }
 
 async function adminFixture(page: Page) {
@@ -108,8 +130,16 @@ for (const [width, height] of sizes) test(`member and CMS layouts have no collis
     await page.goto(`/?screen=${screen}`);
     await expect(page.locator('.garden-shell')).toBeVisible();
     await noOverflow(page);
-    if (screen === 'beranda') await separate(page, ['.gh-today', '.gh-journey', '.gh-main-actions', '.gh-more']);
+    if (screen === 'beranda') {
+      await separate(page, ['.gh-today', '.gh-journey', '.gh-main-actions', '.gh-more']);
+      await closeStackGap(page, '.gh-today', '.gh-journey');
+      await closeStackGap(page, '.gh-garden', '.gh-main-actions');
+    }
     if (screen === 'chat_ai') await checkComposer(page, width);
+    if (screen === 'pengaturan') {
+      await closeStackGap(page, '.sc-rank-card', '#sc-text-title');
+      await noOverflow(page);
+    }
   }
   fixture.states.a.profile.textSize = 'large';
   await page.goto('/?screen=chat_ai');
@@ -145,3 +175,83 @@ for (const [width, height] of sizes) test(`member and CMS layouts have no collis
     await noOverflow(page);
   }
 });
+
+test('settings text size persists and help works at narrow and desktop widths', async ({ page }) => {
+  const fixture = await memberFixture(page);
+  await page.route('**/api/v1/catalog', route => route.fulfill({ json: { success: true, data: fixtureCatalog } }));
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/?screen=pengaturan');
+  for (const [label, value] of [['Kecil', 'small'], ['Normal', 'medium'], ['Besar', 'large']]) {
+    const option = page.getByRole('button', { name: new RegExp(label) });
+    await option.focus();
+    await page.keyboard.press('Enter');
+    await expect(option).toHaveAttribute('aria-pressed', 'true');
+    expect(fixture.states.a.profile.textSize).toBe(value);
+    await noOverflow(page);
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.reload();
+  await expect(page.getByRole('button', { name: /Besar/ })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: /Tentang Dewi Sri/ }).click();
+  await expect(page.getByRole('dialog')).toContainText('saat layanan AI terhubung');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: /Tentang Dewi Sri/ })).toBeFocused();
+  await noOverflow(page);
+});
+
+test('desktop stacks flow independently with a schedule and the composer aligns with an active conversation', async ({ page }) => {
+  const fixture = await memberFixture(page);
+  fixture.states.a.schedules.push({
+    id: '1', cultivationId: '1', nickname: 'Sorgum', speciesName: 'Sorgum',
+    quantity: 1, petStatus: 'active', ownershipConfirmed: true, actionLabel: 'Siram',
+    slot: 'action1', time: '07:00', enabled: true,
+  });
+  await page.route('**/api/v1/catalog', route => route.fulfill({ json: { success: true, data: fixtureCatalog } }));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/?screen=beranda');
+  await expect(page.locator('.gh-today h3')).toHaveText('Siram · Sorgum');
+  const habitat = (await page.locator('.gh-garden').boundingBox())!;
+  const schedule = (await page.locator('.gh-today').boundingBox())!;
+  expect(Math.abs(schedule.y - habitat.y)).toBeLessThan(1);
+  expect(schedule.x).toBeGreaterThan(habitat.x + habitat.width);
+  await closeStackGap(page, '.gh-today', '.gh-journey');
+  await page.goto('/?screen=pengaturan');
+  const [left, right] = await Promise.all(
+    [0, 1].map(index => page.locator('.sc-settings-column').nth(index).boundingBox()),
+  );
+  expect(right!.x).toBeGreaterThan(left!.x + left!.width);
+  expect(Math.abs(right!.y - left!.y)).toBeLessThan(1);
+  await page.goto('/?screen=chat_ai');
+  const composer = page.locator('.consultation-composer');
+  await page.getByRole('textbox', { name: 'Tulis pertanyaan' }).fill('Kapan saya perlu menyiram tanaman?');
+  await page.getByRole('button', { name: 'Kirim pertanyaan' }).click();
+  await expect(page.getByText('Panduan umum: periksa kelembapan tanah.')).toBeVisible();
+  const messages = (await page.locator('.consultation-messages').boundingBox())!;
+  const box = (await composer.boundingBox())!;
+  expect(Math.abs(messages.x - box.x)).toBeLessThan(1);
+  expect(Math.abs(messages.width - box.width)).toBeLessThan(1);
+  await noOverflow(page);
+});
+
+for (const [width, height] of [[320, 568], [667, 375], [820, 1180], [1440, 900]]) {
+  test(`administrator login reflows and keeps native credentials at ${width}×${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.route('**/api/v1/admin/auth/me', route => route.fulfill({ status: 401, json: { success: false, error: { message: 'Silakan masuk.' } } }));
+    await page.goto('/admin/login');
+    const email = page.getByLabel('Email', { exact: true });
+    const password = page.getByLabel('Kata sandi', { exact: true });
+    await expect(email).toHaveValue('');
+    await expect(password).toHaveValue('');
+    await expect(email).toHaveAttribute('autocomplete', 'username');
+    await expect(password).toHaveAttribute('autocomplete', 'current-password');
+    await expect(page.locator('.admin-login-art')).toHaveCSS('display', width >= 880 ? 'grid' : 'none');
+    await password.fill('Fixture only');
+    await page.getByRole('button', { name: 'Tampilkan kata sandi' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(password).toHaveAttribute('type', 'text');
+    await page.keyboard.press('Enter');
+    await expect(password).toHaveAttribute('type', 'password');
+    await expect(password).toHaveValue('Fixture only');
+    await noOverflow(page);
+  });
+}

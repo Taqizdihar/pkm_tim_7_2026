@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Leaf, LogOut, Plus, ArrowLeft, LayoutDashboard, Sprout, ListChecks, BookOpen, Settings2, Menu, X, Layers3, CheckCircle2, FilePenLine, Users, Film } from 'lucide-react';
+import { Leaf, LogOut, Plus, ArrowLeft, LayoutDashboard, Sprout, ListChecks, BookOpen, Settings2, Menu, X, Layers3, CheckCircle2, FilePenLine, Users, Film, Eye, EyeOff } from 'lucide-react';
 import {AIDiagnostics} from './AIDiagnostics.tsx';
 import {Members} from './Members.tsx';
 import {PetAnimationMetadata, PetAnimationPreview, petAnimationPreviewPath} from './PetAnimationPreview.tsx';
@@ -75,13 +75,45 @@ export default function AdminApp() {
 
 function Login({ initialError }: { initialError: string }) {
   const [error,setError]=useState(initialError), [busy,setBusy]=useState(false);
-  return <main className="admin-shell admin-login"><section><Leaf size={32} /><p className="admin-eyebrow">Dewi Sri · Pengelola katalog</p><h1>Masuk administrator</h1><p>Kelola jenis budidaya, panduan, dan ilustrasi Dewi Sri.</p>
-    <form onSubmit={async event => { event.preventDefault(); setBusy(true);setError(''); const data = new FormData(event.currentTarget); try { await api('/auth/login','POST',{ email:data.get('email'),password:data.get('password') }); window.location.replace('/admin'); } catch(err) { setError((err as Error).message); } finally { setBusy(false); } }}>
-      <label>Email<input name="email" type="email" autoComplete="username" required maxLength={191} /></label>
-      <label>Kata sandi<input name="password" type="password" autoComplete="current-password" required maxLength={200} /></label>
-      <ErrorNote text={error} /><button className="primary" disabled={busy}>{busy ? 'Memeriksa…' : 'Masuk'}</button>
-    </form><p className="admin-muted">Akun dibuat oleh pengembang melalui terminal.</p><a href="/">Kembali ke aplikasi</a>
-  </section></main>;
+  const [showPassword, setShowPassword] = useState(false);
+  return <main className="admin-shell admin-login">
+    <section className="admin-login-panel" aria-labelledby="admin-login-title">
+      <div className="admin-brand"><span className="admin-brand-mark"><Leaf aria-hidden="true" /></span><span>Dewi Sri<small>Ruang administrator</small></span></div>
+      <div className="admin-login-heading"><h1 id="admin-login-title">Masuk administrator</h1><p>Kelola katalog budidaya, panduan, dan akun anggota KWT.</p></div>
+      <form onSubmit={async event => {
+        event.preventDefault();
+        setBusy(true);
+        setError('');
+        const data = new FormData(event.currentTarget);
+        try {
+          await api('/auth/login', 'POST', { email: data.get('email'), password: data.get('password') });
+          window.location.replace('/admin');
+        } catch (err) {
+          setError((err as Error).message);
+        } finally {
+          setBusy(false);
+        }
+      }}>
+        <label htmlFor="admin-login-email">Email
+          <input id="admin-login-email" name="email" type="email" autoComplete="username" autoCapitalize="none" required maxLength={191} />
+        </label>
+        <div className="admin-login-field">
+          <label htmlFor="admin-login-password">Kata sandi</label>
+          <div className="admin-login-password">
+            <input id="admin-login-password" name="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" required maxLength={200} />
+            <button type="button" aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'} aria-controls="admin-login-password" onClick={() => setShowPassword(value => !value)}>
+              {showPassword ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}
+            </button>
+          </div>
+        </div>
+        <ErrorNote text={error} />
+        <button className="primary" type="submit" disabled={busy}>{busy ? 'Memeriksa…' : 'Masuk'}</button>
+      </form>
+      <p className="admin-muted">Gunakan akun administrator yang disiapkan pengembang.</p>
+      <a className="admin-login-back" href="/"><ArrowLeft size={17} aria-hidden="true" />Kembali ke aplikasi</a>
+    </section>
+    <div className="admin-login-art" aria-hidden="true"><img src="/assets/generated/garden.webp" alt="" width="768" height="512" fetchPriority="high" /></div>
+  </main>;
 }
 
 function Dashboard() {

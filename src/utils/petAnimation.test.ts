@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {AnimationController, getPersistentClip} from '../features/pets/animation/animationController.ts';
 import {validatePetAnimationManifest} from '../features/pets/animation/manifest.ts';
-import {getPetAnimationPackage, loadPetAnimationPackage} from '../features/pets/animation/registry.ts';
+import {getPetAnimationPackage, loadPetAnimationPackage, petelurAnimationV1} from '../features/pets/animation/registry.ts';
 import {createRig, transformPoint} from '../features/pets/animation/rig.ts';
 import type {PetAnimationManifest} from '../features/pets/animation/types.ts';
 
@@ -65,7 +66,7 @@ test('manifest checks paths, reference cycles, variants, and keyframe bounds', (
 
 test('only the pilot slug with its exact registered source image receives the rig', () => {
   const images = {normal: '/assets/generated/ayam-petelur.webp'};
-  assert.equal(getPetAnimationPackage({slug: 'petelur', images})?.manifestUrl, '/assets/pets/petelur/v1/manifest.json');
+  assert.equal(getPetAnimationPackage({slug: 'petelur', images})?.manifestUrl, '/assets/pets/petelur/v1.1/manifest.json');
   assert.equal(getPetAnimationPackage({slug: 'other-chicken', images}), undefined);
   assert.equal(getPetAnimationPackage({slug: 'petelur', images: {normal: '/api/v1/media/replacement.webp'}}), undefined);
   assert.equal(getPetAnimationPackage({slug: 'petelur', images: {normal: images.normal + '?new=1'}}), undefined);
@@ -73,7 +74,7 @@ test('only the pilot slug with its exact registered source image receives the ri
 
 test('texture preflight rejects incomplete packages and evicts rejected loads', async t => {
   const source = fixtureManifest();
-  const entry = {...getPetAnimationPackage({slug: source.speciesSlug, images: {normal: source.sourceImage}})!};
+  const entry = {...petelurAnimationV1};
   let missing = true;
   class Texture {
     onload: (() => void) | null = null;
@@ -101,6 +102,13 @@ test('texture preflight rejects incomplete packages and evicts rejected loads', 
     if (originalImage) Object.defineProperty(globalThis, 'Image', originalImage);
     else Reflect.deleteProperty(globalThis, 'Image');
   }
+});
+
+test('production package rejects a V1 manifest served at the V1.1 address', async t => {
+  const source = fixtureManifest();
+  const entry = {...getPetAnimationPackage({slug: source.speciesSlug, images: {normal: source.sourceImage}})!};
+  t.mock.method(globalThis, 'fetch', async () => Response.json(source));
+  await assert.rejects(loadPetAnimationPackage(entry), /incompatible/);
 });
 
 test('loop playback blends, follows the latest persistent state and handles one cue per batch', () => {
@@ -153,4 +161,129 @@ test('child geometry follows ancestor pivots and static props keep the same scen
   assert.deepEqual(transformPoint(layers[0].matrix, [12, 10]).map(Math.round), [10, 12]);
   assert.deepEqual(transformPoint(layers[3].matrix, [12, 10]).map(Math.round), [10, 12]);
   assert.deepEqual(transformPoint(layers[1].matrix, [12, 10]), [12, 10]);
+});
+
+function ambientManifest() {
+  const manifest = fixtureManifest();
+  manifest.clips.stretch = {
+    durationMs: 360, tracks: {neck: [{at: 180, rotation: 30}, {at: 360, rotation: 0}]},
+    cues: [{at: 180, id: 'hen-wing-flutter'}],
+  };
+  manifest.ambient = {
+    idle: {
+      intervalMs: {min: 1150, max: 1150},
+      variations: [{clip: 'stretch', weight: 5, cooldownMs: 5000}, {clip: 'blink', weight: 1}],
+    },
+  };
+  return manifest;
+}
+
+test('ambient profiles validate bounds, persistent profiles and eligible clips', () => {
+  assert.doesNotThrow(() => validatePetAnimationManifest(ambientManifest()));
+  const manifest = ambientManifest();
+  manifest.ambient!.idle.intervalMs.max = 1000;
+  assert.throws(() => validatePetAnimationManifest(manifest), /ambient interval/);
+  manifest.ambient!.idle.intervalMs.max = 1150;
+  manifest.ambient!.idle.variations[0].clip = 'feed';
+  assert.throws(() => validatePetAnimationManifest(manifest), /ambient temporary clip/);
+  manifest.ambient!.idle.variations[0].clip = 'blink';
+  assert.throws(() => validatePetAnimationManifest(manifest), /ambient variation clip/);
+  manifest.ambient!.idle.variations[0].clip = 'stretch';
+  manifest.ambient!.idle.variations[0].weight = Infinity;
+  assert.throws(() => validatePetAnimationManifest(manifest), /ambient variation weight or cooldown/);
+});
+
+test('visible-time ambient playback is silent, cools down and continues the base loop phase', () => {
+  const controller = new AnimationController(ambientManifest(), () => 0);
+  controller.setBase('idle');
+  controller.advance(1149, true);
+  assert.equal(controller.clipId, 'idle');
+  controller.advance(1, true);
+  assert.equal(controller.clipId, 'stretch');
+  assert.deepEqual(controller.advance(180, true), []);
+  assert.deepEqual(controller.advance(180, true), []);
+  assert.equal(controller.clipId, 'idle');
+  assert.equal(controller.elapsedMs, 150);
+  controller.advance(1150, true);
+  assert.equal(controller.clipId, 'blink');
+  controller.advance(220, true);
+  controller.advance(1150, true);
+  assert.equal(controller.clipId, 'idle');
+  controller.advance(2120, true);
+  assert.equal(controller.clipId, 'stretch');
+  controller.setAmbientEnabled(false);
+  assert.equal(controller.clipId, 'idle');
+  controller.advance(20000, true);
+  assert.equal(controller.clipId, 'idle');
+});
+
+test('petting and confirmed care preempt ambient motion and return to the latest persistent state', () => {
+  const controller = new AnimationController(ambientManifest(), () => 0);
+  controller.setBase('idle');
+  controller.advance(1150, false);
+  assert.equal(controller.clipId, 'stretch');
+  assert.equal(controller.receive({id: 'petting', clip: 'blink', priority: 1}), true);
+  assert.equal(controller.receive({id: 'care', action: 'beri_makan'}), true);
+  assert.equal(controller.receive({id: 'petting-2', clip: 'blink', priority: 1}), false);
+  controller.setBase('needs-care');
+  assert.equal(controller.clipId, 'feed');
+  assert.deepEqual(controller.advance(500, true), ['hen-feed-peck', 'hen-feed-peck']);
+  assert.equal(controller.clipId, 'needs-care');
+  controller.advance(20000, true);
+  assert.equal(controller.clipId, 'needs-care');
+});
+
+test('timeline inspection holds a pose and resumes without replaying cues at or before the scrub time', () => {
+  const controller = new AnimationController(fixtureManifest());
+  assert.equal(controller.seek('feed', 100), true);
+  assert.equal(controller.ticking, false);
+  assert.equal(controller.seek('unavailable', 0), false);
+  assert.deepEqual(controller.advance(20, true), []);
+  assert.equal(controller.elapsedMs, 100);
+  controller.setBase('needs-care');
+  assert.equal(controller.clipId, 'feed');
+  controller.resumeFromSeek();
+  assert.equal(controller.ticking, true);
+  assert.deepEqual(controller.advance(119, true), []);
+  assert.deepEqual(controller.advance(1, true), ['hen-feed-peck']);
+  assert.deepEqual(controller.advance(280, true), []);
+  assert.equal(controller.clipId, 'needs-care');
+});
+
+test('the production resting loop lowers the belly, folds the legs and blends back to standing', () => {
+  const manifest = validatePetAnimationManifest(JSON.parse(readFileSync(
+    new URL('../../public/assets/pets/petelur/v1.1/manifest.json', import.meta.url), 'utf8',
+  )));
+  const controller = new AnimationController(manifest);
+  const rig = createRig(manifest.layers, manifest.plantedFeet);
+  const position = (id: string, point?: [number, number]) => {
+    const index = manifest.layers.findIndex(layer => layer.id === id);
+    return transformPoint(rig.calculate(controller.pose)[index].matrix, point ?? manifest.layers[index].pivot);
+  };
+  const belly = () => position('body', [335, 510])[1];
+  controller.setAmbientEnabled(false);
+  controller.setBase('idle');
+  controller.advance(700, false);
+  const standing = belly();
+  const planted = position('foot-near')[1];
+  const eggPosition = position('eggs');
+
+  controller.setBase('rest');
+  const transition = manifest.clips.rest.transitionMs!;
+  controller.advance(transition / 2, false);
+  const halfway = belly();
+  controller.advance(transition / 2, false);
+  const resting = belly();
+  assert.ok(halfway > standing + 40 && halfway < resting - 40);
+  assert.ok(resting > 630);
+  assert.ok(Math.abs(position('foot-near')[1] - planted) < 2);
+  assert.deepEqual(position('eggs'), eggPosition);
+  controller.advance(2500, false);
+  assert.ok(Math.abs(belly() - resting) > 1);
+  assert.equal(controller.ticking, true);
+
+  controller.setBase('idle');
+  controller.advance(transition, false);
+  assert.ok(belly() < standing + 6);
+  assert.equal(controller.clipId, 'idle');
 });

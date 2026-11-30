@@ -370,10 +370,12 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
   return (
     <section ref={screenRef} className="consultation-screen" aria-label="Tanya Tani">
       <header className="consultation-header">
-        <div className="consultation-heading"><span className="consultation-mark"><Leaf size={24} /></span><div><h1>Tanya Tani</h1><p>Panduan tanaman & ternak</p></div></div>
-        <div className="consultation-header-actions">
-          <button type="button" onClick={onOpenHistory} aria-label="Riwayat" title="Riwayat konsultasi"><History size={20} /><span>Riwayat</span></button>
-          <button type="button" onClick={onNewChat} aria-label="Percakapan baru"><Plus size={20} /><span>Baru</span></button>
+        <div className="consultation-header-inner">
+          <div className="consultation-heading"><span className="consultation-mark"><Leaf size={24} aria-hidden="true" /></span><div><h1>Tanya Tani</h1><p>Panduan tanaman & ternak</p></div></div>
+          <div className="consultation-header-actions">
+            <button type="button" onClick={onOpenHistory} aria-label="Riwayat" title="Riwayat konsultasi"><History size={20} /><span>Riwayat</span></button>
+            <button type="button" onClick={onNewChat} aria-label="Percakapan baru"><Plus size={20} /><span>Baru</span></button>
+          </div>
         </div>
       </header>
 

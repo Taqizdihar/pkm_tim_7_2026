@@ -2,10 +2,16 @@ import {useEffect, useState} from 'react';
 import {validatePetAnimationManifest} from './manifest.ts';
 import type {PetAnimationEntry, PetAnimationPackage, PetAnimationStatus} from './types.ts';
 
-const registry: readonly PetAnimationEntry[] = [{
+export const petelurAnimationV1: PetAnimationEntry = {
   speciesSlug: 'petelur',
   sourceImages: ['/assets/generated/ayam-petelur.webp'],
   manifestUrl: '/assets/pets/petelur/v1/manifest.json',
+  assetVersion: '1.0.0',
+};
+const registry: readonly PetAnimationEntry[] = [{
+  ...petelurAnimationV1,
+  manifestUrl: '/assets/pets/petelur/v1.1/manifest.json',
+  assetVersion: '1.1.0',
 }];
 const packages = new Map<PetAnimationEntry, Promise<PetAnimationPackage>>();
 const loaded = new Map<PetAnimationEntry, PetAnimationPackage>();
@@ -15,7 +21,7 @@ export function getPetAnimationPackage(species: {slug?: string; images: Readonly
 }
 
 export function petAnimationAssetUrl(entry: PetAnimationEntry, path: string) {
-  return entry.manifestUrl.slice(0, entry.manifestUrl.lastIndexOf('/') + 1) + path;
+  return path.startsWith('/') ? path : entry.manifestUrl.slice(0, entry.manifestUrl.lastIndexOf('/') + 1) + path;
 }
 
 async function loadTexture(url: string) {
@@ -53,7 +59,8 @@ export function loadPetAnimationPackage(entry: PetAnimationEntry) {
     const response = await fetch(entry.manifestUrl, {signal: AbortSignal.timeout(7500)});
     if (!response.ok) throw new Error('Could not load Pet animation manifest');
     const manifest = validatePetAnimationManifest(await response.json());
-    if (manifest.speciesSlug !== entry.speciesSlug || !entry.sourceImages.includes(manifest.sourceImage)) {
+    if (manifest.speciesSlug !== entry.speciesSlug || manifest.assetVersion !== entry.assetVersion ||
+      !entry.sourceImages.includes(manifest.sourceImage)) {
       throw new Error('Pet animation package is incompatible');
     }
     const textures = new Set([manifest.staticFallback]);

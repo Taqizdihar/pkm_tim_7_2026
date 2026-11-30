@@ -53,61 +53,68 @@ export function PengaturanScreen({ userProfile, farmerRank, onOpenEditProfile, o
   return (
     <div className="sc-screen sc-settings">
       <header className="sc-header">
-        <span className="sc-header-symbol" aria-hidden="true"><Settings size={23} /></span>
-        <div><h1>Pengaturan</h1><p>Atur kenyamanan aplikasi</p></div>
+        <div className="sc-settings-header">
+          <span className="sc-header-symbol" aria-hidden="true"><Settings size={23} /></span>
+          <div><h1>Pengaturan</h1><p>Atur kenyamanan aplikasi</p></div>
+        </div>
       </header>
 
       <main className="sc-main">
         <section className="sc-profile-card" aria-label="Profil Anda">
-          <img className="sc-profile-avatar" src={userProfile.avatarUrl || '/assets/generated/avatar-penyuluh.png'} alt="" onError={(event) => { event.currentTarget.src = '/assets/generated/avatar-penyuluh.png'; }} />
+          <img className="sc-profile-avatar" src={userProfile.avatarUrl || '/assets/generated/avatar-penyuluh.png'} alt="" width="68" height="68" onError={(event) => { event.currentTarget.src = '/assets/generated/avatar-penyuluh.png'; }} />
           <div className="sc-profile-copy"><h2>{userProfile.name || 'Sobat Tani'}</h2><p>{userProfile.region || 'Lokasi belum diatur'}</p><span>Anggota KWT Dewi Sri</span></div>
           <button className="sc-button sc-button-light sc-profile-edit" type="button" onClick={onOpenEditProfile}>Ubah profil<ChevronRight size={17} /></button>
         </section>
 
-        <button className="sc-rank-card" type="button" onClick={onOpenRankPetani}>
-          <span className="sc-rank-icon" aria-hidden="true"><Trophy size={24} /></span>
-          <span className="sc-rank-copy"><small>Perjalanan merawat</small><strong>{farmerRank.title}</strong><span className="sc-rank-progress" aria-hidden="true"><i style={{ width: `${progress}%` }} /></span><span>{farmerRank.currentCare} dari {farmerRank.targetCare} catatan perawatan</span></span>
-          <ChevronRight size={20} aria-hidden="true" />
-        </button>
+        <div className="sc-settings-columns">
+          <div className="sc-settings-column">
+            <button className="sc-rank-card" type="button" onClick={onOpenRankPetani}>
+              <span className="sc-rank-icon" aria-hidden="true"><Trophy size={24} /></span>
+              <span className="sc-rank-copy"><small>Perjalanan merawat</small><strong>{farmerRank.title}</strong><span className="sc-rank-progress" aria-hidden="true"><i style={{ width: `${progress}%` }} /></span><span>{farmerRank.currentCare} dari {farmerRank.targetCare} catatan perawatan</span></span>
+              <ChevronRight size={20} aria-hidden="true" />
+            </button>
 
-        <section className="sc-section" aria-labelledby="sc-comfort-title">
-          <h2 id="sc-comfort-title">Suara dan pengingat</h2>
-          <div className="sc-card sc-preferences">
-            <div className="sc-preference-row"><span className="sc-row-icon" aria-hidden="true"><Volume2 size={21} /></span><span className="sc-preference-copy"><strong>Suara aplikasi</strong><small>Bunyi saat memilih dan merawat</small></span><button className={`sc-switch ${userProfile.soundEnabled ? 'is-on' : ''}`} type="button" role="switch" aria-label="Suara aplikasi" aria-checked={userProfile.soundEnabled} onClick={setSound}><span /></button></div>
-            <div className="sc-preference-row"><span className="sc-row-icon" aria-hidden="true"><Bell size={21} /></span><span className="sc-preference-copy"><strong>Tanda pengingat</strong><small>Tampil di beranda saat jadwal tiba</small></span><button className={`sc-switch ${userProfile.reminderEnabled ? 'is-on' : ''}`} type="button" role="switch" aria-label="Tanda pengingat" aria-checked={userProfile.reminderEnabled} onClick={setReminder}><span /></button></div>
+            <section className="sc-section" aria-labelledby="sc-text-title">
+              <h2 id="sc-text-title">Ukuran tulisan</h2>
+              <div className="sc-card sc-text-card">
+                <div className="sc-text-options" role="group" aria-label="Pilih ukuran tulisan">
+                  {(['small', 'medium', 'large'] as const).map((size) => <button key={size} type="button" aria-pressed={userProfile.textSize === size} className={userProfile.textSize === size ? 'is-selected' : ''} onClick={() => setTextSize(size)}><span className={`sc-text-letter sc-text-letter-${size}`}>A</span><span>{size === 'small' ? 'Kecil' : size === 'large' ? 'Besar' : 'Normal'}</span>{userProfile.textSize === size && <Check size={15} aria-hidden="true" />}</button>)}
+                </div>
+                <p className="sc-text-preview">Tanaman dan ternak lebih terawat dengan rutinitas setiap hari.</p>
+              </div>
+            </section>
+
+            <div className="sc-storage-note"><Database size={20} aria-hidden="true" /><p><strong>Tersimpan pada akun Anda</strong><span>Profil, jadwal, dan riwayat dimuat dari server setelah Anda masuk.</span></p></div>
           </div>
-          <p className="sc-field-help">Pengingat muncul saat aplikasi dibuka. Notifikasi perangkat belum tersedia.</p>
-        </section>
+          <div className="sc-settings-column">
+            <section className="sc-section" aria-labelledby="sc-comfort-title">
+              <h2 id="sc-comfort-title">Suara dan pengingat</h2>
+              <div className="sc-card sc-preferences">
+                <div className="sc-preference-row"><span className="sc-row-icon" aria-hidden="true"><Volume2 size={21} /></span><span className="sc-preference-copy"><strong>Suara aplikasi</strong><small>Bunyi saat memilih dan merawat</small></span><button className={`sc-switch ${userProfile.soundEnabled ? 'is-on' : ''}`} type="button" role="switch" aria-label="Suara aplikasi" aria-checked={userProfile.soundEnabled} onClick={setSound}><span /></button></div>
+                <div className="sc-preference-row"><span className="sc-row-icon" aria-hidden="true"><Bell size={21} /></span><span className="sc-preference-copy"><strong>Tanda pengingat</strong><small>Tampil di beranda saat jadwal tiba</small></span><button className={`sc-switch ${userProfile.reminderEnabled ? 'is-on' : ''}`} type="button" role="switch" aria-label="Tanda pengingat" aria-checked={userProfile.reminderEnabled} onClick={setReminder}><span /></button></div>
+              </div>
+              <p className="sc-field-help">Pengingat muncul saat aplikasi dibuka. Notifikasi perangkat belum tersedia.</p>
+            </section>
 
-        <section className="sc-section" aria-labelledby="sc-text-title">
-          <h2 id="sc-text-title">Ukuran tulisan</h2>
-          <div className="sc-card sc-text-card">
-            <div className="sc-text-options" role="group" aria-label="Pilih ukuran tulisan">
-              {(['small', 'medium', 'large'] as const).map((size) => <button key={size} type="button" aria-pressed={userProfile.textSize === size} className={userProfile.textSize === size ? 'is-selected' : ''} onClick={() => setTextSize(size)}><span className={`sc-text-letter sc-text-letter-${size}`}>A</span><span>{size === 'small' ? 'Kecil' : size === 'large' ? 'Besar' : 'Normal'}</span>{userProfile.textSize === size && <Check size={15} aria-hidden="true" />}</button>)}
-            </div>
-            <p className="sc-text-preview">Tanaman dan ternak lebih terawat dengan rutinitas setiap hari.</p>
+            <section className="sc-section" aria-labelledby="sc-help-title">
+              <h2 id="sc-help-title">Profil dan bantuan</h2>
+              <div className="sc-card sc-link-list">
+                <a href="/change-password"><ShieldCheck size={21} /><span><strong>Ubah Kata Sandi</strong><small>Kelola akses akun Anda</small></span><ChevronRight size={18} /></a>
+                <button type="button" onClick={() => setDialog('language')}><Languages size={21} /><span><strong>Bahasa</strong><small>Bahasa Indonesia</small></span><ChevronRight size={18} /></button>
+                <button type="button" onClick={() => setDialog('guide')}><CircleHelp size={21} /><span><strong>Cara memakai Dewi Sri</strong><small>Pet Saya, perawatan, dan foto</small></span><ChevronRight size={18} /></button>
+                <button type="button" onClick={() => setDialog('about')}><Leaf size={21} /><span><strong>Tentang Dewi Sri</strong><small>Teman merawat kebun dan ternak</small></span><ChevronRight size={18} /></button>
+              </div>
+            </section>
           </div>
-        </section>
-
-        <section className="sc-section" aria-labelledby="sc-help-title">
-          <h2 id="sc-help-title">Profil dan bantuan</h2>
-          <div className="sc-card sc-link-list">
-            <a href="/change-password"><ShieldCheck size={21} /><span><strong>Ubah Kata Sandi</strong><small>Kelola akses akun Anda</small></span><ChevronRight size={18} /></a>
-            <button type="button" onClick={() => setDialog('language')}><Languages size={21} /><span><strong>Bahasa</strong><small>Bahasa Indonesia</small></span><ChevronRight size={18} /></button>
-            <button type="button" onClick={() => setDialog('guide')}><CircleHelp size={21} /><span><strong>Cara memakai Dewi Sri</strong><small>Pet Saya, perawatan, dan foto</small></span><ChevronRight size={18} /></button>
-            <button type="button" onClick={() => setDialog('about')}><Leaf size={21} /><span><strong>Tentang Dewi Sri</strong><small>Teman merawat kebun dan ternak</small></span><ChevronRight size={18} /></button>
-          </div>
-        </section>
-
-        <div className="sc-storage-note"><Database size={20} aria-hidden="true" /><p><strong>Tersimpan pada akun Anda</strong><span>Profil, jadwal, dan riwayat dimuat dari server setelah Anda masuk.</span></p></div>
-        <button className="sc-logout-button" type="button" onClick={() => setDialog('logout')}><LogOut size={19} />Keluar ke layar awal</button>
+        </div>
+        <div className="sc-settings-footer"><button className="sc-logout-button" type="button" onClick={() => setDialog('logout')}><LogOut size={19} />Keluar ke layar awal</button></div>
       </main>
 
       {toast && <div className="sc-toast" role="status"><Check size={18} aria-hidden="true" />{toast}</div>}
 
       {dialog && <Dialog onClose={() => setDialog(null)} labelledBy="sc-settings-dialog-title" className="sc-dialog">
         <div className="sc-dialog-heading"><h2 id="sc-settings-dialog-title">{dialog === 'about' ? 'Tentang Dewi Sri' : dialog === 'language' ? 'Bahasa aplikasi' : dialog === 'logout' ? 'Keluar ke layar awal?' : 'Cara memakai Dewi Sri'}</h2><button type="button" className="sc-icon-button" aria-label="Tutup informasi" onClick={() => setDialog(null)}><X size={21} /></button></div>
-        {dialog === 'about' && <><span className="sc-dialog-illustration" aria-hidden="true"><Leaf size={34} /></span><p>Dewi Sri membantu anggota KWT mencatat perawatan tanaman, ikan, dan ayam. Cuaca langsung dan analisis gambar AI belum terhubung.</p><button type="button" className="sc-button sc-button-primary" onClick={() => setDialog(null)}>Mengerti</button></>}
+        {dialog === 'about' && <><span className="sc-dialog-illustration" aria-hidden="true"><Leaf size={34} /></span><p>Dewi Sri membantu anggota KWT mencatat perawatan tanaman, ikan, dan ayam. Tanya Tani dapat menganalisis foto saat layanan AI terhubung. Prakiraan cuaca langsung belum tersedia.</p><button type="button" className="sc-button sc-button-primary" onClick={() => setDialog(null)}>Mengerti</button></>}
         {dialog === 'language' && <><p>Saat ini aplikasi tersedia dalam Bahasa Indonesia.</p><div className="sc-language-choice"><Check size={20} aria-hidden="true" />Bahasa Indonesia<span>Dipilih</span></div><button type="button" className="sc-button sc-button-primary" onClick={() => setDialog(null)}>Mengerti</button></>}
         {dialog === 'guide' && <><ol className="sc-guide-list"><li><strong>Tambahkan Pet Anda.</strong><span>Buka Pet Saya, pilih jenis dan beri nama. Satu Pet dapat mewakili satu tanaman / hewan atau satu kelompok yang benar-benar Anda rawat.</span></li><li><strong>Catat perawatan.</strong><span>Catat setelah perawatan dilakukan. Gunakan Rawat Bersama untuk beberapa Pet sejenis, atau atur jadwal masing-masing Pet.</span></li><li><strong>Gunakan foto.</strong><span>Ambil atau pilih foto, lalu pilih jenis dan kebutuhan. AI dapat menganalisis foto saat layanan terhubung.</span></li><li><strong>Baca lagi jawabannya.</strong><span>Percakapan tersimpan di Riwayat konsultasi.</span></li></ol><p className="sc-dialog-note">Periksa asal jawaban pada setiap pesan: AI atau panduan lokal. Indikator Pet adalah catatan virtual, bukan diagnosis kondisi nyata.</p><button type="button" className="sc-button sc-button-primary" onClick={() => setDialog(null)}>Sudah mengerti</button></>}
         {dialog === 'logout' && <><span className="sc-dialog-illustration sc-dialog-illustration-danger" aria-hidden="true"><LogOut size={32} /></span><p>Catatan tetap tersimpan pada akun Anda. Masuk kembali untuk membukanya.</p><div className="sc-dialog-actions"><button type="button" className="sc-button sc-button-light" onClick={() => setDialog(null)}>Batal</button><button type="button" className="sc-button sc-button-danger" onClick={() => { setDialog(null); onLogout(); }}>Ya, keluar</button></div></>}

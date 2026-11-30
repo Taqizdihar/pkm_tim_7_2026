@@ -1,9 +1,10 @@
 .admin-animation-scenes {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  align-items: start;
+  gap: 18px;
 }
-.admin-animation-scene-live { grid-column: 1 / -1; order: -2; }
+.admin-animation-scene-live { grid-column: 1 / -1; }
 .admin-animation-preview .admin-animation-scene h2 { font-size: .95rem; margin-block-end: .5rem; }
 .admin-animation-canvas {
   display: grid;
@@ -14,11 +15,17 @@
   overflow: hidden;
   background: #fff4e8;
 }
-.admin-animation-scene-live .admin-animation-canvas { background: #edf4e9; }
 .admin-animation-scene-live .admin-animation-canvas {
-  width: min(100%, 52dvh * 512 / 468);
+  --scene-height: 260px;
+  --scene-aspect: 512 / 468;
+  width: min(100%, calc(var(--scene-height) * var(--scene-aspect)));
+  aspect-ratio: var(--scene-aspect);
   margin-inline: auto;
+  background: #edf4e9;
 }
+.admin-animation-scene-live .admin-animation-canvas[data-size="compact"] { --scene-height: 212px; }
+.admin-animation-scene-live .admin-animation-canvas[data-size="home"] { --scene-height: 230px; }
+.admin-animation-scene-live .admin-animation-canvas[data-size="care"] { --scene-height: 246px; }
 .admin-animation-canvas > :is(img, svg, .layered-pet) {
   width: 100%;
   height: 100%;
@@ -31,17 +38,37 @@
 }
 .admin-animation-controls {
   grid-column: 1 / -1;
-  order: -1;
-  margin-block: 0 5px;
+  min-width: 0;
+  margin: 0;
 }
-.admin-animation-selects, .admin-animation-actions, .admin-animation-layer,
+.admin-animation-selects {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: end;
+}
+.admin-animation-selects label { min-width: 0; }
+.admin-animation-timeline {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 8px;
+}
+.admin-animation-timeline input[type="range"] {
+  grid-column: 1 / -1;
+  padding: 0;
+  min-height: 44px;
+  accent-color: #006a3e;
+}
+.admin-animation-timeline output { font-variant-numeric: tabular-nums; }
+.admin-animation-actions, .admin-animation-layer,
 .admin-animation-metadata-body {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
 }
-.admin-animation-selects label, .admin-animation-actions label:has(select) {
+.admin-animation-actions label:has(select) {
   min-width: min(100%, 180px);
 }
 .admin-animation-actions label:has(input) {
@@ -63,6 +90,7 @@
   border-color: #718675;
 }
 .admin-animation-preview button:disabled { cursor: default; }
+.admin-animation-preview :is(button, select) { min-height: 44px; }
 .admin-animation-layer img, .admin-animation-metadata img {
   width: 104px;
   height: 98px;
@@ -83,18 +111,10 @@
 .admin-animation-metadata-body > div { flex: 1 1 230px; }
 .admin-animation-metadata-body p { margin: 0 0 8px; }
 
-@media (max-width: 540px) {
-  .admin-animation-selects {
-    display: grid;
-    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-    align-items: end;
-  }
-  .admin-animation-selects label { min-width: 0; }
+@media (max-width: 380px) {
+  .admin-animation-selects { grid-template-columns: minmax(0, 1fr); }
 }
 
-@media (min-width: 700px) and (max-width: 860px), (min-width: 1100px) {
-  .admin-animation-scenes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .admin-animation-scene-live { grid-column: auto; order: 1; }
-  .admin-animation-scene-live .admin-animation-canvas { width: 100%; }
-  .admin-animation-controls { order: 2; }
+@media (min-width: 760px) and (max-width: 860px), (min-width: 1080px) {
+  .admin-animation-scene-live, .admin-animation-controls { grid-column: auto; }
 }

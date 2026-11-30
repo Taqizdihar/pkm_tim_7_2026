@@ -84,3 +84,7 @@ Tangkapan layar pemeriksaan berada di `.artifacts/responsive-review/` (diabaikan
 ## Batas pemeriksaan
 
 Browser zoom asli 125%, 150%, dan 200% serta keyboard virtual perangkat fisik belum diuji. Lebar viewport kecil dan pilihan tulisan besar sudah diuji sebagai pemeriksaan reflow terkait. CMS tidak diuji dengan kredensial atau isi MySQL langsung; autentikasi dan perubahan data diverifikasi melalui fixture, sedangkan backend tidak diubah. Cuaca langsung, analisis foto AI, sinkronisasi akun, dan notifikasi perangkat tetap belum terhubung.
+
+## Verifikasi lanjutan V1.1
+
+Beranda dan Pengaturan memakai kolom independen mulai 768 px. Tanya Tani menyelaraskan header, isi, dan composer, dengan Foto kondisi selebar kolom baca. Login admin memakai lanskap pertanian di sisi formulir mulai 880 px. Lihat cakupan dan bukti visual pada [Penyempurnaan tata letak Dewi Sri V1.1](responsive-refinement-v1.1.md).

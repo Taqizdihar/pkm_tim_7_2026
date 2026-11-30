@@ -2,8 +2,13 @@ import {useLayoutEffect, useRef} from 'react';
 import {AnimationController, getPersistentClip} from './animationController.ts';
 import {petAnimationAssetUrl} from './registry.ts';
 import {createRig, transformPoint} from './rig.ts';
-import type {PetAnimationEvent, PetAnimationPackage, PetAnimationLayer} from './types.ts';
+import type {PetAnimationEvent, PetAnimationPackage, PetAnimationLayer, Point} from './types.ts';
 import './layered-pet.css';
+
+export interface PetSceneGuides {
+  fixed: {label: string; point: Point}[];
+  moving: {label: string; point: Point; layer: string}[];
+}
 
 interface LayeredPetRendererProps {
   pkg: PetAnimationPackage;
@@ -15,7 +20,11 @@ interface LayeredPetRendererProps {
   reducedMotion?: boolean;
   speed?: number;
   debug?: boolean;
+  guides?: PetSceneGuides;
   isolatedLayer?: string | null;
+  ambient?: boolean;
+  inspection?: {clip: string; timeMs: number};
+  onProgress?: (clip: string, timeMs: number) => void;
   sound?: boolean;
   onCue?: (id: string) => (() => void) | void;
   onError?: () => void;
@@ -31,7 +40,7 @@ function setAttribute(element: Element, name: string, value: string) {
 
 function paintRig(svg: SVGSVGElement, pkg: PetAnimationPackage, onImageError: () => void) {
   const {entry, manifest} = pkg;
-  const rig = createRig(manifest.layers);
+  const rig = createRig(manifest.layers, manifest.plantedFeet);
   const layerElements = manifest.layers.map(layer => svg.querySelector<SVGGElement>(`[data-rig-layer="${layer.id}"]`));
   const layerImages = layerElements.map(element => element?.querySelector('image'));
   const layerUrls = manifest.layers.map(layer => new Map([
@@ -45,7 +54,7 @@ function paintRig(svg: SVGSVGElement, pkg: PetAnimationPackage, onImageError: ()
 
   for (const image of layerImages) image?.addEventListener('error', onImageError);
 
-  function draw(controller: AnimationController, debug: boolean, isolatedLayer?: string | null) {
+  function draw(controller: AnimationController, {debug, guides, isolatedLayer}: LayeredPetRendererProps) {
     const transforms = rig.calculate(controller.pose);
     if (debug) debugElements ??= manifest.layers.map(layer => svg.querySelector(`[data-rig-pivot="${layer.id}"]`));
     else debugElements = undefined;
@@ -85,6 +94,17 @@ function paintRig(svg: SVGSVGElement, pkg: PetAnimationPackage, onImageError: ()
         }
       }
     });
+    if (guides) {
+      const markers = svg.querySelectorAll<SVGGElement>('[data-moving-guide]');
+      guides.moving.forEach(({layer, point}, index) => {
+        const layerIndex = manifest.layers.findIndex(item => item.id === layer);
+        const marker = markers[index];
+        if (layerIndex >= 0 && marker) {
+          const [x, y] = transformPoint(transforms[layerIndex].matrix, point);
+          setAttribute(marker, 'transform', `translate(${x} ${y})`);
+        }
+      });
+    }
     previousTransforms = transforms;
   }
 
@@ -106,6 +126,7 @@ function connectRenderer(svg: SVGSVGElement, initial: LayeredPetRendererProps) {
   let frame = 0;
   let failed = false;
   let lastEventId: string | undefined;
+  let inspected: LayeredPetRendererProps['inspection'];
   const cancellations = new Set<() => void>();
 
   const silence = () => {
@@ -138,8 +159,7 @@ function connectRenderer(svg: SVGSVGElement, initial: LayeredPetRendererProps) {
         if (cancel) cancellations.add(cancel);
       }
       previous = now;
-      painter.draw(controller, Boolean(props.debug), props.isolatedLayer);
-      if (svg.dataset.petClip !== controller.clipId) svg.dataset.petClip = controller.clipId;
+      draw();
       if (controller.ticking) frame = requestAnimationFrame(tick);
       else svg.dataset.petMotion = 'paused';
     } catch {
@@ -147,14 +167,22 @@ function connectRenderer(svg: SVGSVGElement, initial: LayeredPetRendererProps) {
     }
   }
 
+  function draw() {
+    painter.draw(controller, props);
+    if (svg.dataset.petClip !== controller.clipId) svg.dataset.petClip = controller.clipId;
+    props.onProgress?.(controller.clipId, controller.elapsedMs);
+  }
+
   function sync(next = props) {
     if (failed) return;
     const wasAudible = props.sound;
     props = next;
     const neutral = props.neutral || props.reducedMotion || media?.matches;
-    const enabled = !neutral && !props.paused && visible && document.visibilityState !== 'hidden';
+    const enabled = !neutral && !props.paused && !props.inspection && visible && document.visibilityState !== 'hidden';
+    controller.setAmbientEnabled(props.ambient !== false);
     if (neutral) {
       controller.reset();
+      inspected = undefined;
       if (props.event) lastEventId = props.event.id;
     } else {
       controller.setBase(getPersistentClip(props.pkg.manifest, props.state));
@@ -162,9 +190,14 @@ function connectRenderer(svg: SVGSVGElement, initial: LayeredPetRendererProps) {
         lastEventId = props.event.id;
         if (controller.receive(props.event)) silence();
       }
+      if (props.inspection && props.inspection !== inspected) {
+        controller.seek(props.inspection.clip, props.inspection.timeMs);
+      } else if (!props.inspection && inspected) {
+        controller.resumeFromSeek();
+      }
+      inspected = props.inspection;
     }
-    painter.draw(controller, Boolean(props.debug), props.isolatedLayer);
-    svg.dataset.petClip = controller.clipId;
+    draw();
     svg.dataset.petMotion = neutral ? 'static' : enabled && controller.ticking ? 'playing' : 'paused';
     if (!enabled || !props.sound && wasAudible) silence();
     if (!enabled || !controller.ticking) stop();
@@ -194,7 +227,7 @@ function connectRenderer(svg: SVGSVGElement, initial: LayeredPetRendererProps) {
 }
 
 export function LayeredPetRenderer(props: LayeredPetRendererProps) {
-  const {pkg, label, debug, isolatedLayer} = props;
+  const {pkg, label, debug, guides, isolatedLayer} = props;
   const {manifest, entry} = pkg;
   const {width, height} = manifest.canvas;
   const svg = useRef<SVGSVGElement>(null);
@@ -246,6 +279,16 @@ export function LayeredPetRenderer(props: LayeredPetRendererProps) {
         {layer.parent && <line x1="0" y1="0" />}
         <circle r="4" />
         <text x="7" y="-6">{layer.id}</text>
+      </g>)}
+    </g>}
+    {guides && <g className="layered-pet__debug layered-pet__guides" aria-hidden="true">
+      {guides.fixed.map(({label, point: [x, y]}) => <g key={label} transform={`translate(${x} ${y})`}>
+        <line x1="-16" x2="16" />
+        <text x="-8" y="-10" textAnchor="end">{label}</text>
+      </g>)}
+      {guides.moving.map(({label}) => <g key={label} data-moving-guide="">
+        <circle r="6" />
+        <text x="9" y="18">{label}</text>
       </g>)}
     </g>}
   </svg>;

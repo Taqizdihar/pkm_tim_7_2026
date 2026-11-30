@@ -4,6 +4,8 @@ import type {PetAnimationLayer, PetAnimationManifest, PoseProperty} from './type
 const identifier = /^[a-z][a-z0-9_-]{0,47}$/;
 const version = /^[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}$/;
 const assetPath = /^(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.(?:webp|png|jpe?g)$/i;
+const sharedPetelurLayer = /^\/assets\/pets\/petelur\/v1\/layers\/[a-z0-9_-]+\.webp$/;
+const sharedPetelurPreview = '/assets/pets/petelur/v1/preview.webp';
 const easings = new Set(['linear', 'smooth', 'in', 'out']);
 const record = (value: unknown): value is Record<string, unknown> => (
   typeof value === 'object' && value !== null && !Array.isArray(value) &&
@@ -55,14 +57,19 @@ function checkPose(
 export function validatePetAnimationManifest(value: unknown): PetAnimationManifest {
   check(record(value) && fields(value, [
     'schemaVersion', 'assetVersion', 'speciesSlug', 'renderer', 'sourceImage', 'staticFallback',
-    'canvas', 'layers', 'states', 'actions', 'transitionMs', 'clips', 'group',
+    'canvas', 'layers', 'states', 'actions', 'transitionMs', 'clips', 'ambient', 'plantedFeet', 'group',
   ]), 'root fields');
   check(value.schemaVersion === 1 && value.renderer === 'layered-2d', 'schema or renderer');
   check(typeof value.assetVersion === 'string' && version.test(value.assetVersion), 'asset version');
   check(id(value.speciesSlug), 'species');
   check(typeof value.sourceImage === 'string' && value.sourceImage.startsWith('/assets/') &&
     asset(value.sourceImage.slice('/assets/'.length)), 'source path');
-  check(asset(value.staticFallback), 'fallback path');
+  const usesSharedPetelurArt = value.speciesSlug === 'petelur' && value.assetVersion === '1.1.0';
+  const layerAsset = (path: unknown) => asset(path) || (
+    usesSharedPetelurArt && typeof path === 'string' && path.length <= 160 && sharedPetelurLayer.test(path)
+  );
+  check(asset(value.staticFallback) || (usesSharedPetelurArt && value.staticFallback === sharedPetelurPreview),
+    'fallback path');
   check(integer(value.transitionMs, 0, 600), 'transition duration');
   const canvas = value.canvas;
   check(record(canvas) && fields(canvas, ['width', 'height']) &&
@@ -82,7 +89,7 @@ export function validatePetAnimationManifest(value: unknown): PetAnimationManife
     check(Array.isArray(layer.pivot) && layer.pivot.length === 2 &&
       within(layer.pivot[0], 0, width) && within(layer.pivot[1], 0, height), 'pivot');
     if (layer.asset !== undefined) {
-      check(asset(layer.asset), 'layer asset path');
+      check(layerAsset(layer.asset), 'layer asset path');
       const bounds = layer.bounds;
       check(Array.isArray(bounds) && bounds.length === 4 &&
         integer(bounds[0], 0, width) && integer(bounds[1], 0, height) &&
@@ -93,7 +100,7 @@ export function validatePetAnimationManifest(value: unknown): PetAnimationManife
     let variants: Record<string, unknown> = {};
     if (layer.variants !== undefined) {
       check(record(layer.variants) && Object.keys(layer.variants).length <= 8 &&
-        Object.entries(layer.variants).every(([key, path]) => id(key) && key !== 'default' && asset(path)), 'variant assets');
+        Object.entries(layer.variants).every(([key, path]) => id(key) && key !== 'default' && layerAsset(path)), 'variant assets');
       variants = layer.variants;
     }
     if (layer.defaults !== undefined) {
@@ -114,14 +121,34 @@ export function validatePetAnimationManifest(value: unknown): PetAnimationManife
       parent = ancestor.parent;
     }
   }
+  if (value.plantedFeet !== undefined) {
+    check(Array.isArray(value.plantedFeet) && value.plantedFeet.length > 0 &&
+      value.plantedFeet.length <= 4, 'planted feet count');
+    const used = new Set<string>();
+    for (const chain of value.plantedFeet) {
+      check(record(chain) && fields(chain, ['thigh', 'shank', 'foot']) &&
+        id(chain.thigh) && id(chain.shank) && id(chain.foot), 'planted foot fields');
+      const thigh = layers.get(chain.thigh);
+      const shank = layers.get(chain.shank);
+      const foot = layers.get(chain.foot);
+      check(thigh && shank?.parent === thigh.id && foot?.parent === shank.id &&
+        (thigh.pivot[0] !== shank.pivot[0] || thigh.pivot[1] !== shank.pivot[1]) &&
+        (shank.pivot[0] !== foot.pivot[0] || shank.pivot[1] !== foot.pivot[1]), 'planted foot chain');
+      for (const joint of [thigh.id, shank.id, foot.id]) {
+        check(!used.has(joint), 'reused planted foot joint');
+        used.add(joint);
+      }
+    }
+  }
 
   const clips = value.clips;
   check(record(clips) && Object.keys(clips).length > 0 && Object.keys(clips).length <= 32, 'clip count');
   let totalFrames = 0;
   for (const [clipId, clip] of Object.entries(clips)) {
-    check(id(clipId) && record(clip) && fields(clip, ['durationMs', 'loop', 'tracks', 'cues']), 'clip fields');
+    check(id(clipId) && record(clip) && fields(clip, ['durationMs', 'loop', 'transitionMs', 'tracks', 'cues']), 'clip fields');
     check(integer(clip.durationMs, 50, 15000), 'clip duration');
     check(clip.loop === undefined || typeof clip.loop === 'boolean', 'clip loop');
+    check(clip.transitionMs === undefined || integer(clip.transitionMs, 0, 1000), 'clip transition duration');
     check(record(clip.tracks) && Object.keys(clip.tracks).length <= layers.size, 'clip tracks');
     for (const [layerId, frames] of Object.entries(clip.tracks)) {
       const layer = layers.get(layerId);
@@ -152,6 +179,31 @@ export function validatePetAnimationManifest(value: unknown): PetAnimationManife
     Object.values(states).every(clip => has(clips, clip)), 'state mapping');
   check(record(value.actions) && Object.keys(value.actions).length <= 32 &&
     Object.entries(value.actions).every(([action, clip]) => id(action) && has(clips, clip)), 'action mapping');
+  if (value.ambient !== undefined) {
+    check(record(value.ambient) && Object.keys(value.ambient).length <= 3, 'ambient profiles');
+    const persistentClips = new Set(Object.values(states));
+    const actionClips = new Set(Object.values(value.actions));
+    for (const [base, schedule] of Object.entries(value.ambient)) {
+      check(persistentClips.has(base) && record(clips[base]) && clips[base].loop === true &&
+        record(schedule) && fields(schedule, ['intervalMs', 'variations']), 'ambient base clip');
+      const interval = schedule.intervalMs;
+      check(record(interval) && fields(interval, ['min', 'max']) &&
+        integer(interval.min, 1000, 60000) && integer(interval.max, interval.min, 60000), 'ambient interval');
+      const variations = schedule.variations;
+      check(Array.isArray(variations) && variations.length > 0 && variations.length <= 12, 'ambient variations');
+      const selected = new Set<string>();
+      for (const variation of variations) {
+        check(record(variation) && fields(variation, ['clip', 'weight', 'cooldownMs']) &&
+          has(clips, variation.clip) && !selected.has(variation.clip), 'ambient variation clip');
+        const clip = clips[variation.clip];
+        check(record(clip) && !clip.loop && !persistentClips.has(variation.clip) &&
+          !actionClips.has(variation.clip), 'ambient temporary clip');
+        check(within(variation.weight, 0.01, 100) &&
+          (variation.cooldownMs === undefined || integer(variation.cooldownMs, 0, 120000)), 'ambient variation weight or cooldown');
+        selected.add(variation.clip);
+      }
+    }
+  }
   if (value.group !== undefined) {
     check(record(value.group) && fields(value.group, ['representatives']) &&
       value.group.representatives === 1, 'group');

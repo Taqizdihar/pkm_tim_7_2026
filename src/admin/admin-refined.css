@@ -85,11 +85,29 @@
 .admin-shell fieldset { min-width:0; padding:20px; border-color:#c9d9c8; border-radius:14px; background:#fbfdf9; }.admin-shell legend { color:#264a33; font-weight:850; }
 .admin-error, .admin-success { padding:13px 16px; border-radius:10px; }
 .admin-error { border-left:4px solid #a63825; }.admin-success { border-left:4px solid #188053; }
-.admin-login { display:grid; grid-template-columns:minmax(400px,1fr) minmax(0,.95fr); min-height:100dvh; align-content:stretch; justify-items:stretch; padding:0; background:#eef5eb; }
-.admin-login section { align-self:center; justify-self:center; width:min(100% - 48px,490px); max-width:none; padding:clamp(25px,4vw,44px); border-color:#d5e5d4; border-radius:24px; box-shadow:0 22px 60px #254b2c13; }
-.admin-login section > svg { width:46px; height:46px; margin-bottom:20px; padding:10px; border-radius:14px; background:#006a3e; color:#fff; }
-.admin-login section > p:not(.admin-eyebrow) { color:#55685b; }.admin-login section form { margin:26px 0 22px; }.admin-login section form .primary { width:100%; }
-.admin-login::after { content:''; background:#d5e7c9 url('/assets/generated/garden.webp') center / cover no-repeat; }
+.admin-login { display:grid; place-items:center; padding:clamp(22px,5vw,64px); background:#fffaf2; }
+.admin-login-panel { width:min(100%, 430px); padding:clamp(20px,4vw,36px); border:1px solid #d9e4d9; border-radius:24px; background:#fffdf9; }
+.admin-login-heading { margin-top:clamp(22px,4vw,45px); }
+.admin-login-heading h1 { font-size:clamp(1.65rem,3vw,2.55rem); }
+.admin-login-heading p { margin:10px 0 0; color:#4f6253; }
+.admin-login-panel form { gap:16px; margin:25px 0 20px; }
+.admin-login-panel form > .primary { width:100%; min-height:49px; margin-top:4px; }
+.admin-login-panel input { min-height:48px; font-size:16px; }
+.admin-login-panel input:autofill { border-color:#718f72; }
+.admin-login-panel .admin-error { margin:0; }
+.admin-login-panel > .admin-muted { margin:0; }
+.admin-login-back { display:inline-flex; align-items:center; gap:8px; min-height:44px; margin-top:9px; font-size:.9rem; font-weight:800; }
+.admin-login-field { display:grid; gap:7px; }
+.admin-login-password { position:relative; }
+.admin-login-password input { padding-right:52px; }
+.admin-login-password button { position:absolute; right:2px; top:2px; width:44px; min-height:44px; padding:0; border:0; background:transparent; }
+.admin-login-art { display:none; }
+@media (min-width: 880px) {
+  .admin-login { grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr); gap:clamp(22px,4vw,72px); padding:24px; }
+  .admin-login-panel { padding:clamp(12px,3vw,32px); border:0; background:transparent; }
+  .admin-login-art { display:grid; position:relative; overflow:hidden; align-self:stretch; width:100%; min-height:470px; border:1px solid #d6e2d0; border-radius:26px; background:#d5e7c9; }
+  .admin-login-art img { position:absolute; width:100%; height:100%; object-fit:cover; object-position:55% center; }
+}
 .admin-nav-backdrop { display:none!important; }
 @media (max-width:1200px) { .admin-stats { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @media (max-width:860px) {
@@ -99,7 +117,7 @@
   .admin-layout nav.is-open { display:flex; }
   .admin-layout nav a:not(.admin-brand) { flex:none; justify-content:flex-start; text-align:left; }
   .admin-nav-backdrop { position:fixed; z-index:62; inset:0; display:block!important; width:100%; height:100dvh; padding:0!important; border:0!important; border-radius:0!important; background:#1d332998!important; }
-  .admin-dashboard-grid { grid-template-columns:1fr; }.admin-login { grid-template-columns:1fr; }.admin-login::after { display:none; }
+  .admin-dashboard-grid { grid-template-columns:1fr; }
 }
 @media (max-width:600px) {
   .admin-layout main { padding:24px 16px 60px; }.admin-brand { font-size:1.05rem; }
@@ -111,6 +129,5 @@
   .admin-fields, .admin-effects { grid-template-columns:1fr; }.admin-list article { flex-wrap:wrap; }.admin-manager-list article > button { margin-left:auto; }.admin-list-copy { flex-basis:calc(100% - 70px); }
   .admin-recent-list article { grid-template-columns:40px minmax(0,1fr); gap:8px 12px; }
   .admin-recent-list article > .admin-badge { grid-column:2; justify-self:start; }
-  .admin-login section { width:min(100% - 30px,490px); padding:24px 19px; }
 }
 @media (max-width:360px) { .admin-stats { gap:8px; }.admin-brand small { font-size:.64rem; }.admin-menu-toggle span { display:none; } }

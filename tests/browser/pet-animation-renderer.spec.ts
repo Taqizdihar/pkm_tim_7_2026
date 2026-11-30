@@ -10,12 +10,17 @@ async function openHen(page: Page) {
 }
 
 test('invalid manifest keeps the original image in the habitat', async ({page}) => {
-  await page.route('**/pets/petelur/v1/manifest.json', route => route.fulfill({json: {schemaVersion: 2}}));
+  const manifests: string[] = [];
+  page.on('request', request => {
+    if (request.url().includes('/pets/petelur/') && request.url().endsWith('/manifest.json')) manifests.push(request.url());
+  });
+  await page.route('**/pets/petelur/v1.1/manifest.json', route => route.fulfill({json: {schemaVersion: 2}}));
   await openHen(page);
   const habitat = page.locator('.gh-habitat');
   await expect(habitat.locator('[data-pet-visual]')).toHaveAttribute('data-pet-visual', 'failed');
   await expect(habitat.getByAltText('Ayam petelur')).toHaveAttribute('src', '/assets/generated/ayam-petelur.webp');
   await expect(habitat.locator('.layered-pet')).toHaveCount(0);
+  expect(manifests.map(url => new URL(url).pathname)).toEqual(['/assets/pets/petelur/v1.1/manifest.json']);
 });
 
 test('a missing essential texture prevents partial rendering', async ({page}) => {

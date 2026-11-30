@@ -10,6 +10,8 @@
   --peach: #ffeadb;
   --line: #e2e7d9;
   --app-nav-height: 80px;
+  --app-rail-width: 0px;
+  --app-gutter: 22px;
   --radius-card: 22px;
 }
 
@@ -32,7 +34,7 @@ h2 { font-size: 1.25rem; letter-spacing: -.02em; }
 h3 { font-size: 1rem; }
 .garden-app { min-height: 100svh; background: var(--paper); }
 .garden-shell { position: relative; isolation: isolate; width: 100%; min-height: 100svh; background: var(--paper); }
-.app-content { padding: 22px 22px calc(var(--app-nav-height) + env(safe-area-inset-bottom) + 28px); }
+.app-content { padding: 22px var(--app-gutter) calc(var(--app-nav-height) + env(safe-area-inset-bottom) + 28px); }
 .app-brand { display: inline-flex; align-items: center; gap: 9px; text-align: left; }
 .app-brand__mark { display: grid; place-items: center; width: 39px; height: 43px; border-radius: 14px 14px 14px 5px; background: var(--forest); color: white; box-shadow: 0 4px 9px #006a3e1c; }
 .app-brand strong { display: block; color: var(--forest-deep); font-size: 1.2rem; font-weight: 900; line-height: 1.15; letter-spacing: -.04em; }
@@ -80,7 +82,7 @@ h3 { font-size: 1rem; }
 .skip-link { position: fixed; z-index: 100; top: 8px; left: 50%; transform: translate(-50%, -150%); padding: 12px 16px; border-radius: 10px; background: var(--forest); color: white; font-weight: 800; }
 .skip-link:focus { transform: translate(-50%, 0); }
 @media (max-width: 380px) {
-  .app-content { padding-inline: 16px; }
+  :root { --app-gutter: 16px; }
   .garden-dialog-content { padding: 19px 16px; }
   .app-nav__item { font-size: .72rem; }
 }

@@ -3,7 +3,7 @@ import {fixtureCatalog,fixturePet,memberFixture} from './memberFixture';
 
 const rig = 'svg[data-pet-clip]';
 const home = '.gh-subject';
-const reviewPath = '.artifacts/pet-animation/petelur-v1/browser';
+const reviewPath = '.artifacts/pet-animation/petelur-v1.1/browser';
 test.use({reducedMotion:'no-preference'});
 
 async function setup(page:Page) {
@@ -146,6 +146,81 @@ test('schedule completion previews only the completed hen and hydration stays st
   await expect(completed).toBeDisabled();
   await expect(page.locator(rig)).toHaveCount(0);
   expect(data.totalCareCount).toBe(1);
+});
+
+test('mobile habitat moves continuously, rests, and shows contact in the real care dialog', async ({page}) => {
+  const fixture = await setup(page);
+  const data = fixture.states.a;
+  data.activePetType = 'kuning';
+  data.profile.soundEnabled = true;
+  await page.addInitScript(() => {
+    const createGain = AudioContext.prototype.createGain;
+    AudioContext.prototype.createGain = function () {
+      document.documentElement.dataset.audioActivated = 'true';
+      return createGain.call(this);
+    };
+  });
+  await page.setViewportSize({width:390,height:844});
+  await page.clock.install();
+  await page.goto('/?screen=beranda');
+  const hen = page.locator(home).locator(rig);
+  await expect(hen).toHaveAttribute('data-pet-motion','playing');
+  const head = hen.locator('[data-rig-layer="head"]');
+  const upright = await head.getAttribute('transform');
+  await page.clock.runFor(880);
+  await expect(head).not.toHaveAttribute('transform',upright!);
+  await page.screenshot({path:`${reviewPath}/mobile-idle.png`});
+
+  await hen.evaluate(svg => {
+    const observer = new MutationObserver(() => {
+      const clip = svg.getAttribute('data-pet-clip');
+      if (!clip || clip === 'idle') return;
+      svg.setAttribute('data-ambient-observed', clip);
+      observer.disconnect();
+    });
+    observer.observe(svg, {attributes:true, attributeFilter:['data-pet-clip']});
+  });
+  await page.clock.runFor(25000);
+  await expect(hen).toHaveAttribute('data-ambient-observed', /.+/);
+  expect(await page.locator('html').getAttribute('data-audio-activated')).toBeNull();
+  expect(data.careRecords).toHaveLength(0);
+
+  data.cultivations[2].visualState = 'resting';
+  await page.reload();
+  await expect(hen).toHaveAttribute('data-pet-clip','rest');
+  await page.clock.runFor(250);
+  await page.screenshot({path:`${reviewPath}/mobile-settling.png`});
+  await page.clock.runFor(1100);
+  await page.screenshot({path:`${reviewPath}/mobile-rest.png`});
+
+  await page.getByRole('button',{name:'Rawat',exact:true}).click();
+  const dialog = page.getByRole('dialog');
+  const scene = dialog.locator(rig);
+  for (const [label, clip, point] of [['beri makan', 'feed', [728, 627]], ['beri minum', 'drink', [736, 611]]] as const) {
+    await dialog.getByRole('button',{name:`Sudah ${label}`}).click();
+    await expect(scene).toHaveAttribute('data-pet-clip',clip);
+    await expect(scene).toHaveAttribute('data-pet-motion','playing');
+    await scene.evaluate((svg, [targetX, targetY]) => new Promise<void>((resolve, reject) => {
+      const head = svg.querySelector<SVGGElement>('[data-rig-layer="head"]')!;
+      const pause = svg.closest('dialog')!.querySelector<HTMLButtonElement>('.pet-motion-toggle')!;
+      const start = performance.now();
+      const frame = (now: number) => {
+        const matrix = head.transform.baseVal.getItem(0).matrix;
+        const beak = new DOMPoint(613, 105).matrixTransform(matrix);
+        if (Math.hypot(beak.x - targetX, beak.y - targetY) < 12) {
+          pause.click();
+          resolve();
+        } else if (now - start > 2600) reject(new Error('Beak did not reach the vessel'));
+        else requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    }), point);
+    await expect(scene).toHaveAttribute('data-pet-motion','paused');
+    await page.screenshot({path:`${reviewPath}/mobile-${clip}-contact.png`});
+    await dialog.getByRole('button',{name:'Lanjutkan animasi'}).click();
+    await dialog.getByRole('button',{name:'Catat kegiatan baru'}).click();
+  }
+  expect(data.careRecords).toHaveLength(2);
 });
 
 for (const [width,height] of [[320,568],[360,800],[390,844],[430,932],[768,1024],[1366,768],[1440,900]]) {

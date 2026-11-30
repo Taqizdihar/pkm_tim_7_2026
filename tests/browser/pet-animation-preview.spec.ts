@@ -1,10 +1,10 @@
-import {writeFile} from 'node:fs/promises';
+import {mkdir, writeFile} from 'node:fs/promises';
 import {expect, test, type Page} from '@playwright/test';
 import {fixtureCatalog, memberFixture} from './memberFixture.ts';
 
 const preview = '/admin/pet-animation-preview';
 const original = '/assets/generated/ayam-petelur.webp';
-const screenshots = '.artifacts/pet-animation/petelur-v1';
+const screenshots = '.artifacts/pet-animation/petelur-v1.1';
 
 async function previewSession(page: Page, source = original) {
   const hen = {
@@ -42,7 +42,7 @@ test('CMS reports compatible and replaced original illustrations', async ({page}
   await page.goto('/admin/pets');
   await page.getByRole('button', {name: 'Edit Ayam Petelur'}).click();
   await expect(page.getByText('Animasi tersedia.', {exact: true})).toBeVisible();
-  await expect(page.getByText('Layered 2D · Versi 1.0.0')).toBeVisible();
+  await expect(page.getByText('Layered 2D · Versi 1.1.0')).toBeVisible();
   await page.getByRole('link', {name: 'Buka pratinjau animasi'}).click();
   await expect(page.getByRole('heading', {name: 'Pratinjau animasi Ayam Petelur'})).toBeVisible();
   await page.unroute('**/api/v1/admin/**');
@@ -59,7 +59,11 @@ test('previews production poses, controls playback and inspects layers', async (
   const animated = page.getByRole('img', {name: 'Ayam Petelur saat dianimasikan'});
   await expect(page.getByRole('img', {name: 'Ilustrasi asli Ayam Petelur'})).toBeVisible();
   await expect(page.getByRole('img', {name: 'Ayam Petelur dalam pose netral'})).toBeVisible();
-  await expect(page.getByRole('combobox', {name: 'Gerakan'}).locator('option')).toHaveCount(12);
+  await expect(page.getByLabel('Gerakan').locator('option[value="idle-scratch"]')).toHaveCount(1);
+  await page.getByLabel('Ukuran adegan').selectOption('compact');
+  const compactWidth = (await animated.boundingBox())!.width;
+  await page.getByLabel('Ukuran adegan').selectOption('desktop');
+  expect((await animated.boundingBox())!.width).toBeGreaterThan(compactWidth);
   await page.getByLabel('Kecepatan').selectOption('0.5');
   await page.getByLabel('Gerakan').selectOption('feed');
   await page.getByRole('button', {name: 'Putar', exact: true}).click();
@@ -82,6 +86,8 @@ test('previews production poses, controls playback and inspects layers', async (
   await page.getByRole('button', {name: 'Putar', exact: true}).click();
   await expect(animated).toHaveAttribute('data-pet-clip', 'drink');
   await page.getByLabel('Efek suara').uncheck();
+  await page.getByLabel('Tampilkan titik kontak').check();
+  await expect(animated.locator('[data-moving-guide]')).toHaveCount(3);
   await page.getByRole('button', {name: 'Reset pose'}).click();
   await page.screenshot({path: `${screenshots}/admin-1440x900.png`, fullPage: true});
 });
@@ -118,27 +124,47 @@ for (const [width, height] of [[320, 568], [360, 800], [390, 844], [430, 932], [
   });
 }
 
-test('captures real renderer key poses and respects reduced motion', async ({page}) => {
+async function seekPose(page: Page, timeMs: number) {
+  const timeline = page.getByRole('slider', {name: 'Posisi klip'});
+  await timeline.evaluate((control: HTMLInputElement, value) => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(control, String(value));
+    control.dispatchEvent(new Event('input', {bubbles: true}));
+  }, timeMs);
+  await expect(timeline).toHaveValue(String(timeMs));
+}
+
+test('captures real renderer comparisons, scrubs without playback and respects reduced motion', async ({page}) => {
+  test.setTimeout(60000);
   await page.setViewportSize({width: 1440, height: 900});
   await previewSession(page);
-  await page.clock.install();
   await page.goto(preview);
   const canvas = page.locator('.admin-animation-scene-live .admin-animation-canvas');
   const animated = canvas.locator('svg');
-  const moments = [
-    ['feed', 'anticipation', 280], ['feed', 'peck', 1110], ['feed', 'return', 2010],
-    ['drink', 'drink', 960], ['drink', 'swallow', 1660], ['petting', 'response', 820],
-    ['wing-flap', 'stretch', 740], ['small-step', 'lift', 620],
-    ['needs-care', 'posture', 2100], ['rest', 'posture', 1000],
-  ] as const;
-  for (const [clip, pose, time] of moments) {
-    await page.getByLabel('Gerakan').selectOption(clip);
-    await page.getByRole('button', {name: 'Putar ulang'}).click();
-    await expect(animated).toHaveAttribute('data-pet-clip', clip);
-    await page.clock.runFor(time);
-    await page.getByRole('button', {name: 'Jeda', exact: true}).click();
-    await canvas.screenshot({path: `${screenshots}/pose-${clip}-${pose}.png`});
+  const clips = ['feed', 'drink', 'rest'] as const;
+  for (const version of ['1.1', '1']) {
+    await page.getByRole('combobox', {name: 'Versi', exact: true}).selectOption(version);
+    await expect(page.getByRole('heading', {name: `Animasi V${version}`, exact: true})).toBeVisible();
+    for (const clip of clips) {
+      await page.getByLabel('Gerakan').selectOption(clip);
+      await expect(animated).toHaveAttribute('data-pet-clip', clip);
+      const duration = Number(await page.getByRole('slider').getAttribute('max'));
+      const contacts = version === '1.1' ? (clip === 'feed' ? [860, 1160, 1480] : [940, 1300, 1570]) :
+        [clip === 'feed' ? 790 : 902];
+      const poses = clip === 'rest' ? [0, 700, 1500, Math.round(duration * .9)] :
+        [0, 300, 590, ...contacts, Math.round(duration * .87), duration];
+      for (const time of poses) {
+        await seekPose(page, time);
+        await expect(animated).toHaveAttribute('data-pet-motion', 'paused');
+        await canvas.screenshot({path: `${screenshots}/sequences/v${version}-${clip}-${time}.png`});
+      }
+    }
   }
+  await page.getByRole('combobox', {name: 'Versi', exact: true}).selectOption('1.1');
+  await page.getByLabel('Tampilkan titik putar').check();
+  await page.getByLabel('Tampilkan titik kontak').check();
+  await page.getByLabel('Gerakan').selectOption('feed');
+  await seekPose(page, 860);
+  await page.screenshot({path: `${screenshots}/admin-contact-1440x900.png`});
   await page.emulateMedia({reducedMotion: 'reduce'});
   await expect(animated).toHaveAttribute('data-pet-motion', 'static');
 });
@@ -183,7 +209,7 @@ test('measures idle playback and checks opt-in procedural audio', async ({page})
     longTask.disconnect();
     layout.disconnect();
     const resources = (performance.getEntriesByType('resource') as PerformanceResourceTiming[])
-      .filter(entry => entry.name.includes('/assets/pets/petelur/v1/'));
+      .filter(entry => entry.name.includes('/assets/pets/petelur/'));
     return {
       browser: navigator.userAgent,
       frames: intervals.length,
@@ -196,6 +222,7 @@ test('measures idle playback and checks opt-in procedural audio', async ({page})
     };
   });
   expect(metrics.frames).toBeGreaterThan(0);
+  await mkdir(screenshots, {recursive:true});
   await writeFile(`${screenshots}/browser-performance.json`, JSON.stringify(metrics, null, 2));
 
   await page.getByLabel('Gerakan').selectOption('petting');

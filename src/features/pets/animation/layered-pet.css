@@ -9,6 +9,15 @@
   max-height: 260px;
 }
 
+.pet-home .gh-subject:has(> .pet-visual--layered) {
+  height: clamp(212px, 59vw, 260px);
+}
+
+.pet-detail-visual:has(> .pet-visual--layered) {
+  height: clamp(216px, 66vw, 258px);
+  padding: 6px;
+}
+
 .layered-pet__debug {
   pointer-events: none;
 }
@@ -33,3 +42,6 @@
   font-size: 15px;
   font-weight: 700;
 }
+
+.layered-pet__guides line { stroke: #703a18; }
+.layered-pet__guides circle { fill: #ffeed4; stroke: #703a18; }

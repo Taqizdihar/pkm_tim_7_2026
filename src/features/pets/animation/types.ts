@@ -25,8 +25,20 @@ export interface Frame extends Partial<LayerPose> {
 export interface AnimationClip {
   durationMs: number;
   loop?: boolean;
+  transitionMs?: number;
   tracks: Record<string, Frame[]>;
   cues?: {at: number; id: string}[];
+}
+
+export interface AmbientSchedule {
+  intervalMs: {min: number; max: number};
+  variations: {clip: string; weight: number; cooldownMs?: number}[];
+}
+
+export interface PlantedFoot {
+  thigh: string;
+  shank: string;
+  foot: string;
 }
 
 export interface PetAnimationManifest {
@@ -42,6 +54,8 @@ export interface PetAnimationManifest {
   actions: Record<string, string>;
   transitionMs: number;
   clips: Record<string, AnimationClip>;
+  ambient?: Record<string, AmbientSchedule>;
+  plantedFeet?: PlantedFoot[];
   group?: {representatives: 1};
 }
 
@@ -49,6 +63,7 @@ export interface PetAnimationEntry {
   speciesSlug: string;
   sourceImages: readonly string[];
   manifestUrl: string;
+  assetVersion: string;
 }
 
 export interface PetAnimationPackage {

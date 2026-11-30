@@ -34,21 +34,21 @@ Daftar Pet memakai satu kolom di ponsel, dua pada layar menengah dan tiga ketika
 ### Tata letak adaptif
 
 - Di bawah 768 px, layar anggota memakai alur satu kolom dan navigasi bawah selebar ruang yang tersedia, termasuk ponsel lanskap.
-- Mulai 768 px, Beranda, perjalanan tani, riwayat konsultasi, dan formulir yang sesuai memakai kolom tambahan. Isi percakapan dan daftar panjang tetap memiliki lebar baca terukur.
-- Mulai 1024 px, navigasi utama berpindah menjadi sidebar tetap. Beranda menempatkan spesies sebagai fokus di kolom utama, dengan jadwal dan progres di kolom pendamping. Composer Tanya Tani mengikuti pusat area isi, bukan pusat seluruh viewport.
+- Mulai 768 px, Beranda memakai dua tumpukan mandiri. Habitat dan tindakan berada di kolom utama. Jadwal hari ini dan perjalanan tani berada di kolom pendamping. Di Profil, ringkasan anggota merentang selebar konten, lalu pengaturan dikelompokkan dalam dua tumpukan. Riwayat konsultasi dan formulir dapat memakai kolom tambahan.
+- Mulai 1024 px, navigasi utama berpindah menjadi sidebar tetap. Header, pesan, pengantar, dan composer Tanya Tani memakai pusat dan lebar baca yang sama di area isi setelah sidebar.
 - CMS internal memakai sidebar pada layar lebar dan menu yang dapat dibuka serta ditutup dengan keyboard pada layar hingga 860 px. Warna merek tetap sama, tetapi bidang kerja lebih tenang dan padat informasi daripada aplikasi anggota.
 
 Ruang untuk navigasi bawah dan composer Tanya Tani mengikuti tinggi elemen yang sebenarnya, termasuk perubahan ukuran tulisan. Pada ponsel, composer menyambung langsung ke navigasi agar isi tidak terlihat melalui celah di antaranya. Kolom teks tumbuh mengikuti pertanyaan sampai batas tinggi layar, lalu dapat digulir di dalamnya. Ikon daftar CMS tetap berukuran tetap dan berada di tengah; nama, tanggal, serta status diberi ruang terpisah.
 
 Tanya Tani memakai header dan tombol lampiran/kirim yang ringkas dengan nama aksesibel. Kartu sambutan mempertahankan ilustrasi tanaman; setelah pertanyaan dikirim, ruang utama dipakai percakapan. Asal jawaban ditulis per pesan, sehingga panduan lokal tidak dianggap hasil AI. Anggota yang masuk dapat langsung mengirim pertanyaan atau foto saat AI diaktifkan; pratinjau foto dan pilihan jenis yang belum diketahui tetap tersedia. Label AI menjelaskan fitur tanpa checkbox atau panel persetujuan, mengikuti permintaan pemilik untuk presentasi. Pembatasan ID akun demo juga dinonaktifkan. CMS hanya menampilkan status aman dan uji koneksi manual.
 
-Rincian implementasi dan hasil pemeriksaan ada di [`docs/responsive-ui-verification.md`](docs/responsive-ui-verification.md).
+Rincian perubahan dan hasil pemeriksaan ada di [penyempurnaan responsif V1.1](docs/responsive-refinement-v1.1.md) dan [verifikasi UI responsif](docs/responsive-ui-verification.md).
 
 ## Rasa gerak
 
 Gerakan singkat menegaskan aksi pengguna—merawat, memilih peliharaan, atau membuka konsultasi. Hormati `prefers-reduced-motion`; animasi dekoratif tidak boleh menghalangi isi atau kontrol.
 
-Ayam Petelur bernapas dan berkedip dengan gerak kecil. Telur, jerami, dan bayangan menambatkan ilustrasi ke habitat. Satu ilustrasi mewakili satu Pet, termasuk Pet kelompok yang tetap berlabel jumlah ekor. Tombol **Elus** memberi respons dekoratif dan tombol jeda menghentikan gerak. Gerak perawatan mengikuti respons backend. Pratinjau administrator memakai warna dan kontrol CMS, dengan ruang setara untuk membandingkan pose pada layar lebar.
+Ayam Petelur bernapas, berkedip, dan sesekali mencari perhatian ke sekitar, mematuk, atau mengais. Kaki mengikuti perubahan panggul agar pijakan meyakinkan saat membungkuk. Telur, jerami, bayangan, dan wadah berpijak pada adegan. Satu ilustrasi mewakili satu Pet, termasuk kelompok yang tetap berlabel jumlah ekor. Tombol **Elus** memberi respons dekoratif dan tombol jeda menghentikan gerak. Gerak perawatan mengikuti respons backend. Pratinjau administrator menampilkan ilustrasi asli, pose netral, serta pilihan V1 dan V1.1 dengan ukuran adegan dan posisi klip yang bisa diatur.
 
 Pada layar hingga 600 px, semua dialog menjadi panel bawah yang meluncur naik saat dibuka. Pegangan di atas panel dapat ditarik ke bawah untuk menutup; tarikan pendek mengembalikan panel ke posisinya. Isi tetap dapat digulir, dan tarikan pada isi hanya mengambil alih saat posisi gulir berada di atas. Escape, tombol tutup, fokus keyboard, dan preferensi pengurangan gerak tetap didukung. Dialog pada layar lebih lebar tetap berada di tengah.
 
@@ -66,7 +66,7 @@ Gunakan bahasa Indonesia yang singkat dan sopan. Tulisan isi memakai ukuran seki
 
 Tanaman harus dikenali jenisnya dan tidak diberi mata, hidung, atau wajah. Hewan memakai proporsi alami tanpa topi atau aksesori. Pertahankan ilustrasi spesies yang transparan. Kartu utama Tanaman, Ikan, dan Ayam memakai latar warna polos yang lembut tanpa pemandangan kebun, kolam, atau kandang. Tiga kartu aksi beranda memakai ikon garis hijau berbentuk penyiram tanaman, kamera, dan kalender; ikon tidak menggantikan label.
 
-ENERGY 2 / RHYTHM 2 / MOTION 1. Kehangatan berasal dari warna daun, bahan terakota, dan ilustrasi spesies. Spesies menjadi fokus visual pada kartu utama, kartu aksi dikelompokkan setara, lalu catatan harian mendapat ruang baca tersendiri. Gerak antarmuka berupa respons singkat saat hover atau tekan. Siklus napas Ayam Petelur memakai amplitudo kecil agar kartu tetap nyaman dibaca.
+ENERGY 2 / RHYTHM 2 / MOTION 1. Warna daun, terakota, dan ilustrasi spesies memberi suasana kebun. Spesies menjadi fokus kartu habitat dan tiga tindakan utama dikelompokkan setara. Jadwal dan catatan mendapat ruang sesuai isinya. Gerak antarmuka memakai respons singkat saat hover atau tekan. Ayam bergerak cukup jelas untuk dilihat di ponsel dan siklus napasnya tetap tenang.
 
 Ikon garis dipakai untuk mengenali tindakan dan tujuan navigasi. Latar krem di atas ilustrasi menjaga kontras nama spesies. Sorgum dengan catatan air rendah ditampilkan berdaun kuning dan layu; setelah Siram dicatat, ilustrasinya kembali hijau. Perubahan ini menggambarkan progres latihan lokal, bukan diagnosis kondisi tanaman nyata. Sudut bundar menyatukan elemen yang disentuh; lingkaran hanya untuk ikon kecil, bukan seluruh komponen.
 

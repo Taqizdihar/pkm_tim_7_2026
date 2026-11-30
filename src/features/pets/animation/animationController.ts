@@ -5,6 +5,7 @@ const neutralPose: LayerPose = {x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1, o
 const poseKeys = [...poseProperties, 'variant'] as const;
 type PoseKey = typeof poseKeys[number];
 type Pose = LayerPose[];
+type PlaybackKind = 'base' | 'event' | 'ambient' | 'inspection';
 
 interface Playing {
   id: string;
@@ -13,7 +14,7 @@ interface Playing {
   cueIndex: number;
   priority: number;
   cueLimit: number;
-  temporary: boolean;
+  kind: PlaybackKind;
 }
 
 function ease(t: number, shape: Easing = 'smooth') {
@@ -74,11 +75,17 @@ export class AnimationController {
   readonly defaults: Pose;
   pose: Pose;
   private baseId: string;
+  private baseElapsed = 0;
   private playing?: Playing;
-  private transition?: {from: Pose; elapsed: number};
+  private transition?: {from: Pose; elapsed: number; durationMs: number};
   private readonly seen = new Set<string>();
+  private ambientEnabled = true;
+  private ambientRemaining?: number;
+  private ambientElapsed = 0;
+  private previousAmbient?: string;
+  private readonly ambientReadyAt = new Map<string, number>();
 
-  constructor(private readonly manifest: PetAnimationManifest) {
+  constructor(private readonly manifest: PetAnimationManifest, private readonly random = Math.random) {
     this.baseId = manifest.states.normal;
     this.defaults = manifest.layers.map(layer => ({...neutralPose, ...layer.defaults}));
     this.pose = this.defaults;
@@ -88,21 +95,69 @@ export class AnimationController {
     return this.playing?.id ?? 'neutral';
   }
 
+  get elapsedMs() {
+    return this.playing?.elapsed ?? 0;
+  }
+
   get ticking() {
-    return Boolean(this.playing &&
+    return Boolean(this.playing && this.playing.kind !== 'inspection' &&
       (this.transition || this.playing.clip.loop || this.playing.elapsed < this.playing.clip.durationMs));
   }
 
   reset() {
     this.playing = undefined;
     this.transition = undefined;
+    this.baseElapsed = 0;
+    this.ambientRemaining = undefined;
+    this.ambientElapsed = 0;
+    this.previousAmbient = undefined;
+    this.ambientReadyAt.clear();
     this.pose = this.defaults;
   }
 
   setBase(id: string) {
     if (!Object.hasOwn(this.manifest.clips, id)) return;
-    this.baseId = id;
-    if (!this.playing || (!this.playing.temporary && this.playing.id !== id)) this.start(id);
+    const changed = this.baseId !== id;
+    if (changed) {
+      this.baseId = id;
+      this.baseElapsed = 0;
+      this.ambientRemaining = undefined;
+    }
+    if (!this.playing || (changed && (this.playing.kind === 'base' || this.playing.kind === 'ambient'))) {
+      this.startBase();
+    }
+  }
+
+  setAmbientEnabled(enabled: boolean) {
+    if (enabled === this.ambientEnabled) return;
+    this.ambientEnabled = enabled;
+    this.ambientRemaining = undefined;
+    if (!enabled && this.playing?.kind === 'ambient') this.startBase();
+  }
+
+  seek(id: string, timeMs: number) {
+    if (!Object.hasOwn(this.manifest.clips, id) || !Number.isFinite(timeMs)) return false;
+    const clip = this.manifest.clips[id];
+    const elapsed = Math.max(0, Math.min(timeMs, clip.durationMs));
+    let cueIndex = 0;
+    while (clip.cues && cueIndex < clip.cues.length && clip.cues[cueIndex].at <= elapsed) cueIndex++;
+    this.playing = {id, clip, elapsed, cueIndex, priority: 0, cueLimit: Infinity, kind: 'inspection'};
+    this.transition = undefined;
+    this.ambientRemaining = undefined;
+    this.pose = this.sample(clip, elapsed);
+    return true;
+  }
+
+  resumeFromSeek() {
+    if (this.playing?.kind !== 'inspection') return;
+    if (!this.playing.clip.loop && this.playing.elapsed === this.playing.clip.durationMs) {
+      this.startBase();
+    } else if (this.playing.clip.loop && this.playing.id === this.baseId) {
+      this.baseElapsed = this.playing.elapsed;
+      this.playing.kind = 'base';
+    } else {
+      this.playing.kind = 'event';
+    }
   }
 
   receive(event: PetAnimationEvent | undefined) {
@@ -116,16 +171,46 @@ export class AnimationController {
       if (!oldest.done) this.seen.delete(oldest.value);
     }
     const priority = event.priority ?? 2;
-    if (this.playing?.temporary && priority < this.playing.priority) return false;
-    this.start(clip, true, priority, event.cueLimit);
+    if (this.playing?.kind === 'event' && priority < this.playing.priority) return false;
+    this.ambientRemaining = undefined;
+    this.start(clip, 'event', 0, priority, event.cueLimit);
     return true;
   }
 
-  private start(id: string, temporary = false, priority = 0, cueLimit = Infinity) {
+  private startBase() {
+    this.start(this.baseId, 'base', this.baseElapsed);
+  }
+
+  private start(id: string, kind: PlaybackKind, elapsed: number, priority = 0, cueLimit = Infinity) {
     const clip = this.manifest.clips[id];
-    this.transition = this.manifest.transitionMs ? {from: this.pose, elapsed: 0} : undefined;
-    this.playing = {id, clip, elapsed: 0, cueIndex: 0, priority, cueLimit, temporary};
-    if (!this.transition) this.pose = this.sample(clip, 0);
+    const durationMs = Math.max(this.manifest.transitionMs, clip.transitionMs ?? 0,
+      this.playing?.clip.transitionMs ?? 0);
+    this.transition = durationMs ? {from: this.pose, elapsed: 0, durationMs} : undefined;
+    this.playing = {id, clip, elapsed, cueIndex: 0, priority, cueLimit, kind};
+    if (!this.transition) this.pose = this.sample(clip, elapsed);
+  }
+
+  private scheduleAmbient(delta: number) {
+    const profiles = this.manifest.ambient;
+    if (!this.ambientEnabled || !profiles || !Object.hasOwn(profiles, this.baseId)) return;
+    const {intervalMs, variations} = profiles[this.baseId];
+    this.ambientRemaining ??= intervalMs.min + this.random() * (intervalMs.max - intervalMs.min);
+    this.ambientRemaining -= delta;
+    if (this.ambientRemaining > 0) return;
+
+    const choices = variations.filter(variation => variations.length === 1 || variation.clip !== this.previousAmbient);
+    const ready = choices.filter(variation => (this.ambientReadyAt.get(variation.clip) ?? 0) <= this.ambientElapsed);
+    if (!ready.length) {
+      this.ambientRemaining = Math.min(...choices.map(variation => this.ambientReadyAt.get(variation.clip) ?? 0)) -
+        this.ambientElapsed;
+      return;
+    }
+    let ticket = this.random() * ready.reduce((total, variation) => total + variation.weight, 0);
+    const selected = ready.find(variation => (ticket -= variation.weight) < 0) ?? ready[ready.length - 1];
+    this.previousAmbient = selected.clip;
+    this.ambientReadyAt.set(selected.clip, this.ambientElapsed + (selected.cooldownMs ?? 0));
+    this.ambientRemaining = undefined;
+    this.start(selected.clip, 'ambient', 0);
   }
 
   private sample(clip: AnimationClip, t: number) {
@@ -138,16 +223,18 @@ export class AnimationController {
 
   advance(delta: number, audible: boolean) {
     const playing = this.playing;
-    if (!playing) return [];
+    if (!playing || playing.kind === 'inspection') return [];
     const {clip} = playing;
+    this.ambientElapsed += delta;
     playing.elapsed += delta;
     if (clip.loop) playing.elapsed %= clip.durationMs;
     else playing.elapsed = Math.min(playing.elapsed, clip.durationMs);
+    if (playing.kind === 'base') this.baseElapsed = playing.elapsed;
 
     const current = this.sample(clip, playing.elapsed);
     if (this.transition) {
       this.transition.elapsed += delta;
-      const alpha = Math.min(1, this.transition.elapsed / this.manifest.transitionMs);
+      const alpha = Math.min(1, this.transition.elapsed / this.transition.durationMs);
       this.pose = blend(this.transition.from, current, ease(alpha));
       if (alpha === 1) this.transition = undefined;
     } else {
@@ -155,13 +242,14 @@ export class AnimationController {
     }
 
     const sounds: string[] = [];
-    if (playing.temporary && clip.cues) {
+    if (playing.kind === 'event' && clip.cues) {
       while (playing.cueIndex < clip.cues.length && clip.cues[playing.cueIndex].at <= playing.elapsed) {
         const index = playing.cueIndex++;
         if (audible && index < playing.cueLimit) sounds.push(clip.cues[index].id);
       }
     }
-    if (playing.temporary && !clip.loop && playing.elapsed >= clip.durationMs) this.start(this.baseId);
+    if (playing.kind === 'base') this.scheduleAmbient(delta);
+    else if (!clip.loop && playing.elapsed >= clip.durationMs) this.startBase();
     return sounds;
   }
 }

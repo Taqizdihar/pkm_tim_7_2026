@@ -51,18 +51,19 @@ function PetVisualContent({
   pet, compact = false, animated = false, paused, reducedMotion, event, sound, onStatus,
 }: PetVisualProps) {
   const {species, visualState} = pet;
-  const image = species.images[visualState || 'normal'] || species.images.normal;
   const [failedImage, setFailedImage] = useState('');
   const [failedPackage, setFailedPackage] = useState('');
   const entry = animated && !compact ? getPetAnimationPackage(species) : undefined;
   const result = usePetAnimationPackage(entry);
   const status = entry && failedPackage === entry.manifestUrl ? 'failed' : result.status;
+  const image = status === 'failed' && entry ? entry.sourceImages[0] :
+    species.images[visualState || 'normal'] || species.images.normal;
   const packageUrl = entry?.manifestUrl || '';
   const rejectPackage = () => setFailedPackage(packageUrl);
   const Icon = species.type === 'koki' ? Fish : species.type === 'kuning' ? Bird : Sprout;
   useEffect(() => { onStatus?.(status); }, [onStatus, status]);
 
-  return <span className={`pet-visual${compact ? ' pet-visual--compact' : ''}`} data-pet-visual={status}>
+  return <span className={`pet-visual${compact ? ' pet-visual--compact' : ''}${entry ? ' pet-visual--layered' : ''}`} data-pet-visual={status}>
     {result.pkg && status === 'ready' ? <PetVisualBoundary key={packageUrl} fallback={rejectPackage}>
       <LayeredPetRenderer
         pkg={result.pkg}
