@@ -1,5 +1,6 @@
+import {mouthContact as masMouthContact, sourceDimensions as masSourceDimensions, tailTip as masTailTip} from '../../scripts/mas-v1-layers.json';
 import {mouthContact, tailTip} from '../../scripts/nila-v1-layers.json';
-import {leleAnimationV1, nilaAnimationV1, petelurAnimationV1, petelurAnimationV11, petelurAnimationV12} from '../features/pets/animation/registry.ts';
+import {leleAnimationV1, masAnimationV1, nilaAnimationV1, petelurAnimationV1, petelurAnimationV11, petelurAnimationV12} from '../features/pets/animation/registry.ts';
 import type {PetAnimationEntry, Point} from '../features/pets/animation/types.ts';
 
 export interface PreviewVersion {
@@ -76,6 +77,25 @@ export const animationPreviewProfiles: readonly AnimationPreviewProfile[] = [
     aquatic: {
       mouthContact: [mouthContact[0], mouthContact[1]],
       tailTip: [tailTip[0], tailTip[1]],
+      showTailTipContact: true,
+    },
+  },
+  {
+    species: {slug: masAnimationV1.speciesSlug, name: 'Ikan Mas', images: {normal: masAnimationV1.sourceImages[0]}, type: 'koki'},
+    originalSize: [masSourceDimensions[0], masSourceDimensions[1]],
+    versions: [{id: '1', label: 'V1.0', entry: masAnimationV1}],
+    labels: {
+      idle: 'Berenang normal', 'swim-up': 'Berenang ke atas', 'mouth-gulp': 'Gerakan mulut',
+      'swim-down': 'Berenang ke bawah', 'turn-around': 'Berbalik arah', 'barbel-sense': 'Gerakan sungut',
+      'swim-burst': 'Berenang cepat', 'tail-sweep': 'Ayunan ekor', glide: 'Meluncur',
+      'bottom-forage': 'Menjelajahi dasar', feed: 'Beri makan', 'water-change': 'Ganti air',
+      clean: 'Bersihkan kolam', petting: 'Elus', 'needs-care': 'Perlu dirawat',
+      'needs-care-hover': 'Berenang di tempat perlahan', 'needs-care-swim': 'Berenang pelan', rest: 'Istirahat',
+    },
+    actions: aquaticActions,
+    aquatic: {
+      mouthContact: [masMouthContact[0], masMouthContact[1]],
+      tailTip: [masTailTip[0], masTailTip[1]],
       showTailTipContact: true,
     },
   },

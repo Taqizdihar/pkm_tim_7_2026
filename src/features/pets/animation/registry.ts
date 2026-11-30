@@ -30,7 +30,13 @@ export const nilaAnimationV1: PetAnimationEntry = {
   manifestUrl: '/assets/pets/nila/v1/manifest.json',
   assetVersion: '1.0.0',
 };
-const registry: readonly PetAnimationEntry[] = [petelurAnimationV12, leleAnimationV1, nilaAnimationV1];
+export const masAnimationV1: PetAnimationEntry = {
+  speciesSlug: 'mas',
+  sourceImages: ['/assets/generated/ikan-mas.webp'],
+  manifestUrl: '/assets/pets/mas/v1/manifest.json',
+  assetVersion: '1.0.0',
+};
+const registry: readonly PetAnimationEntry[] = [petelurAnimationV12, leleAnimationV1, nilaAnimationV1, masAnimationV1];
 const packages = new Map<PetAnimationEntry, Promise<PetAnimationPackage>>();
 const loaded = new Map<PetAnimationEntry, PetAnimationPackage>();
 

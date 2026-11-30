@@ -72,6 +72,12 @@ Nila dengan gambar katalog bawaan berenang dengan badan depan yang relatif stabi
 
 Pilih **Nila** di `/admin/pet-animation-preview?species=nila` untuk melihat simulasi anggota dan menginspeksi 18 klip. Panduan titik kontak dan lintasan memakai ukuran dari ilustrasi Nila. Lihat [rig, pembuatan ulang, dan pemeriksaan Nila V1.0](docs/pet-animation/nila-v1.md).
 
+## Animasi Ikan Mas V1.0
+
+Ikan Mas berenang dengan ekor bercagak, sirip yang menyesuaikan arah, dan sungut pendek yang bergerak saat mulut membuka dan ikan menjelajahi bagian bawah kolam. Sembilan variasi bergantian dengan renang dasar dalam segmen lima detik. Ikan Mas melengkapi paket animasi berversi untuk ketiga spesies ikan dalam katalog saat ini.
+
+Pilih **Ikan Mas** di `/admin/pet-animation-preview?species=mas` untuk simulasi anggota dan inspeksi 18 klip. Lihat [anatomi, pembuatan ulang, dan pemeriksaan Ikan Mas V1.0](docs/pet-animation/mas-v1.md).
+
 Frontend React dan TypeScript untuk merawat tanaman, ikan, dan ayam. Profil dan aktivitas pengguna dimuat dari API anggota; katalog publik memiliki cache lokal.
 
 ## Menjalankan

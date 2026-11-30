@@ -1,0 +1,332 @@
+{
+  "sourceDimensions": [
+    512,
+    256
+  ],
+  "normalizedAlphaBounds": [
+    13,
+    12,
+    505,
+    242
+  ],
+  "sourceFiles": {
+    "ikan-mas.png": {
+      "dimensions": [
+        1774,
+        887
+      ],
+      "mode": "RGBA",
+      "bytes": 1796052,
+      "sha256": "d711a4869d656e3aca16a0bb1d4d74a913d465dc1300cb5e18a27ad3ef065a22",
+      "alphaBounds": [
+        0,
+        9,
+        1758,
+        887
+      ],
+      "alphaBoundsAt5": [
+        46,
+        42,
+        1751,
+        840
+      ],
+      "alphaPixelCounts": {
+        "transparent": 814657,
+        "translucent": 758395,
+        "opaque": 486
+      }
+    },
+    "ikan-mas.webp": {
+      "dimensions": [
+        512,
+        256
+      ],
+      "mode": "RGBA",
+      "bytes": 30350,
+      "sha256": "c81c3eb36710c04b233a1127a6132c851a26884f32a85b8fb82b8fee2dcfe243",
+      "alphaBounds": [
+        13,
+        10,
+        507,
+        251
+      ],
+      "alphaBoundsAt5": [
+        13,
+        12,
+        505,
+        242
+      ],
+      "alphaPixelCounts": {
+        "transparent": 68693,
+        "translucent": 61244,
+        "opaque": 1135
+      }
+    }
+  },
+  "mouthContact": [
+    17,
+    163
+  ],
+  "tailTip": [
+    503,
+    59
+  ],
+  "tailLobes": {
+    "upper": [
+      503,
+      59
+    ],
+    "lower": [
+      498,
+      204
+    ],
+    "fork": [
+      465,
+      129
+    ]
+  },
+  "eyeCenter": [
+    69,
+    136
+  ],
+  "bodyAnchors": [
+    [
+      133,
+      131
+    ],
+    [
+      142,
+      163
+    ],
+    [
+      219,
+      199
+    ],
+    [
+      285,
+      126
+    ],
+    [
+      359,
+      132
+    ],
+    [
+      416,
+      132
+    ]
+  ],
+  "pivots": {
+    "body": [
+      133,
+      131
+    ],
+    "tail-fin": [
+      416,
+      132
+    ],
+    "pelvic-near": [
+      219,
+      199
+    ],
+    "mouth-interior": [
+      46,
+      173
+    ],
+    "head": [
+      135,
+      138
+    ],
+    "gill-cover": [
+      110,
+      103
+    ],
+    "barbel-far": [
+      23,
+      176
+    ],
+    "jaw-lower": [
+      46,
+      173
+    ],
+    "barbel-near": [
+      41,
+      170
+    ],
+    "pectoral-near": [
+      142,
+      163
+    ]
+  },
+  "layers": [
+    {
+      "id": "body",
+      "asset": "layers/body.webp",
+      "parent": "orientation-root",
+      "bounds": [
+        99,
+        12,
+        338,
+        223
+      ],
+      "pivot": [
+        133,
+        131
+      ],
+      "zIndex": 10
+    },
+    {
+      "id": "tail-fin",
+      "asset": "layers/tail-fin.webp",
+      "parent": "spine-peduncle",
+      "bounds": [
+        394,
+        55,
+        111,
+        155
+      ],
+      "pivot": [
+        416,
+        132
+      ],
+      "zIndex": 12
+    },
+    {
+      "id": "pelvic-near",
+      "asset": "layers/pelvic-near.webp",
+      "parent": "spine-anterior",
+      "bounds": [
+        213,
+        190,
+        62,
+        52
+      ],
+      "pivot": [
+        219,
+        199
+      ],
+      "zIndex": 20
+    },
+    {
+      "id": "mouth-interior",
+      "asset": "layers/mouth-interior.webp",
+      "parent": "head",
+      "bounds": [
+        13,
+        151,
+        37,
+        32
+      ],
+      "pivot": [
+        46,
+        173
+      ],
+      "zIndex": 29,
+      "variants": {
+        "closed": "variants/mouth-closed.webp",
+        "half-open": "variants/mouth-half-open.webp",
+        "open": "variants/mouth-open.webp"
+      }
+    },
+    {
+      "id": "head",
+      "asset": "layers/head.webp",
+      "parent": "orientation-root",
+      "bounds": [
+        13,
+        61,
+        141,
+        140
+      ],
+      "pivot": [
+        135,
+        138
+      ],
+      "zIndex": 31
+    },
+    {
+      "id": "gill-cover",
+      "asset": "layers/gill-cover.webp",
+      "parent": "head",
+      "bounds": [
+        87,
+        96,
+        58,
+        91
+      ],
+      "pivot": [
+        110,
+        103
+      ],
+      "zIndex": 33
+    },
+    {
+      "id": "barbel-far",
+      "asset": "layers/barbel-far.webp",
+      "parent": "jaw-lower",
+      "bounds": [
+        18,
+        172,
+        13,
+        19
+      ],
+      "pivot": [
+        23,
+        176
+      ],
+      "zIndex": 34
+    },
+    {
+      "id": "jaw-lower",
+      "asset": "layers/jaw-lower.webp",
+      "parent": "head",
+      "bounds": [
+        16,
+        163,
+        42,
+        19
+      ],
+      "pivot": [
+        46,
+        173
+      ],
+      "zIndex": 35
+    },
+    {
+      "id": "barbel-near",
+      "asset": "layers/barbel-near.webp",
+      "parent": "head",
+      "bounds": [
+        36,
+        164,
+        12,
+        30
+      ],
+      "pivot": [
+        41,
+        170
+      ],
+      "zIndex": 36
+    },
+    {
+      "id": "pectoral-near",
+      "asset": "layers/pectoral-near.webp",
+      "parent": "spine-shoulder",
+      "bounds": [
+        135,
+        156,
+        79,
+        48
+      ],
+      "pivot": [
+        142,
+        163
+      ],
+      "zIndex": 40
+    }
+  ],
+  "neutralMetrics": {
+    "silhouetteIoUAt5": 0.999854,
+    "silhouetteIoUAt128": 0.999572,
+    "meanAbsoluteRgbDifferenceOnWater": 2.0297
+  }
+}

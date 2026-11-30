@@ -136,7 +136,7 @@ test('only the affected Lele is animated for Bulk Care and schedule completion',
   expect(member.careRecords[0].entries[0]).toMatchObject({cultivationId: '2', scheduleId: '20'});
 });
 
-test('a missing Lele manifest uses the original and Ikan Mas stays static', async ({page}) => {
+test('a missing Lele manifest and a noncanonical carp slug use their catalog still images', async ({page}) => {
   const member = await fishFixture(page);
   member.cultivations.push(fixturePet('7', 'ikan-mas'));
   await page.route('**/assets/pets/lele/v1/manifest.json', route => route.fulfill({status: 404}));

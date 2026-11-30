@@ -1,11 +1,12 @@
 import type {Page} from '@playwright/test';
 export function fixturePet(id:string,slug='sorgum',extra:Record<string,unknown>={}) {
   const type=/ayam|petelur/.test(slug)?'kuning':/lele|nila|mas/.test(slug)?'koki':'tunas';
-  const name=({sorgum:'Sorgum',sawi:'Sawi',lele:'Lele',petelur:'Ayam petelur'} as Record<string,string>)[slug]||slug.split('-').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+  const name=({sorgum:'Sorgum',sawi:'Sawi',lele:'Lele',mas:'Ikan Mas',petelur:'Ayam petelur'} as Record<string,string>)[slug]||slug.split('-').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+  const imageSlug=({petelur:'ayam-petelur',mas:'ikan-mas'} as Record<string,string>)[slug]||slug;
   const slots=type==='tunas'?['Siram','Beri pupuk','Cek kondisi']:type==='koki'?['Beri makan','Ganti air','Bersihkan kolam']:['Beri makan','Beri minum','Bersihkan kandang'];
   const codes=type==='tunas'?['siram','beri_pupuk','cek_kondisi']:type==='koki'?['beri_makan','ganti_air','bersihkan_kolam']:['beri_makan','beri_minum','bersihkan_kandang'];
   return {id,nickname:name,petMode:'individual',quantity:1,locationLabel:'Pekarangan',ownershipConfirmed:true,status:'active',visualState:'normal',metrics:{stat1:40,stat2:40,stat3:40},startedAt:'2026-11-01T00:00:00Z',archivedAt:null,archiveReason:null,
-    species:{id:slug,slug,name,type,status:'published',categoryName:type,images:{normal:`/assets/generated/${slug==='petelur'?'ayam-petelur':slug}.webp`},careActions:slots.map((label,i)=>({id:String(i+1),associationId:String(i+1),slot:`action${i+1}`,code:codes[i],label,description:'Catat perawatan yang sudah dilakukan',icon:'plant'})),guides:[{title:`Panduan ${name}`,bodyText:'Periksa kondisi budidaya secara rutin.'}]},...extra};
+    species:{id:slug,slug,name,type,status:'published',categoryName:type,images:{normal:`/assets/generated/${imageSlug}.webp`},careActions:slots.map((label,i)=>({id:String(i+1),associationId:String(i+1),slot:`action${i+1}`,code:codes[i],label,description:'Catat perawatan yang sudah dilakukan',icon:'plant'})),guides:[{title:`Panduan ${name}`,bodyText:'Periksa kondisi budidaya secara rutin.'}]},...extra};
 }
 export const fixtureCatalog={categories:[{id:'1',parentId:null,slug:'tanaman',habitatKey:'kebun'},{id:'2',parentId:null,slug:'ikan',habitatKey:'kolam'},{id:'3',parentId:null,slug:'ayam',habitatKey:'kandang'}],species:['sorgum','sawi','lele','petelur'].map(slug=>{const pet=fixturePet(slug,slug);return {slug,name:pet.species.name,categoryId:pet.species.type==='tunas'?'1':pet.species.type==='koki'?'2':'3',shortNote:'',media:[{stateKey:'normal',storagePath:pet.species.images.normal}],careActions:[]};})};
 
