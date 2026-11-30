@@ -66,6 +66,12 @@ Lele dengan gambar katalog bawaan berenang di habitat anggota dengan lekukan bad
 
 Pilih **Lele** di `/admin/pet-animation-preview` untuk simulasi anggota dan inspeksi klip dengan panduan badan dan lintasan. Lihat [rig, paket, dan hasil pemeriksaan Lele V1.0](docs/pet-animation/lele-v1.md).
 
+## Animasi Nila V1.0
+
+Nila dengan gambar katalog bawaan berenang dengan badan depan yang relatif stabil, kayuhan ekor, dan sirip dada yang menyesuaikan arah. Sembilan variasi renang bergantian dengan renang dasar dalam segmen lima detik. Beranda, detail, dan dialog perawatan memakai satu Nila untuk Pet individual maupun kelompok. Pakan, pergantian air, dan pembersihan tampil setelah tindakan tercatat.
+
+Pilih **Nila** di `/admin/pet-animation-preview?species=nila` untuk melihat simulasi anggota dan menginspeksi 18 klip. Panduan titik kontak dan lintasan memakai ukuran dari ilustrasi Nila. Lihat [rig, pembuatan ulang, dan pemeriksaan Nila V1.0](docs/pet-animation/nila-v1.md).
+
 Frontend React dan TypeScript untuk merawat tanaman, ikan, dan ayam. Profil dan aktivitas pengguna dimuat dari API anggota; katalog publik memiliki cache lokal.
 
 ## Menjalankan

@@ -25,9 +25,9 @@ const sizes = {
   desktop: 'Habitat desktop',
 };
 
-function contactGuides(pkg: PetAnimationPackage, clip: string): PetSceneGuides {
+function contactGuides(pkg: PetAnimationPackage, clip: string, aquatic: AnimationPreviewProfile['aquatic']): PetSceneGuides {
   const {manifest} = pkg;
-  if (manifest.speciesSlug === 'lele') {
+  if (aquatic) {
     const layers = new Map(manifest.layers.map(layer => [layer.id, layer]));
     const landmarks = [
       ['pectoral-near', 'Sirip dada'], ['pelvic-near', 'Sirip perut'],
@@ -41,14 +41,15 @@ function contactGuides(pkg: PetAnimationPackage, clip: string): PetSceneGuides {
       const layer = layers.get(id);
       return layer ? [{label: `Pakan ${index + 1}`, point: layer.pivot}] : [];
     }) : [];
-    return {
-      fixed: feed,
-      moving: [{label: 'Mulut', layer: 'head', point: [59, 98]}, ...landmarks.flatMap(([id, label]) => {
+    const moving: PetSceneGuides['moving'] = [
+      {label: 'Mulut', layer: 'head', point: aquatic.mouthContact},
+      ...landmarks.flatMap(([id, label]) => {
         const layer = layers.get(id);
         return layer ? [{label, layer: id, point: layer.pivot}] : [];
-      })],
-      chains: [{label: 'Garis tengah tubuh', points: spine}],
-    };
+      }),
+    ];
+    if (aquatic.showTailTipContact) moving.push({label: 'Ujung ekor', layer: 'tail-fin', point: aquatic.tailTip});
+    return {fixed: feed, moving, chains: [{label: 'Garis tengah tubuh', points: spine}]};
   }
   const fixed: PetSceneGuides['fixed'] = [
     {label: 'Pijakan dekat', point: [241, 619]},
@@ -63,12 +64,12 @@ function contactGuides(pkg: PetAnimationPackage, clip: string): PetSceneGuides {
   ]};
 }
 
-function motionPaths(pkg: PetAnimationPackage, clip: string): NonNullable<PetSceneGuides['paths']> {
+function motionPaths(pkg: PetAnimationPackage, clip: string, aquatic: AnimationPreviewProfile['aquatic']): NonNullable<PetSceneGuides['paths']> {
   const {manifest} = pkg;
   const controller = new AnimationController(manifest);
   const rig = createRig(manifest.layers, manifest.plantedFeet);
-  const landmarks: {id: string; label: string; point?: Point}[] = manifest.speciesSlug === 'lele'
-    ? [{id: 'fish-motion-root', label: 'Lintasan renang'}, {id: 'tail-fin', label: 'Lintasan ekor', point: [502, 88]}]
+  const landmarks: {id: string; label: string; point?: Point}[] = aquatic
+    ? [{id: 'fish-motion-root', label: 'Lintasan renang'}, {id: 'tail-fin', label: 'Lintasan ekor', point: aquatic.tailTip}]
     : [{id: 'head', label: 'Sambungan kepala'}, {id: 'foot-near', label: 'Kaki dekat'}];
   const tracked = landmarks.flatMap(({id, label, point}) => {
     const index = manifest.layers.findIndex(layer => layer.id === id);
@@ -80,7 +81,7 @@ function motionPaths(pkg: PetAnimationPackage, clip: string): NonNullable<PetSce
     for (const {index, point, points} of tracked) points.push(transformPoint(transforms[index].matrix, point));
   }
   const paths = tracked.map(({label, points}) => ({label, points}));
-  if (manifest.speciesSlug === 'lele') {
+  if (aquatic) {
     const {width, height} = manifest.canvas;
     paths.push({label: 'Batas kanvas kolam', points: [[2, 2], [width - 2, 2], [width - 2, height - 2], [2, height - 2], [2, 2]]});
   }
@@ -251,7 +252,7 @@ function ProductionPlayback({profile, suspended, reducedMotion}: PreviewModeProp
 }
 
 function ClipInspection({profile, suspended, reducedMotion}: PreviewModeProps) {
-  const {species, originalSize, versions} = profile;
+  const {species, originalSize, versions, aquatic} = profile;
   const [versionId, setVersionId] = useState(versions[0].id);
   const version = versions.find(item => item.id === versionId) ?? versions[0];
   const {status, pkg} = usePetAnimationPackage(version.entry);
@@ -280,9 +281,9 @@ function ClipInspection({profile, suspended, reducedMotion}: PreviewModeProps) {
   const selected = ready?.manifest.clips[clip] ? clip : 'idle';
   const guides = useMemo(() => {
     if (!ready || !(contact || arcs)) return undefined;
-    const markers = contact ? contactGuides(ready, selected) : {fixed: [], moving: []};
-    return {...markers, paths: arcs ? motionPaths(ready, selected) : undefined};
-  }, [ready, contact, arcs, selected]);
+    const markers = contact ? contactGuides(ready, selected, aquatic) : {fixed: [], moving: []};
+    return {...markers, paths: arcs ? motionPaths(ready, selected, aquatic) : undefined};
+  }, [ready, contact, arcs, selected, aquatic]);
   const reportProgress = (clipId: string, timeMs: number) => {
     activeClip.current = clipId;
     if (clipId !== selected) return;

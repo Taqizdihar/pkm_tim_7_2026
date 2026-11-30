@@ -1,0 +1,278 @@
+{
+  "sourceDimensions": [
+    512,
+    256
+  ],
+  "normalizedAlphaBounds": [
+    19,
+    5,
+    499,
+    251
+  ],
+  "sourceFiles": {
+    "nila.png": {
+      "dimensions": [
+        1774,
+        887
+      ],
+      "mode": "RGBA",
+      "bytes": 2282765,
+      "sha256": "356c0130ddfb63eff5abbdb0b697d6f7b2cd0c2162269c44002d25a92daab107",
+      "alphaBounds": [
+        0,
+        0,
+        1750,
+        887
+      ],
+      "alphaBoundsAt5": [
+        65,
+        18,
+        1730,
+        871
+      ],
+      "alphaPixelCounts": {
+        "transparent": 678059,
+        "translucent": 895194,
+        "opaque": 285
+      }
+    },
+    "nila.webp": {
+      "dimensions": [
+        512,
+        256
+      ],
+      "mode": "RGBA",
+      "bytes": 34988,
+      "sha256": "66f57abfe79a60e8622e55a7f9fe91e92e8597786c803f2e7e294fbeb3d9a886",
+      "alphaBounds": [
+        19,
+        0,
+        499,
+        252
+      ],
+      "alphaBoundsAt5": [
+        19,
+        5,
+        499,
+        252
+      ],
+      "alphaPixelCounts": {
+        "transparent": 57411,
+        "translucent": 72560,
+        "opaque": 1101
+      }
+    }
+  },
+  "mouthContact": [
+    23,
+    149
+  ],
+  "tailTip": [
+    497,
+    119
+  ],
+  "eyeCenter": [
+    77,
+    127
+  ],
+  "bodyAnchors": [
+    [
+      118,
+      137
+    ],
+    [
+      149,
+      163
+    ],
+    [
+      177,
+      144
+    ],
+    [
+      245,
+      139
+    ],
+    [
+      331,
+      138
+    ],
+    [
+      394,
+      134
+    ]
+  ],
+  "pivots": {
+    "head": [
+      122,
+      136
+    ],
+    "jaw-lower": [
+      51,
+      156
+    ],
+    "mouth-interior": [
+      51,
+      156
+    ],
+    "gill-cover": [
+      126,
+      103
+    ],
+    "body": [
+      118,
+      137
+    ],
+    "pectoral-near": [
+      149,
+      163
+    ],
+    "pelvic-near": [
+      154,
+      205
+    ],
+    "tail-fin": [
+      394,
+      134
+    ]
+  },
+  "layers": [
+    {
+      "id": "body",
+      "asset": "layers/body.webp",
+      "parent": "orientation-root",
+      "bounds": [
+        108,
+        5,
+        312,
+        219
+      ],
+      "pivot": [
+        118,
+        137
+      ],
+      "zIndex": 10
+    },
+    {
+      "id": "tail-fin",
+      "asset": "layers/tail-fin.webp",
+      "parent": "spine-peduncle",
+      "bounds": [
+        382,
+        68,
+        117,
+        133
+      ],
+      "pivot": [
+        394,
+        134
+      ],
+      "zIndex": 12
+    },
+    {
+      "id": "pelvic-near",
+      "asset": "layers/pelvic-near.webp",
+      "parent": "spine-shoulder",
+      "bounds": [
+        135,
+        200,
+        96,
+        51
+      ],
+      "pivot": [
+        154,
+        205
+      ],
+      "zIndex": 20
+    },
+    {
+      "id": "mouth-interior",
+      "asset": "layers/mouth-interior.webp",
+      "parent": "head",
+      "bounds": [
+        19,
+        141,
+        37,
+        25
+      ],
+      "pivot": [
+        51,
+        156
+      ],
+      "zIndex": 30,
+      "variants": {
+        "closed": "variants/mouth-closed.webp",
+        "half-open": "variants/mouth-half-open.webp",
+        "open": "variants/mouth-open.webp"
+      }
+    },
+    {
+      "id": "head",
+      "asset": "layers/head.webp",
+      "parent": "orientation-root",
+      "bounds": [
+        20,
+        47,
+        142,
+        162
+      ],
+      "pivot": [
+        122,
+        136
+      ],
+      "zIndex": 32
+    },
+    {
+      "id": "gill-cover",
+      "asset": "layers/gill-cover.webp",
+      "parent": "head",
+      "bounds": [
+        89,
+        95,
+        66,
+        95
+      ],
+      "pivot": [
+        126,
+        103
+      ],
+      "zIndex": 34
+    },
+    {
+      "id": "jaw-lower",
+      "asset": "layers/jaw-lower.webp",
+      "parent": "head",
+      "bounds": [
+        19,
+        146,
+        48,
+        30
+      ],
+      "pivot": [
+        51,
+        156
+      ],
+      "zIndex": 36
+    },
+    {
+      "id": "pectoral-near",
+      "asset": "layers/pectoral-near.webp",
+      "parent": "spine-shoulder",
+      "bounds": [
+        140,
+        139,
+        121,
+        54
+      ],
+      "pivot": [
+        149,
+        163
+      ],
+      "zIndex": 40
+    }
+  ],
+  "neutralMetrics": {
+    "silhouetteIoUAt5": 0.999945,
+    "silhouetteIoUAt128": 0.99947,
+    "meanAbsoluteRgbDifferenceOnWater": 1.6232
+  }
+}

@@ -136,17 +136,17 @@ test('only the affected Lele is animated for Bulk Care and schedule completion',
   expect(member.careRecords[0].entries[0]).toMatchObject({cultivationId: '2', scheduleId: '20'});
 });
 
-test('a missing Lele manifest uses the original and Nila stays static', async ({page}) => {
+test('a missing Lele manifest uses the original and Ikan Mas stays static', async ({page}) => {
   const member = await fishFixture(page);
-  member.cultivations.push(fixturePet('7', 'nila'));
+  member.cultivations.push(fixturePet('7', 'ikan-mas'));
   await page.route('**/assets/pets/lele/v1/manifest.json', route => route.fulfill({status: 404}));
   await page.goto('/?screen=beranda');
   const habitat = page.locator('.gh-habitat');
   await expect(habitat.locator('[data-pet-visual]')).toHaveAttribute('data-pet-visual', 'failed');
   await expect(habitat.getByAltText('Lele')).toHaveAttribute('src', '/assets/generated/lele.webp');
   await page.getByRole('button', {name: 'Pilih Pet', exact: true}).click();
-  await page.getByRole('dialog').getByRole('button', {name: /Nila/}).click();
-  await expect(habitat.getByAltText('Nila')).toHaveAttribute('src', '/assets/generated/nila.webp');
+  await page.getByRole('dialog').getByRole('button', {name: /Ikan Mas/}).click();
+  await expect(habitat.getByAltText('Ikan Mas')).toHaveAttribute('src', '/assets/generated/ikan-mas.webp');
   await expect(habitat.locator('.layered-pet')).toHaveCount(0);
 });
 

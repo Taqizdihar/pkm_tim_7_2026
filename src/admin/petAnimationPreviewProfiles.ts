@@ -1,5 +1,6 @@
-import {leleAnimationV1, petelurAnimationV1, petelurAnimationV11, petelurAnimationV12} from '../features/pets/animation/registry.ts';
-import type {PetAnimationEntry} from '../features/pets/animation/types.ts';
+import {mouthContact, tailTip} from '../../scripts/nila-v1-layers.json';
+import {leleAnimationV1, nilaAnimationV1, petelurAnimationV1, petelurAnimationV11, petelurAnimationV12} from '../features/pets/animation/registry.ts';
+import type {PetAnimationEntry, Point} from '../features/pets/animation/types.ts';
 
 export interface PreviewVersion {
   id: string;
@@ -13,7 +14,14 @@ export interface AnimationPreviewProfile {
   versions: readonly PreviewVersion[];
   labels: Readonly<Record<string, string>>;
   actions: readonly {code: string; label: string}[];
+  aquatic?: {mouthContact: Point; tailTip: Point; showTailTipContact?: true};
 }
+
+const aquaticActions = [
+  {code: 'beri_makan', label: 'Beri makan'},
+  {code: 'ganti_air', label: 'Ganti air'},
+  {code: 'bersihkan_kolam', label: 'Bersihkan kolam'},
+];
 
 export const animationPreviewProfiles: readonly AnimationPreviewProfile[] = [
   {
@@ -49,11 +57,27 @@ export const animationPreviewProfiles: readonly AnimationPreviewProfile[] = [
       clean: 'Bersihkan kolam', petting: 'Elus', 'needs-care': 'Perlu dirawat',
       'needs-care-hover': 'Berenang di tempat', 'needs-care-swim': 'Berenang pelan', rest: 'Istirahat',
     },
-    actions: [
-      {code: 'beri_makan', label: 'Beri makan'},
-      {code: 'ganti_air', label: 'Ganti air'},
-      {code: 'bersihkan_kolam', label: 'Bersihkan kolam'},
-    ],
+    actions: aquaticActions,
+    aquatic: {mouthContact: [59, 98], tailTip: [502, 88]},
+  },
+  {
+    species: {slug: nilaAnimationV1.speciesSlug, name: 'Nila', images: {normal: nilaAnimationV1.sourceImages[0]}, type: 'koki'},
+    originalSize: [512, 256],
+    versions: [{id: '1', label: 'V1.0', entry: nilaAnimationV1}],
+    labels: {
+      idle: 'Berenang normal', 'swim-up': 'Berenang ke atas', 'mouth-gulp': 'Gerakan mulut',
+      'swim-down': 'Berenang ke bawah', 'turn-around': 'Berbalik arah', 'hover-fin': 'Berenang di tempat',
+      'swim-burst': 'Berenang cepat', 'fin-flutter': 'Gerakan sirip', glide: 'Meluncur',
+      'surface-approach': 'Mendekati permukaan', feed: 'Beri makan', 'water-change': 'Ganti air',
+      clean: 'Bersihkan kolam', petting: 'Elus', 'needs-care': 'Perlu dirawat',
+      'needs-care-hover': 'Berenang di tempat perlahan', 'needs-care-swim': 'Berenang pelan', rest: 'Istirahat',
+    },
+    actions: aquaticActions,
+    aquatic: {
+      mouthContact: [mouthContact[0], mouthContact[1]],
+      tailTip: [tailTip[0], tailTip[1]],
+      showTailTipContact: true,
+    },
   },
 ];
 

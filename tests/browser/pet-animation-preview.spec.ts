@@ -447,7 +447,7 @@ test('switches species, versions, and aquatic diagnostics without retaining prev
   test.setTimeout(60_000);
   await page.setViewportSize({width: 390, height: 844});
   await previewSession(page);
-  await page.goto(`${preview}?species=nila`);
+  await page.goto(`${preview}?species=ikan-mas`);
   await expect(page.getByRole('combobox', {name: 'Jenis Pet'})).toHaveValue('petelur');
   await inspectClips(page);
   const versions = page.getByRole('combobox', {name: 'Versi', exact: true});
