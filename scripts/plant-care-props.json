@@ -1,0 +1,72 @@
+{
+  "watering-can": {
+    "size": [
+      160,
+      112
+    ],
+    "pivot": [
+      68,
+      68
+    ],
+    "outlet": [
+      149,
+      30
+    ]
+  },
+  "water-stream": {
+    "size": [
+      96,
+      164
+    ],
+    "origin": [
+      5,
+      5
+    ],
+    "target": [
+      89,
+      154
+    ],
+    "targetOffset": [
+      -7,
+      1
+    ]
+  },
+  "fertilizer-container": {
+    "size": [
+      98,
+      108
+    ],
+    "pivot": [
+      53,
+      65
+    ],
+    "outlet": [
+      22,
+      18
+    ]
+  },
+  "fertilizer-particles": {
+    "size": [
+      86,
+      122
+    ],
+    "origin": [
+      78,
+      5
+    ],
+    "target": [
+      7,
+      114
+    ],
+    "targetOffset": [
+      8,
+      -1
+    ]
+  },
+  "sunlight-effect": {
+    "size": [
+      332,
+      310
+    ]
+  }
+}

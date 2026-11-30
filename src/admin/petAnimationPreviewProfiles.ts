@@ -1,7 +1,12 @@
+import * as kangkung from '../../scripts/kangkung-v1-layers.json';
 import {mouthContact as masMouthContact, sourceDimensions as masSourceDimensions, tailTip as masTailTip} from '../../scripts/mas-v1-layers.json';
 import {mouthContact, tailTip} from '../../scripts/nila-v1-layers.json';
-import {leleAnimationV1, masAnimationV1, nilaAnimationV1, petelurAnimationV1, petelurAnimationV11, petelurAnimationV12} from '../features/pets/animation/registry.ts';
+import plantProps from '../../scripts/plant-care-props.json';
+import * as sorgum from '../../scripts/sorgum-v1-layers.json';
+import {kangkungAnimationV1, leleAnimationV1, masAnimationV1, nilaAnimationV1, petelurAnimationV1, petelurAnimationV11, petelurAnimationV12, sorgumAnimationV1} from '../features/pets/animation/registry.ts';
 import type {PetAnimationEntry, Point} from '../features/pets/animation/types.ts';
+import type {PetType} from '../types/index.ts';
+import type {BotanicalPreviewGeometry, PlantPropLandmarks} from './botanicalAnimationGuides.ts';
 
 export interface PreviewVersion {
   id: string;
@@ -10,12 +15,13 @@ export interface PreviewVersion {
 }
 
 export interface AnimationPreviewProfile {
-  species: {slug: string; name: string; images: {normal: string}; type: 'kuning' | 'koki'};
+  species: {slug: string; name: string; images: {normal: string}; type: PetType};
   originalSize: [width: number, height: number];
   versions: readonly PreviewVersion[];
   labels: Readonly<Record<string, string>>;
   actions: readonly {code: string; label: string}[];
   aquatic?: {mouthContact: Point; tailTip: Point; showTailTipContact?: true};
+  botanical?: BotanicalPreviewGeometry & {props: PlantPropLandmarks};
 }
 
 const aquaticActions = [
@@ -23,6 +29,34 @@ const aquaticActions = [
   {code: 'ganti_air', label: 'Ganti air'},
   {code: 'bersihkan_kolam', label: 'Bersihkan kolam'},
 ];
+
+const botanicalActions = [
+  {code: 'siram', label: 'Siram'},
+  {code: 'beri_pupuk', label: 'Beri pupuk'},
+  {code: 'cek_cahaya', label: 'Cek cahaya'},
+];
+
+const botanicalLabels = {
+  idle: 'Gerak tenang', 'breeze-left': 'Angin dari kanan', 'breeze-right': 'Angin dari kiri',
+  'wind-gust': 'Hembusan angin', 'leaf-flutter': 'Gerakan daun', 'sway-wave': 'Ayunan bergelombang',
+  'panicle-sway': 'Gerakan malai', 'canopy-sway': 'Gerakan rimbun daun', settle: 'Kembali tenang',
+  'needs-care': 'Layu', 'wilted-breeze': 'Angin saat layu', 'wilted-leaf-sway': 'Gerakan daun layu', rest: 'Istirahat',
+  water: 'Siram', 'water-wilted': 'Siram saat layu', 'water-recover': 'Siram dan pulih',
+  fertilize: 'Beri pupuk', 'fertilize-wilted': 'Beri pupuk saat layu', 'fertilize-recover': 'Beri pupuk dan pulih',
+  sunlight: 'Cek cahaya', 'sunlight-wilted': 'Cek cahaya saat layu', 'sunlight-recover': 'Cek cahaya dan pulih',
+  petting: 'Elus', 'petting-wilted': 'Elus saat layu',
+};
+
+function plantProfile(entry: PetAnimationEntry, name: string, size: number[], geometry: BotanicalPreviewGeometry): AnimationPreviewProfile {
+  return {
+    species: {slug: entry.speciesSlug, name, images: {normal: entry.sourceImages[0]}, type: 'tunas'},
+    originalSize: [size[0], size[1]],
+    versions: [{id: '1', label: 'V1.0', entry}],
+    labels: botanicalLabels,
+    actions: botanicalActions,
+    botanical: {...geometry, props: plantProps},
+  };
+}
 
 export const animationPreviewProfiles: readonly AnimationPreviewProfile[] = [
   {
@@ -99,6 +133,16 @@ export const animationPreviewProfiles: readonly AnimationPreviewProfile[] = [
       showTailTipContact: true,
     },
   },
+  plantProfile(sorgumAnimationV1, 'Sorgum', sorgum.sourceDimensions, {
+    rootContacts: sorgum.rootContacts, soilTarget: sorgum.soilTarget, stemChains: sorgum.stemChains,
+    leafTips: sorgum.leafTips, panicle: sorgum.panicle,
+    wiltedReference: {src: sorgumAnimationV1.wiltedFallback!, label: 'Ilustrasi asli saat layu', size: [1024, 1536]},
+  }),
+  plantProfile(kangkungAnimationV1, 'Kangkung', kangkung.sourceDimensions, {
+    rootContacts: kangkung.rootContacts, soilTarget: kangkung.soilTarget, stemChains: kangkung.stemChains,
+    leafTips: kangkung.leafTips, canopy: kangkung.canopy,
+    wiltedReference: {src: kangkungAnimationV1.wiltedFallback!, label: 'Rekonstruksi saat layu', size: [512, 560]},
+  }),
 ];
 
 export function animationPreviewProfile(slug: string | null) {

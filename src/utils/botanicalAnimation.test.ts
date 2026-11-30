@@ -1,0 +1,158 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {test} from 'node:test';
+import kangkungGeometry from '../../scripts/kangkung-v1-layers.json';
+import props from '../../scripts/plant-care-props.json';
+import sorgumGeometry from '../../scripts/sorgum-v1-layers.json';
+import {AnimationController, getPersistentClip} from '../features/pets/animation/animationController.ts';
+import {botanicalEvent, plantCareState, showBotanicalBasePose} from '../features/pets/animation/botanicalPlayback.ts';
+import {validatePetAnimationManifest} from '../features/pets/animation/manifest.ts';
+import {getPetAnimationPackage, kangkungAnimationV1, sorgumAnimationV1} from '../features/pets/animation/registry.ts';
+import {createRig, transformPoint} from '../features/pets/animation/rig.ts';
+import type {PetAnimationEvent, Point} from '../features/pets/animation/types.ts';
+
+const semanticActions = {siram: 'water', beri_pupuk: 'fertilize', cek_cahaya: 'sunlight'};
+const entries = [sorgumAnimationV1, kangkungAnimationV1];
+
+test('only the two compatible botanical sources resolve a versioned rig and wilted fallback', () => {
+  for (const entry of entries) {
+    const {speciesSlug: slug, sourceImages: [normal]} = entry;
+    assert.equal(getPetAnimationPackage({slug, images: {normal, wilted: '/catalog/weathered.webp'}}), entry);
+    assert.equal(getPetAnimationPackage({slug, images: {normal: '/assets/generated/sawi.webp'}}), undefined);
+    assert.equal(readFileSync(`public${entry.wiltedFallback}`).toString('ascii', 8, 12), 'WEBP');
+  }
+  for (const slug of ['sawi', 'selada', 'melon', 'semangka', 'cabai']) {
+    assert.equal(getPetAnimationPackage({slug, images: {normal: `/assets/generated/${slug}.webp`}}), undefined);
+  }
+});
+
+for (const entry of entries) {
+  const slug = entry.speciesSlug;
+  const manifest = validatePetAnimationManifest(JSON.parse(readFileSync(`public${entry.manifestUrl}`, 'utf8')));
+  const wilt = manifest.layers.flatMap((layer, index) => layer.id.endsWith('-wilted') ? [index] : []);
+  const root = manifest.layers.findIndex(layer => layer.id === 'plant-origin');
+  const soil = manifest.layers.findIndex(layer => layer.id === 'soil-root');
+  const rig = createRig(manifest.layers);
+
+  test(`${slug} clips keep roots stationary and every texture attached`, () => {
+    assert.equal(manifest.sourceImage, entry.sourceImages[0]);
+    assert.deepEqual(manifest.actions, semanticActions);
+    assert.deepEqual(manifest.group, {representatives: 1});
+    assert.ok(root >= 0 && soil >= 0 && wilt.length >= 3);
+    assert.ok(manifest.clips[slug === 'sorgum' ? 'panicle-sway' : 'canopy-sway']);
+    const controller = new AnimationController(manifest);
+    const neutral = rig.calculate(controller.pose);
+    const textures = new Set(manifest.layers.flatMap(layer => [layer.asset, ...Object.values(layer.variants ?? {})]
+      .filter((asset): asset is string => Boolean(asset))));
+    for (const asset of textures) {
+      const path = asset.startsWith('/') ? `public${asset}` : `public/assets/pets/${slug}/v1/${asset}`;
+      assert.equal(readFileSync(path).toString('ascii', 8, 12), 'WEBP', asset);
+    }
+    for (const [clip, {durationMs}] of Object.entries(manifest.clips)) {
+      for (let step = 0; step <= 50; step++) {
+        controller.seek(clip, durationMs * step / 50);
+        const pose = rig.calculate(controller.pose);
+        assert.deepEqual(pose[root].matrix, neutral[root].matrix, clip);
+        assert.deepEqual(pose[soil].matrix, neutral[soil].matrix, clip);
+        pose.forEach(({matrix}, i) => {
+          assert.ok(matrix.every(Number.isFinite), `${clip}:${manifest.layers[i].id}`);
+          const parent = rig.parentIndices[i];
+          if (parent === undefined || controller.pose[i].x || controller.pose[i].y) return;
+          const pivot = manifest.layers[i].pivot;
+          const [x, y] = transformPoint(matrix, pivot);
+          const [px, py] = transformPoint(pose[parent].matrix, pivot);
+          assert.ok(Math.hypot(x - px, y - py) < 1e-6);
+        });
+      }
+    }
+  });
+
+  test(`${slug} continuously alternates all normal and wilted five-second variations`, () => {
+    for (const [base, count] of [[manifest.states.normal, 7], [manifest.states.needsCare!, 2]] as const) {
+      const schedule = manifest.ambient?.[base];
+      assert.equal(schedule?.mode, 'fixed-segments');
+      if (schedule?.mode !== 'fixed-segments') throw Error('Missing fixed botanical schedule');
+      assert.equal(schedule.segmentDurationMs, 5000);
+      assert.equal(schedule.variations.length, count);
+      const controller = new AnimationController(manifest);
+      controller.setBase(base);
+      for (const {clip} of schedule.variations) {
+        assert.equal(controller.clipId, base);
+        assert.deepEqual(controller.advance(4999, true), []);
+        assert.equal(controller.clipId, base);
+        assert.deepEqual(controller.advance(1, true), []);
+        assert.equal(controller.clipId, clip);
+        assert.deepEqual(controller.advance(5000, true), []);
+      }
+      assert.equal(controller.segment?.nextClipId, schedule.variations[0].clip);
+    }
+  });
+
+  test(`${slug} recovery begins wilted and only resolves to green on an authoritative normal result`, () => {
+    for (const [action, base] of Object.entries(semanticActions)) {
+      const event = (before: string, after: string): PetAnimationEvent => ({id: `${action}-${after}`, action, plantState: plantCareState(before, after)});
+      const recovery = botanicalEvent(manifest, event('wilted', 'normal'), 'normal');
+      assert.equal(recovery.clip, `${base}-recover`);
+      assert.equal(botanicalEvent(manifest, event('wilted', 'wilted'), 'wilted').clip, `${base}-wilted`);
+      assert.equal(botanicalEvent(manifest, event('wilted', 'normal'), 'wilted').clip, `${base}-wilted`);
+      assert.equal(botanicalEvent(manifest, event('normal', 'normal'), 'normal').clip, undefined);
+
+      const controller = new AnimationController(manifest);
+      showBotanicalBasePose(controller, manifest, 'wilted');
+      assert.equal(controller.clipId, getPersistentClip(manifest, 'wilted'));
+      assert.ok(wilt.every(index => controller.pose[index].opacity > .9));
+      controller.setBase(getPersistentClip(manifest, 'normal'));
+      assert.equal(controller.receive(recovery), true);
+      assert.ok(wilt.every(index => controller.pose[index].opacity > .9));
+      const duration = manifest.clips[recovery.clip!].durationMs;
+      assert.deepEqual(controller.advance(duration - 16, false), []);
+      assert.ok(wilt.every(index => controller.pose[index].opacity < .1));
+      controller.advance(32, true);
+      assert.equal(controller.clipId, 'idle');
+      assert.equal(controller.receive(recovery), false);
+    }
+    assert.equal(botanicalEvent(manifest, {id: 'pet', clip: 'petting'}, 'wilted').clip, 'petting-wilted');
+  });
+
+  test(`${slug} switches from healthy to wilted through an aligned opacity blend`, () => {
+    const controller = new AnimationController(manifest);
+    showBotanicalBasePose(controller, manifest, 'normal');
+    controller.setBase(getPersistentClip(manifest, 'wilted'));
+    controller.advance(manifest.transitionMs / 2, false);
+    assert.ok(wilt.every(index => controller.pose[index].opacity > 0 && controller.pose[index].opacity < 1));
+    controller.advance(manifest.transitionMs, false);
+    assert.ok(wilt.every(index => controller.pose[index].opacity > .9));
+  });
+
+  test(`${slug} visible water and fertilizer flow from the transformed outlet to the soil`, () => {
+    const controller = new AnimationController(manifest);
+    const geometry = slug === 'sorgum' ? sorgumGeometry : kangkungGeometry;
+    const indexOf = (id: string) => manifest.layers.findIndex(layer => layer.id === id);
+    const atTexture = (index: number, [x, y]: number[]): Point => {
+      const [left, top] = manifest.layers[index].bounds!;
+      return [left + x, top + y];
+    };
+    for (const [clip, emitter, flow] of [
+      ['water', 'watering-can', 'water-stream'], ['fertilize', 'fertilizer-container', 'fertilizer-particles'],
+    ] as const) {
+      const from = indexOf(emitter);
+      const stream = indexOf(flow);
+      const {origin, target, targetOffset} = props[flow];
+      let sampled = 0;
+      for (let at = 0; at <= manifest.clips[clip].durationMs; at += 32) {
+        controller.seek(clip, at);
+        const matrices = rig.calculate(controller.pose);
+        if (matrices[stream].opacity <= .01) continue;
+        sampled++;
+        const outlet = transformPoint(matrices[from].matrix, atTexture(from, props[emitter].outlet));
+        const start = transformPoint(matrices[stream].matrix, atTexture(stream, origin));
+        const end = transformPoint(matrices[stream].matrix, atTexture(stream, target));
+        const soil = transformPoint(matrices[root].matrix,
+          [geometry.soilTarget[0] + targetOffset[0], geometry.soilTarget[1] + targetOffset[1]]);
+        assert.ok(Math.hypot(outlet[0] - start[0], outlet[1] - start[1]) < .002, `${clip}@${at} outlet`);
+        assert.ok(Math.hypot(end[0] - soil[0], end[1] - soil[1]) < .002, `${clip}@${at} soil`);
+      }
+      assert.ok(sampled > 10);
+    }
+  });
+}

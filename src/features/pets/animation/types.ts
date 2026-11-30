@@ -90,6 +90,7 @@ export interface PetAnimationEntry {
   sourceImages: readonly string[];
   manifestUrl: string;
   assetVersion: string;
+  wiltedFallback?: string;
 }
 
 export interface PetAnimationPackage {
@@ -103,6 +104,9 @@ export interface PetAnimationEvent {
   action?: string;
   priority?: number;
   cueLimit?: number;
+  plantState?: {before: PlantCareState; after: PlantCareState};
 }
+
+export type PlantCareState = 'normal' | 'wilted';
 
 export type PetAnimationStatus = 'static' | 'loading' | 'ready' | 'failed';

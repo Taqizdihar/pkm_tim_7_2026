@@ -12,21 +12,23 @@ export function IndividualCare({pet,playback,takeReaction,mutate,onClose,onRevie
 }){
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[saved,setSaved]=useState('');const requestId=useRequestId();
   const [reaction,setReaction]=useState<CareReaction>();
+  const [pendingPlantState,setPendingPlantState]=useState<string>();
   const animated=canAnimateOwnedPet(pet);
   const record=async(action:Cultivation['species']['careActions'][number])=>{
     if(animated&&!playback.paused)primePetAudio(playback.sound);
+    if(animated&&pet.species.type==='tunas')setPendingPlantState(pet.visualState);
     setBusy(true);setError('');
     const payload={slot:action.slot},id=requestId(payload);
     try {
       const result=await mutate(`/cultivations/${pet.id}/care-actions`,'POST',{...payload,client_event_id:id},'Perawatan tercatat.');
-      const feedback=takeReaction(result,id,pet.id);
+      const feedback=takeReaction(result,id,pet.id,undefined,pet.visualState);
       if(!playback.paused)setReaction(feedback);
       setSaved(action.label);
     } catch(e) {setError((e as Error).message);}
-    finally {setBusy(false);}
+    finally {setBusy(false);setPendingPlantState(undefined);}
   };
   return <PetDialogFrame title={`Rawat ${pet.nickname}`} busy={busy} onClose={onClose}>
-    {animated&&<PetPreview pet={pet} playback={playback} event={reaction?.event}/>}
+    {animated&&<PetPreview pet={pendingPlantState===undefined?pet:{...pet,visualState:pendingPlantState}} playback={playback} event={reaction?.event}/>}
     <div className={animated?'pet-care-caption':'pet-form-species'}>{!animated&&<PetVisual pet={pet} compact/>}<p>{petDescription(pet)}{pet.locationLabel&&<><br/>{pet.locationLabel}</>}</p></div>
     {!pet.ownershipConfirmed?<><p>Catatan lama ini belum dikonfirmasi. Tinjau identitas dan kepemilikannya terlebih dahulu.</p><button className="app-button" onClick={onReview}>Tinjau Pet</button></>
     :saved?<><p className="status-note" role="status"><Check size={20}/> {saved} berhasil dicatat.</p>
@@ -50,12 +52,15 @@ export function BulkCare({pets,initialSpecies,visiblePet,playback,takeReaction,l
   const represented=scoped.filter(p=>selected.includes(p.id)).reduce((n,p)=>n+p.quantity,0),unit=descriptor?.type==='tunas'?'tanaman':'ekor';
   const record=async()=>{
     if(!action)return;
-    if(visiblePet && selected.includes(visiblePet.id) && canAnimateOwnedPet(visiblePet) && !playback.paused)primePetAudio(playback.sound);
+    const representative=visiblePet
+      ? scoped.find(p=>p.id===visiblePet.id&&selected.includes(p.id))
+      : scoped.find(p=>p.species.type==='tunas'&&selected.includes(p.id)&&canAnimateOwnedPet(p));
+    if(canAnimateOwnedPet(representative)&&!playback.paused)primePetAudio(playback.sound);
     setBusy(true);setError('');
     const payload={cultivation_ids:[...selected].sort(),care_action_id:action.id,confirmed},id=requestId(payload);
     try {
       const result=await mutate('/cultivations/bulk-care','POST',{...payload,client_event_id:id},'Rawat Bersama tercatat.');
-      const saved=result.careResult,feedback=takeReaction(result,id,visiblePet?.id,1);
+      const saved=result.careResult,feedback=takeReaction(result,id,representative?.id,1,representative?.visualState);
       if(!playback.paused)setReaction(feedback);
       setSuccess(`${saved?.affectedPetCount??selected.length} Pet, mewakili ${(saved?.representedQuantity??represented).toLocaleString('id-ID')} ${unit}, berhasil dicatat.`);
     } catch(e) {setError((e as Error).message);}

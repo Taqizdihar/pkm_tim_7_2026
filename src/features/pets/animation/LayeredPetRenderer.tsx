@@ -1,5 +1,6 @@
 import {useId, useLayoutEffect, useMemo, useRef} from 'react';
 import {AnimationController, getPersistentClip} from './animationController.ts';
+import {botanicalEvent, showBotanicalBasePose} from './botanicalPlayback.ts';
 import {petAnimationAssetUrl} from './registry.ts';
 import {createRig, transformPoint} from './rig.ts';
 import type {PetAnimationEvent, PetAnimationPackage, PetAnimationLayer, PetAnimationProgress, Point} from './types.ts';
@@ -171,7 +172,9 @@ function paintRig(svg: SVGSVGElement, pkg: PetAnimationPackage, strips: Map<stri
 }
 
 function connectRenderer(svg: SVGSVGElement, initial: LayeredPetRendererProps, strips: Map<string, TextureStrip[]>) {
-  const controller = new AnimationController(initial.pkg.manifest);
+  const {manifest, entry} = initial.pkg;
+  const botanical = Boolean(entry.wiltedFallback);
+  const controller = new AnimationController(manifest);
   const painter = paintRig(svg, initial.pkg, strips, fail);
   const media = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   let props = initial;
@@ -230,19 +233,31 @@ function connectRenderer(svg: SVGSVGElement, initial: LayeredPetRendererProps, s
   function sync(next = props) {
     if (failed) return;
     const wasAudible = props.sound;
+    const stateChanged = next.state !== props.state;
+    const priorCare = props.event?.plantState;
+    const newEvent = next.event && next.event.id !== lastEventId ? next.event : undefined;
+    const superseded = botanical && stateChanged && priorCare && priorCare.after !== next.state &&
+      controller.kind === 'event' && !newEvent;
     props = next;
     const neutral = props.neutral || props.reducedMotion || media?.matches;
     const enabled = !neutral && !props.paused && !props.inspection && visible && document.visibilityState !== 'hidden';
     controller.setAmbientEnabled(props.ambient !== false);
     if (neutral) {
-      controller.reset();
+      if (botanical && !props.neutral) showBotanicalBasePose(controller, manifest, props.state);
+      else controller.reset();
       inspected = undefined;
       if (props.event) lastEventId = props.event.id;
     } else {
-      controller.setBase(getPersistentClip(props.pkg.manifest, props.state));
-      if (props.event && props.event.id !== lastEventId) {
-        lastEventId = props.event.id;
-        if (controller.receive(props.event)) silence();
+      if (botanical && (controller.clipId === 'neutral' || (props.paused && stateChanged) || superseded)) {
+        const startState = props.paused || superseded ? props.state : newEvent?.plantState?.before ?? props.state;
+        showBotanicalBasePose(controller, manifest, startState);
+        if (superseded) silence();
+      }
+      controller.setBase(getPersistentClip(manifest, props.state));
+      if (newEvent) {
+        lastEventId = newEvent.id;
+        const event = botanical ? botanicalEvent(manifest, newEvent, props.state) : newEvent;
+        if (!(botanical && props.paused && event.plantState) && controller.receive(event)) silence();
       }
       if (props.inspection && props.inspection !== inspected) {
         controller.seek(props.inspection.clip, props.inspection.timeMs);

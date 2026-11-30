@@ -2,6 +2,7 @@ import {useEffect, useMemo, useRef, useState} from 'react';
 import type {CSSProperties} from 'react';
 import {PetVisual, quantityLabel} from '../features/pets/PetVisual.tsx';
 import {AnimationController} from '../features/pets/animation/animationController.ts';
+import {plantCareState} from '../features/pets/animation/botanicalPlayback.ts';
 import {LayeredPetRenderer} from '../features/pets/animation/LayeredPetRenderer.tsx';
 import type {PetSceneGuides} from '../features/pets/animation/LayeredPetRenderer.tsx';
 import {
@@ -12,6 +13,7 @@ import type {PetAnimationEvent, PetAnimationPackage, PetAnimationProgress, PetAn
 import {playPetAudioCue, primePetAudio} from '../utils/audioEffects.ts';
 import {animationPreviewProfile, animationPreviewProfiles, previewClipLabel} from './petAnimationPreviewProfiles.ts';
 import type {AnimationPreviewProfile} from './petAnimationPreviewProfiles.ts';
+import {botanicalContactGuides, botanicalTrajectories} from './botanicalAnimationGuides.ts';
 import './pet-animation-preview.css';
 
 export const petAnimationPreviewPath = '/admin/pet-animation-preview';
@@ -25,8 +27,9 @@ const sizes = {
   desktop: 'Habitat desktop',
 };
 
-function contactGuides(pkg: PetAnimationPackage, clip: string, aquatic: AnimationPreviewProfile['aquatic']): PetSceneGuides {
+function contactGuides(pkg: PetAnimationPackage, clip: string, {aquatic, botanical}: AnimationPreviewProfile): PetSceneGuides {
   const {manifest} = pkg;
+  if (botanical) return botanicalContactGuides(manifest, clip, botanical, botanical.props);
   if (aquatic) {
     const layers = new Map(manifest.layers.map(layer => [layer.id, layer]));
     const landmarks = [
@@ -64,11 +67,11 @@ function contactGuides(pkg: PetAnimationPackage, clip: string, aquatic: Animatio
   ]};
 }
 
-function motionPaths(pkg: PetAnimationPackage, clip: string, aquatic: AnimationPreviewProfile['aquatic']): NonNullable<PetSceneGuides['paths']> {
+function motionPaths(pkg: PetAnimationPackage, clip: string, {aquatic, botanical}: AnimationPreviewProfile): NonNullable<PetSceneGuides['paths']> {
   const {manifest} = pkg;
   const controller = new AnimationController(manifest);
   const rig = createRig(manifest.layers, manifest.plantedFeet);
-  const landmarks: {id: string; label: string; point?: Point}[] = aquatic
+  const landmarks: {id: string; label: string; point?: Point}[] = botanical ? botanicalTrajectories(botanical) : aquatic
     ? [{id: 'fish-motion-root', label: 'Lintasan renang'}, {id: 'tail-fin', label: 'Lintasan ekor', point: aquatic.tailTip}]
     : [{id: 'head', label: 'Sambungan kepala'}, {id: 'foot-near', label: 'Kaki dekat'}];
   const tracked = landmarks.flatMap(({id, label, point}) => {
@@ -81,9 +84,9 @@ function motionPaths(pkg: PetAnimationPackage, clip: string, aquatic: AnimationP
     for (const {index, point, points} of tracked) points.push(transformPoint(transforms[index].matrix, point));
   }
   const paths = tracked.map(({label, points}) => ({label, points}));
-  if (aquatic) {
+  if (aquatic || botanical) {
     const {width, height} = manifest.canvas;
-    paths.push({label: 'Batas kanvas kolam', points: [[2, 2], [width - 2, 2], [width - 2, height - 2], [2, height - 2], [2, 2]]});
+    paths.push({label: botanical ? 'Batas kanvas kebun' : 'Batas kanvas kolam', points: [[2, 2], [width - 2, 2], [width - 2, height - 2], [2, height - 2], [2, 2]]});
   }
   return paths;
 }
@@ -155,9 +158,10 @@ function PlaybackStatus({status, name}: {status: PetAnimationStatus; name: strin
 interface PreviewModeProps {profile: AnimationPreviewProfile; suspended: boolean; reducedMotion: boolean}
 
 function ProductionPlayback({profile, suspended, reducedMotion}: PreviewModeProps) {
-  const {species, actions} = profile;
+  const {species, actions, botanical} = profile;
   const productionEntry = getPetAnimationPackage(species);
   const [visualState, setVisualState] = useState('normal');
+  const [recover, setRecover] = useState(true);
   const [group, setGroup] = useState(false);
   const [size, setSize] = useState('home');
   const [paused, setPaused] = useState(false);
@@ -191,7 +195,10 @@ function ProductionPlayback({profile, suspended, reducedMotion}: PreviewModeProp
   const simulate = (action?: string) => {
     primePetAudio(sound);
     const id = crypto.randomUUID();
-    setEvent(action ? {id, action, priority: 2} : {id, clip: 'petting', priority: 1});
+    const after = botanical && action && visualState === 'wilted' && recover ? 'normal' : visualState;
+    const plantState = botanical && action ? plantCareState(visualState, after) : undefined;
+    setVisualState(after);
+    setEvent(action ? {id, action, priority: 2, ...(plantState && {plantState})} : {id, clip: 'petting', priority: 1});
   };
 
   return <section className="admin-panel admin-animation-preview" aria-label="Simulasi Tampilan Anggota">
@@ -206,12 +213,12 @@ function ProductionPlayback({profile, suspended, reducedMotion}: PreviewModeProp
         <p className="admin-animation-representation">{group ? 'Kelompok' : 'Individual'} · {quantityLabel({quantity: group ? 12 : 1, species})}</p>
       </div>
       <div className="admin-animation-controls">
-        {reducedMotion && <p role="status">Pengurangan gerak aktif. Pratinjau menampilkan pose netral.</p>}
+        {reducedMotion && <p role="status">{botanical ? 'Pengurangan gerak aktif. Pratinjau mengikuti kondisi tanaman.' : 'Pengurangan gerak aktif. Pratinjau menampilkan pose netral.'}</p>}
         <div className="admin-animation-selects">
           <label>Kondisi visual
             <select value={visualState} onChange={e => setVisualState(e.target.value)}>
               <option value="normal">Normal</option>
-              <option value="sick">Perlu dirawat</option>
+              <option value={botanical ? 'wilted' : 'sick'}>{botanical ? 'Layu' : 'Perlu dirawat'}</option>
               <option value="resting">Istirahat</option>
             </select>
           </label>
@@ -241,6 +248,9 @@ function ProductionPlayback({profile, suspended, reducedMotion}: PreviewModeProp
           <fieldset className="admin-animation-simulation-actions" disabled={controlsDisabled || paused || suspended}>
             <legend>Uji respons pada data contoh</legend>
             <div className="admin-animation-actions">
+              {botanical && visualState === 'wilted' && <label>
+                <input type="checkbox" checked={recover} onChange={event => setRecover(event.target.checked)} /> Pulih setelah tindakan
+              </label>}
               <button type="button" onClick={() => simulate()}>Elus</button>
               {actions.map(({code, label}) => <button key={code} type="button" onClick={() => simulate(code)}>{label}</button>)}
             </div>
@@ -252,7 +262,7 @@ function ProductionPlayback({profile, suspended, reducedMotion}: PreviewModeProp
 }
 
 function ClipInspection({profile, suspended, reducedMotion}: PreviewModeProps) {
-  const {species, originalSize, versions, aquatic} = profile;
+  const {species, originalSize, versions, botanical} = profile;
   const [versionId, setVersionId] = useState(versions[0].id);
   const version = versions.find(item => item.id === versionId) ?? versions[0];
   const {status, pkg} = usePetAnimationPackage(version.entry);
@@ -281,9 +291,9 @@ function ClipInspection({profile, suspended, reducedMotion}: PreviewModeProps) {
   const selected = ready?.manifest.clips[clip] ? clip : 'idle';
   const guides = useMemo(() => {
     if (!ready || !(contact || arcs)) return undefined;
-    const markers = contact ? contactGuides(ready, selected, aquatic) : {fixed: [], moving: []};
-    return {...markers, paths: arcs ? motionPaths(ready, selected, aquatic) : undefined};
-  }, [ready, contact, arcs, selected, aquatic]);
+    const markers = contact ? contactGuides(ready, selected, profile) : {fixed: [], moving: []};
+    return {...markers, paths: arcs ? motionPaths(ready, selected, profile) : undefined};
+  }, [ready, contact, arcs, selected, profile]);
   const reportProgress = (clipId: string, timeMs: number) => {
     activeClip.current = clipId;
     if (clipId !== selected) return;
@@ -413,7 +423,7 @@ function ClipInspection({profile, suspended, reducedMotion}: PreviewModeProps) {
         </div>
         <div className="admin-animation-scene">
           <h2>Pose netral</h2>
-          <div className={`admin-animation-canvas gh-habitat--${species.type}`} style={{'--scene-aspect': species.type === 'koki' ? sceneAspect : originalAspect} as CSSProperties}>
+          <div className={`admin-animation-canvas gh-habitat--${species.type}`} style={{'--scene-aspect': species.type === 'kuning' ? originalAspect : sceneAspect} as CSSProperties}>
             {ready && <LayeredPetRenderer
               label={`${species.name} dalam pose netral`}
               pkg={ready}
@@ -424,6 +434,13 @@ function ClipInspection({profile, suspended, reducedMotion}: PreviewModeProps) {
             />}
           </div>
         </div>
+        {botanical && <div className="admin-animation-scene">
+          <h2>{botanical.wiltedReference.label}</h2>
+          <div className="admin-animation-canvas" style={{'--scene-aspect': botanical.wiltedReference.size.join(' / ')} as CSSProperties}>
+            <img src={botanical.wiltedReference.src} width={botanical.wiltedReference.size[0]}
+              height={botanical.wiltedReference.size[1]} alt={`${botanical.wiltedReference.label} ${species.name}`} />
+          </div>
+        </div>}
       </div>
     </section>
     {ready && <section className="admin-panel admin-animation-layers" aria-labelledby="pet-animation-layers">

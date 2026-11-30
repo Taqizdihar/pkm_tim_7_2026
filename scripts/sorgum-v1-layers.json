@@ -1,0 +1,669 @@
+{
+  "sourceDimensions": [
+    512,
+    768
+  ],
+  "sources": {
+    "sorgum.png": {
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "bytes": 2003077,
+      "sha256": "5c6316915ea4d75b47a7ad66ddef23f1323f70f658e3e661e59eadb18865c222",
+      "alphaBounds": [
+        0,
+        0,
+        1008,
+        1536
+      ],
+      "alphaBoundsAt5": [
+        120,
+        11,
+        928,
+        1519
+      ]
+    },
+    "sorgum.webp": {
+      "dimensions": [
+        512,
+        768
+      ],
+      "mode": "RGBA",
+      "bytes": 78204,
+      "sha256": "e8c535c72f494747dc81a6285c27a8a1e46754a688edc24380a27d9f6fbee88a",
+      "alphaBounds": [
+        0,
+        0,
+        501,
+        768
+      ],
+      "alphaBoundsAt5": [
+        60,
+        5,
+        464,
+        759
+      ]
+    },
+    "sorgum-wilted.png": {
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "bytes": 1843860,
+      "sha256": "dbcc910eff77f1300ad9c6c87e2eda04916fed234d6e92c08314a93935e48c6a",
+      "alphaBounds": [
+        0,
+        10,
+        1018,
+        1536
+      ],
+      "alphaBoundsAt5": [
+        194,
+        12,
+        800,
+        1518
+      ]
+    },
+    "sorgum-wilted.webp": {
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "bytes": 198516,
+      "sha256": "cc02d047a134492afd4b9bbefbcde155d05bd989773a92e012407d77b715504d",
+      "alphaBounds": [
+        0,
+        10,
+        1018,
+        1536
+      ],
+      "alphaBoundsAt5": [
+        194,
+        12,
+        800,
+        1518
+      ]
+    }
+  },
+  "rootContacts": [
+    [
+      248,
+      669
+    ],
+    [
+      167,
+      718
+    ],
+    [
+      343,
+      720
+    ]
+  ],
+  "soilTarget": [
+    248,
+    706
+  ],
+  "stemChains": [
+    {
+      "label": "Batang dan malai",
+      "layers": [
+        "stem-base",
+        "stem-lower",
+        "stem-middle",
+        "stem-upper",
+        "stem-top",
+        "panicle"
+      ]
+    }
+  ],
+  "leafTips": [
+    {
+      "layer": "leaf-upper-left",
+      "point": [
+        85,
+        258
+      ]
+    },
+    {
+      "layer": "leaf-upper-right",
+      "point": [
+        395,
+        228
+      ]
+    },
+    {
+      "layer": "leaf-middle-left-tip",
+      "point": [
+        66,
+        431
+      ]
+    },
+    {
+      "layer": "leaf-middle-right",
+      "point": [
+        462,
+        363
+      ]
+    },
+    {
+      "layer": "leaf-lower-middle-left",
+      "point": [
+        77,
+        529
+      ]
+    },
+    {
+      "layer": "leaf-lower-middle-right",
+      "point": [
+        409,
+        516
+      ]
+    },
+    {
+      "layer": "leaf-lower-left",
+      "point": [
+        108,
+        570
+      ]
+    },
+    {
+      "layer": "leaf-lower-right",
+      "point": [
+        355,
+        535
+      ]
+    }
+  ],
+  "panicle": {
+    "layer": "panicle",
+    "point": [
+      254,
+      10
+    ]
+  },
+  "wiltedLayers": [
+    "leaf-upper-left-wilted",
+    "leaf-upper-right-wilted",
+    "leaf-middle-left-tip-wilted",
+    "leaf-middle-left-wilted",
+    "leaf-middle-right-wilted",
+    "leaf-lower-middle-left-wilted",
+    "leaf-lower-middle-right-wilted",
+    "leaf-lower-left-wilted",
+    "leaf-lower-right-wilted",
+    "stem-base-wilted"
+  ],
+  "wiltedPose": {
+    "stem-lower": -1,
+    "stem-middle": 1.25,
+    "stem-upper": -1.5,
+    "stem-top": 2,
+    "panicle": -1,
+    "leaf-upper-left": -29,
+    "leaf-upper-right": 28,
+    "leaf-middle-left": -22,
+    "leaf-middle-left-tip": -8,
+    "leaf-middle-right": 29,
+    "leaf-lower-middle-left": -26,
+    "leaf-lower-middle-right": 29,
+    "leaf-lower-left": -25,
+    "leaf-lower-right": 25
+  },
+  "layers": [
+    {
+      "id": "soil-root",
+      "parent": null,
+      "pivot": [
+        248,
+        669
+      ],
+      "zIndex": 56,
+      "asset": "layers/soil-root.webp",
+      "bounds": [
+        112,
+        666,
+        269,
+        93
+      ]
+    },
+    {
+      "id": "panicle",
+      "parent": "stem-top",
+      "pivot": [
+        251,
+        232
+      ],
+      "zIndex": 51,
+      "asset": "layers/panicle.webp",
+      "bounds": [
+        184,
+        6,
+        140,
+        236
+      ]
+    },
+    {
+      "id": "leaf-upper-left",
+      "parent": "stem-top",
+      "pivot": [
+        248,
+        286
+      ],
+      "zIndex": 12,
+      "asset": "layers/leaf-upper-left.webp",
+      "bounds": [
+        85,
+        181,
+        168,
+        116
+      ]
+    },
+    {
+      "id": "leaf-upper-left-wilted",
+      "parent": "leaf-upper-left",
+      "pivot": [
+        248,
+        286
+      ],
+      "zIndex": 13,
+      "asset": "variants/leaf-upper-left-wilted.webp",
+      "bounds": [
+        85,
+        181,
+        168,
+        116
+      ],
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "leaf-upper-right",
+      "parent": "stem-top",
+      "pivot": [
+        251,
+        288
+      ],
+      "zIndex": 16,
+      "asset": "layers/leaf-upper-right.webp",
+      "bounds": [
+        251,
+        175,
+        147,
+        121
+      ]
+    },
+    {
+      "id": "leaf-upper-right-wilted",
+      "parent": "leaf-upper-right",
+      "pivot": [
+        251,
+        288
+      ],
+      "zIndex": 17,
+      "asset": "variants/leaf-upper-right-wilted.webp",
+      "bounds": [
+        251,
+        175,
+        147,
+        121
+      ],
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "leaf-middle-left-tip",
+      "parent": "leaf-middle-left",
+      "pivot": [
+        139,
+        282
+      ],
+      "zIndex": 20,
+      "asset": "layers/leaf-middle-left-tip.webp",
+      "bounds": [
+        59,
+        273,
+        96,
+        163
+      ]
+    },
+    {
+      "id": "leaf-middle-left-tip-wilted",
+      "parent": "leaf-middle-left-tip",
+      "pivot": [
+        139,
+        282
+      ],
+      "zIndex": 21,
+      "asset": "variants/leaf-middle-left-tip-wilted.webp",
+      "bounds": [
+        59,
+        273,
+        96,
+        163
+      ],
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "leaf-middle-left",
+      "parent": "stem-upper",
+      "pivot": [
+        246,
+        395
+      ],
+      "zIndex": 22,
+      "asset": "layers/leaf-middle-left.webp",
+      "bounds": [
+        136,
+        257,
+        117,
+        172
+      ]
+    },
+    {
+      "id": "leaf-middle-left-wilted",
+      "parent": "leaf-middle-left",
+      "pivot": [
+        246,
+        395
+      ],
+      "zIndex": 23,
+      "asset": "variants/leaf-middle-left-wilted.webp",
+      "bounds": [
+        136,
+        257,
+        117,
+        172
+      ],
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "leaf-middle-right",
+      "parent": "stem-upper",
+      "pivot": [
+        254,
+        352
+      ],
+      "zIndex": 24,
+      "asset": "layers/leaf-middle-right.webp",
+      "bounds": [
+        251,
+        249,
+        213,
+        132
+      ]
+    },
+    {
+      "id": "leaf-middle-right-wilted",
+      "parent": "leaf-middle-right",
+      "pivot": [
+        254,
+        352
+      ],
+      "zIndex": 25,
+      "asset": "variants/leaf-middle-right-wilted.webp",
+      "bounds": [
+        251,
+        249,
+        213,
+        132
+      ],
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "leaf-lower-middle-left",
+      "parent": "stem-middle",
+      "pivot": [
+        247,
+        493
+      ],
+      "zIndex": 28,
+      "asset": "layers/leaf-lower-middle-left.webp",
+      "bounds": [
+        65,
+        379,
+        185,
+        156
+      ]
+    },
+    {
+      "id": "leaf-lower-middle-left-wilted",
+      "parent": "leaf-lower-middle-left",
+      "pivot": [
+        247,
+        493
+      ],
+      "zIndex": 29,
+      "asset": "variants/leaf-lower-middle-left-wilted.webp",
+      "bounds": [
+        65,
+        379,
+        185,
+        156
+      ],
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "leaf-lower-middle-right",
+      "parent": "stem-middle",
+      "pivot": [
+        252,
+        455
+      ],
+      "zIndex": 32,
+      "asset": "layers/leaf-lower-middle-right.webp",
+      "bounds": [
+        248,
+        337,
+        179,
+        182
+      ]
+    },
+    {
+      "id": "leaf-lower-middle-right-wilted",
+      "parent": "leaf-lower-middle-right",
+      "pivot": [
+        252,
+        455
+      ],
+      "zIndex": 33,
+      "asset": "variants/leaf-lower-middle-right-wilted.webp",
+      "bounds": [
+        248,
+        337,
+        179,
+        182
+      ],
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "leaf-lower-left",
+      "parent": "stem-lower",
+      "pivot": [
+        246,
+        585
+      ],
+      "zIndex": 36,
+      "asset": "layers/leaf-lower-left.webp",
+      "bounds": [
+        106,
+        481,
+        144,
+        111
+      ]
+    },
+    {
+      "id": "leaf-lower-left-wilted",
+      "parent": "leaf-lower-left",
+      "pivot": [
+        246,
+        585
+      ],
+      "zIndex": 37,
+      "asset": "variants/leaf-lower-left-wilted.webp",
+      "bounds": [
+        106,
+        481,
+        144,
+        111
+      ],
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "leaf-lower-right",
+      "parent": "stem-lower",
+      "pivot": [
+        253,
+        538
+      ],
+      "zIndex": 40,
+      "asset": "layers/leaf-lower-right.webp",
+      "bounds": [
+        247,
+        455,
+        113,
+        107
+      ]
+    },
+    {
+      "id": "leaf-lower-right-wilted",
+      "parent": "leaf-lower-right",
+      "pivot": [
+        253,
+        538
+      ],
+      "zIndex": 41,
+      "asset": "variants/leaf-lower-right-wilted.webp",
+      "bounds": [
+        247,
+        455,
+        113,
+        107
+      ],
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "stem-base",
+      "parent": "soil-root",
+      "pivot": [
+        248,
+        669
+      ],
+      "zIndex": 10,
+      "asset": "layers/stem-base.webp",
+      "bounds": [
+        120,
+        544,
+        248,
+        132
+      ]
+    },
+    {
+      "id": "stem-base-wilted",
+      "parent": "stem-base",
+      "pivot": [
+        248,
+        669
+      ],
+      "zIndex": 11,
+      "asset": "variants/stem-base-wilted.webp",
+      "bounds": [
+        120,
+        544,
+        248,
+        132
+      ],
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "stem-lower",
+      "parent": "stem-base",
+      "pivot": [
+        246,
+        591
+      ],
+      "zIndex": 8,
+      "asset": "layers/stem-lower.webp",
+      "bounds": [
+        230,
+        487,
+        32,
+        113
+      ]
+    },
+    {
+      "id": "stem-middle",
+      "parent": "stem-lower",
+      "pivot": [
+        248,
+        495
+      ],
+      "zIndex": 6,
+      "asset": "layers/stem-middle.webp",
+      "bounds": [
+        236,
+        392,
+        26,
+        112
+      ]
+    },
+    {
+      "id": "stem-upper",
+      "parent": "stem-middle",
+      "pivot": [
+        250,
+        400
+      ],
+      "zIndex": 4,
+      "asset": "layers/stem-upper.webp",
+      "bounds": [
+        240,
+        279,
+        21,
+        130
+      ]
+    },
+    {
+      "id": "stem-top",
+      "parent": "stem-upper",
+      "pivot": [
+        251,
+        287
+      ],
+      "zIndex": 2,
+      "asset": "layers/stem-top.webp",
+      "bounds": [
+        241,
+        237,
+        18,
+        59
+      ]
+    }
+  ],
+  "neutralMetrics": {
+    "silhouetteIoUAt5": 1.0,
+    "silhouetteIoUAt128": 0.999238,
+    "meanAbsoluteRgbDifferenceOnBackdrop": 0.8508
+  }
+}

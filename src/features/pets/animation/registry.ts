@@ -36,7 +36,23 @@ export const masAnimationV1: PetAnimationEntry = {
   manifestUrl: '/assets/pets/mas/v1/manifest.json',
   assetVersion: '1.0.0',
 };
-const registry: readonly PetAnimationEntry[] = [petelurAnimationV12, leleAnimationV1, nilaAnimationV1, masAnimationV1];
+export const sorgumAnimationV1: PetAnimationEntry = {
+  speciesSlug: 'sorgum',
+  sourceImages: ['/assets/generated/sorgum.webp'],
+  manifestUrl: '/assets/pets/sorgum/v1/manifest.json',
+  assetVersion: '1.0.0',
+  wiltedFallback: '/assets/generated/sorgum-wilted.webp',
+};
+export const kangkungAnimationV1: PetAnimationEntry = {
+  speciesSlug: 'kangkung',
+  sourceImages: ['/assets/generated/kangkung.webp'],
+  manifestUrl: '/assets/pets/kangkung/v1/manifest.json',
+  assetVersion: '1.0.0',
+  wiltedFallback: '/assets/pets/kangkung/v1/wilted.webp',
+};
+const registry: readonly PetAnimationEntry[] = [
+  petelurAnimationV12, leleAnimationV1, nilaAnimationV1, masAnimationV1, sorgumAnimationV1, kangkungAnimationV1,
+];
 const packages = new Map<PetAnimationEntry, Promise<PetAnimationPackage>>();
 const loaded = new Map<PetAnimationEntry, PetAnimationPackage>();
 

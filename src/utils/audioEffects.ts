@@ -99,6 +99,36 @@ const petVoices: Record<string, PetVoice[]> = {
     {filter: 725, resonance: .66, volume: .022, duration: .31, delay: .12},
   ],
   'lele-bubble': [{pitch: [265, 485], volume: .021, duration: .085}],
+  'plant-water-start': [
+    {pitch: [360, 635], volume: .022, duration: .128},
+    {filter: 710, resonance: .87, volume: .026, duration: .25, delay: .04},
+  ],
+  'plant-water-pour': [
+    {filter: 735, resonance: .72, volume: .035, duration: .36},
+    {filter: 1120, resonance: 1.12, volume: .017, duration: .19, delay: .085},
+    {pitch: [410, 670], volume: .012, duration: .081, delay: .17},
+  ],
+  'plant-water-end': [
+    {filter: 585, resonance: .85, volume: .021, duration: .22},
+    {pitch: [520, 315], volume: .016, duration: .11, delay: .065},
+  ],
+  'plant-fertilize': [
+    {filter: 1310, resonance: 1.16, volume: .030, duration: .119},
+    {filter: 1770, resonance: .90, volume: .019, duration: .14, delay: .076},
+    {filter: 1015, resonance: 1.21, volume: .016, duration: .089, delay: .16},
+  ],
+  'plant-sunlight': [
+    {pitch: [392, 440], wave: 'triangle', volume: .023, duration: .17},
+    {pitch: [587, 659], volume: .019, duration: .22, delay: .105},
+  ],
+  'plant-petting': [
+    {filter: 1290, resonance: 1.03, volume: .029, duration: .154},
+    {filter: 940, resonance: .88, volume: .016, duration: .17, delay: .11},
+  ],
+  'plant-leaf-rustle': [
+    {filter: 870, resonance: .74, volume: .027, duration: .31},
+    {filter: 1610, resonance: .69, volume: .018, duration: .19, delay: .17},
+  ],
 };
 
 function noiseBuffer(ctx: AudioContext) {

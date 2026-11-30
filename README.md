@@ -78,6 +78,12 @@ Ikan Mas berenang dengan ekor bercagak, sirip yang menyesuaikan arah, dan sungut
 
 Pilih **Ikan Mas** di `/admin/pet-animation-preview?species=mas` untuk simulasi anggota dan inspeksi 18 klip. Lihat [anatomi, pembuatan ulang, dan pemeriksaan Ikan Mas V1.0](docs/pet-animation/mas-v1.md).
 
+## Animasi Sorgum dan Kangkung V1.0
+
+Kedua tanaman bergerak dari batang dan daun dengan akar yang tetap di tempat. Sorgum mengayunkan malainya, sementara Kangkung menggerakkan beberapa tunas dalam satu rumpun. Respons perawatan memakai kondisi yang dikembalikan backend. Tanaman yang masih berstatus layu mempertahankan warna dan postur layunya setelah disiram.
+
+Pratinjau admin tersedia di `/admin/pet-animation-preview?species=sorgum` dan `/admin/pet-animation-preview?species=kangkung`. Lihat [Sorgum](docs/pet-animation/sorgum-v1.md), [Kangkung](docs/pet-animation/kangkung-v1.md), dan [sistem animasi tanaman](docs/pet-animation/botanical-animation-system.md).
+
 Frontend React dan TypeScript untuk merawat tanaman, ikan, dan ayam. Profil dan aktivitas pengguna dimuat dari API anggota; katalog publik memiliki cache lokal.
 
 ## Menjalankan

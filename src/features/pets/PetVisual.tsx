@@ -54,11 +54,16 @@ function PetVisualContent({
   const {species, visualState} = pet;
   const [failedImage, setFailedImage] = useState('');
   const [failedPackage, setFailedPackage] = useState('');
-  const entry = animated && !compact ? getPetAnimationPackage(species) : undefined;
+  const compatible = getPetAnimationPackage(species);
+  const entry = animated && !compact ? compatible : undefined;
   const result = usePetAnimationPackage(entry);
   const status = entry && failedPackage === entry.manifestUrl ? 'failed' : result.status;
-  const image = status === 'failed' && entry ? entry.sourceImages[0] :
-    species.images[visualState || 'normal'] || species.images.normal;
+  const wiltedFallback = compatible?.wiltedFallback;
+  const holdPlantState = wiltedFallback && status === 'loading' && event?.plantState && !paused && !reducedMotion &&
+    !(typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  const displayState = holdPlantState ? event?.plantState?.before ?? visualState : visualState;
+  const image = wiltedFallback && displayState === 'wilted' ? species.images.wilted || wiltedFallback :
+    status === 'failed' && entry ? entry.sourceImages[0] : species.images[displayState || 'normal'] || species.images.normal;
   const packageUrl = entry?.manifestUrl || '';
   const rejectPackage = () => setFailedPackage(packageUrl);
   const Icon = species.type === 'koki' ? Fish : species.type === 'kuning' ? Bird : Sprout;

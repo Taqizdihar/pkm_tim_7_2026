@@ -67,9 +67,10 @@ export function MemberGarden({onLogout}:{onLogout:()=>void}){
     const key=`${entry.id}:${now.date}`,id=scheduleRequests.current.get(key)??crypto.randomUUID();
     scheduleRequests.current.set(key,id);
     const revision=screenRevision.current;
-    if(!motionPaused&&canAnimateOwnedPet(pets.find(p=>p.id===entry.cultivationId)))primePetAudio(playback.sound);
+    const previousPet=pets.find(p=>p.id===entry.cultivationId);
+    if(!motionPaused&&canAnimateOwnedPet(previousPet))primePetAudio(playback.sound);
     const result=await mutate(`/schedules/${entry.id}/complete`,'POST',{client_event_id:id},'Perawatan jadwal tercatat.');
-    const reaction=takeReaction(result,id,entry.cultivationId);
+    const reaction=takeReaction(result,id,entry.cultivationId,undefined,previousPet?.visualState);
     if(reaction&&!motionPaused&&screenRevision.current===revision&&!document.querySelector('dialog[open]')){
       setPanel(previous=>previous??{kind:'care-reaction',reaction});
     }
