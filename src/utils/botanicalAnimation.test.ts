@@ -2,13 +2,15 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
 import kangkungGeometry from '../../scripts/kangkung-v1.1-layers.json';
+import melonGeometry from '../../scripts/melon-v1-layers.json';
 import props from '../../scripts/plant-care-props.json';
 import sawiGeometry from '../../scripts/sawi-v1-layers.json';
+import seladaGeometry from '../../scripts/selada-v1-layers.json';
 import sorgumGeometry from '../../scripts/sorgum-v1.1-layers.json';
 import {AnimationController, getPersistentClip} from '../features/pets/animation/animationController.ts';
 import {botanicalEvent, plantCareState, showBotanicalBasePose} from '../features/pets/animation/botanicalPlayback.ts';
 import {validatePetAnimationManifest} from '../features/pets/animation/manifest.ts';
-import {getPetAnimationPackage, kangkungAnimationV1, kangkungAnimationV11, sawiAnimationV1, sorgumAnimationV1, sorgumAnimationV11} from '../features/pets/animation/registry.ts';
+import {getPetAnimationPackage, kangkungAnimationV1, kangkungAnimationV11, melonAnimationV1, sawiAnimationV1, seladaAnimationV1, sorgumAnimationV1, sorgumAnimationV11} from '../features/pets/animation/registry.ts';
 import {createRig, transformPoint} from '../features/pets/animation/rig.ts';
 import type {PetAnimationEvent, Point} from '../features/pets/animation/types.ts';
 
@@ -17,19 +19,21 @@ const entries = [
   {entry: sorgumAnimationV11, geometry: sorgumGeometry, special: 'panicle-sway'},
   {entry: kangkungAnimationV11, geometry: kangkungGeometry, special: 'canopy-sway'},
   {entry: sawiAnimationV1, geometry: sawiGeometry, special: 'rosette-sway'},
+  {entry: seladaAnimationV1, geometry: seladaGeometry, special: 'rosette-sway'},
+  {entry: melonAnimationV1, geometry: melonGeometry, special: 'vine-sway'},
 ];
 
 test('only compatible botanical sources resolve an active rig and wilted fallback', () => {
   for (const {entry} of entries) {
     const {speciesSlug: slug, sourceImages: [normal]} = entry;
     assert.equal(getPetAnimationPackage({slug, images: {normal, wilted: '/catalog/weathered.webp'}}), entry);
-    assert.equal(getPetAnimationPackage({slug, images: {normal: '/assets/generated/selada.webp'}}), undefined);
+    assert.equal(getPetAnimationPackage({slug, images: {normal: '/assets/generated/semangka.webp'}}), undefined);
     assert.equal(readFileSync(`public${entry.wiltedFallback}`).toString('ascii', 8, 12), 'WEBP');
   }
   for (const historical of [kangkungAnimationV1, sorgumAnimationV1]) {
     assert.notEqual(getPetAnimationPackage({slug: historical.speciesSlug, images: {normal: historical.sourceImages[0]}}), historical);
   }
-  for (const slug of ['selada', 'melon', 'semangka', 'cabai']) {
+  for (const slug of ['semangka', 'cabai']) {
     assert.equal(getPetAnimationPackage({slug, images: {normal: `/assets/generated/${slug}.webp`}}), undefined);
   }
 });
@@ -54,8 +58,11 @@ for (const {entry, geometry, special} of entries) {
     assert.deepEqual(manifest.group, {representatives: 1});
     assert.ok(root >= 0 && soil >= 0 && wilt.length >= 3);
     assert.equal(manifest.assetVersion, entry.assetVersion);
-    assert.equal(Object.keys(manifest.clips).length, 23);
-    assert.ok(manifest.clips[special]);
+    assert.deepEqual(Object.keys(manifest.clips).sort(), [
+      'idle', 'breeze-left', 'breeze-right', 'wind-gust', 'leaf-flutter', 'sway-wave', special, 'settle',
+      'needs-care', 'wilted-breeze', 'wilted-leaf-sway', 'rest', 'petting', 'petting-wilted',
+      ...Object.values(semanticActions).flatMap(action => [action, `${action}-wilted`, `${action}-recover`]),
+    ].sort());
     const controller = new AnimationController(manifest);
     const neutral = rig.calculate(controller.pose);
     const textures = new Set(manifest.layers.flatMap(layer => [layer.asset, ...Object.values(layer.variants ?? {})]
@@ -84,15 +91,20 @@ for (const {entry, geometry, special} of entries) {
   });
 
   test(`${slug} continuously alternates all normal and wilted five-second variations`, () => {
-    for (const [base, count] of [[manifest.states.normal, 7], [manifest.states.needsCare!, 2]] as const) {
+    for (const [base, sequence] of [
+      [manifest.states.normal, ['breeze-left', 'breeze-right', 'wind-gust', 'leaf-flutter', 'sway-wave', special, 'settle']],
+      [manifest.states.needsCare!, ['wilted-breeze', 'wilted-leaf-sway']],
+    ] as const) {
       const schedule = manifest.ambient?.[base];
       assert.equal(schedule?.mode, 'fixed-segments');
       if (schedule?.mode !== 'fixed-segments') throw Error('Missing fixed botanical schedule');
       assert.equal(schedule.segmentDurationMs, 5000);
-      assert.equal(schedule.variations.length, count);
+      assert.deepEqual(schedule.variations.map(({clip}) => clip), sequence);
+      assert.equal(manifest.clips[base].durationMs, 5000);
       const controller = new AnimationController(manifest);
       controller.setBase(base);
       for (const {clip} of schedule.variations) {
+        assert.equal(manifest.clips[clip].durationMs, 5000);
         assert.equal(controller.clipId, base);
         assert.deepEqual(controller.advance(4999, true), []);
         assert.equal(controller.clipId, base);

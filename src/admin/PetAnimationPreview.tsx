@@ -279,6 +279,7 @@ function ClipInspection({profile, suspended, reducedMotion}: PreviewModeProps) {
   const [size, setSize] = useState('desktop');
   const [debug, setDebug] = useState(false);
   const [contact, setContact] = useState(false);
+  const [focusedContact, setFocusedContact] = useState('');
   const [arcs, setArcs] = useState(false);
   const [sound, setSound] = useState(false);
   const [isolate, setIsolate] = useState(false);
@@ -296,6 +297,9 @@ function ClipInspection({profile, suspended, reducedMotion}: PreviewModeProps) {
     const markers = contact ? contactGuides(ready, selected, aquatic, botanical) : {fixed: [], moving: []};
     return {...markers, paths: arcs ? motionPaths(ready, selected, aquatic, botanical) : undefined};
   }, [ready, contact, arcs, selected, aquatic, botanical]);
+  const contactNames = contact && botanical?.focusContact && guides ?
+    [...guides.fixed, ...guides.moving].map(({label}) => label) : [];
+  const contactLabel = contactNames.includes(focusedContact) ? focusedContact : botanical?.focusContact;
   const reportProgress = (clipId: string, timeMs: number) => {
     activeClip.current = clipId;
     if (clipId !== selected) return;
@@ -349,7 +353,7 @@ function ClipInspection({profile, suspended, reducedMotion}: PreviewModeProps) {
               neutral={neutral}
               speed={speed}
               debug={debug}
-              guides={guides}
+              guides={guides && {...guides, contactLabel}}
               sound={sound}
               ambient={false}
               inspection={inspection?.clip === selected ? inspection : undefined}
@@ -410,6 +414,11 @@ function ClipInspection({profile, suspended, reducedMotion}: PreviewModeProps) {
               <label><input type="checkbox" checked={arcs} onChange={e => setArcs(e.target.checked)} /> Tampilkan lintasan gerak</label>
               <SoundToggle sound={sound} reducedMotion={reducedMotion} onChange={setSound} />
             </div>
+            {contactNames.length > 0 && <label>Titik kontak berlabel
+              <select value={contactLabel} onChange={e => setFocusedContact(e.target.value)}>
+                {contactNames.map(label => <option key={label} value={label}>{label}</option>)}
+              </select>
+            </label>}
             {!!ready.manifest.clips[selected].cues?.length && <details className="admin-animation-cues">
               <summary>Penanda suara</summary>
               <ul>{ready.manifest.clips[selected].cues?.map(cue =>

@@ -1,0 +1,903 @@
+{
+  "sourceDimensions": [
+    512,
+    468
+  ],
+  "sourceFiles": {
+    "selada.png": {
+      "dimensions": [
+        1312,
+        1199
+      ],
+      "bytes": 1821967,
+      "sha256": "bfd544f33c7bb2b776d4689d325f6d8e0ec8c0b0d138bc20b256a152da788d90",
+      "alphaBoundsAt5": [
+        51,
+        29,
+        1261,
+        1170
+      ],
+      "alphaHistogram": {
+        "0": 760389,
+        "1-4": 30811,
+        "5-127": 11737,
+        "128-254": 769937,
+        "255": 214
+      }
+    },
+    "selada.webp": {
+      "dimensions": [
+        512,
+        468
+      ],
+      "bytes": 53938,
+      "sha256": "de061136f4dd681deaa3a34f0ba32dc74d035cc699d3a3f731763f3b67f2e39b",
+      "alphaBoundsAt5": [
+        20,
+        12,
+        492,
+        456
+      ],
+      "alphaHistogram": {
+        "0": 117865,
+        "1-4": 2276,
+        "5-127": 2184,
+        "128-254": 115707,
+        "255": 1584
+      }
+    }
+  },
+  "basalCrown": {
+    "layer": "crown-base",
+    "point": [
+      245,
+      357
+    ]
+  },
+  "rootContacts": [
+    [
+      228,
+      370
+    ],
+    [
+      245,
+      373
+    ],
+    [
+      260,
+      372
+    ]
+  ],
+  "soilTarget": [
+    236,
+    402
+  ],
+  "stemChains": [
+    {
+      "label": "Kiri luar",
+      "layers": [
+        "petiole-left-outer",
+        "leaf-left-outer"
+      ]
+    },
+    {
+      "label": "Kanan luar",
+      "layers": [
+        "petiole-right-outer",
+        "leaf-right-outer"
+      ]
+    }
+  ],
+  "pivots": {
+    "soil-root": [
+      236,
+      402
+    ],
+    "foliage-center-rear": [
+      244,
+      354
+    ],
+    "foliage-left-rear": [
+      232,
+      354
+    ],
+    "petiole-right-outer": [
+      255,
+      354
+    ],
+    "leaf-right-outer": [
+      356,
+      211
+    ],
+    "foliage-right-rear": [
+      255,
+      354
+    ],
+    "petiole-left-outer": [
+      235,
+      354
+    ],
+    "leaf-left-outer": [
+      197,
+      285
+    ],
+    "foliage-inner": [
+      246,
+      354
+    ],
+    "crown-base": [
+      245,
+      357
+    ]
+  },
+  "leafTips": [
+    {
+      "layer": "foliage-center-rear",
+      "point": [
+        337,
+        34
+      ]
+    },
+    {
+      "layer": "foliage-left-rear",
+      "point": [
+        101,
+        86
+      ]
+    },
+    {
+      "layer": "leaf-right-outer",
+      "point": [
+        485,
+        211
+      ]
+    },
+    {
+      "layer": "foliage-right-rear",
+      "point": [
+        397,
+        96
+      ]
+    },
+    {
+      "layer": "leaf-left-outer",
+      "point": [
+        30,
+        250
+      ]
+    },
+    {
+      "layer": "foliage-inner",
+      "point": [
+        347,
+        150
+      ]
+    }
+  ],
+  "leafSpines": [
+    {
+      "layer": "foliage-center-rear",
+      "points": [
+        [
+          244,
+          354
+        ],
+        [
+          258,
+          299
+        ],
+        [
+          270,
+          239
+        ],
+        [
+          280,
+          185
+        ],
+        [
+          287,
+          127
+        ],
+        [
+          309,
+          84
+        ],
+        [
+          337,
+          34
+        ]
+      ]
+    },
+    {
+      "layer": "foliage-left-rear",
+      "points": [
+        [
+          232,
+          354
+        ],
+        [
+          211,
+          306
+        ],
+        [
+          182,
+          260
+        ],
+        [
+          150,
+          209
+        ],
+        [
+          118,
+          155
+        ],
+        [
+          103,
+          118
+        ],
+        [
+          101,
+          86
+        ]
+      ]
+    },
+    {
+      "layer": "leaf-right-outer",
+      "points": [
+        [
+          356,
+          211
+        ],
+        [
+          378,
+          199
+        ],
+        [
+          403,
+          193
+        ],
+        [
+          430,
+          195
+        ],
+        [
+          458,
+          201
+        ],
+        [
+          485,
+          211
+        ]
+      ]
+    },
+    {
+      "layer": "foliage-right-rear",
+      "points": [
+        [
+          255,
+          354
+        ],
+        [
+          267,
+          308
+        ],
+        [
+          285,
+          259
+        ],
+        [
+          303,
+          213
+        ],
+        [
+          332,
+          168
+        ],
+        [
+          360,
+          127
+        ],
+        [
+          397,
+          96
+        ]
+      ]
+    },
+    {
+      "layer": "leaf-left-outer",
+      "points": [
+        [
+          197,
+          285
+        ],
+        [
+          166,
+          262
+        ],
+        [
+          144,
+          251
+        ],
+        [
+          116,
+          243
+        ],
+        [
+          88,
+          244
+        ],
+        [
+          61,
+          247
+        ],
+        [
+          30,
+          250
+        ]
+      ]
+    },
+    {
+      "layer": "foliage-inner",
+      "points": [
+        [
+          246,
+          354
+        ],
+        [
+          251,
+          325
+        ],
+        [
+          266,
+          291
+        ],
+        [
+          282,
+          251
+        ],
+        [
+          298,
+          212
+        ],
+        [
+          315,
+          168
+        ],
+        [
+          347,
+          150
+        ]
+      ]
+    }
+  ],
+  "foliage": [
+    {
+      "layer": "foliage-center-rear",
+      "point": [
+        334,
+        48
+      ],
+      "label": "Tajuk belakang"
+    },
+    {
+      "layer": "foliage-left-rear",
+      "point": [
+        103,
+        116
+      ],
+      "label": "Daun belakang kiri"
+    },
+    {
+      "layer": "foliage-right-rear",
+      "point": [
+        385,
+        116
+      ],
+      "label": "Daun belakang kanan"
+    },
+    {
+      "layer": "foliage-inner",
+      "point": [
+        285,
+        195
+      ],
+      "label": "Daun rapat di depan"
+    },
+    {
+      "layer": "leaf-left-outer",
+      "point": [
+        94,
+        252
+      ],
+      "label": "Daun luar kiri"
+    },
+    {
+      "layer": "leaf-right-outer",
+      "point": [
+        457,
+        214
+      ],
+      "label": "Daun luar kanan"
+    }
+  ],
+  "junctions": [
+    {
+      "parentLayer": "crown-base",
+      "childLayer": "foliage-center-rear",
+      "parentContact": [
+        244,
+        354
+      ],
+      "childContact": [
+        244,
+        354
+      ],
+      "maximumGapPx": 0.1,
+      "sampleRadiusPx": 2
+    },
+    {
+      "parentLayer": "crown-base",
+      "childLayer": "foliage-left-rear",
+      "parentContact": [
+        232,
+        354
+      ],
+      "childContact": [
+        232,
+        354
+      ],
+      "maximumGapPx": 0.1,
+      "sampleRadiusPx": 2
+    },
+    {
+      "parentLayer": "crown-base",
+      "childLayer": "petiole-right-outer",
+      "parentContact": [
+        255,
+        354
+      ],
+      "childContact": [
+        255,
+        354
+      ],
+      "maximumGapPx": 0.1,
+      "sampleRadiusPx": 2
+    },
+    {
+      "parentLayer": "petiole-right-outer",
+      "childLayer": "leaf-right-outer",
+      "parentContact": [
+        356,
+        211
+      ],
+      "childContact": [
+        356,
+        211
+      ],
+      "maximumGapPx": 0.1,
+      "sampleRadiusPx": 2
+    },
+    {
+      "parentLayer": "crown-base",
+      "childLayer": "foliage-right-rear",
+      "parentContact": [
+        255,
+        354
+      ],
+      "childContact": [
+        255,
+        354
+      ],
+      "maximumGapPx": 0.1,
+      "sampleRadiusPx": 2
+    },
+    {
+      "parentLayer": "crown-base",
+      "childLayer": "petiole-left-outer",
+      "parentContact": [
+        235,
+        354
+      ],
+      "childContact": [
+        235,
+        354
+      ],
+      "maximumGapPx": 0.1,
+      "sampleRadiusPx": 2
+    },
+    {
+      "parentLayer": "petiole-left-outer",
+      "childLayer": "leaf-left-outer",
+      "parentContact": [
+        197,
+        285
+      ],
+      "childContact": [
+        197,
+        285
+      ],
+      "maximumGapPx": 0.1,
+      "sampleRadiusPx": 2
+    },
+    {
+      "parentLayer": "crown-base",
+      "childLayer": "foliage-inner",
+      "parentContact": [
+        246,
+        354
+      ],
+      "childContact": [
+        246,
+        354
+      ],
+      "maximumGapPx": 0.1,
+      "sampleRadiusPx": 2
+    },
+    {
+      "parentLayer": "soil-root",
+      "childLayer": "crown-base",
+      "parentContact": [
+        245,
+        373
+      ],
+      "childContact": [
+        245,
+        373
+      ],
+      "maximumGapPx": 0.1,
+      "sampleRadiusPx": 2
+    }
+  ],
+  "wiltedLayers": [
+    "foliage-center-rear-wilted",
+    "foliage-left-rear-wilted",
+    "petiole-right-outer-wilted",
+    "leaf-right-outer-wilted",
+    "foliage-right-rear-wilted",
+    "petiole-left-outer-wilted",
+    "leaf-left-outer-wilted",
+    "foliage-inner-wilted"
+  ],
+  "wiltedPose": {
+    "foliage-center-rear": 0.8,
+    "foliage-left-rear": -2.0,
+    "petiole-right-outer": 2.4,
+    "leaf-right-outer": 5.0,
+    "foliage-right-rear": 2.1,
+    "petiole-left-outer": -2.7,
+    "leaf-left-outer": -5.9,
+    "foliage-inner": -0.45
+  },
+  "neutralMetrics": {
+    "silhouetteIoUAt5": 1.0,
+    "silhouetteIoUAt128": 1.0,
+    "meanAbsoluteRgbDifference": 1.7943
+  },
+  "untracedOpaqueEdgePixels": 182,
+  "reconstructedPixels": {
+    "soil-root": 673,
+    "foliage-center-rear": 37991,
+    "foliage-left-rear": 12761,
+    "petiole-right-outer": 3376,
+    "leaf-right-outer": 4819,
+    "foliage-right-rear": 9763,
+    "petiole-left-outer": 1871,
+    "leaf-left-outer": 3860,
+    "foliage-inner": 786,
+    "crown-base": 0
+  },
+  "layers": [
+    {
+      "id": "soil-root",
+      "parent": null,
+      "pivot": [
+        236,
+        402
+      ],
+      "bounds": [
+        0,
+        344,
+        414,
+        114
+      ],
+      "zIndex": 2,
+      "asset": "layers/soil-root.webp"
+    },
+    {
+      "id": "foliage-center-rear",
+      "parent": "crown-base",
+      "pivot": [
+        244,
+        354
+      ],
+      "bounds": [
+        109,
+        10,
+        318,
+        358
+      ],
+      "zIndex": 4,
+      "asset": "layers/foliage-center-rear.webp"
+    },
+    {
+      "id": "foliage-center-rear-wilted",
+      "parent": "foliage-center-rear",
+      "pivot": [
+        244,
+        354
+      ],
+      "bounds": [
+        109,
+        10,
+        318,
+        358
+      ],
+      "zIndex": 5,
+      "asset": "variants/foliage-center-rear-wilted.webp",
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "foliage-left-rear",
+      "parent": "crown-base",
+      "pivot": [
+        232,
+        354
+      ],
+      "bounds": [
+        20,
+        15,
+        226,
+        354
+      ],
+      "zIndex": 6,
+      "asset": "layers/foliage-left-rear.webp"
+    },
+    {
+      "id": "foliage-left-rear-wilted",
+      "parent": "foliage-left-rear",
+      "pivot": [
+        232,
+        354
+      ],
+      "bounds": [
+        20,
+        15,
+        226,
+        354
+      ],
+      "zIndex": 7,
+      "asset": "variants/foliage-left-rear-wilted.webp",
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "petiole-right-outer",
+      "parent": "crown-base",
+      "pivot": [
+        255,
+        354
+      ],
+      "bounds": [
+        245,
+        199,
+        124,
+        166
+      ],
+      "zIndex": 8,
+      "asset": "layers/petiole-right-outer.webp"
+    },
+    {
+      "id": "petiole-right-outer-wilted",
+      "parent": "petiole-right-outer",
+      "pivot": [
+        255,
+        354
+      ],
+      "bounds": [
+        245,
+        199,
+        124,
+        166
+      ],
+      "zIndex": 9,
+      "asset": "variants/petiole-right-outer-wilted.webp",
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "leaf-right-outer",
+      "parent": "petiole-right-outer",
+      "pivot": [
+        356,
+        211
+      ],
+      "bounds": [
+        321,
+        115,
+        173,
+        219
+      ],
+      "zIndex": 10,
+      "asset": "layers/leaf-right-outer.webp"
+    },
+    {
+      "id": "leaf-right-outer-wilted",
+      "parent": "leaf-right-outer",
+      "pivot": [
+        356,
+        211
+      ],
+      "bounds": [
+        321,
+        115,
+        173,
+        219
+      ],
+      "zIndex": 11,
+      "asset": "variants/leaf-right-outer-wilted.webp",
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "foliage-right-rear",
+      "parent": "crown-base",
+      "pivot": [
+        255,
+        354
+      ],
+      "bounds": [
+        242,
+        44,
+        256,
+        323
+      ],
+      "zIndex": 12,
+      "asset": "layers/foliage-right-rear.webp"
+    },
+    {
+      "id": "foliage-right-rear-wilted",
+      "parent": "foliage-right-rear",
+      "pivot": [
+        255,
+        354
+      ],
+      "bounds": [
+        242,
+        44,
+        256,
+        323
+      ],
+      "zIndex": 13,
+      "asset": "variants/foliage-right-rear-wilted.webp",
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "petiole-left-outer",
+      "parent": "crown-base",
+      "pivot": [
+        235,
+        354
+      ],
+      "bounds": [
+        185,
+        273,
+        61,
+        92
+      ],
+      "zIndex": 14,
+      "asset": "layers/petiole-left-outer.webp"
+    },
+    {
+      "id": "petiole-left-outer-wilted",
+      "parent": "petiole-left-outer",
+      "pivot": [
+        235,
+        354
+      ],
+      "bounds": [
+        185,
+        273,
+        61,
+        92
+      ],
+      "zIndex": 15,
+      "asset": "variants/petiole-left-outer-wilted.webp",
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "leaf-left-outer",
+      "parent": "petiole-left-outer",
+      "pivot": [
+        197,
+        285
+      ],
+      "bounds": [
+        16,
+        206,
+        207,
+        131
+      ],
+      "zIndex": 16,
+      "asset": "layers/leaf-left-outer.webp"
+    },
+    {
+      "id": "leaf-left-outer-wilted",
+      "parent": "leaf-left-outer",
+      "pivot": [
+        197,
+        285
+      ],
+      "bounds": [
+        16,
+        206,
+        207,
+        131
+      ],
+      "zIndex": 17,
+      "asset": "variants/leaf-left-outer-wilted.webp",
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "foliage-inner",
+      "parent": "crown-base",
+      "pivot": [
+        246,
+        354
+      ],
+      "bounds": [
+        50,
+        55,
+        349,
+        314
+      ],
+      "zIndex": 18,
+      "asset": "layers/foliage-inner.webp"
+    },
+    {
+      "id": "foliage-inner-wilted",
+      "parent": "foliage-inner",
+      "pivot": [
+        246,
+        354
+      ],
+      "bounds": [
+        50,
+        55,
+        349,
+        314
+      ],
+      "zIndex": 19,
+      "asset": "variants/foliage-inner-wilted.webp",
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "crown-base",
+      "parent": "soil-root",
+      "pivot": [
+        245,
+        357
+      ],
+      "bounds": [
+        216,
+        343,
+        58,
+        37
+      ],
+      "zIndex": 20,
+      "asset": "layers/crown-base.webp"
+    }
+  ]
+}

@@ -12,6 +12,13 @@ export interface BotanicalPreviewGeometry {
   canopy?: Landmark[];
   basalCrown?: Landmark;
   foliage?: (Landmark & {label: string})[];
+  branchingNodes?: (Landmark & {label: string})[];
+  showSoilTarget?: boolean;
+  focusContact?: string;
+  fruit?: {layer: string; center: number[]; attachment: number[]; groundContact?: number[]};
+  peduncle?: {layer: string; vineLayer: string; vineContact: number[]; fruitContact: number[]};
+  flowers?: Landmark[];
+  tendrils?: {layer: string; base: number[]; tip: number[]}[];
   wiltedReference: {src: string; label: string; size: Point};
 }
 
@@ -46,8 +53,26 @@ export function botanicalContactGuides(
   }
   const upper = geometry.panicle ? [{...geometry.panicle, label: 'Ujung malai'}] :
     (geometry.canopy ?? []).map((point, index) => ({...point, label: `Tajuk ${index + 1}`}));
-  for (const {label, layer, point} of [...upper, ...(geometry.foliage ?? [])]) {
+  for (const {label, layer, point} of [...upper, ...(geometry.foliage ?? []), ...(geometry.branchingNodes ?? [])]) {
     moving.push({label, layer, point: [point[0], point[1]]});
+  }
+  if (geometry.showSoilTarget) fixed.push({label: 'Sasaran media tanam', point: fixedPoint(geometry.soilTarget)});
+  const landmark = (label: string, layer: string, [x, y]: number[]) => ({label, layer, point: [x, y] as Point});
+  for (const [index, {layer, point}] of (geometry.flowers ?? []).entries()) {
+    moving.push(landmark(`Pangkal bunga ${index + 1}`, layer, point));
+  }
+  for (const [index, {layer, base, tip}] of (geometry.tendrils ?? []).entries()) {
+    moving.push(landmark(`Pangkal sulur ${index + 1}`, layer, base), landmark(`Ujung sulur ${index + 1}`, layer, tip));
+  }
+  const {fruit, peduncle} = geometry;
+  if (fruit) {
+    moving.push(landmark('Pusat buah', fruit.layer, fruit.center), landmark('Sambungan tangkai ke buah', fruit.layer, fruit.attachment));
+    if (fruit.groundContact) moving.push(landmark('Pijakan buah', fruit.layer, fruit.groundContact));
+  }
+  if (peduncle) {
+    const vineContact = landmark('Sambungan batang ke tangkai', peduncle.vineLayer, peduncle.vineContact);
+    moving.push(vineContact);
+    chains.push({label: 'Tangkai buah', points: [vineContact, landmark('Ujung tangkai buah', peduncle.layer, peduncle.fruitContact)]});
   }
 
   const addProp = (label: string, layer: keyof PlantPropLandmarks, [x, y]: number[]) => {
@@ -78,6 +103,9 @@ export function botanicalTrajectories(geometry: BotanicalPreviewGeometry) {
   }
   for (const [index, {layer, point}] of (geometry.canopy ?? []).entries()) {
     trajectories.push({id: layer, label: `Lintasan tajuk ${index + 1}`, point: [point[0], point[1]]});
+  }
+  for (const [index, {layer, tip}] of (geometry.tendrils ?? []).entries()) {
+    trajectories.push({id: layer, label: `Lintasan sulur ${index + 1}`, point: [tip[0], tip[1]]});
   }
   return trajectories;
 }

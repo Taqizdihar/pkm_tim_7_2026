@@ -9,6 +9,7 @@ import './layered-pet.css';
 export interface PetSceneGuides {
   fixed: {label: string; point: Point}[];
   moving: {label: string; point: Point; layer: string}[];
+  contactLabel?: string;
   paths?: {label: string; points: Point[]}[];
   chains?: {label: string; points: PetSceneGuides['moving']}[];
 }
@@ -363,11 +364,11 @@ export function LayeredPetRenderer(props: LayeredPetRendererProps) {
       {guides.chains?.map(({label}) => <polyline key={label} data-moving-chain><title>{label}</title></polyline>)}
       {guides.fixed.map(({label, point: [x, y]}) => <g key={label} transform={`translate(${x} ${y})`}>
         <line x1="-16" x2="16" />
-        <text x="-8" y="-10" textAnchor="end">{label}</text>
+        <text x="-8" y="-10" textAnchor="end" visibility={guides.contactLabel && guides.contactLabel !== label ? 'hidden' : undefined}>{label}</text>
       </g>)}
       {guides.moving.map(({label}) => <g key={label} data-moving-guide="">
         <circle r="6" />
-        <text x="9" y="18">{label}</text>
+        <text x="9" y="18" visibility={guides.contactLabel && guides.contactLabel !== label ? 'hidden' : undefined}>{label}</text>
       </g>)}
     </g>}
   </svg>;

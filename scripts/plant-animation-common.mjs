@@ -9,6 +9,7 @@ const smooth = t => t * t * (3 - 2 * t);
 const frame = (at, values) => ({at, ...values});
 
 function getMotionParts(anatomy, style) {
+  if (style.parts) return style.parts;
   const leaves = new Map(anatomy.leafTips.map(({layer, point}) => [layer, point]));
   const stems = anatomy.stemChains.flatMap(chain => chain.layers).filter(layer => style.stems[layer]);
   const joints = new Set(stems);
@@ -139,7 +140,7 @@ function botanicalProps(soil, careFraming) {
   const [sx, sy] = soil;
   const can = prop('watering-can', sx - 243 + careFraming.canX, sy - careFraming.canHeight, 917);
   const stream = prop('water-stream', 0, 0, 916, true);
-  const bag = prop('fertilizer-container', sx + 90, sy - careFraming.bagHeight, 919);
+  const bag = prop('fertilizer-container', sx + 90 + (careFraming.bagX ?? 0), sy - careFraming.bagHeight, 919);
   const particles = prop('fertilizer-particles', 0, 0, 918, true);
   const rays = prop('sunlight-effect', sx - 100, careFraming.lightY, 906);
   const waterPose = {x: 25, y: 7, rotation: 43};

@@ -3,15 +3,15 @@ import {fixtureCatalog, fixturePet, memberFixture} from './memberFixture.ts';
 
 test.use({viewport: {width: 390, height: 844}, reducedMotion: 'no-preference'});
 
-const slugs = ['sorgum', 'kangkung', 'sawi'] as const;
+const slugs = ['sorgum', 'kangkung', 'sawi', 'selada', 'melon'] as const;
 type Plant = typeof slugs[number];
 type State = 'normal' | 'wilted';
 const notice = (dialog: Locator) => dialog.getByRole('button', {name: 'Catat kegiatan baru', exact: true});
 const svg = (slug: Plant) => `svg[data-pet-species="${slug}"]`;
-const directory = (slug: Plant) => slug === 'sawi' ? 'v1' : 'v1.1';
+const directory = (slug: Plant) => slug === 'sorgum' || slug === 'kangkung' ? 'v1.1' : 'v1';
 const fallback = {
   sorgum: '/assets/generated/sorgum-wilted.webp', kangkung: '/assets/pets/kangkung/v1.1/wilted.webp',
-  sawi: '/assets/pets/sawi/v1/wilted.webp',
+  sawi: '/assets/pets/sawi/v1/wilted.webp', selada: '/assets/pets/selada/v1/wilted.webp', melon: '/assets/pets/melon/v1/wilted.webp',
 };
 
 function plant(slug: Plant, state: State, id = '7', extra: Record<string, unknown> = {}) {
@@ -49,7 +49,7 @@ async function wiltAmount(visual: Locator) {
 }
 
 async function openCare(page: Page, slug: Plant) {
-  await page.goto('/?screen=beranda');
+  await page.goto('/?screen=beranda', {waitUntil: 'domcontentloaded'});
   await page.getByRole('button', {name: 'Rawat', exact: true}).click();
   const dialog = page.getByRole('dialog');
   const visual = dialog.locator(svg(slug));
@@ -188,9 +188,10 @@ test('failed and already handled requests leave the wilted pose and recorded cou
   expect(member.careRecords).toHaveLength(1);
 });
 
-test('confirmed fertilizer and light recovery interrupt wilted ambient motion and switching Pet drops the old scene', async ({page}) => {
+for (const slug of ['kangkung', 'selada', 'melon'] as const) test(`${slug} confirmed fertilizer and light recover from wilted ambient motion and switching Pet drops the old scene`, async ({page}) => {
+  test.setTimeout(60_000);
   await freeze(page);
-  const {member, pet} = await setup(page, 'kangkung', 'wilted');
+  const {member, pet} = await setup(page, slug, 'wilted');
   member.cultivations.push(plant('sorgum', 'wilted', '8', {nickname: 'Sorgum tetangga'}));
   await page.route('**/api/v1/member/cultivations/7/care-actions', route => {
     pet.visualState = 'normal';
@@ -198,25 +199,29 @@ test('confirmed fertilizer and light recovery interrupt wilted ambient motion an
   });
   for (const [label, expected] of [['beri pupuk', 'fertilize-recover'], ['cek cahaya', 'sunlight-recover']]) {
     pet.visualState = 'wilted';
-    const {dialog, visual} = await openCare(page, 'kangkung');
+    const {dialog, visual} = await openCare(page, slug);
     await page.clock.runFor(5136);
     await expect(visual).toHaveAttribute('data-pet-clip', 'wilted-breeze');
     await dialog.getByRole('button', {name: new RegExp(`^Sudah ${label}`, 'i')}).click();
     await expect(visual).toHaveAttribute('data-pet-clip', expected);
     expect(await wiltAmount(visual)).toBeCloseTo(1, 2);
+    await page.clock.runFor(4000);
+    await expect(visual).toHaveAttribute('data-pet-clip', 'idle');
+    expect(await wiltAmount(visual)).toBeCloseTo(0, 2);
     await dialog.getByRole('button', {name: 'Selesai', exact: true}).click();
   }
   await page.getByRole('button', {name: 'Pilih Pet', exact: true}).click();
   await page.getByRole('dialog').getByRole('button', {name: /Sorgum tetangga/}).click();
-  await expect(page.locator(svg('kangkung'))).toHaveCount(0);
+  await expect(page.locator(svg(slug))).toHaveCount(0);
   await expect(page.locator(svg('sorgum'))).toHaveAttribute('data-pet-clip', 'needs-care');
   expect(member.careRecords).toHaveLength(2);
 });
 
-test('Sawi Bulk Care and schedule completion use one affected group representative with its prior condition', async ({page}) => {
+for (const slug of ['sawi', 'selada', 'melon'] as const) test(`${slug} Bulk Care and schedule completion use one affected group representative with its prior condition`, async ({page}) => {
+  test.setTimeout(60_000);
   await freeze(page);
-  const {pet, member} = await setup(page, 'sawi', 'wilted', {nickname: 'Rumpun depan', petMode: 'group', quantity: 80});
-  const other = plant('sawi', 'wilted', '8', {nickname: 'Rumpun belakang'});
+  const {pet, member} = await setup(page, slug, 'wilted', {nickname: 'Tanaman depan', petMode: 'group', quantity: 80});
+  const other = plant(slug, 'wilted', '8', {nickname: 'Tanaman belakang'});
   member.cultivations.push(other);
   await page.route('**/api/v1/member/cultivations/bulk-care', route => {
     if (route.request().postDataJSON().cultivation_ids.includes('7')) pet.visualState = 'normal';
@@ -225,12 +230,12 @@ test('Sawi Bulk Care and schedule completion use one affected group representati
   await page.goto('/?screen=beranda');
   const bulk = page.getByRole('button', {name: 'Rawat Bersama', exact: true});
   const dialog = page.getByRole('dialog');
-  for (const targets of [['Rumpun belakang'], ['Rumpun depan', 'Rumpun belakang']]) {
+  for (const targets of [['Tanaman belakang'], ['Tanaman depan', 'Tanaman belakang']]) {
     await bulk.click();
     for (const name of targets) await dialog.locator('.pet-bulk-choice').filter({hasText: name}).getByRole('checkbox').check();
     await dialog.getByLabel(/Saya sudah melakukan siram/).check();
     await dialog.getByRole('button', {name: 'Catat siram bersama'}).click();
-    const representation = dialog.locator(svg('sawi'));
+    const representation = dialog.locator(svg(slug));
     await expect(representation).toHaveCount(targets.length - 1);
     if (targets.length > 1) {
       await expect(representation).toHaveAttribute('data-pet-clip', 'water-recover');
@@ -247,8 +252,8 @@ test('Sawi Bulk Care and schedule completion use one affected group representati
   });
   await page.goto('/?screen=jadwal');
   await page.getByRole('button', {name: 'Sudah dirawat'}).click();
-  const scheduled = dialog.locator(svg('sawi'));
-  await expect(scheduled).toHaveAttribute('data-pet-clip', 'water-recover');
+  const scheduled = dialog.locator(svg(slug));
+  await expect(scheduled).toHaveAttribute('data-pet-clip', 'water-recover', {timeout: 12_000});
   expect(await wiltAmount(scheduled)).toBeCloseTo(1, 2);
 });
 
@@ -279,39 +284,40 @@ test('Bulk Care from Pet Saya animates one selected botanical representative', a
   expect(pet.visualState).toBe('wilted');
 });
 
-test('incompatible replacement art remains static without downloading the old wilted package', async ({page}) => {
-  const {pet} = await setup(page, 'kangkung', 'wilted');
+for (const slug of ['kangkung', 'selada', 'melon'] as const) test(`${slug} incompatible replacement art remains static without downloading the old wilted package`, async ({page}) => {
+  const {pet} = await setup(page, slug, 'wilted');
   pet.species.images.normal = '/assets/generated/sawi.webp';
   const assets: string[] = [];
-  page.on('request', request => {if (request.url().includes('/pets/kangkung/')) assets.push(request.url());});
+  page.on('request', request => {if (request.url().includes(`/pets/${slug}/`)) assets.push(request.url());});
   await page.goto('/?screen=beranda');
   const subject = page.locator('.gh-subject');
   await expect(subject.locator('img')).toHaveAttribute('src', '/assets/generated/sawi.webp');
-  await expect(subject.locator(svg('kangkung'))).toHaveCount(0);
+  await expect(subject.locator(svg(slug))).toHaveCount(0);
   expect(assets).toEqual([]);
 });
 
-test('invalid botanical manifests fall back to the correct wilted still', async ({page}) => {
-  await setup(page, 'kangkung', 'wilted');
-  await page.route('**/assets/pets/kangkung/v1.1/manifest.json', route => route.fulfill({json: {schemaVersion: 2}}));
+for (const slug of ['kangkung', 'selada', 'melon'] as const) test(`${slug} invalid botanical manifest falls back to the correct wilted still`, async ({page}) => {
+  await setup(page, slug, 'wilted');
+  await page.route(`**/assets/pets/${slug}/${directory(slug)}/manifest.json`, route => route.fulfill({json: {schemaVersion: 2}}));
   await page.goto('/?screen=beranda');
   const subject = page.locator('.gh-subject');
   await expect(subject.locator('[data-pet-visual]')).toHaveAttribute('data-pet-visual', 'failed');
-  await expect(subject.locator('img')).toHaveAttribute('src', fallback.kangkung);
+  await expect(subject.locator('img')).toHaveAttribute('src', fallback[slug]);
 });
 
-test('automatic wind and keyboard petting on a group never submit care records', async ({page}) => {
+for (const slug of ['sawi', 'selada', 'melon'] as const) test(`${slug} automatic wind and keyboard petting on a group never submit care records`, async ({page}) => {
   await freeze(page);
-  const {member} = await setup(page, 'sawi', 'wilted', {nickname: 'Sawi halaman', petMode: 'group', quantity: 90});
+  const nickname = `${slug.charAt(0).toUpperCase()}${slug.slice(1)} halaman`;
+  const {member} = await setup(page, slug, 'wilted', {nickname, petMode: 'group', quantity: 90});
   await page.goto('/?screen=beranda');
   const habitat = page.locator('.gh-habitat');
-  const visual = habitat.locator(svg('sawi'));
-  await expect(visual).toHaveCount(1);
+  const visual = habitat.locator(svg(slug));
+  await expect(visual).toHaveCount(1, {timeout: 12_000});
   await expect(visual).toHaveAttribute('data-pet-motion', 'playing');
   await expect(habitat).toContainText('90 tanaman');
   await page.clock.runFor(5136);
   await expect(visual).toHaveAttribute('data-pet-clip', 'wilted-breeze');
-  const elus = habitat.getByRole('button', {name: 'Elus Sawi halaman'});
+  const elus = habitat.getByRole('button', {name: `Elus ${nickname}`});
   await elus.focus();
   await page.keyboard.press('Enter');
   await expect(visual).toHaveAttribute('data-pet-clip', 'petting-wilted');

@@ -103,7 +103,7 @@ test('the fourth species uses carp artwork, all 18 clips and measured aquatic gu
   await page.goto(preview);
   const species = page.getByRole('combobox', {name: 'Jenis Pet'});
   await expect(species).toHaveValue('mas');
-  await expect(species.locator('option')).toHaveText(['Ayam Petelur', 'Lele', 'Nila', 'Ikan Mas', 'Sorgum', 'Kangkung', 'Sawi']);
+  await expect(species.locator('option')).toHaveText(['Ayam Petelur', 'Lele', 'Nila', 'Ikan Mas', 'Sorgum', 'Kangkung', 'Sawi', 'Selada', 'Melon']);
   await page.getByRole('button', {name: 'Inspeksi Animasi', exact: true}).click();
   const animated = page.getByRole('img', {name: 'Ikan Mas saat dianimasikan'});
   await expect(animated).toHaveAttribute('data-pet-version', version, {timeout: 12_000});

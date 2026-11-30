@@ -78,11 +78,13 @@ Ikan Mas berenang dengan ekor bercagak, sirip yang menyesuaikan arah, dan sungut
 
 Pilih **Ikan Mas** di `/admin/pet-animation-preview?species=mas` untuk simulasi anggota dan inspeksi 18 klip. Lihat [anatomi, pembuatan ulang, dan pemeriksaan Ikan Mas V1.0](docs/pet-animation/mas-v1.md).
 
-## Animasi Sorgum, Kangkung, dan Sawi
+## Animasi tanaman
 
 Sorgum V1.1 mengayunkan malai dengan sambungan daun yang dikoreksi. Kangkung V1.1 memakai daun utuh dan gerak tunas yang lebih selaras. Sawi V1.0 menggerakkan daun lebar dari tangkai yang bertumpu di pangkal rumpun. Respons perawatan memakai kondisi yang dikembalikan backend. Tanaman yang masih berstatus layu mempertahankan warna dan postur layunya setelah disiram.
 
-Pratinjau admin tersedia melalui `/admin/pet-animation-preview` dengan pilihan `sorgum`, `kangkung`, dan `sawi`. Mode **Inspeksi Animasi** menyimpan akses ke versi historis. Lihat [Sorgum](docs/pet-animation/sorgum-v1.1.md), [Kangkung](docs/pet-animation/kangkung-v1.1.md), [Sawi](docs/pet-animation/sawi-v1.md), dan [sistem animasi tanaman](docs/pet-animation/botanical-animation-system.md).
+Selada V1.0 mengayunkan daun luar dari pangkal rumpun, sementara daun bagian dalam bergerak sebagai kelompok rapat. Pada Melon V1.0, cabang, bunga, dan sulur bergerak di sekitar buah yang tetap berpijak di media tanam. Kedua spesies memiliki 23 klip dengan urutan otomatis normal dan layu serta respons Siram, Beri pupuk, Cek cahaya, dan Elus. [Selada V1.0](docs/pet-animation/selada-v1.md) · [Melon V1.0](docs/pet-animation/melon-v1.md)
+
+Pratinjau admin tersedia melalui `/admin/pet-animation-preview`, termasuk tautan langsung `?species=selada` dan `?species=melon`. **Inspeksi Animasi** menyediakan titik pangkal rumpun, lintasan daun, sambungan batang dan tangkai buah, serta pijakan buah sesuai spesies. Versi historis yang tersedia dapat dipilih di mode ini. [Sorgum](docs/pet-animation/sorgum-v1.1.md) · [Kangkung](docs/pet-animation/kangkung-v1.1.md) · [Sawi](docs/pet-animation/sawi-v1.md) · [Sistem animasi tanaman](docs/pet-animation/botanical-animation-system.md)
 
 Frontend React dan TypeScript untuk merawat tanaman, ikan, dan ayam. Profil dan aktivitas pengguna dimuat dari API anggota; katalog publik memiliki cache lokal.
 

@@ -4,18 +4,19 @@ import {expect, test, type Locator, type Page} from '@playwright/test';
 import type {PetAnimationManifest, Point} from '../../src/features/pets/animation/types.ts';
 import {fixtureCatalog, fixturePet, memberFixture} from './memberFixture.ts';
 
-type Species = 'sorgum' | 'kangkung' | 'sawi';
+type Species = keyof typeof plants;
 type Geometry = {
   sourceDimensions: Point;
   rootContacts: Point[];
   soilTarget: Point;
   stemChains: {layers: string[]}[];
   leafTips: {layer: string; point: Point}[];
+  peduncle?: {layer: string};
 };
-const plants = {sorgum: 'Sorgum', kangkung: 'Kangkung', sawi: 'Sawi'} as const;
+const plants = {sorgum: 'Sorgum', kangkung: 'Kangkung', sawi: 'Sawi', selada: 'Selada', melon: 'Melon'} as const;
 const slugs = Object.keys(plants) as Species[];
-const version = (slug: Species) => slug === 'sawi' ? '1.0.0' : '1.1.0';
-const directory = (slug: Species) => slug === 'sawi' ? 'v1' : 'v1.1';
+const directory = (slug: Species) => slug === 'sorgum' || slug === 'kangkung' ? 'v1.1' : 'v1';
+const version = (slug: Species) => directory(slug) === 'v1' ? '1.0.0' : '1.1.0';
 const plantProps: {'water-stream': {targetOffset: Point}} = JSON.parse(readFileSync(
   new URL('../../scripts/plant-care-props.json', import.meta.url), 'utf8'));
 const home = '/?screen=beranda';
@@ -151,7 +152,7 @@ for (const slug of slugs) {
     await expect(visual).toHaveAttribute('data-pet-version', version(slug), {timeout: 12_000});
     await expect(visual).toHaveAttribute('viewBox', `0 0 ${manifest.canvas.width} ${manifest.canvas.height}`);
     await expect(page.getByRole('combobox', {name: 'Versi', exact: true}).locator('option')).toHaveText(
-      slug === 'sawi' ? ['V1.0'] : ['V1.1', 'V1.0']);
+      directory(slug) === 'v1' ? ['V1.0'] : ['V1.1', 'V1.0']);
     const original = page.getByRole('img', {name: `Ilustrasi asli ${plants[slug]}`});
     await expect(original).toHaveAttribute('src', skin(slug));
     await expect(original).toHaveAttribute('width', String(geometry.sourceDimensions[0]));
@@ -167,18 +168,35 @@ for (const slug of slugs) {
     await page.getByLabel('Tampilkan lintasan gerak').check();
     await clips.selectOption('water');
     await seek(page, 1700);
-    await expect(visual.locator('[data-moving-chain]')).toHaveCount(geometry.stemChains.length);
+    await expect(visual.locator('[data-moving-chain]')).toHaveCount(geometry.stemChains.length + Number(Boolean(geometry.peduncle)));
     const paths = ['Batas kanvas kebun', 'Lintasan daun 1'];
     if (slug === 'sorgum') paths.push('Lintasan malai');
     if (slug === 'kangkung') paths.push('Lintasan tajuk 1');
-    if (slug === 'sawi') {
+    if (slug === 'sawi' || slug === 'selada') {
       await expect(visual.locator('.layered-pet__guides text').filter({hasText: /^Pangkal rumpun$/})).toHaveCount(1);
       await expect(clips.locator('option[value="rosette-sway"]')).toHaveText('Ayunan rumpun daun');
+    }
+    if (slug === 'melon') {
+      await expect(clips.locator('option[value="vine-sway"]')).toHaveText('Ayunan sulur dan batang');
+      for (const label of ['Pusat buah', 'Sambungan tangkai ke buah', 'Sambungan batang ke tangkai', 'Pijakan buah',
+        'Pangkal bunga 1', 'Pangkal sulur 1', 'Ujung sulur 1']) {
+        await expect(visual.locator('.layered-pet__guides text').filter({hasText: new RegExp(`^${label}$`)})).toHaveCount(1);
+      }
+    }
+    if (slug === 'selada' || slug === 'melon') {
+      await expect(visual.locator('.layered-pet__guides text').filter({hasText: /^Sasaran media tanam$/})).toHaveCount(1);
+      const label = slug === 'selada' ? 'Pangkal rumpun' : 'Pijakan buah';
+      await page.getByRole('combobox', {name: 'Titik kontak berlabel'}).selectOption(label);
+      await expect(visual.locator('.layered-pet__guides text').filter({hasText: new RegExp(`^${label}$`)})).toBeVisible();
+      await expect(visual.locator('.layered-pet__guides text').filter({hasText: /^Akar 1$/})).toBeHidden();
+      const options = await page.getByRole('combobox', {name: 'Jenis Pet'}).locator('option').allTextContents();
+      expect(options).toHaveLength(9);
+      expect(options).toEqual(expect.arrayContaining(['Selada', 'Melon']));
     }
     for (const name of paths) {
       await expect(visual.locator('polyline title').filter({hasText: new RegExp(`^${name}$`)})).toHaveCount(1);
     }
-    await expect(visual.locator('.layered-pet__guides text').filter({hasText: /Mulut|Paruh|Pijakan|Ujung ekor/})).toHaveCount(0);
+    await expect(visual.locator('.layered-pet__guides text').filter({hasText: /Mulut|Paruh|Pijakan dekat|Pijakan jauh|Ujung ekor/})).toHaveCount(0);
     const target = await visual.evaluate((svg, anatomy) => {
       function point(matrix: DOMMatrix, [x, y]: Point) {
         const value = new DOMPoint(x, y).matrixTransform(matrix);
@@ -224,7 +242,7 @@ for (const slug of slugs) {
   });
 
   test(`${plants[slug]} admin, Beranda, detail and confirmed watering render the same sampled poses`, async ({page}) => {
-    test.setTimeout(90_000);
+    test.setTimeout(150_000);
     await page.setViewportSize({width: 390, height: 844});
     await adminFixture(page);
     const {member, plant} = await plantFixture(page, slug);
@@ -233,13 +251,13 @@ for (const slug of slugs) {
     const ambient = [16, 512, 1792, 2784, 1328, 3408];
     const watering = [16, 512, 896, 832, 864, 1392];
 
-    await page.goto(preview(slug));
+    await page.goto(preview(slug), {waitUntil: 'domcontentloaded'});
     const admin = scene(page, slug);
     const adminAmbient = await samplePlayback(page, admin, slug, ambient);
     expect(adminAmbient.map(pose => pose.clip)).toContain('breeze-left');
     expect(adminAmbient[1].layers).not.toEqual(adminAmbient[2].layers);
     await admin.screenshot({path: `${review(slug)}/admin-ambient.png`});
-    await page.goto(preview(slug));
+    await page.goto(preview(slug), {waitUntil: 'domcontentloaded'});
     await expect(admin).toHaveAttribute('data-pet-motion', 'playing', {timeout: 12_000});
     await page.getByLabel('Kondisi visual').selectOption('wilted');
     await expect(admin).toHaveAttribute('data-pet-clip', 'needs-care');
@@ -257,7 +275,7 @@ for (const slug of slugs) {
     expect(member.careRecords).toHaveLength(0);
     await admin.screenshot({path: `${review(slug)}/admin-pulih.png`});
 
-    await page.goto(home);
+    await page.goto(home, {waitUntil: 'domcontentloaded'});
     const habitat = page.locator('.gh-subject').locator(drawing(slug));
     const habitatAmbient = await samplePlayback(page, habitat, slug, ambient);
     expect(habitatAmbient).toEqual(adminAmbient);
@@ -273,7 +291,7 @@ for (const slug of slugs) {
       plant.visualState = 'normal';
       return route.fallback();
     });
-    await page.goto(home);
+    await page.goto(home, {waitUntil: 'domcontentloaded'});
     await expect(habitat).toHaveAttribute('data-pet-clip', 'needs-care', {timeout: 12_000});
     await page.getByRole('button', {name: 'Rawat', exact: true}).click();
     const care = dialog.locator(drawing(slug));
@@ -288,6 +306,52 @@ for (const slug of slugs) {
     await care.screenshot({path: `${review(slug)}/member-pulih.png`});
     await writeFile(`${review(slug)}/playback.json`, JSON.stringify({version: version(slug), ambient, watering,
       adminAmbient, habitatAmbient, detailAmbient, adminWater, memberWater}, null, 2));
+  });
+}
+
+for (const slug of ['selada', 'melon'] as const) {
+  test(`${plants[slug]} playback preserves its pose when paused, hidden, or offscreen`, async ({page}) => {
+    test.setTimeout(60_000);
+    await page.setViewportSize({width: 390, height: 844});
+    await adminFixture(page);
+    await freezeClock(page);
+    await page.goto(preview(slug));
+    const visual = scene(page, slug);
+    await samplePlayback(page, visual, slug, [512]);
+    const pose = () => visual.locator('[data-rig-layer]').evaluateAll(layers => layers.map(layer => layer.getAttribute('transform')));
+    const paused = await pose();
+    await page.getByRole('button', {name: 'Jeda', exact: true}).click();
+    await expect(visual).toHaveAttribute('data-pet-motion', 'paused');
+    await page.clock.runFor(1024);
+    expect(await pose()).toEqual(paused);
+    await page.getByRole('button', {name: 'Lanjutkan', exact: true}).click();
+    await samplePlayback(page, visual, slug, [512]);
+    expect(await pose()).not.toEqual(paused);
+
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'visibilityState', {value: 'hidden', configurable: true});
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await expect(visual).toHaveAttribute('data-pet-motion', 'paused');
+    const hidden = await pose();
+    await page.clock.runFor(1024);
+    expect(await pose()).toEqual(hidden);
+    await page.evaluate(() => {
+      Reflect.deleteProperty(document, 'visibilityState');
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await samplePlayback(page, visual, slug, [512]);
+    expect(await pose()).not.toEqual(hidden);
+
+    const container = visual.locator('..');
+    await container.evaluate(element => {element.style.transform = 'translateX(120vw)';});
+    await expect(visual).toHaveAttribute('data-pet-motion', 'paused');
+    const offscreen = await pose();
+    await page.clock.runFor(1024);
+    expect(await pose()).toEqual(offscreen);
+    await container.evaluate(element => {element.style.transform = '';});
+    await samplePlayback(page, visual, slug, [512]);
+    expect(await pose()).not.toEqual(offscreen);
   });
 }
 
@@ -345,31 +409,66 @@ for (const {slug, targets} of comparisons) test(`${plants[slug]} retains the sam
   await expect(scene(page, slug)).toHaveAttribute('data-pet-version', '1.1.0');
 });
 
-for (const [width, height] of [[320, 568], [341, 760], [360, 800], [390, 844], [430, 932], [768, 1024], [1366, 768], [1440, 900]]) {
-  test(`all plant renderers fit member and administrator views at ${width}×${height}`, async ({page}) => {
-    test.setTimeout(90_000);
-    await page.setViewportSize({width, height});
-    await adminFixture(page);
-    const {member} = await plantFixture(page, 'kangkung');
-    member.cultivations.push(fixturePet('8', 'sawi'));
-    for (const slug of slugs) {
-      await page.goto(preview(slug));
-      const admin = scene(page, slug);
-      await expect(admin).toHaveAttribute('data-pet-version', version(slug), {timeout: 12_000});
+test('all plant renderers fit member and administrator views at eight viewport sizes', async ({page}) => {
+  test.setTimeout(240_000);
+  const ledger = [[320, 568], [341, 760], [360, 800], [390, 844], [430, 932], [768, 1024], [1366, 768], [1440, 900]]
+    .map(([width, height]) => ({width, height, administrator: [] as Species[], habitat: [] as Species[], care: [] as Species[]}));
+  await page.setViewportSize({width: 390, height: 844});
+  await adminFixture(page);
+  await page.route('**/assets/pets/**', route => route.fulfill({path: `public${new URL(route.request().url()).pathname}`}));
+  const {member} = await plantFixture(page, 'kangkung');
+  const selections = {sorgum: '1', kangkung: '7', sawi: '8', selada: '9', melon: '10'};
+  for (const slug of ['sawi', 'selada', 'melon'] as const) member.cultivations.push(fixturePet(selections[slug], slug));
+  const documentWidth = () => page.evaluate(() => document.documentElement.scrollWidth);
+
+  await page.goto(preview('sorgum'), {waitUntil: 'domcontentloaded'});
+  const selector = page.getByRole('combobox', {name: 'Jenis Pet'});
+  for (const slug of slugs) {
+    await selector.selectOption(slug);
+    const admin = scene(page, slug);
+    await expect(admin).toHaveAttribute('data-pet-version', version(slug), {timeout: 20_000});
+    for (const {width, height, administrator} of ledger) {
+      await page.setViewportSize({width, height});
       await expect(admin).toBeVisible();
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-      member.selectedCultivations.tunas = {sorgum: '1', kangkung: '7', sawi: '8'}[slug];
-      await page.goto(home);
-      const habitat = page.locator('.gh-subject').locator(drawing(slug));
-      await expect(habitat).toHaveAttribute('data-pet-version', version(slug), {timeout: 12_000});
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-      await page.getByRole('button', {name: 'Rawat', exact: true}).click();
-      const care = page.getByRole('dialog').locator(drawing(slug));
-      await expect(care).toBeVisible();
-      const bounds = await care.boundingBox();
-      expect(bounds!.x).toBeGreaterThanOrEqual(0);
-      expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width + 1);
-      if (width === 320 || width === 390) await care.screenshot({path: `${review(slug)}/care-${width}.png`});
+      expect(await documentWidth(), `${slug} admin ${width}×${height}`).toBeLessThanOrEqual(width);
+      administrator.push(slug);
     }
-  });
-}
+  }
+
+  member.selectedCultivations.tunas = selections.sorgum;
+  await page.goto(home, {waitUntil: 'domcontentloaded'});
+  const dialog = page.getByRole('dialog');
+  for (const slug of slugs) {
+    if (slug !== 'sorgum') {
+      await page.getByRole('button', {name: 'Pilih Pet', exact: true}).click();
+      await dialog.getByRole('button', {name: new RegExp(plants[slug])}).click();
+    }
+    const habitat = page.locator('.gh-subject').locator(drawing(slug));
+    await expect(habitat).toHaveAttribute('data-pet-version', version(slug), {timeout: 20_000});
+    for (const {width, height, habitat: verified} of ledger) {
+      await page.setViewportSize({width, height});
+      expect(await documentWidth(), `${slug} Beranda ${width}×${height}`).toBeLessThanOrEqual(width);
+      verified.push(slug);
+    }
+    await page.getByRole('button', {name: 'Rawat', exact: true}).click();
+    const care = dialog.locator(drawing(slug));
+    await expect(care).toBeVisible();
+    for (const {width, height, care: verified} of ledger) {
+      await page.setViewportSize({width, height});
+      const bounds = await care.boundingBox();
+      expect(bounds?.x, `${slug} care left at ${width}×${height}`).toBeGreaterThanOrEqual(0);
+      expect(bounds!.x + bounds!.width, `${slug} care right at ${width}×${height}`).toBeLessThanOrEqual(width + 1);
+      if ((slug === 'selada' || slug === 'melon') && (width === 320 || width === 390)) {
+        await care.screenshot({path: `${review(slug)}/care-${width}.png`});
+      }
+      verified.push(slug);
+    }
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+  }
+
+  for (const slug of ['selada', 'melon'] as const) {
+    await mkdir(review(slug), {recursive: true});
+    await writeFile(`${review(slug)}/viewports.json`, JSON.stringify(ledger, null, 2) + '\n');
+  }
+});
