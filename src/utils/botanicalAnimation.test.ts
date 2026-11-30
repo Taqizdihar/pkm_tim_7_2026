@@ -1,16 +1,20 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
+import cabaiGeometry from '../../scripts/cabai-v1-layers.json';
 import kangkungGeometry from '../../scripts/kangkung-v1.1-layers.json';
 import melonGeometry from '../../scripts/melon-v1-layers.json';
 import props from '../../scripts/plant-care-props.json';
 import sawiGeometry from '../../scripts/sawi-v1-layers.json';
 import seladaGeometry from '../../scripts/selada-v1-layers.json';
+import semangkaGeometry from '../../scripts/semangka-v1-layers.json';
 import sorgumGeometry from '../../scripts/sorgum-v1.1-layers.json';
 import {AnimationController, getPersistentClip} from '../features/pets/animation/animationController.ts';
 import {botanicalEvent, plantCareState, showBotanicalBasePose} from '../features/pets/animation/botanicalPlayback.ts';
 import {validatePetAnimationManifest} from '../features/pets/animation/manifest.ts';
-import {getPetAnimationPackage, kangkungAnimationV1, kangkungAnimationV11, melonAnimationV1, sawiAnimationV1, seladaAnimationV1, sorgumAnimationV1, sorgumAnimationV11} from '../features/pets/animation/registry.ts';
+import {cabaiAnimationV1, getPetAnimationPackage, kangkungAnimationV1, kangkungAnimationV11, melonAnimationV1, sawiAnimationV1, seladaAnimationV1, semangkaAnimationV1, sorgumAnimationV1, sorgumAnimationV11} from '../features/pets/animation/registry.ts';
+import {animationPreviewProfiles} from '../admin/petAnimationPreviewProfiles.ts';
+import {SPECIES} from '../data/species.ts';
 import {createRig, transformPoint} from '../features/pets/animation/rig.ts';
 import type {PetAnimationEvent, Point} from '../features/pets/animation/types.ts';
 
@@ -21,21 +25,50 @@ const entries = [
   {entry: sawiAnimationV1, geometry: sawiGeometry, special: 'rosette-sway'},
   {entry: seladaAnimationV1, geometry: seladaGeometry, special: 'rosette-sway'},
   {entry: melonAnimationV1, geometry: melonGeometry, special: 'vine-sway'},
+  {entry: semangkaAnimationV1, geometry: semangkaGeometry, special: 'vine-sway'},
+  {entry: cabaiAnimationV1, geometry: cabaiGeometry, special: 'fruit-sway'},
 ];
 
 test('only compatible botanical sources resolve an active rig and wilted fallback', () => {
   for (const {entry} of entries) {
     const {speciesSlug: slug, sourceImages: [normal]} = entry;
     assert.equal(getPetAnimationPackage({slug, images: {normal, wilted: '/catalog/weathered.webp'}}), entry);
-    assert.equal(getPetAnimationPackage({slug, images: {normal: '/assets/generated/semangka.webp'}}), undefined);
+    assert.equal(getPetAnimationPackage({slug, images: {normal: '/catalog/replacement.webp'}}), undefined);
     assert.equal(readFileSync(`public${entry.wiltedFallback}`).toString('ascii', 8, 12), 'WEBP');
   }
   for (const historical of [kangkungAnimationV1, sorgumAnimationV1]) {
     assert.notEqual(getPetAnimationPackage({slug: historical.speciesSlug, images: {normal: historical.sourceImages[0]}}), historical);
   }
-  for (const slug of ['semangka', 'cabai']) {
-    assert.equal(getPetAnimationPackage({slug, images: {normal: `/assets/generated/${slug}.webp`}}), undefined);
+});
+
+test('each current catalog species resolves its production package, care actions, textures, and administrator profile', () => {
+  const versions: Record<string, string> = {petelur: '1.2.0', lele: '1.0.0', nila: '1.0.0', mas: '1.0.0', sorgum: '1.1.0',
+    kangkung: '1.1.0', sawi: '1.0.0', selada: '1.0.0', melon: '1.0.0', semangka: '1.0.0', cabai: '1.0.0'};
+  const catalog = Object.entries(SPECIES).flatMap(([type, list]) => list.map(species => ({...species, type})));
+  assert.deepEqual(catalog.map(({id}) => id).sort(), Object.keys(versions).sort());
+  assert.deepEqual(animationPreviewProfiles.map(({species}) => species.slug).sort(), Object.keys(versions).sort());
+  for (const {id, type, image} of catalog) {
+    const entry = getPetAnimationPackage({slug: id, images: {normal: image}});
+    assert.ok(entry, id);
+    const manifest = validatePetAnimationManifest(JSON.parse(readFileSync(`public${entry.manifestUrl}`, 'utf8')));
+    const profile = animationPreviewProfiles.find(({species}) => species.slug === id)!;
+    assert.equal(profile.versions[0].entry, entry);
+    assert.equal(profile.species.type, type);
+    assert.equal(manifest.speciesSlug, id);
+    assert.equal(manifest.assetVersion, versions[id]);
+    assert.equal(manifest.sourceImage, image);
+    assert.equal(manifest.staticFallback, id === 'petelur' ? 'preview.webp' : image);
+    assert.ok(manifest.states.normal && manifest.states.needsCare);
+    assert.deepEqual(Object.keys(manifest.actions).sort(), profile.actions.map(({code}) => code).sort());
+    const textures = new Set([image, manifest.staticFallback, entry.wiltedFallback, ...manifest.layers.flatMap(layer =>
+      [layer.asset, ...Object.values(layer.variants ?? {})])]);
+    for (const texture of textures) {
+      if (!texture) continue;
+      const path: string = texture.startsWith('/') ? texture : entry.manifestUrl.replace('manifest.json', texture);
+      assert.equal(readFileSync(`public${path}`).toString('ascii', 8, 12), 'WEBP', path);
+    }
   }
+  assert.equal(getPetAnimationPackage({slug: 'tomat', images: {normal: '/assets/generated/cabai.webp'}}), undefined);
 });
 
 test('Sorgum V1.1 preserves the approved V1.0 motion and layer geometry', () => {

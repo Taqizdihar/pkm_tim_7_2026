@@ -82,9 +82,23 @@ export const melonAnimationV1: PetAnimationEntry = {
   assetVersion: '1.0.0',
   wiltedFallback: '/assets/pets/melon/v1/wilted.webp',
 };
+export const semangkaAnimationV1: PetAnimationEntry = {
+  speciesSlug: 'semangka',
+  sourceImages: ['/assets/generated/semangka.webp'],
+  manifestUrl: '/assets/pets/semangka/v1/manifest.json',
+  assetVersion: '1.0.0',
+  wiltedFallback: '/assets/pets/semangka/v1/wilted.webp',
+};
+export const cabaiAnimationV1: PetAnimationEntry = {
+  speciesSlug: 'cabai',
+  sourceImages: ['/assets/generated/cabai.webp'],
+  manifestUrl: '/assets/pets/cabai/v1/manifest.json',
+  assetVersion: '1.0.0',
+  wiltedFallback: '/assets/pets/cabai/v1/wilted.webp',
+};
 const registry: readonly PetAnimationEntry[] = [
   petelurAnimationV12, leleAnimationV1, nilaAnimationV1, masAnimationV1, sorgumAnimationV11, kangkungAnimationV11, sawiAnimationV1,
-  seladaAnimationV1, melonAnimationV1,
+  seladaAnimationV1, melonAnimationV1, semangkaAnimationV1, cabaiAnimationV1,
 ];
 const packages = new Map<PetAnimationEntry, Promise<PetAnimationPackage>>();
 const loaded = new Map<PetAnimationEntry, PetAnimationPackage>();

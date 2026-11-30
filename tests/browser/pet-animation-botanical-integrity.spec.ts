@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {mkdir, writeFile} from 'node:fs/promises';
 import {expect, test} from '@playwright/test';
+import type {HangingFruitDiagnostic} from '../../src/admin/botanicalAnimationGuides.ts';
 import {AnimationController} from '../../src/features/pets/animation/animationController.ts';
 import {validatePetAnimationManifest} from '../../src/features/pets/animation/manifest.ts';
 import {createRig} from '../../src/features/pets/animation/rig.ts';
@@ -75,13 +76,17 @@ function sampleAnimation(manifest: PetAnimationManifest, layerIds: string[], sta
   return frames;
 }
 
-for (const [slug, directory] of [['sorgum', 'v1.1'], ['kangkung', 'v1.1'], ['sawi', 'v1'], ['selada', 'v1'], ['melon', 'v1']]) {
+for (const [slug, directory] of [
+  ['sorgum', 'v1.1'], ['kangkung', 'v1.1'], ['sawi', 'v1'], ['selada', 'v1'], ['melon', 'v1'],
+  ['semangka', 'v1'], ['cabai', 'v1'],
+]) {
   test(`${slug} decoded botanical anatomy remains connected throughout all clips and transitions`, async ({page}) => {
     test.setTimeout(90_000);
     const base = `/assets/pets/${slug}/${directory}`;
     const manifest = validatePetAnimationManifest(readJson(`public${base}/manifest.json`));
-    const {junctions, leafSpines, fruit, peduncle, basalCrown, soilTarget}: {
+    const {junctions, leafSpines, fruit, fruits = [], peduncle, basalCrown, soilTarget, stationaryLayers = []}: {
       junctions: Junction[]; leafSpines: LeafSpine[]; fruit?: FruitSupport;
+      fruits?: HangingFruitDiagnostic[]; stationaryLayers?: string[];
       peduncle?: {layer: string; vineLayer: string}; basalCrown?: {layer: string}; soilTarget: Point;
     } = readJson(`scripts/${slug}-${directory}-layers.json`);
     expect(junctions.length).toBeGreaterThanOrEqual(4);
@@ -98,9 +103,11 @@ for (const [slug, directory] of [['sorgum', 'v1.1'], ['kangkung', 'v1.1'], ['saw
       uri: `${base}/${layer.asset}`, bounds: layer.bounds!, partialTint: slug === 'sorgum' && layer.id === 'stem-base-wilted'}));
     const stationary = ['soil-root'];
     if (slug === 'selada') stationary.push(basalCrown!.layer);
-    if (slug === 'melon') {
+    if (slug === 'melon' || slug === 'semangka') {
       expect(fruit).toBeDefined();
       expect(peduncle).toBeDefined();
+    }
+    if (fruit && peduncle) {
       expect(overlays.some(layer => layer.parent === fruit!.layer || layer.parent === 'stationary-environment')).toBe(false);
       const fruitSupportJunctions = junctions.filter(joint => joint.childLayer === peduncle!.layer || joint.parentLayer === peduncle!.layer);
       const neighbors = fruitSupportJunctions.map(joint => joint.childLayer === peduncle!.layer ? joint.parentLayer : joint.childLayer);
@@ -110,7 +117,18 @@ for (const [slug, directory] of [['sorgum', 'v1.1'], ['kangkung', 'v1.1'], ['saw
       expect(Object.keys(anatomy.find(layer => layer.id === fruit!.layer)!.variants ?? {})).toHaveLength(0);
       if (manifest.layers.some(layer => layer.id === 'stationary-environment')) stationary.push('stationary-environment');
     }
-    const frames = sampleAnimation(manifest, anatomy.map(layer => layer.id), stationary);
+    if (slug === 'cabai') {
+      expect(fruits).toHaveLength(6);
+      expect(new Set(fruits.map(item => item.fruitLayer)).size).toBe(6);
+      for (const item of fruits) {
+        const fruitLayer = anatomy.find(layer => layer.id === item.fruitLayer);
+        expect(fruitLayer?.parent).toBe(item.stalkLayer ?? item.supportLayer);
+        expect(fruitLayer?.deform).toBeUndefined();
+        expect(fruitLayer?.variants).toBeUndefined();
+        expect(overlays.some(layer => layer.parent === item.fruitLayer)).toBe(false);
+      }
+    }
+    const frames = sampleAnimation(manifest, anatomy.map(layer => layer.id), [...new Set([...stationary, ...stationaryLayers])]);
     const props = readJson('scripts/plant-care-props.json');
     const careTargets = ['water-stream', 'fertilizer-particles'].map(id => {
       const [x, y] = props[id].targetOffset;
@@ -121,7 +139,7 @@ for (const [slug, directory] of [['sorgum', 'v1.1'], ['kangkung', 'v1.1'], ['saw
 
     await page.goto(`/assets/generated/${slug}.webp`);
     const results = await page.evaluate(async ({
-      texture, framesJson, junctions, leafSpines, completeBlades, fruit, careTargets, canvasSize, anatomyCount,
+      texture, framesJson, junctions, leafSpines, completeBlades, fruit, fruits, careTargets, canvasSize, anatomyCount,
     }) => {
       const frames: ReturnType<typeof sampleAnimation> = JSON.parse(framesJson);
       const failures: string[] = [];
@@ -218,6 +236,20 @@ for (const [slug, directory] of [['sorgum', 'v1.1'], ['kangkung', 'v1.1'], ['saw
       const plantMasks = masks.slice(0, anatomyCount);
       const fruitMask = fruit && byId.get(fruit.layer)!;
       const soilMask = byId.get('soil-root')!;
+      const bearing = ([a, b]: Matrix) => Math.atan2(b, a) * 180 / Math.PI;
+      const linearSize = ([a, b, c, d]: Matrix) => [Math.hypot(a, b), Math.hypot(c, d), a * d - b * c];
+      const hanging = fruits.map(item => {
+        const support = byId.get(item.supportLayer)!;
+        const body = byId.get(item.fruitLayer)!;
+        const stalk = item.stalkLayer ? byId.get(item.stalkLayer)! : body;
+        const start = (item.stalkLayer ? item.stalkContact : item.supportContact) as Point;
+        const end = (item.stalkLayer ? item.stalkFruitContact : item.fruitAttachment) as Point;
+        return {item, support, body, stalk, start, end, idle: 0, gust: 0, swing: 0, settle: 0,
+          maximumGap: 0, maximumOrientation: 0, localTipTravel: 0, peakMs: 0, supportPeakMs: 0, supportPeak: 0};
+      });
+      const hasNearbyAlpha = (layer: typeof masks[number], matrix: Matrix, [x, y]: Point) =>
+        [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1], [-2, 0], [2, 0], [0, -2], [0, 2]]
+          .some(([dx, dy]) => occupied(layer, matrix, [x + dx, y + dy]));
       const bottomContact: Point[] = [];
       if (fruit && fruitMask) {
         const {left, top, width, height, solid} = fruitMask.mask;
@@ -239,6 +271,45 @@ for (const [slug, directory] of [['sorgum', 'v1.1'], ['kangkung', 'v1.1'], ['saw
         }
       }
       for (const {clip, time, matrices} of frames) {
+        for (const entry of hanging) {
+          const {item, support, body, stalk, start, end} = entry;
+          const branch = matrices[support.index], stem = matrices[stalk.index], chili = matrices[body.index];
+          const branchPoint = world(branch, item.supportContact as Point);
+          const stemStart = world(stem, start);
+          const stemEnd = world(stem, end);
+          const calyx = world(chili, item.fruitAttachment as Point);
+          const gap = Math.max(Math.hypot(branchPoint[0] - stemStart[0], branchPoint[1] - stemStart[1]),
+            Math.hypot(stemEnd[0] - calyx[0], stemEnd[1] - calyx[1]));
+          entry.maximumGap = Math.max(entry.maximumGap, gap);
+          if (gap > .5 || !hasNearbyAlpha(support.mask, branch, branchPoint) ||
+            !hasNearbyAlpha(stalk.mask, stem, stemStart) || !hasNearbyAlpha(stalk.mask, stem, stemEnd) ||
+            !hasNearbyAlpha(body.mask, chili, calyx)) report(`${clip}@${time} ${item.id} has a detached stalk or calyx`);
+          const neutral = frames[0].matrices[body.index];
+          if (linearSize(chili).some((value, index) => Math.abs(value - linearSize(neutral)[index]) > .001)) {
+            report(`${clip}@${time} ${item.id} scales, stretches, or flips`);
+          }
+          const rotation = Math.abs(bearing(chili) - bearing(branch));
+          const orientation = Math.abs(bearing(chili));
+          entry.maximumOrientation = Math.max(entry.maximumOrientation, orientation);
+          if (rotation > 12 || orientation > 30) report(`${clip}@${time} ${item.id} exceeds its hanging arc`);
+          if (clip === 'idle') entry.idle = Math.max(entry.idle, rotation);
+          if (clip === 'wind-gust') entry.gust = Math.max(entry.gust, rotation);
+          if (clip === 'settle') entry.settle = Math.max(entry.settle, rotation);
+          if (clip === 'fruit-sway') {
+            const tip = world(chili, item.tip as Point);
+            const withoutSwing = world(branch, item.tip as Point);
+            entry.localTipTravel = Math.max(entry.localTipTravel, Math.hypot(tip[0] - withoutSwing[0], tip[1] - withoutSwing[1]));
+            if (rotation > entry.swing) {
+              entry.swing = rotation;
+              entry.peakMs = time;
+            }
+            const branchAngle = Math.abs(bearing(branch));
+            if (time <= 2600 && branchAngle > entry.supportPeak) {
+              entry.supportPeak = branchAngle;
+              entry.supportPeakMs = time;
+            }
+          }
+        }
         for (const j of measuredJunctions) {
           const pm = matrices[j.parent.index], cm = matrices[j.child.index];
           const p = world(pm, j.parentContact), c = world(cm, j.childContact);
@@ -274,9 +345,16 @@ for (const [slug, directory] of [['sorgum', 'v1.1'], ['kangkung', 'v1.1'], ['saw
       if (limits[0] < 0 || limits[1] < 0 || limits[2] > canvasSize.width || limits[3] > canvasSize.height) {
         report(`Opaque foliage leaves canvas at ${limits.map(edge => edge.toFixed(1)).join(', ')}`);
       }
-      return {failures, poses: frames.length, junctions: junctions.length, leaves: leafSpines.length, limits,
+      const swings = hanging.map(({item, support, body, stalk, start, end, ...metrics}) => ({id: item.id, ...metrics}));
+      if (swings.length) {
+        if (swings.filter(({swing, idle, settle, localTipTravel}) => swing > 2 && swing > idle && swing > settle &&
+          localTipTravel > 2).length < 3) report('Fewer than three fruits show readable secondary action');
+        if (new Set(swings.map(({peakMs}) => peakMs)).size < 3) report('Fruit peak timings are synchronized');
+        if (!swings.some(({peakMs, supportPeakMs}) => peakMs > supportPeakMs)) report('Fruit swing never follows the supporting branch peak');
+      }
+      return {failures, poses: frames.length, junctions: junctions.length, leaves: leafSpines.length, limits, swings,
         maxGap: Object.fromEntries(maxGap), fruitSupportSamples: bottomContact.length};
-    }, {texture, framesJson: JSON.stringify(frames), junctions, leafSpines, completeBlades, fruit, careTargets,
+    }, {texture, framesJson: JSON.stringify(frames), junctions, leafSpines, completeBlades, fruit, fruits, careTargets,
       canvasSize: manifest.canvas, anatomyCount: anatomy.length});
     const review = `.artifacts/pet-animation/${slug}-${directory}`;
     await mkdir(review, {recursive: true});

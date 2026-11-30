@@ -86,6 +86,8 @@ Selada V1.0 mengayunkan daun luar dari pangkal rumpun, sementara daun bagian dal
 
 Pratinjau admin tersedia melalui `/admin/pet-animation-preview`, termasuk tautan langsung `?species=selada` dan `?species=melon`. **Inspeksi Animasi** menyediakan titik pangkal rumpun, lintasan daun, sambungan batang dan tangkai buah, serta pijakan buah sesuai spesies. Versi historis yang tersedia dapat dipilih di mode ini. [Sorgum](docs/pet-animation/sorgum-v1.1.md) · [Kangkung](docs/pet-animation/kangkung-v1.1.md) · [Sawi](docs/pet-animation/sawi-v1.md) · [Sistem animasi tanaman](docs/pet-animation/botanical-animation-system.md)
 
+Semangka V1.0 mengayunkan sulur yang merambat di sekitar buah yang bertumpu pada tanah. Cabai V1.0 memberi enam buah merah gerak susulan dari cabang penyangganya. Buka `?species=semangka` atau `?species=cabai` di pratinjau admin untuk memeriksa pijakan Semangka atau memilih satu buah Cabai. [Semangka V1.0](docs/pet-animation/semangka-v1.md) · [Cabai V1.0](docs/pet-animation/cabai-v1.md) · [Cakupan sebelas spesies](docs/pet-animation/catalog-coverage.md)
+
 Frontend React dan TypeScript untuk merawat tanaman, ikan, dan ayam. Profil dan aktivitas pengguna dimuat dari API anggota; katalog publik memiliki cache lokal.
 
 ## Menjalankan

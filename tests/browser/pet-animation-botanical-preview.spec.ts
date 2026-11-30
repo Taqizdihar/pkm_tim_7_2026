@@ -13,8 +13,10 @@ type Geometry = {
   leafTips: {layer: string; point: Point}[];
   peduncle?: {layer: string};
 };
-const plants = {sorgum: 'Sorgum', kangkung: 'Kangkung', sawi: 'Sawi', selada: 'Selada', melon: 'Melon'} as const;
+const plants = {sorgum: 'Sorgum', kangkung: 'Kangkung', sawi: 'Sawi', selada: 'Selada', melon: 'Melon',
+  semangka: 'Semangka', cabai: 'Cabai'} as const;
 const slugs = Object.keys(plants) as Species[];
+const reviewedSpecies = ['selada', 'melon', 'semangka', 'cabai'] as const;
 const directory = (slug: Species) => slug === 'sorgum' || slug === 'kangkung' ? 'v1.1' : 'v1';
 const version = (slug: Species) => directory(slug) === 'v1' ? '1.0.0' : '1.1.0';
 const plantProps: {'water-stream': {targetOffset: Point}} = JSON.parse(readFileSync(
@@ -168,7 +170,8 @@ for (const slug of slugs) {
     await page.getByLabel('Tampilkan lintasan gerak').check();
     await clips.selectOption('water');
     await seek(page, 1700);
-    await expect(visual.locator('[data-moving-chain]')).toHaveCount(geometry.stemChains.length + Number(Boolean(geometry.peduncle)));
+    await expect(visual.locator('[data-moving-chain]')).toHaveCount(
+      geometry.stemChains.length + Number(Boolean(geometry.peduncle) || slug === 'cabai'));
     const paths = ['Batas kanvas kebun', 'Lintasan daun 1'];
     if (slug === 'sorgum') paths.push('Lintasan malai');
     if (slug === 'kangkung') paths.push('Lintasan tajuk 1');
@@ -176,22 +179,41 @@ for (const slug of slugs) {
       await expect(visual.locator('.layered-pet__guides text').filter({hasText: /^Pangkal rumpun$/})).toHaveCount(1);
       await expect(clips.locator('option[value="rosette-sway"]')).toHaveText('Ayunan rumpun daun');
     }
-    if (slug === 'melon') {
+    if (slug === 'melon' || slug === 'semangka') {
       await expect(clips.locator('option[value="vine-sway"]')).toHaveText('Ayunan sulur dan batang');
       for (const label of ['Pusat buah', 'Sambungan tangkai ke buah', 'Sambungan batang ke tangkai', 'Pijakan buah',
         'Pangkal bunga 1', 'Pangkal sulur 1', 'Ujung sulur 1']) {
         await expect(visual.locator('.layered-pet__guides text').filter({hasText: new RegExp(`^${label}$`)})).toHaveCount(1);
       }
     }
-    if (slug === 'selada' || slug === 'melon') {
+    if (slug === 'selada' || slug === 'melon' || slug === 'semangka') {
       await expect(visual.locator('.layered-pet__guides text').filter({hasText: /^Sasaran media tanam$/})).toHaveCount(1);
       const label = slug === 'selada' ? 'Pangkal rumpun' : 'Pijakan buah';
       await page.getByRole('combobox', {name: 'Titik kontak berlabel'}).selectOption(label);
       await expect(visual.locator('.layered-pet__guides text').filter({hasText: new RegExp(`^${label}$`)})).toBeVisible();
       await expect(visual.locator('.layered-pet__guides text').filter({hasText: /^Akar 1$/})).toBeHidden();
       const options = await page.getByRole('combobox', {name: 'Jenis Pet'}).locator('option').allTextContents();
-      expect(options).toHaveLength(9);
-      expect(options).toEqual(expect.arrayContaining(['Selada', 'Melon']));
+      expect(options).toHaveLength(11);
+      expect(options).toEqual(expect.arrayContaining(Object.values(plants)));
+    }
+    if (slug === 'cabai') {
+      await expect(clips.locator('option[value="fruit-sway"]')).toHaveText('Ayunan buah cabai');
+      const fruit = page.getByRole('combobox', {name: 'Buah yang diperiksa'});
+      const names = await fruit.locator('option').allTextContents();
+      expect(names).toHaveLength(6);
+      for (const label of names) {
+        await fruit.selectOption({label});
+        await expect(visual.locator('.layered-pet__guides text').filter({hasText: `Kelopak buah · ${label}`})).toBeVisible();
+        await expect(visual.locator('polyline title').filter({hasText: `Lintasan ujung · ${label}`})).toHaveCount(1);
+      }
+      await expect(visual.locator('.layered-pet__guides text').filter({hasText: 'Pijakan buah'})).toHaveCount(0);
+      await page.setViewportSize({width: 320, height: 568});
+      await fruit.focus();
+      await fruit.press('ArrowUp');
+      await expect(fruit.locator('option:checked')).toHaveText(names.at(-2)!);
+      expect((await fruit.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+      await page.setViewportSize({width: 390, height: 844});
     }
     for (const name of paths) {
       await expect(visual.locator('polyline title').filter({hasText: new RegExp(`^${name}$`)})).toHaveCount(1);
@@ -309,7 +331,7 @@ for (const slug of slugs) {
   });
 }
 
-for (const slug of ['selada', 'melon'] as const) {
+for (const slug of reviewedSpecies) {
   test(`${plants[slug]} playback preserves its pose when paused, hidden, or offscreen`, async ({page}) => {
     test.setTimeout(60_000);
     await page.setViewportSize({width: 390, height: 844});
@@ -417,8 +439,8 @@ test('all plant renderers fit member and administrator views at eight viewport s
   await adminFixture(page);
   await page.route('**/assets/pets/**', route => route.fulfill({path: `public${new URL(route.request().url()).pathname}`}));
   const {member} = await plantFixture(page, 'kangkung');
-  const selections = {sorgum: '1', kangkung: '7', sawi: '8', selada: '9', melon: '10'};
-  for (const slug of ['sawi', 'selada', 'melon'] as const) member.cultivations.push(fixturePet(selections[slug], slug));
+  const selections = {sorgum: '1', kangkung: '7', sawi: '8', selada: '9', melon: '10', semangka: '11', cabai: '12'};
+  for (const slug of ['sawi', ...reviewedSpecies] as const) member.cultivations.push(fixturePet(selections[slug], slug));
   const documentWidth = () => page.evaluate(() => document.documentElement.scrollWidth);
 
   await page.goto(preview('sorgum'), {waitUntil: 'domcontentloaded'});
@@ -458,7 +480,7 @@ test('all plant renderers fit member and administrator views at eight viewport s
       const bounds = await care.boundingBox();
       expect(bounds?.x, `${slug} care left at ${width}×${height}`).toBeGreaterThanOrEqual(0);
       expect(bounds!.x + bounds!.width, `${slug} care right at ${width}×${height}`).toBeLessThanOrEqual(width + 1);
-      if ((slug === 'selada' || slug === 'melon') && (width === 320 || width === 390)) {
+      if (reviewedSpecies.some(plant => plant === slug) && (width === 320 || width === 390)) {
         await care.screenshot({path: `${review(slug)}/care-${width}.png`});
       }
       verified.push(slug);
@@ -467,7 +489,7 @@ test('all plant renderers fit member and administrator views at eight viewport s
     await expect(dialog).toHaveCount(0);
   }
 
-  for (const slug of ['selada', 'melon'] as const) {
+  for (const slug of reviewedSpecies) {
     await mkdir(review(slug), {recursive: true});
     await writeFile(`${review(slug)}/viewports.json`, JSON.stringify(ledger, null, 2) + '\n');
   }

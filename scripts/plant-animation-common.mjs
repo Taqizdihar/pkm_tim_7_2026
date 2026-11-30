@@ -53,7 +53,8 @@ function wiltedTracks(anatomy) {
 function rotatingTracks(parts, curve, getRotation, wiltedPose = {}) {
   return Object.fromEntries(parts.map(part => {
     const from = wiltedPose[part.id] ?? 0;
-    return [part.id, [frame(0, {rotation: from}), ...curve.map(([at, amount]) =>
+    const keyframes = typeof curve === 'function' ? curve(part) : curve;
+    return [part.id, [frame(0, {rotation: from}), ...keyframes.map(([at, amount]) =>
       frame(at + part.offset, {rotation: round(from + amount * getRotation(part))})),
     frame(segmentDurationMs, {rotation: from})]];
   }));
@@ -66,18 +67,22 @@ function fixed(variations) {
 
 export function botanicalMotion(anatomy, style) {
   const parts = getMotionParts(anatomy, style);
-  const understated = {stem: .48, leaf: .52, tip: .52, crown: .55};
-  const idle = waves(parts, {stem: 1, leaf: 1, tip: 1, crown: 1}, style.idleCycles, style.idlePhase);
-  const reduced = waves(parts, understated, {stem: 1, leaf: 1, tip: 2, crown: 1}, .54);
+  const understated = {stem: .48, leaf: .52, tip: .52, crown: .55, fruit: .34};
+  const idle = waves(parts, {stem: 1, leaf: 1, tip: 1, crown: 1, fruit: 1}, style.idleCycles, style.idlePhase);
+  const reduced = waves(parts, understated, {stem: 1, leaf: 1, tip: 2, crown: 1, fruit: 1}, .54);
   const flutter = waves(parts, style.flutter, style.flutterCycles, 1.04);
-  const traveling = waves(parts, style.traveling, {stem: 2, leaf: 2, tip: 3, crown: 2}, style.travelingPhase);
+  const traveling = waves(parts, style.traveling,
+    style.travelingCycles ?? {stem: 2, leaf: 2, tip: 3, crown: 2, fruit: 2}, style.travelingPhase);
   const subtle = Object.fromEntries(Object.entries(idle).map(([id, wave]) => [id, {...wave, amplitude: round(wave.amplitude * .40)}]));
-  const small = waves(parts, {stem: .22, leaf: .24, tip: .28, crown: .26}, {stem: 1, leaf: 1, tip: 2, crown: 1}, .45);
+  const small = waves(parts, {stem: .22, leaf: .24, tip: .28, crown: .26, fruit: .18},
+    {stem: 1, leaf: 1, tip: 2, crown: 1, fruit: 1}, .45);
   const wilted = wiltedTracks(anatomy);
   const normalVariations = ['breeze-left', 'breeze-right', 'wind-gust', 'leaf-flutter', 'sway-wave', style.special.id, 'settle'];
   const still = {durationMs: segmentDurationMs, loop: true, tracks: {}, waves: small};
   const behavior = (tracks, oscillation = subtle, extra = {}) => ({durationMs: segmentDurationMs, tracks, waves: oscillation, ...extra});
-  const bend = (curve, factor, restore) => rotatingTracks(parts, curve, part => factor * part.wind, restore);
+  const signedWind = part => part.wind * (part.windDirection ?? 1);
+  const bend = (curve, factor, restore) => rotatingTracks(parts, curve, part => factor * signedWind(part), restore);
+  const curveFor = (base, fruitCurve) => part => part.kind === 'fruit' && fruitCurve ? fruitCurve : base;
   return {
     parts,
     ambient: {idle: fixed(normalVariations), 'needs-care': fixed(['wilted-breeze', 'wilted-leaf-sway'])},
@@ -85,16 +90,16 @@ export function botanicalMotion(anatomy, style) {
       idle: behavior({}, idle, {loop: true}),
       'breeze-left': behavior(bend(style.left, -1)),
       'breeze-right': behavior(bend(style.right, 1)),
-      'wind-gust': behavior(rotatingTracks(parts, style.gust, part => part.wind * style.gustPower[part.kind])),
+      'wind-gust': behavior(rotatingTracks(parts, style.gust, part => signedWind(part) * style.gustPower[part.kind])),
       'leaf-flutter': behavior({}, flutter, {cues: [{at: style.flutterCue, id: 'plant-leaf-rustle'}]}),
       'sway-wave': behavior({}, traveling),
-      [style.special.id]: behavior(rotatingTracks(parts, style.special.curve, part => style.special.power[part.kind] * part.wind *
-        (style.special.fan && part.kind !== 'crown' ? part.side : 1))),
-      settle: behavior(bend(style.settle, 1.1), idle),
+      [style.special.id]: behavior(rotatingTracks(parts, curveFor(style.special.curve, style.special.fruitCurve),
+        part => style.special.power[part.kind] * signedWind(part) * (style.special.fan && part.kind !== 'crown' ? part.side : 1))),
+      settle: behavior(bend(curveFor(style.settle, style.fruitSettle), 1.1), idle),
       'needs-care': behavior(wilted, reduced, {loop: true}),
       'wilted-breeze': behavior({...wilted, ...bend(style.wilted, -.35, anatomy.wiltedPose)}, reduced),
-      'wilted-leaf-sway': behavior(wilted, waves(parts, {stem: .18, leaf: .74, tip: .9, crown: .27},
-        {stem: 1, leaf: 2, tip: 2, crown: 1}, .93)),
+      'wilted-leaf-sway': behavior(wilted, waves(parts, {stem: .18, leaf: .74, tip: .9, crown: .27, fruit: .20},
+        {stem: 1, leaf: 2, tip: 2, crown: 1, fruit: 1}, .93)),
       rest: still,
     },
   };
@@ -189,10 +194,8 @@ function botanicalProps(soil, careFraming) {
   };
 }
 
-function movingResponse(curve, durationMs, part, care) {
-  const delay = Math.min(240, Math.round(part.offset * .66));
-  const strength = care === 'petting'
-    ? (part.kind === 'stem' ? .34 : 1.18) * (part.kind === 'crown' ? .35 : 1) : .66;
+function movingResponse(curve, durationMs, part, strength) {
+  const delay = part.careDelay ?? Math.min(240, Math.round(part.offset * .66));
   return [[0, 0], ...curve.map(([at, amount]) => [at + delay, amount * part.side * part.wind * strength]), [durationMs, 0]];
 }
 
@@ -209,11 +212,18 @@ function careClip(anatomy, parts, action, spec, appearance) {
   const recovering = appearance === 'recover';
   const wiltAt = time => recovering ? 1 - smooth(ramp(...recovery, time)) : Number(appearance === 'wilted');
   const recoveryTimes = recovering ? [recovery[0], Math.round((recovery[0] + recovery[1]) / 2), recovery[1]] : [];
-  const joints = parts.map(part => {
+  const joints = parts.flatMap(part => {
     const pose = anatomy.wiltedPose[part.id] ?? 0;
-    const curve = movingResponse(response, durationMs, part, action);
+    const strength = (action === 'petting' ? part.pettingStrength : part.careStrength) ?? (action === 'petting'
+      ? (part.kind === 'stem' ? .34 : 1.18) * (part.kind === 'crown' ? .35 : 1) : .66);
+    if (strength === 0) {
+      // Inherit interactive movement while maintaining the correct local wilted posture.
+      if (!pose || appearance === 'normal') return [];
+      return [[part.id, [0, ...recoveryTimes].map(at => frame(at, {rotation: round(pose * wiltAt(at))}))]];
+    }
+    const curve = movingResponse(response, durationMs, part, strength);
     const times = [...new Set([...curve.map(([at]) => at), ...recoveryTimes])].sort((a, b) => a - b);
-    return [part.id, times.map(at => frame(at, {rotation: round(valueAt(curve, at) + pose * wiltAt(at))}))];
+    return [[part.id, times.map(at => frame(at, {rotation: round(valueAt(curve, at) + pose * wiltAt(at))}))]];
   });
   const overlays = appearance === 'normal' ? [] : anatomy.wiltedLayers.map(id => [id, recovering
     ? [frame(0, {opacity: 1}), frame(recovery[0], {opacity: 1}), frame(recovery[1], {opacity: 0})]

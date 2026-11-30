@@ -3,6 +3,21 @@ import type {PetAnimationManifest, Point} from '../features/pets/animation/types
 
 type Landmark = {layer: string; point: number[]};
 
+export type HangingFruitDiagnostic = {
+  id: string;
+  label: string;
+  fruitLayer: string;
+  supportLayer: string;
+  supportContact: number[];
+  fruitAttachment: number[];
+  center: number[];
+  tip: number[];
+} & ({stalkLayer?: never} | {
+  stalkLayer: string;
+  stalkContact: number[];
+  stalkFruitContact: number[];
+});
+
 export interface BotanicalPreviewGeometry {
   rootContacts: number[][];
   soilTarget: number[];
@@ -17,6 +32,7 @@ export interface BotanicalPreviewGeometry {
   focusContact?: string;
   fruit?: {layer: string; center: number[]; attachment: number[]; groundContact?: number[]};
   peduncle?: {layer: string; vineLayer: string; vineContact: number[]; fruitContact: number[]};
+  fruits?: readonly HangingFruitDiagnostic[];
   flowers?: Landmark[];
   tendrils?: {layer: string; base: number[]; tip: number[]}[];
   wiltedReference: {src: string; label: string; size: Point};
@@ -31,6 +47,7 @@ export interface PlantPropLandmarks {
 
 export function botanicalContactGuides(
   manifest: PetAnimationManifest, clip: string, geometry: BotanicalPreviewGeometry, props: PlantPropLandmarks,
+  hangingFruit?: HangingFruitDiagnostic,
 ): PetSceneGuides {
   const layers = new Map(manifest.layers.map(layer => [layer.id, layer]));
   const position = layers.get('plant-origin')?.defaults;
@@ -74,6 +91,17 @@ export function botanicalContactGuides(
     moving.push(vineContact);
     chains.push({label: 'Tangkai buah', points: [vineContact, landmark('Ujung tangkai buah', peduncle.layer, peduncle.fruitContact)]});
   }
+  if (hangingFruit) {
+    const {label, fruitLayer, supportLayer, supportContact, fruitAttachment, center, tip} = hangingFruit;
+    const branch = landmark(`Cabang penyangga · ${label}`, supportLayer, supportContact);
+    const calyx = landmark(`Kelopak buah · ${label}`, fruitLayer, fruitAttachment);
+    const stalk = hangingFruit.stalkLayer ? [
+      landmark(`Pangkal tangkai · ${label}`, hangingFruit.stalkLayer, hangingFruit.stalkContact),
+      landmark(`Ujung tangkai · ${label}`, hangingFruit.stalkLayer, hangingFruit.stalkFruitContact),
+    ] : [];
+    moving.push(branch, ...stalk, calyx, landmark(`Pusat · ${label}`, fruitLayer, center), landmark(`Ujung · ${label}`, fruitLayer, tip));
+    chains.push({label: `Tangkai · ${label}`, points: [branch, ...stalk, calyx]});
+  }
 
   const addProp = (label: string, layer: keyof PlantPropLandmarks, [x, y]: number[]) => {
     const bounds = layers.get(layer)?.bounds;
@@ -93,7 +121,7 @@ export function botanicalContactGuides(
   return {fixed, moving, chains};
 }
 
-export function botanicalTrajectories(geometry: BotanicalPreviewGeometry) {
+export function botanicalTrajectories(geometry: BotanicalPreviewGeometry, hangingFruit?: HangingFruitDiagnostic) {
   const trajectories = geometry.leafTips.map(({layer, point}, index) => ({
     id: layer, label: `Lintasan daun ${index + 1}`, point: [point[0], point[1]] as Point,
   }));
@@ -106,6 +134,10 @@ export function botanicalTrajectories(geometry: BotanicalPreviewGeometry) {
   }
   for (const [index, {layer, tip}] of (geometry.tendrils ?? []).entries()) {
     trajectories.push({id: layer, label: `Lintasan sulur ${index + 1}`, point: [tip[0], tip[1]]});
+  }
+  if (hangingFruit) {
+    const {fruitLayer, label, tip: [x, y]} = hangingFruit;
+    trajectories.push({id: fruitLayer, label: `Lintasan ujung · ${label}`, point: [x, y]});
   }
   return trajectories;
 }

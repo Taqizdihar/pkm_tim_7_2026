@@ -3,7 +3,7 @@ import {fixtureCatalog, fixturePet, memberFixture} from './memberFixture.ts';
 
 test.use({viewport: {width: 390, height: 844}, reducedMotion: 'no-preference'});
 
-const slugs = ['sorgum', 'kangkung', 'sawi', 'selada', 'melon'] as const;
+const slugs = ['sorgum', 'kangkung', 'sawi', 'selada', 'melon', 'semangka', 'cabai'] as const;
 type Plant = typeof slugs[number];
 type State = 'normal' | 'wilted';
 const notice = (dialog: Locator) => dialog.getByRole('button', {name: 'Catat kegiatan baru', exact: true});
@@ -12,6 +12,7 @@ const directory = (slug: Plant) => slug === 'sorgum' || slug === 'kangkung' ? 'v
 const fallback = {
   sorgum: '/assets/generated/sorgum-wilted.webp', kangkung: '/assets/pets/kangkung/v1.1/wilted.webp',
   sawi: '/assets/pets/sawi/v1/wilted.webp', selada: '/assets/pets/selada/v1/wilted.webp', melon: '/assets/pets/melon/v1/wilted.webp',
+  semangka: '/assets/pets/semangka/v1/wilted.webp', cabai: '/assets/pets/cabai/v1/wilted.webp',
 };
 
 function plant(slug: Plant, state: State, id = '7', extra: Record<string, unknown> = {}) {
@@ -188,7 +189,7 @@ test('failed and already handled requests leave the wilted pose and recorded cou
   expect(member.careRecords).toHaveLength(1);
 });
 
-for (const slug of ['kangkung', 'selada', 'melon'] as const) test(`${slug} confirmed fertilizer and light recover from wilted ambient motion and switching Pet drops the old scene`, async ({page}) => {
+for (const slug of ['kangkung', 'selada', 'melon', 'semangka', 'cabai'] as const) test(`${slug} confirmed fertilizer and light recover from wilted ambient motion and switching Pet drops the old scene`, async ({page}) => {
   test.setTimeout(60_000);
   await freeze(page);
   const {member, pet} = await setup(page, slug, 'wilted');
@@ -217,7 +218,7 @@ for (const slug of ['kangkung', 'selada', 'melon'] as const) test(`${slug} confi
   expect(member.careRecords).toHaveLength(2);
 });
 
-for (const slug of ['sawi', 'selada', 'melon'] as const) test(`${slug} Bulk Care and schedule completion use one affected group representative with its prior condition`, async ({page}) => {
+for (const slug of ['sawi', 'selada', 'melon', 'semangka', 'cabai'] as const) test(`${slug} Bulk Care and schedule completion use one affected group representative with its prior condition`, async ({page}) => {
   test.setTimeout(60_000);
   await freeze(page);
   const {pet, member} = await setup(page, slug, 'wilted', {nickname: 'Tanaman depan', petMode: 'group', quantity: 80});
@@ -284,7 +285,7 @@ test('Bulk Care from Pet Saya animates one selected botanical representative', a
   expect(pet.visualState).toBe('wilted');
 });
 
-for (const slug of ['kangkung', 'selada', 'melon'] as const) test(`${slug} incompatible replacement art remains static without downloading the old wilted package`, async ({page}) => {
+for (const slug of ['kangkung', 'selada', 'melon', 'semangka', 'cabai'] as const) test(`${slug} incompatible replacement art remains static without downloading the old wilted package`, async ({page}) => {
   const {pet} = await setup(page, slug, 'wilted');
   pet.species.images.normal = '/assets/generated/sawi.webp';
   const assets: string[] = [];
@@ -296,7 +297,7 @@ for (const slug of ['kangkung', 'selada', 'melon'] as const) test(`${slug} incom
   expect(assets).toEqual([]);
 });
 
-for (const slug of ['kangkung', 'selada', 'melon'] as const) test(`${slug} invalid botanical manifest falls back to the correct wilted still`, async ({page}) => {
+for (const slug of ['kangkung', 'selada', 'melon', 'semangka', 'cabai'] as const) test(`${slug} invalid botanical manifest falls back to the correct wilted still`, async ({page}) => {
   await setup(page, slug, 'wilted');
   await page.route(`**/assets/pets/${slug}/${directory(slug)}/manifest.json`, route => route.fulfill({json: {schemaVersion: 2}}));
   await page.goto('/?screen=beranda');
@@ -305,7 +306,7 @@ for (const slug of ['kangkung', 'selada', 'melon'] as const) test(`${slug} inval
   await expect(subject.locator('img')).toHaveAttribute('src', fallback[slug]);
 });
 
-for (const slug of ['sawi', 'selada', 'melon'] as const) test(`${slug} automatic wind and keyboard petting on a group never submit care records`, async ({page}) => {
+for (const slug of ['sawi', 'selada', 'melon', 'semangka', 'cabai'] as const) test(`${slug} automatic wind and keyboard petting on a group never submit care records`, async ({page}) => {
   await freeze(page);
   const nickname = `${slug.charAt(0).toUpperCase()}${slug.slice(1)} halaman`;
   const {member} = await setup(page, slug, 'wilted', {nickname, petMode: 'group', quantity: 90});

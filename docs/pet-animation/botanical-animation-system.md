@@ -1,6 +1,6 @@
 # Sistem animasi tanaman
 
-Sorgum V1.1, Kangkung V1.1, Sawi V1.0, Selada V1.0, dan Melon V1.0 memakai renderer SVG berlapis, transformasi hierarkis, dan pengontrol segmen yang juga dipakai oleh paket hewan. Slug katalog dan gambar normal yang disetujui menentukan paket produksi. Anggota melihat satu perwakilan pada Beranda, detail, Rawat, Rawat Bersama, dan konfirmasi Jadwal, dengan jumlah `tanaman` dari catatan Pet. Thumbnail dan formulir tetap statis.
+Sorgum V1.1, Kangkung V1.1, Sawi V1.0, Selada V1.0, Melon V1.0, Semangka V1.0, dan Cabai V1.0 memakai renderer SVG berlapis, transformasi hierarkis, dan pengontrol segmen yang juga dipakai oleh paket hewan. Slug katalog dan gambar normal yang disetujui menentukan paket produksi. Anggota melihat satu perwakilan pada Beranda, detail, Rawat, Rawat Bersama, dan konfirmasi Jadwal, dengan jumlah `tanaman` dari catatan Pet. Thumbnail dan formulir tetap statis.
 
 ## Rig dan gerak
 
@@ -35,7 +35,7 @@ Cue Web Audio mengikuti masuknya aliran, butir pupuk, cahaya, dan gerak Elus. Au
 
 ## Gambar cadangan dan pratinjau
 
-Gambar katalog yang cocok memilih cadangan menurut status. Sorgum memakai gambar layu katalog. Kangkung, Sawi, Selada, dan Melon memakai gambar layu dari paket produksi ketika katalog belum menyediakan versi layu. Penggantian gambar normal di katalog mempertahankan gambar statis pilihan katalog. Dalam mode pengurangan gerak, rig menampilkan pose tetap dari kondisi aktual. Perbandingan **Pose netral** tetap memakai bentuk sumber normal.
+Gambar katalog yang cocok memilih cadangan menurut status. Sorgum memakai gambar layu katalog. Enam tanaman lainnya memakai gambar layu dari paket produksi ketika katalog belum menyediakan versi layu. Penggantian gambar normal di katalog mempertahankan gambar statis pilihan katalog. Dalam mode pengurangan gerak, rig menampilkan pose tetap dari kondisi aktual. Perbandingan **Pose netral** tetap memakai bentuk sumber normal.
 
 Pratinjau admin memakai `PetVisual` produksi pada **Simulasi Tampilan Anggota**. Pengujian keadaan layu menyediakan pilihan hasil perawatan pada data contoh. **Inspeksi Animasi** menampilkan klip, lintasan daun, simpul batang, titik akar, batas kanvas, titik sasaran, dan posisi cerat. Pilihan V1.0 dan V1.1 mengambil geometri serta gambar layu masing-masing. Penggantian versi mempertahankan klip dan waktu jika tersedia pada kedua versi. Simulasi hanya berjalan di browser.
 
@@ -95,4 +95,4 @@ Pembangun `scripts/plant-animation-common.mjs` menerima folder versi dan `assetV
 
 Selada dan Melon mendeklarasikan bagian yang bergerak lewat `style.parts`. Panjang jeda, kekuatan angin, dan jenis respons dinyatakan per lapisan. Tangkai, bunga, sulur, dan kelompok daun dapat memakai kurva yang sesuai dengan perannya. Akar serta rangkaian penyangga buah dikeluarkan dari daftar gerak. Pembangun lama tetap mengenali batang dan daun dari geometri yang sudah dipakai. Manifest yang dimuat aplikasi tetap menggunakan skema yang sama.
 
-Untuk Semangka, ukur ulang pijakan buah dan cabang penyangga dari ilustrasi spesies tersebut. Jika buah bertumpu pada media tanam, pola sambungan tetap Melon dapat dipakai dengan koordinat yang baru. Untuk Cabai, telusuri tangkai setiap buah dan tambatkan buah yang menggantung pada cabang pemiliknya. Periksa jarak kedua ujung tangkai, kemiringan, dan lapisan daun yang menutupi sambungan dalam pose ekstrem dan saat pulih.
+Semangka memakai pola sambungan tetap Melon dengan koordinat yang diukur dari ilustrasi Semangka. Cabai menambatkan enam buah merah pada cabang pemilik masing-masing. Profil authoring buah mengatur jeda, penguatan, dan peredaman gerak per buah, lalu membangun track rotasi dari parameter tersebut. Batas manifest dan format runtime tetap sama. **Buah yang diperiksa** memilih lintasan ujung buah dan titik sambungan Cabai dalam adegan. [Semangka V1.0](semangka-v1.md) · [Cabai V1.0](cabai-v1.md) · [Cakupan katalog](catalog-coverage.md)

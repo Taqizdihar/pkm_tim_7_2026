@@ -10,12 +10,12 @@ import type {Point} from '../../src/features/pets/animation/types.ts';
 
 test.skip(process.env.BOTANICAL_REVIEW !== '1', 'Set BOTANICAL_REVIEW=1 and have ffmpeg on PATH to capture animation review artifacts.');
 
-const plants = {selada: 'Selada', melon: 'Melon'} as const;
+const plants = {selada: 'Selada', melon: 'Melon', semangka: 'Semangka', cabai: 'Cabai'} as const;
 type Plant = keyof typeof plants;
 const preview = (slug: Plant) => `/admin/pet-animation-preview?species=${slug}`;
 const output = (slug: Plant) => `.artifacts/pet-animation/${slug}-v1`;
 const condition = (page: Page) => page.getByLabel('Kondisi visual');
-const special = (slug: Plant) => slug === 'selada' ? 'rosette-sway' : 'vine-sway';
+const special = (slug: Plant) => slug === 'selada' ? 'rosette-sway' : slug === 'cabai' ? 'fruit-sway' : 'vine-sway';
 const switchToInspection = (page: Page) => page.getByRole('button', {name: 'Inspeksi Animasi', exact: true}).click();
 const clipSelector = (page: Page) => page.getByRole('combobox', {name: 'Gerakan', exact: true});
 const captureRate = 12;
@@ -202,7 +202,8 @@ async function care(page: Page, scene: Locator, label: string, clip: string, aft
 
 function assets(slug: Plant) {
   const manifest = validatePetAnimationManifest(JSON.parse(readFileSync(`public/assets/pets/${slug}/v1/manifest.json`, 'utf8')));
-  const geometry: {leafTips: {layer: string; point: Point}[]} = JSON.parse(readFileSync(`scripts/${slug}-v1-layers.json`, 'utf8'));
+  const geometry: {leafTips: {layer: string; point: Point}[]; fruits?: {fruitLayer: string; tip: Point}[]} =
+    JSON.parse(readFileSync(`scripts/${slug}-v1-layers.json`, 'utf8'));
   return {manifest, geometry};
 }
 
@@ -210,13 +211,14 @@ function reviewPoses(slug: Plant) {
   const {manifest, geometry} = assets(slug);
   const controller = new AnimationController(manifest);
   const rig = createRig(manifest.layers);
-  const tips = geometry.leafTips.map(({layer, point}) => ({index: manifest.layers.findIndex(item => item.id === layer), point}));
+  const landmarks = [...geometry.leafTips, ...(geometry.fruits ?? []).map(({fruitLayer, tip}) => ({layer: fruitLayer, point: tip}))];
+  const tips = landmarks.map(({layer, point}) => ({index: manifest.layers.findIndex(item => item.id === layer), point}));
   const positions = () => {
     const pose = rig.calculate(controller.pose);
     return tips.map(({index, point}) => transformPoint(pose[index].matrix, point));
   };
   const neutral = positions();
-  return ['idle', 'wind-gust', 'leaf-flutter', 'sway-wave', special(slug), 'needs-care',
+  return ['idle', 'wind-gust', 'leaf-flutter', 'sway-wave', special(slug), 'settle', 'needs-care',
     'water-recover', 'fertilize-recover', 'sunlight-recover'].map(clip => {
     const {durationMs, tracks} = manifest.clips[clip];
     const times = new Set(Object.values(tracks).flatMap(track => track.map(frame => frame.at)));
@@ -260,7 +262,7 @@ async function contactSheet(page: Page, cards: {label: string; data: string}[], 
   return Buffer.from(result, 'base64');
 }
 
-for (const slug of ['selada', 'melon'] as const) {
+for (const slug of Object.keys(plants) as Plant[]) {
   test(`${slug} renderer contrast sheets show the demanding poses and moving contacts`, async ({page}) => {
     test.setTimeout(220_000);
     await mkdir(output(slug), {recursive: true});
@@ -312,7 +314,7 @@ for (const slug of ['selada', 'melon'] as const) {
     ]) {
       const guide = page.getByLabel(label);
       await guide.check();
-      if (name === 'anatomy') {
+      if (name === 'anatomy' && slug !== 'cabai') {
         await page.getByRole('combobox', {name: 'Titik kontak berlabel'}).selectOption(slug === 'selada' ? 'Pangkal rumpun' : 'Pijakan buah');
       }
       await visual.screenshot({path: `${output(slug)}/renderer-${name}.png`});
@@ -322,6 +324,19 @@ for (const slug of ['selada', 'melon'] as const) {
     await contactsGuide.check();
     await seek('wind-gust', poses.find(pose => pose.clip === 'wind-gust')!.timeMs);
     await visual.screenshot({path: `${output(slug)}/wind-gust-guides.png`});
+    if (slug === 'cabai') {
+      const selector = page.getByRole('combobox', {name: 'Buah yang diperiksa'});
+      const arcs = page.getByLabel('Tampilkan lintasan gerak');
+      await arcs.check();
+      await seek('fruit-sway', poses.find(pose => pose.clip === 'fruit-sway')!.timeMs);
+      const fruitCards: typeof compare = [];
+      for (const label of await selector.locator('option').allTextContents()) {
+        await selector.selectOption({label});
+        fruitCards.push({label, data: (await visual.screenshot()).toString('base64')});
+      }
+      await writeFile(`${output(slug)}/renderer-fruit-contacts-and-trajectories.png`, await contactSheet(page, fruitCards, 3));
+      await arcs.uncheck();
+    }
     await contactsGuide.uncheck();
     const contacts: typeof compare = [];
     for (const [clip, timeMs] of [['water-recover', 1760], ['water-wilted', 1760], ['fertilize-recover', 1675]] as const) {
@@ -386,17 +401,18 @@ for (const slug of ['selada', 'melon'] as const) {
   });
 }
 
-test('melon records the complete vine-sway clip on its own', async ({browser, baseURL}) => {
+for (const slug of ['melon', 'semangka', 'cabai'] as const) test(`${slug} records the complete ${special(slug)} clip on its own`, async ({browser, baseURL}) => {
   test.setTimeout(160_000);
-  const recording = await record(browser, baseURL!, 'melon', 'vine-sway', async (page) => {
+  const clip = special(slug);
+  const recording = await record(browser, baseURL!, slug, clip, async (page) => {
     await switchToInspection(page);
-    const visual = page.getByRole('img', {name: 'Melon saat dianimasikan'});
+    const visual = page.getByRole('img', {name: `${plants[slug]} saat dianimasikan`});
     await visual.scrollIntoViewIfNeeded();
-    await clipSelector(page).selectOption('vine-sway');
+    await clipSelector(page).selectOption(clip);
     await page.getByRole('button', {name: 'Putar ulang', exact: true}).click();
     await expect(visual).toHaveAttribute('data-pet-motion', 'playing');
-    await observeSequence(page, visual, ['vine-sway', 'idle']);
+    await observeSequence(page, visual, [clip, 'idle']);
   });
-  expect(recording.clips.slice(-2)).toEqual(['vine-sway', 'idle']);
+  expect(recording.clips.slice(-2)).toEqual([clip, 'idle']);
   expect(recording.durationMs).toBeGreaterThanOrEqual(5000);
 });

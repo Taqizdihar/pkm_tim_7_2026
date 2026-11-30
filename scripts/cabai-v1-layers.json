@@ -1,0 +1,1873 @@
+{
+  "sourceDimensions": [
+    512,
+    560
+  ],
+  "sourceFiles": {
+    "cabai.png": {
+      "dimensions": [
+        1199,
+        1312
+      ],
+      "bytes": 1678945,
+      "sha256": "2441c6f34c199b7006e86b86849e3e6e78df649a3363251217ddb2416f08655c",
+      "alphaBoundsAt5": [
+        104,
+        6,
+        1138,
+        1312
+      ],
+      "alphaHistogram": {
+        "0-0": 915231,
+        "1-4": 107038,
+        "5-63": 38456,
+        "64-127": 11762,
+        "128-253": 499693,
+        "254-254": 339,
+        "255-255": 569
+      }
+    },
+    "cabai.webp": {
+      "dimensions": [
+        512,
+        560
+      ],
+      "bytes": 98174,
+      "sha256": "3b82daf83807852c56674ece92115a7c64831973f13f88f355472f76120acb29",
+      "alphaBoundsAt5": [
+        45,
+        3,
+        486,
+        560
+      ],
+      "alphaHistogram": {
+        "0-0": 172997,
+        "1-4": 13476,
+        "5-63": 5686,
+        "64-127": 3375,
+        "128-253": 78163,
+        "254-254": 9921,
+        "255-255": 3102
+      }
+    }
+  },
+  "edgeAudit": {
+    "brightGreenPixelsByAlpha": {
+      "normalizedPng": {
+        "0-0": 0,
+        "1-4": 4911,
+        "5-63": 28,
+        "64-127": 0,
+        "128-255": 0
+      },
+      "catalogWebp": {
+        "0-0": 2083,
+        "1-4": 4257,
+        "5-63": 52,
+        "64-127": 16,
+        "128-255": 6
+      }
+    },
+    "normalization": "Premultiplied Lanczos resize; trim alpha below 5 in derived textures only."
+  },
+  "rootContacts": [
+    [
+      247,
+      455
+    ],
+    [
+      251,
+      459
+    ],
+    [
+      257,
+      455
+    ]
+  ],
+  "soilTarget": [
+    227,
+    471
+  ],
+  "stationaryLayers": [
+    "soil-root",
+    "trunk-base"
+  ],
+  "stemChains": [
+    {
+      "label": "Batang utama",
+      "layers": [
+        "soil-root",
+        "trunk-base",
+        "trunk-middle",
+        "trunk-upper",
+        "leaf-crown"
+      ]
+    },
+    {
+      "label": "Cabang kiri atas",
+      "layers": [
+        "trunk-middle",
+        "branch-left-upper",
+        "leaf-left-wing"
+      ]
+    },
+    {
+      "label": "Cabang kiri bawah",
+      "layers": [
+        "trunk-middle",
+        "branch-left-lower",
+        "leaf-left-low"
+      ]
+    },
+    {
+      "label": "Cabang kanan atas",
+      "layers": [
+        "trunk-upper",
+        "branch-right-upper",
+        "leaf-right-wing"
+      ]
+    },
+    {
+      "label": "Cabang kanan bawah",
+      "layers": [
+        "trunk-middle",
+        "branch-right-lower",
+        "leaf-right-low"
+      ]
+    }
+  ],
+  "vineSpines": [
+    {
+      "layer": "trunk-base",
+      "points": [
+        [
+          249,
+          454
+        ],
+        [
+          249,
+          435
+        ],
+        [
+          246,
+          414
+        ],
+        [
+          245,
+          394
+        ]
+      ]
+    },
+    {
+      "layer": "trunk-middle",
+      "points": [
+        [
+          245,
+          394
+        ],
+        [
+          245,
+          375
+        ],
+        [
+          247,
+          352
+        ],
+        [
+          247,
+          332
+        ],
+        [
+          243,
+          310
+        ],
+        [
+          242,
+          290
+        ],
+        [
+          247,
+          272
+        ]
+      ]
+    },
+    {
+      "layer": "trunk-upper",
+      "points": [
+        [
+          247,
+          272
+        ],
+        [
+          251,
+          246
+        ],
+        [
+          252,
+          211
+        ],
+        [
+          254,
+          180
+        ],
+        [
+          258,
+          159
+        ],
+        [
+          257,
+          139
+        ],
+        [
+          257,
+          118
+        ]
+      ]
+    },
+    {
+      "layer": "branch-left-upper",
+      "points": [
+        [
+          242,
+          281
+        ],
+        [
+          228,
+          250
+        ],
+        [
+          212,
+          227
+        ],
+        [
+          204,
+          217
+        ],
+        [
+          183,
+          183
+        ],
+        [
+          171,
+          157
+        ],
+        [
+          163,
+          125
+        ],
+        [
+          160,
+          93
+        ]
+      ]
+    },
+    {
+      "layer": "branch-left-lower",
+      "points": [
+        [
+          239,
+          386
+        ],
+        [
+          228,
+          355
+        ],
+        [
+          211,
+          321
+        ],
+        [
+          199,
+          305
+        ],
+        [
+          175,
+          285
+        ],
+        [
+          151,
+          263
+        ],
+        [
+          125,
+          253
+        ]
+      ]
+    },
+    {
+      "layer": "branch-right-upper",
+      "points": [
+        [
+          250,
+          262
+        ],
+        [
+          264,
+          239
+        ],
+        [
+          282,
+          220
+        ],
+        [
+          294,
+          213
+        ],
+        [
+          322,
+          203
+        ],
+        [
+          339,
+          191
+        ],
+        [
+          357,
+          172
+        ],
+        [
+          369,
+          146
+        ],
+        [
+          387,
+          130
+        ],
+        [
+          401,
+          115
+        ]
+      ]
+    },
+    {
+      "layer": "branch-right-lower",
+      "points": [
+        [
+          248,
+          341
+        ],
+        [
+          269,
+          321
+        ],
+        [
+          292,
+          307
+        ],
+        [
+          325,
+          291
+        ],
+        [
+          338,
+          279
+        ],
+        [
+          356,
+          278
+        ]
+      ]
+    }
+  ],
+  "branchingNodes": [
+    {
+      "label": "Pangkal batang",
+      "layer": "trunk-base",
+      "point": [
+        249,
+        454
+      ]
+    },
+    {
+      "label": "Simpang kiri bawah",
+      "layer": "trunk-middle",
+      "point": [
+        239,
+        386
+      ]
+    },
+    {
+      "label": "Simpang kiri atas",
+      "layer": "trunk-middle",
+      "point": [
+        242,
+        281
+      ]
+    },
+    {
+      "label": "Simpang kanan bawah",
+      "layer": "trunk-middle",
+      "point": [
+        248,
+        341
+      ]
+    },
+    {
+      "label": "Simpang kanan atas",
+      "layer": "trunk-upper",
+      "point": [
+        250,
+        262
+      ]
+    }
+  ],
+  "pivots": {
+    "soil-root": [
+      227,
+      471
+    ],
+    "trunk-base": [
+      249,
+      454
+    ],
+    "trunk-middle": [
+      245,
+      394
+    ],
+    "trunk-upper": [
+      247,
+      272
+    ],
+    "branch-left-upper": [
+      242,
+      281
+    ],
+    "branch-left-lower": [
+      239,
+      386
+    ],
+    "branch-right-upper": [
+      250,
+      262
+    ],
+    "branch-right-lower": [
+      248,
+      341
+    ],
+    "leaf-crown": [
+      257,
+      118
+    ],
+    "leaf-left-wing": [
+      129,
+      146
+    ],
+    "leaf-left-low": [
+      157,
+      269
+    ],
+    "leaf-left-base": [
+      241,
+      352
+    ],
+    "leaf-center": [
+      250,
+      226
+    ],
+    "leaf-right-wing": [
+      371,
+      191
+    ],
+    "leaf-right-low": [
+      347,
+      279
+    ],
+    "fruit-01": [
+      140,
+      151
+    ],
+    "fruit-02": [
+      205,
+      217
+    ],
+    "fruit-03": [
+      151,
+      263
+    ],
+    "fruit-04": [
+      302,
+      238
+    ],
+    "fruit-05": [
+      353,
+      179
+    ],
+    "fruit-06": [
+      325,
+      291
+    ]
+  },
+  "leafTips": [
+    {
+      "layer": "leaf-crown",
+      "point": [
+        307,
+        7
+      ]
+    },
+    {
+      "layer": "leaf-left-wing",
+      "point": [
+        46,
+        206
+      ]
+    },
+    {
+      "layer": "leaf-left-low",
+      "point": [
+        53,
+        317
+      ]
+    },
+    {
+      "layer": "leaf-left-base",
+      "point": [
+        142,
+        443
+      ]
+    },
+    {
+      "layer": "leaf-center",
+      "point": [
+        202,
+        288
+      ]
+    },
+    {
+      "layer": "leaf-right-wing",
+      "point": [
+        455,
+        285
+      ]
+    },
+    {
+      "layer": "leaf-right-low",
+      "point": [
+        413,
+        374
+      ]
+    }
+  ],
+  "leafSpines": [
+    {
+      "layer": "leaf-crown",
+      "points": [
+        [
+          257,
+          118
+        ],
+        [
+          267,
+          87
+        ],
+        [
+          278,
+          57
+        ],
+        [
+          284,
+          28
+        ],
+        [
+          307,
+          7
+        ]
+      ]
+    },
+    {
+      "layer": "leaf-left-wing",
+      "points": [
+        [
+          129,
+          146
+        ],
+        [
+          112,
+          147
+        ],
+        [
+          82,
+          158
+        ],
+        [
+          60,
+          185
+        ],
+        [
+          46,
+          206
+        ]
+      ]
+    },
+    {
+      "layer": "leaf-left-low",
+      "points": [
+        [
+          157,
+          269
+        ],
+        [
+          142,
+          261
+        ],
+        [
+          124,
+          257
+        ],
+        [
+          98,
+          267
+        ],
+        [
+          53,
+          317
+        ]
+      ]
+    },
+    {
+      "layer": "leaf-left-base",
+      "points": [
+        [
+          241,
+          352
+        ],
+        [
+          202,
+          339
+        ],
+        [
+          183,
+          345
+        ],
+        [
+          163,
+          371
+        ],
+        [
+          146,
+          404
+        ],
+        [
+          142,
+          443
+        ]
+      ]
+    },
+    {
+      "layer": "leaf-center",
+      "points": [
+        [
+          250,
+          226
+        ],
+        [
+          231,
+          224
+        ],
+        [
+          219,
+          241
+        ],
+        [
+          208,
+          259
+        ],
+        [
+          204,
+          275
+        ],
+        [
+          202,
+          288
+        ]
+      ]
+    },
+    {
+      "layer": "leaf-right-wing",
+      "points": [
+        [
+          371,
+          191
+        ],
+        [
+          387,
+          197
+        ],
+        [
+          410,
+          213
+        ],
+        [
+          432,
+          237
+        ],
+        [
+          455,
+          285
+        ]
+      ]
+    },
+    {
+      "layer": "leaf-right-low",
+      "points": [
+        [
+          347,
+          279
+        ],
+        [
+          366,
+          285
+        ],
+        [
+          387,
+          308
+        ],
+        [
+          401,
+          332
+        ],
+        [
+          413,
+          374
+        ]
+      ]
+    }
+  ],
+  "flowers": [
+    {
+      "layer": "leaf-crown",
+      "point": [
+        300,
+        54
+      ]
+    },
+    {
+      "layer": "branch-left-upper",
+      "point": [
+        158,
+        97
+      ]
+    },
+    {
+      "layer": "trunk-upper",
+      "point": [
+        238,
+        138
+      ]
+    },
+    {
+      "layer": "branch-right-upper",
+      "point": [
+        366,
+        138
+      ]
+    },
+    {
+      "layer": "branch-right-upper",
+      "point": [
+        280,
+        214
+      ]
+    },
+    {
+      "layer": "branch-right-lower",
+      "point": [
+        335,
+        276
+      ]
+    }
+  ],
+  "fruits": [
+    {
+      "id": "fruit-01",
+      "label": "Kiri atas",
+      "fruitLayer": "fruit-01",
+      "supportLayer": "branch-left-upper",
+      "supportContact": [
+        140,
+        151
+      ],
+      "fruitAttachment": [
+        136,
+        173
+      ],
+      "stalkSpine": [
+        [
+          140,
+          151
+        ],
+        [
+          135,
+          155
+        ],
+        [
+          134,
+          164
+        ],
+        [
+          136,
+          173
+        ]
+      ],
+      "center": [
+        138,
+        193
+      ],
+      "tip": [
+        152,
+        231
+      ],
+      "localLength": 60.2,
+      "orientationFromVertical": 15.4,
+      "curvature": "small arc toward the right",
+      "alphaBounds": [
+        128,
+        147,
+        153,
+        233
+      ],
+      "reconstructedBounds": null,
+      "maxLocalSwingDegrees": 8
+    },
+    {
+      "id": "fruit-02",
+      "label": "Kiri tengah",
+      "fruitLayer": "fruit-02",
+      "supportLayer": "branch-left-upper",
+      "supportContact": [
+        205,
+        217
+      ],
+      "fruitAttachment": [
+        183,
+        241
+      ],
+      "stalkSpine": [
+        [
+          205,
+          217
+        ],
+        [
+          195,
+          209
+        ],
+        [
+          188,
+          211
+        ],
+        [
+          183,
+          220
+        ],
+        [
+          183,
+          241
+        ]
+      ],
+      "center": [
+        185,
+        274
+      ],
+      "tip": [
+        179,
+        333
+      ],
+      "localLength": 92.1,
+      "orientationFromVertical": -2.5,
+      "curvature": "elongated, with a left-curled tip",
+      "alphaBounds": [
+        172,
+        205,
+        210,
+        335
+      ],
+      "reconstructedBounds": null,
+      "maxLocalSwingDegrees": 8
+    },
+    {
+      "id": "fruit-03",
+      "label": "Kiri bawah",
+      "fruitLayer": "fruit-03",
+      "supportLayer": "branch-left-lower",
+      "supportContact": [
+        151,
+        263
+      ],
+      "fruitAttachment": [
+        137,
+        286
+      ],
+      "stalkSpine": [
+        [
+          151,
+          263
+        ],
+        [
+          144,
+          266
+        ],
+        [
+          139,
+          275
+        ],
+        [
+          137,
+          286
+        ]
+      ],
+      "center": [
+        136,
+        316
+      ],
+      "tip": [
+        146,
+        362
+      ],
+      "localLength": 76.5,
+      "orientationFromVertical": 6.8,
+      "curvature": "slight inward hook",
+      "alphaBounds": [
+        126,
+        259,
+        155,
+        364
+      ],
+      "reconstructedBounds": null,
+      "maxLocalSwingDegrees": 8
+    },
+    {
+      "id": "fruit-04",
+      "label": "Kanan tengah",
+      "fruitLayer": "fruit-04",
+      "supportLayer": "branch-right-upper",
+      "supportContact": [
+        302,
+        238
+      ],
+      "fruitAttachment": [
+        300,
+        263
+      ],
+      "stalkSpine": [
+        [
+          302,
+          238
+        ],
+        [
+          298,
+          242
+        ],
+        [
+          297,
+          247
+        ],
+        [
+          300,
+          255
+        ],
+        [
+          300,
+          263
+        ]
+      ],
+      "center": [
+        300,
+        290
+      ],
+      "tip": [
+        281,
+        337
+      ],
+      "localLength": 76.4,
+      "orientationFromVertical": -14.4,
+      "curvature": "shallow left arc",
+      "alphaBounds": [
+        278,
+        234,
+        314,
+        340
+      ],
+      "reconstructedBounds": null,
+      "maxLocalSwingDegrees": 8
+    },
+    {
+      "id": "fruit-05",
+      "label": "Kanan atas",
+      "fruitLayer": "fruit-05",
+      "supportLayer": "branch-right-upper",
+      "supportContact": [
+        353,
+        179
+      ],
+      "fruitAttachment": [
+        376,
+        201
+      ],
+      "stalkSpine": [
+        [
+          353,
+          179
+        ],
+        [
+          360,
+          173
+        ],
+        [
+          366,
+          174
+        ],
+        [
+          372,
+          182
+        ],
+        [
+          375,
+          192
+        ],
+        [
+          376,
+          201
+        ]
+      ],
+      "center": [
+        379,
+        229
+      ],
+      "tip": [
+        406,
+        275
+      ],
+      "localLength": 79.8,
+      "orientationFromVertical": 22.1,
+      "curvature": "outward right arc",
+      "alphaBounds": [
+        348,
+        170,
+        408,
+        277
+      ],
+      "reconstructedBounds": null,
+      "maxLocalSwingDegrees": 8
+    },
+    {
+      "id": "fruit-06",
+      "label": "Kanan bawah",
+      "fruitLayer": "fruit-06",
+      "supportLayer": "branch-right-lower",
+      "supportContact": [
+        325,
+        291
+      ],
+      "fruitAttachment": [
+        342,
+        325
+      ],
+      "stalkSpine": [
+        [
+          325,
+          291
+        ],
+        [
+          333,
+          292
+        ],
+        [
+          338,
+          299
+        ],
+        [
+          341,
+          309
+        ],
+        [
+          342,
+          325
+        ]
+      ],
+      "center": [
+        338,
+        352
+      ],
+      "tip": [
+        321,
+        408
+      ],
+      "localLength": 85.6,
+      "orientationFromVertical": -14.2,
+      "curvature": "long arc ending toward the stem",
+      "alphaBounds": [
+        320,
+        287,
+        353,
+        410
+      ],
+      "reconstructedBounds": null,
+      "maxLocalSwingDegrees": 8
+    }
+  ],
+  "junctions": [
+    {
+      "parentLayer": "soil-root",
+      "childLayer": "trunk-base",
+      "parentContact": [
+        249,
+        454
+      ],
+      "childContact": [
+        249,
+        454
+      ],
+      "maximumGapPx": 0.1,
+      "sampleRadiusPx": 2
+    },
+    {
+      "parentLayer": "trunk-base",
+      "childLayer": "trunk-middle",
+      "parentContact": [
+        245,
+        394
+      ],
+      "childContact": [
+        245,
+        394
+      ],
+      "maximumGapPx": 0.1,
+      "sampleRadiusPx": 2
+    },
+    {
+      "parentLayer": "trunk-middle",
+      "childLayer": "trunk-upper",
+      "parentContact": [
+        247,
+        272
+      ],
+      "childContact": [
+        247,
+        272
+      ],
+      "maximumGapPx": 0.1,
+      "sampleRadiusPx": 2
+    },
+    {
+      "parentLayer": "trunk-middle",
+      "childLayer": "branch-left-upper",
+      "parentContact": [
+        242,
+        281
+      ],
+      "childContact": [
+        242,
+        281
+      ],
+      "maximumGapPx": 0.1,
+      "sampleRadiusPx": 2
+    },
+    {
+      "parentLayer": "trunk-middle",
+      "childLayer": "branch-left-lower",
+      "parentContact": [
+        239,
+        386
+      ],
+      "childContact": [
+        239,
+        386
+      ],
+      "maximumGapPx": 0.1,
+      "sampleRadiusPx": 2
+    },
+    {
+      "parentLayer": "trunk-upper",
+      "childLayer": "branch-right-upper",
+      "parentContact": [
+        250,
+        262
+      ],
+      "childContact": [
+        250,
+        262
+      ],
+      "maximumGapPx": 0.1,
+      "sampleRadiusPx": 2
+    },
+    {
+      "parentLayer": "trunk-middle",
+      "childLayer": "branch-right-lower",
+      "parentContact": [
+        248,
+        341
+      ],
+      "childContact": [
+        248,
+        341
+      ],
+      "maximumGapPx": 0.1,
+      "sampleRadiusPx": 2
+    },
+    {
+      "parentLayer": "trunk-upper",
+      "childLayer": "leaf-crown",
+      "parentContact": [
+        257,
+        118
+      ],
+      "childContact": [
+        257,
+        118
+      ],
+      "maximumGapPx": 0.1,
+      "sampleRadiusPx": 2
+    },
+    {
+      "parentLayer": "branch-left-upper",
+      "childLayer": "leaf-left-wing",
+      "parentContact": [
+        129,
+        146
+      ],
+      "childContact": [
+        129,
+        146
+      ],
+      "maximumGapPx": 0.1,
+      "sampleRadiusPx": 2
+    },
+    {
+      "parentLayer": "branch-left-lower",
+      "childLayer": "leaf-left-low",
+      "parentContact": [
+        157,
+        269
+      ],
+      "childContact": [
+        157,
+        269
+      ],
+      "maximumGapPx": 0.1,
+      "sampleRadiusPx": 2
+    },
+    {
+      "parentLayer": "trunk-middle",
+      "childLayer": "leaf-left-base",
+      "parentContact": [
+        241,
+        352
+      ],
+      "childContact": [
+        241,
+        352
+      ],
+      "maximumGapPx": 0.1,
+      "sampleRadiusPx": 2
+    },
+    {
+      "parentLayer": "trunk-upper",
+      "childLayer": "leaf-center",
+      "parentContact": [
+        250,
+        226
+      ],
+      "childContact": [
+        250,
+        226
+      ],
+      "maximumGapPx": 0.1,
+      "sampleRadiusPx": 2
+    },
+    {
+      "parentLayer": "branch-right-upper",
+      "childLayer": "leaf-right-wing",
+      "parentContact": [
+        371,
+        191
+      ],
+      "childContact": [
+        371,
+        191
+      ],
+      "maximumGapPx": 0.1,
+      "sampleRadiusPx": 2
+    },
+    {
+      "parentLayer": "branch-right-lower",
+      "childLayer": "leaf-right-low",
+      "parentContact": [
+        347,
+        279
+      ],
+      "childContact": [
+        347,
+        279
+      ],
+      "maximumGapPx": 0.1,
+      "sampleRadiusPx": 2
+    },
+    {
+      "parentLayer": "branch-left-upper",
+      "childLayer": "fruit-01",
+      "parentContact": [
+        140,
+        151
+      ],
+      "childContact": [
+        140,
+        151
+      ],
+      "maximumGapPx": 0.1,
+      "sampleRadiusPx": 2
+    },
+    {
+      "parentLayer": "branch-left-upper",
+      "childLayer": "fruit-02",
+      "parentContact": [
+        205,
+        217
+      ],
+      "childContact": [
+        205,
+        217
+      ],
+      "maximumGapPx": 0.1,
+      "sampleRadiusPx": 2
+    },
+    {
+      "parentLayer": "branch-left-lower",
+      "childLayer": "fruit-03",
+      "parentContact": [
+        151,
+        263
+      ],
+      "childContact": [
+        151,
+        263
+      ],
+      "maximumGapPx": 0.1,
+      "sampleRadiusPx": 2
+    },
+    {
+      "parentLayer": "branch-right-upper",
+      "childLayer": "fruit-04",
+      "parentContact": [
+        302,
+        238
+      ],
+      "childContact": [
+        302,
+        238
+      ],
+      "maximumGapPx": 0.1,
+      "sampleRadiusPx": 2
+    },
+    {
+      "parentLayer": "branch-right-upper",
+      "childLayer": "fruit-05",
+      "parentContact": [
+        353,
+        179
+      ],
+      "childContact": [
+        353,
+        179
+      ],
+      "maximumGapPx": 0.1,
+      "sampleRadiusPx": 2
+    },
+    {
+      "parentLayer": "branch-right-lower",
+      "childLayer": "fruit-06",
+      "parentContact": [
+        325,
+        291
+      ],
+      "childContact": [
+        325,
+        291
+      ],
+      "maximumGapPx": 0.1,
+      "sampleRadiusPx": 2
+    }
+  ],
+  "wiltedLayers": [
+    "leaf-crown-wilted",
+    "leaf-left-wing-wilted",
+    "leaf-left-base-wilted",
+    "leaf-right-wing-wilted",
+    "leaf-right-low-wilted"
+  ],
+  "wiltedPose": {
+    "trunk-middle": -0.45,
+    "trunk-upper": 1.3,
+    "branch-left-upper": -1.65,
+    "branch-left-lower": -1.1,
+    "branch-right-upper": 1.25,
+    "branch-right-lower": 1.15,
+    "leaf-crown": 2.25,
+    "leaf-left-wing": -4.7,
+    "leaf-left-low": -4.3,
+    "leaf-left-base": -5.15,
+    "leaf-center": -4.8,
+    "leaf-right-wing": 5.55,
+    "leaf-right-low": 5.55
+  },
+  "neutralMetrics": {
+    "silhouetteIoUAt5": 1.0,
+    "silhouetteIoUAt128": 0.99827,
+    "meanAbsoluteRgbDifference": 1.2852
+  },
+  "reconstructedPixels": {
+    "soil-root": 24,
+    "trunk-base": 329,
+    "trunk-middle": 1147,
+    "trunk-upper": 694,
+    "branch-left-upper": 839,
+    "branch-left-lower": 1080,
+    "branch-right-upper": 566,
+    "branch-right-lower": 1482,
+    "leaf-crown": 0,
+    "leaf-left-wing": 0,
+    "leaf-left-low": 79,
+    "leaf-left-base": 42,
+    "leaf-center": 0,
+    "leaf-right-wing": 244,
+    "leaf-right-low": 0,
+    "fruit-01": 0,
+    "fruit-02": 0,
+    "fruit-03": 0,
+    "fruit-04": 0,
+    "fruit-05": 0,
+    "fruit-06": 0
+  },
+  "layers": [
+    {
+      "id": "soil-root",
+      "parent": null,
+      "pivot": [
+        227,
+        471
+      ],
+      "bounds": [
+        122,
+        444,
+        255,
+        116
+      ],
+      "zIndex": 0,
+      "asset": "layers/soil-root.webp"
+    },
+    {
+      "id": "trunk-base",
+      "parent": "soil-root",
+      "pivot": [
+        249,
+        454
+      ],
+      "bounds": [
+        236,
+        383,
+        25,
+        81
+      ],
+      "zIndex": 2,
+      "asset": "layers/trunk-base.webp"
+    },
+    {
+      "id": "trunk-middle",
+      "parent": "trunk-base",
+      "pivot": [
+        245,
+        394
+      ],
+      "bounds": [
+        230,
+        262,
+        87,
+        151
+      ],
+      "zIndex": 4,
+      "asset": "layers/trunk-middle.webp"
+    },
+    {
+      "id": "trunk-upper",
+      "parent": "trunk-middle",
+      "pivot": [
+        247,
+        272
+      ],
+      "bounds": [
+        210,
+        76,
+        125,
+        206
+      ],
+      "zIndex": 6,
+      "asset": "layers/trunk-upper.webp"
+    },
+    {
+      "id": "branch-left-upper",
+      "parent": "trunk-middle",
+      "pivot": [
+        242,
+        281
+      ],
+      "bounds": [
+        72,
+        53,
+        181,
+        234
+      ],
+      "zIndex": 8,
+      "asset": "layers/branch-left-upper.webp"
+    },
+    {
+      "id": "branch-left-lower",
+      "parent": "trunk-middle",
+      "pivot": [
+        239,
+        386
+      ],
+      "bounds": [
+        90,
+        224,
+        155,
+        168
+      ],
+      "zIndex": 10,
+      "asset": "layers/branch-left-lower.webp"
+    },
+    {
+      "id": "branch-right-upper",
+      "parent": "trunk-upper",
+      "pivot": [
+        250,
+        262
+      ],
+      "bounds": [
+        245,
+        94,
+        241,
+        220
+      ],
+      "zIndex": 12,
+      "asset": "layers/branch-right-upper.webp"
+    },
+    {
+      "id": "branch-right-lower",
+      "parent": "trunk-middle",
+      "pivot": [
+        248,
+        341
+      ],
+      "bounds": [
+        242,
+        244,
+        138,
+        141
+      ],
+      "zIndex": 14,
+      "asset": "layers/branch-right-lower.webp"
+    },
+    {
+      "id": "leaf-crown",
+      "parent": "trunk-upper",
+      "pivot": [
+        257,
+        118
+      ],
+      "bounds": [
+        176,
+        1,
+        190,
+        133
+      ],
+      "zIndex": 16,
+      "asset": "layers/leaf-crown.webp"
+    },
+    {
+      "id": "leaf-crown-wilted",
+      "parent": "leaf-crown",
+      "pivot": [
+        257,
+        118
+      ],
+      "bounds": [
+        176,
+        1,
+        190,
+        133
+      ],
+      "zIndex": 17,
+      "asset": "variants/leaf-crown-wilted.webp",
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "leaf-left-wing",
+      "parent": "branch-left-upper",
+      "pivot": [
+        129,
+        146
+      ],
+      "bounds": [
+        45,
+        131,
+        89,
+        78
+      ],
+      "zIndex": 18,
+      "asset": "layers/leaf-left-wing.webp"
+    },
+    {
+      "id": "leaf-left-wing-wilted",
+      "parent": "leaf-left-wing",
+      "pivot": [
+        129,
+        146
+      ],
+      "bounds": [
+        45,
+        131,
+        89,
+        78
+      ],
+      "zIndex": 19,
+      "asset": "variants/leaf-left-wing-wilted.webp",
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "leaf-left-low",
+      "parent": "branch-left-lower",
+      "pivot": [
+        157,
+        269
+      ],
+      "bounds": [
+        51,
+        247,
+        110,
+        73
+      ],
+      "zIndex": 20,
+      "asset": "layers/leaf-left-low.webp"
+    },
+    {
+      "id": "leaf-left-base",
+      "parent": "trunk-middle",
+      "pivot": [
+        241,
+        352
+      ],
+      "bounds": [
+        131,
+        334,
+        114,
+        113
+      ],
+      "zIndex": 22,
+      "asset": "layers/leaf-left-base.webp"
+    },
+    {
+      "id": "leaf-left-base-wilted",
+      "parent": "leaf-left-base",
+      "pivot": [
+        241,
+        352
+      ],
+      "bounds": [
+        131,
+        334,
+        114,
+        113
+      ],
+      "zIndex": 23,
+      "asset": "variants/leaf-left-base-wilted.webp",
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "leaf-center",
+      "parent": "trunk-upper",
+      "pivot": [
+        250,
+        226
+      ],
+      "bounds": [
+        185,
+        216,
+        69,
+        75
+      ],
+      "zIndex": 24,
+      "asset": "layers/leaf-center.webp"
+    },
+    {
+      "id": "leaf-right-wing",
+      "parent": "branch-right-upper",
+      "pivot": [
+        371,
+        191
+      ],
+      "bounds": [
+        367,
+        186,
+        96,
+        105
+      ],
+      "zIndex": 26,
+      "asset": "layers/leaf-right-wing.webp"
+    },
+    {
+      "id": "leaf-right-wing-wilted",
+      "parent": "leaf-right-wing",
+      "pivot": [
+        371,
+        191
+      ],
+      "bounds": [
+        367,
+        186,
+        96,
+        105
+      ],
+      "zIndex": 27,
+      "asset": "variants/leaf-right-wing-wilted.webp",
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "leaf-right-low",
+      "parent": "branch-right-lower",
+      "pivot": [
+        347,
+        279
+      ],
+      "bounds": [
+        343,
+        269,
+        74,
+        106
+      ],
+      "zIndex": 28,
+      "asset": "layers/leaf-right-low.webp"
+    },
+    {
+      "id": "leaf-right-low-wilted",
+      "parent": "leaf-right-low",
+      "pivot": [
+        347,
+        279
+      ],
+      "bounds": [
+        343,
+        269,
+        74,
+        106
+      ],
+      "zIndex": 29,
+      "asset": "variants/leaf-right-low-wilted.webp",
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "fruit-01",
+      "parent": "branch-left-upper",
+      "pivot": [
+        140,
+        151
+      ],
+      "bounds": [
+        128,
+        147,
+        25,
+        86
+      ],
+      "zIndex": 30,
+      "asset": "layers/fruit-01.webp"
+    },
+    {
+      "id": "fruit-02",
+      "parent": "branch-left-upper",
+      "pivot": [
+        205,
+        217
+      ],
+      "bounds": [
+        172,
+        205,
+        38,
+        130
+      ],
+      "zIndex": 32,
+      "asset": "layers/fruit-02.webp"
+    },
+    {
+      "id": "fruit-03",
+      "parent": "branch-left-lower",
+      "pivot": [
+        151,
+        263
+      ],
+      "bounds": [
+        126,
+        259,
+        29,
+        105
+      ],
+      "zIndex": 34,
+      "asset": "layers/fruit-03.webp"
+    },
+    {
+      "id": "fruit-04",
+      "parent": "branch-right-upper",
+      "pivot": [
+        302,
+        238
+      ],
+      "bounds": [
+        278,
+        234,
+        36,
+        106
+      ],
+      "zIndex": 36,
+      "asset": "layers/fruit-04.webp"
+    },
+    {
+      "id": "fruit-05",
+      "parent": "branch-right-upper",
+      "pivot": [
+        353,
+        179
+      ],
+      "bounds": [
+        348,
+        170,
+        60,
+        107
+      ],
+      "zIndex": 38,
+      "asset": "layers/fruit-05.webp"
+    },
+    {
+      "id": "fruit-06",
+      "parent": "branch-right-lower",
+      "pivot": [
+        325,
+        291
+      ],
+      "bounds": [
+        320,
+        287,
+        33,
+        123
+      ],
+      "zIndex": 40,
+      "asset": "layers/fruit-06.webp"
+    }
+  ]
+}

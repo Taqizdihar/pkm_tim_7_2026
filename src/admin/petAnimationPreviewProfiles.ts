@@ -1,3 +1,4 @@
+import * as cabai from '../../scripts/cabai-v1-layers.json';
 import * as kangkung from '../../scripts/kangkung-v1-layers.json';
 import * as kangkungV11 from '../../scripts/kangkung-v1.1-layers.json';
 import {mouthContact as masMouthContact, sourceDimensions as masSourceDimensions, tailTip as masTailTip} from '../../scripts/mas-v1-layers.json';
@@ -6,11 +7,12 @@ import {mouthContact, tailTip} from '../../scripts/nila-v1-layers.json';
 import plantProps from '../../scripts/plant-care-props.json';
 import * as sawi from '../../scripts/sawi-v1-layers.json';
 import * as selada from '../../scripts/selada-v1-layers.json';
+import * as semangka from '../../scripts/semangka-v1-layers.json';
 import * as sorgum from '../../scripts/sorgum-v1-layers.json';
 import * as sorgumV11 from '../../scripts/sorgum-v1.1-layers.json';
 import {
-  kangkungAnimationV1, kangkungAnimationV11, leleAnimationV1, masAnimationV1, melonAnimationV1, nilaAnimationV1,
-  petelurAnimationV1, petelurAnimationV11, petelurAnimationV12, sawiAnimationV1, seladaAnimationV1, sorgumAnimationV1, sorgumAnimationV11,
+  cabaiAnimationV1, kangkungAnimationV1, kangkungAnimationV11, leleAnimationV1, masAnimationV1, melonAnimationV1, nilaAnimationV1,
+  petelurAnimationV1, petelurAnimationV11, petelurAnimationV12, sawiAnimationV1, seladaAnimationV1, semangkaAnimationV1, sorgumAnimationV1, sorgumAnimationV11,
 } from '../features/pets/animation/registry.ts';
 import type {PetAnimationEntry, Point} from '../features/pets/animation/types.ts';
 import type {PetType} from '../types/index.ts';
@@ -49,6 +51,7 @@ const botanicalLabels = {
   'wind-gust': 'Hembusan angin', 'leaf-flutter': 'Gerakan daun', 'sway-wave': 'Ayunan bergelombang',
   'panicle-sway': 'Gerakan malai', 'canopy-sway': 'Gerakan rimbun daun', 'rosette-sway': 'Ayunan rumpun daun', settle: 'Kembali tenang',
   'vine-sway': 'Ayunan sulur dan batang',
+  'fruit-sway': 'Ayunan buah cabai',
   'needs-care': 'Layu', 'wilted-breeze': 'Angin saat layu', 'wilted-leaf-sway': 'Gerakan daun layu', rest: 'Istirahat',
   water: 'Siram', 'water-wilted': 'Siram saat layu', 'water-recover': 'Siram dan pulih',
   fertilize: 'Beri pupuk', 'fertilize-wilted': 'Beri pupuk saat layu', 'fertilize-recover': 'Beri pupuk dan pulih',
@@ -187,6 +190,21 @@ export const animationPreviewProfiles: readonly AnimationPreviewProfile[] = [
     fruit: melon.fruit, peduncle: melon.peduncle, flowers: melon.flowers, tendrils: melon.tendrils,
     showSoilTarget: true, focusContact: 'Pusat buah',
     wiltedReference: {src: melonAnimationV1.wiltedFallback!, label: 'Rekonstruksi saat layu', size: [melon.sourceDimensions[0], melon.sourceDimensions[1]]},
+  })]),
+  plantProfile('Semangka', semangka.sourceDimensions, [plantVersion('1', 'V1.0', semangkaAnimationV1, {
+    rootContacts: semangka.rootContacts, soilTarget: semangka.soilTarget, stemChains: semangka.stemChains,
+    leafTips: semangka.leafTips, branchingNodes: semangka.branchingNodes,
+    fruit: semangka.fruit, peduncle: semangka.peduncle, flowers: semangka.flowers, tendrils: semangka.tendrils,
+    showSoilTarget: true, focusContact: 'Pijakan buah',
+    wiltedReference: {src: semangkaAnimationV1.wiltedFallback!, label: 'Rekonstruksi saat layu',
+      size: [semangka.sourceDimensions[0], semangka.sourceDimensions[1]]},
+  })]),
+  plantProfile('Cabai', cabai.sourceDimensions, [plantVersion('1', 'V1.0', cabaiAnimationV1, {
+    rootContacts: cabai.rootContacts, soilTarget: cabai.soilTarget, stemChains: cabai.stemChains,
+    leafTips: cabai.leafTips, branchingNodes: cabai.branchingNodes, flowers: cabai.flowers, fruits: cabai.fruits,
+    showSoilTarget: true,
+    wiltedReference: {src: cabaiAnimationV1.wiltedFallback!, label: 'Rekonstruksi saat layu',
+      size: [cabai.sourceDimensions[0], cabai.sourceDimensions[1]]},
   })]),
 ];
 
