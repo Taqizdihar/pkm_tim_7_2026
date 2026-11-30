@@ -2,7 +2,7 @@ import {strict as assert} from 'node:assert';
 import {test} from 'node:test';
 import {playPetAudioCue, primePetAudio, setAudioEnabled} from './audioEffects.ts';
 
-test('hen cues need a gesture, honor the sound preference, and can be stopped', () => {
+test('pet cues share a gesture-primed context, honor the sound preference, and can be stopped', () => {
   const previousWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
   const sources: FakeSource[] = [];
   let contexts = 0;
@@ -56,10 +56,17 @@ test('hen cues need a gesture, honor the sound preference, and can be stopped', 
     stop();
     assert.deepEqual(sources.map(source => source.stops), [2, 2]);
     sources.forEach(source => source.onended?.());
+    for (const cue of ['lele-pet', 'lele-feed-bite', 'lele-water-flow', 'lele-clean']) {
+      const stopFish = playPetAudioCue(cue);
+      assert.ok(stopFish);
+      stopFish();
+    }
+    assert.equal(contexts, 1);
     assert.ok(playPetAudioCue('hen-step'));
     setAudioEnabled(false);
     assert.deepEqual(sources.slice(-2).map(source => source.stops), [2, 2]);
     assert.equal(playPetAudioCue('hen-step'), undefined);
+    assert.equal(playPetAudioCue('lele-water-flow'), undefined);
   } finally {
     setAudioEnabled(true);
     if (previousWindow) Object.defineProperty(globalThis, 'window', previousWindow);

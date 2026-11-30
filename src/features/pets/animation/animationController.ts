@@ -5,7 +5,7 @@ import type {
 } from './types.ts';
 
 const neutralPose: LayerPose = {x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1, opacity: 1, variant: 'default'};
-const poseKeys = [...poseProperties, 'variant'] as const;
+const poseKeys = [...poseProperties, 'variant', 'flipX'] as const;
 type PoseKey = typeof poseKeys[number];
 type Pose = LayerPose[];
 
@@ -51,8 +51,11 @@ function sampleTrack(frames: Frame[], base: LayerPose, t: number) {
   return pose;
 }
 
-function setPose(pose: LayerPose, key: PoseKey, value: number | string) {
+function setPose(pose: LayerPose, key: PoseKey, value: number | string | boolean | undefined) {
   if (key === 'variant') pose.variant = String(value);
+  else if (key === 'flipX') {
+    if (typeof value === 'boolean') pose.flipX = value;
+  }
   else pose[key] = Number(value);
 }
 
@@ -62,6 +65,11 @@ function blend(previous: Pose, current: Pose, alpha: number, parents: (number | 
     const from = previous[index];
     const mixed = {...target, variant: visiblePose[index].variant};
     for (const key of poseProperties) mixed[key] = from[key] + (target[key] - from[key]) * alpha;
+    if (from.flipX !== undefined || target.flipX !== undefined) mixed.flipX = visiblePose[index].flipX;
+    if (Boolean(from.flipX) !== Boolean(target.flipX)) {
+      // Explicit actions can interrupt a turn. Show a foreshortened profile at the reflection.
+      mixed.scaleX = Math.min(mixed.scaleX, .46 + .54 * Math.abs(2 * alpha - 1));
+    }
     const parent = parents[index];
     // Eye and beak overlays must stay hidden while their parent displays a different face texture.
     if (parent !== undefined && previous[parent].variant !== current[parent].variant && visiblePose[index].opacity === 0) {
@@ -266,7 +274,13 @@ export class AnimationController {
     return this.manifest.layers.map((layer, index) => {
       const frames = Object.hasOwn(clip.tracks, layer.id) ? clip.tracks[layer.id] : undefined;
       const base = this.defaults[index];
-      return frames ? sampleTrack(frames, base, t) : base;
+      let pose = frames ? sampleTrack(frames, base, t) : base;
+      const wave = clip.waves && Object.hasOwn(clip.waves, layer.id) ? clip.waves[layer.id] : undefined;
+      if (wave) {
+        if (pose === base) pose = {...base};
+        pose[wave.property] += wave.amplitude * Math.sin(2 * Math.PI * wave.cycles * t / clip.durationMs + wave.phase * Math.PI / 180);
+      }
+      return pose;
     });
   }
 

@@ -1,0 +1,346 @@
+{
+  "sourceDimensions": [
+    512,
+    171
+  ],
+  "sourceFiles": {
+    "lele.png": {
+      "dimensions": [
+        2172,
+        724
+      ],
+      "mode": "RGBA",
+      "bytes": 1402492,
+      "sha256": "c16fbb2b25372aac5574e31bf758c6ddddfc616117a589a6874a6b2a67a4cefe",
+      "alphaBounds": [
+        0,
+        9,
+        2172,
+        724
+      ],
+      "alphaPixelCounts": {
+        "transparent": 946867,
+        "translucent": 625302,
+        "opaque": 359
+      }
+    },
+    "lele.webp": {
+      "dimensions": [
+        512,
+        171
+      ],
+      "mode": "RGBA",
+      "bytes": 19102,
+      "sha256": "635fc29819bcfd66965656963e55c2bcf4410b74ee2a7290cbeccfc0794049f2",
+      "alphaBounds": [
+        0,
+        6,
+        512,
+        167
+      ],
+      "alphaPixelCounts": {
+        "transparent": 53902,
+        "translucent": 32709,
+        "opaque": 941
+      }
+    }
+  },
+  "mouthContact": [
+    59,
+    98
+  ],
+  "bodyAnchors": [
+    [
+      155,
+      86
+    ],
+    [
+      171,
+      101
+    ],
+    [
+      228,
+      86
+    ],
+    [
+      278,
+      105
+    ],
+    [
+      366,
+      82
+    ],
+    [
+      456,
+      84
+    ]
+  ],
+  "pivots": {
+    "head": [
+      165,
+      86
+    ],
+    "gill-cover": [
+      166,
+      73
+    ],
+    "jaw-lower": [
+      96,
+      105
+    ],
+    "mouth-interior": [
+      96,
+      105
+    ],
+    "body": [
+      155,
+      86
+    ],
+    "pectoral-near": [
+      171,
+      101
+    ],
+    "pelvic-near": [
+      278,
+      105
+    ],
+    "tail-fin": [
+      456,
+      84
+    ],
+    "barbel-upper": [
+      68,
+      82
+    ],
+    "barbel-upper-tip": [
+      37,
+      65
+    ],
+    "barbel-lower": [
+      60,
+      92
+    ],
+    "barbel-lower-tip": [
+      29,
+      98
+    ],
+    "barbels-chin": [
+      63,
+      105
+    ]
+  },
+  "layers": [
+    {
+      "id": "body",
+      "asset": "layers/body.webp",
+      "parent": "fish-root",
+      "bounds": [
+        153,
+        23,
+        315,
+        103
+      ],
+      "pivot": [
+        155,
+        86
+      ],
+      "zIndex": 10
+    },
+    {
+      "id": "tail-fin",
+      "asset": "layers/tail-fin.webp",
+      "parent": "fish-root",
+      "bounds": [
+        446,
+        52,
+        64,
+        70
+      ],
+      "pivot": [
+        456,
+        84
+      ],
+      "zIndex": 12
+    },
+    {
+      "id": "barbel-upper",
+      "asset": "layers/barbel-upper.webp",
+      "parent": "head",
+      "bounds": [
+        34,
+        63,
+        37,
+        25
+      ],
+      "pivot": [
+        68,
+        82
+      ],
+      "zIndex": 18
+    },
+    {
+      "id": "barbel-upper-tip",
+      "asset": "layers/barbel-upper-tip.webp",
+      "parent": "barbel-upper",
+      "bounds": [
+        3,
+        50,
+        37,
+        20
+      ],
+      "pivot": [
+        37,
+        65
+      ],
+      "zIndex": 19
+    },
+    {
+      "id": "barbel-lower",
+      "asset": "layers/barbel-lower.webp",
+      "parent": "head",
+      "bounds": [
+        27,
+        89,
+        37,
+        12
+      ],
+      "pivot": [
+        60,
+        92
+      ],
+      "zIndex": 20
+    },
+    {
+      "id": "barbel-lower-tip",
+      "asset": "layers/barbel-lower-tip.webp",
+      "parent": "barbel-lower",
+      "bounds": [
+        3,
+        97,
+        29,
+        23
+      ],
+      "pivot": [
+        29,
+        98
+      ],
+      "zIndex": 21
+    },
+    {
+      "id": "pelvic-near",
+      "asset": "layers/pelvic-near.webp",
+      "parent": "fish-root",
+      "bounds": [
+        270,
+        100,
+        37,
+        26
+      ],
+      "pivot": [
+        278,
+        105
+      ],
+      "zIndex": 23
+    },
+    {
+      "id": "barbels-chin",
+      "asset": "layers/barbels-chin.webp",
+      "parent": "jaw-lower",
+      "bounds": [
+        28,
+        101,
+        123,
+        55
+      ],
+      "pivot": [
+        63,
+        105
+      ],
+      "zIndex": 27
+    },
+    {
+      "id": "mouth-interior",
+      "asset": "layers/mouth-interior.webp",
+      "parent": "head",
+      "bounds": [
+        52,
+        95,
+        56,
+        29
+      ],
+      "pivot": [
+        96,
+        105
+      ],
+      "zIndex": 31,
+      "variants": {
+        "half-open": "variants/mouth-half-open.webp",
+        "open": "variants/mouth-open.webp"
+      }
+    },
+    {
+      "id": "head",
+      "asset": "layers/head.webp",
+      "parent": "fish-root",
+      "bounds": [
+        52,
+        48,
+        125,
+        73
+      ],
+      "pivot": [
+        165,
+        86
+      ],
+      "zIndex": 33
+    },
+    {
+      "id": "gill-cover",
+      "asset": "layers/gill-cover.webp",
+      "parent": "head",
+      "bounds": [
+        144,
+        62,
+        37,
+        55
+      ],
+      "pivot": [
+        166,
+        73
+      ],
+      "zIndex": 34
+    },
+    {
+      "id": "jaw-lower",
+      "asset": "layers/jaw-lower.webp",
+      "parent": "head",
+      "bounds": [
+        56,
+        104,
+        56,
+        14
+      ],
+      "pivot": [
+        96,
+        105
+      ],
+      "zIndex": 35
+    },
+    {
+      "id": "pectoral-near",
+      "asset": "layers/pectoral-near.webp",
+      "parent": "fish-root",
+      "bounds": [
+        155,
+        94,
+        68,
+        41
+      ],
+      "pivot": [
+        171,
+        101
+      ],
+      "zIndex": 40
+    }
+  ]
+}

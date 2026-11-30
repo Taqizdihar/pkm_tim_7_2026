@@ -11,8 +11,9 @@ function localMatrix(pose: LayerPose, [x, y]: Point): Matrix {
   const angle = pose.rotation * Math.PI / 180;
   const sin = Math.sin(angle);
   const cos = Math.cos(angle);
-  const a = cos * pose.scaleX;
-  const b = sin * pose.scaleX;
+  const scaleX = pose.flipX ? -pose.scaleX : pose.scaleX;
+  const a = cos * scaleX;
+  const b = sin * scaleX;
   const c = -sin * pose.scaleY;
   const d = cos * pose.scaleY;
   return [a, b, c, d, x + pose.x - a * x - c * y, y + pose.y - b * x - d * y];

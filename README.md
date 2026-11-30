@@ -56,9 +56,15 @@ Panduan langkah awal, API, CLI, keamanan, dan hosting tersedia di [backend/READM
 
 ## Animasi Ayam Petelur V1.2
 
-Beranda, detail, dan perawatan Ayam Petelur dengan ilustrasi bawaan memakai animasi 2D berlapis. Saat Pet terlihat, segmen lima detik bergantian antara gerak tenang dan perilaku seperti menoleh kiri, mengais, membuka sayap, atau merapikan bulu. Saat makan dan minum, badan ikut menunduk dan kaki menjaga pijakan. Satu ayam mewakili setiap Pet, termasuk kelompok. Daftar, katalog, dan jenis lain memakai ilustrasi statis. Respons makan, minum, dan pembersihan berjalan setelah backend mengonfirmasi pencatatan.
+Beranda, detail, dan perawatan Ayam Petelur dengan ilustrasi bawaan memakai animasi 2D berlapis. Saat Pet terlihat, segmen lima detik bergantian antara gerak tenang dan perilaku seperti menoleh kiri, mengais, membuka sayap, atau merapikan bulu. Saat makan dan minum, badan ikut menunduk dan kaki menjaga pijakan. Satu ayam mewakili setiap Pet, termasuk kelompok. Thumbnail daftar dan katalog memakai ilustrasi statis. Respons makan, minum, dan pembersihan berjalan setelah backend mengonfirmasi pencatatan.
 
 Masuk sebagai administrator untuk membuka `/admin/pet-animation-preview` atau **Katalog Pet → Edit Ayam Petelur → Visual dan Animasi**. **Simulasi Tampilan Anggota** memakai gerak otomatis yang sama dengan aplikasi. **Inspeksi Animasi** menyediakan posisi klip, panduan rig, dan perbandingan V1, V1.1, dan V1.2. Lihat [animasi V1.2](docs/pet-animation/petelur-v1.2.md), [perbandingan V1.1](docs/pet-animation/petelur-v1.1.md), dan [dokumentasi pilot V1](docs/pet-animation/petelur-v1.md).
+
+## Animasi Lele V1.0
+
+Lele dengan gambar katalog bawaan berenang di habitat anggota dengan lekukan badan, ekor, sirip, dan sungut yang bergerak. Segmen lima detik bergantian antara renang dasar dan perilaku seperti berbalik arah atau menjelajahi dasar. Kondisi perlu dirawat memiliki urutan yang lebih tenang. Beri makan, ganti air, dan bersihkan kolam memiliki respons visual setelah backend mencatat tindakan. Satu Lele mewakili Pet individual atau kelompok.
+
+Pilih **Lele** di `/admin/pet-animation-preview` untuk simulasi anggota dan inspeksi klip dengan panduan badan dan lintasan. Lihat [rig, paket, dan hasil pemeriksaan Lele V1.0](docs/pet-animation/lele-v1.md).
 
 Frontend React dan TypeScript untuk merawat tanaman, ikan, dan ayam. Profil dan aktivitas pengguna dimuat dari API anggota; katalog publik memiliki cache lokal.
 

@@ -39,7 +39,7 @@ type PetVoice =
   | { filter: number; resonance: number; volume: number; duration: number; delay?: number }
   | { pitch: [number, number]; wave?: OscillatorType; volume: number; duration: number; delay?: number };
 
-const henVoices: Record<string, PetVoice[]> = {
+const petVoices: Record<string, PetVoice[]> = {
   'hen-feed-peck': [
     {filter: 1150, resonance: 1.25, volume: .075, duration: .085},
     {pitch: [310, 190], volume: .025, duration: .061},
@@ -80,6 +80,25 @@ const henVoices: Record<string, PetVoice[]> = {
     {filter: 1450, resonance: .55, volume: .051, duration: .32},
     {filter: 1120, resonance: .75, volume: .034, duration: .25, delay: .17},
   ],
+  'lele-pet': [
+    {pitch: [230, 435], wave: 'sine', volume: .030, duration: .14},
+    {pitch: [310, 515], volume: .014, duration: .11, delay: .10},
+  ],
+  'lele-feed-approach': [{filter: 440, resonance: .9, volume: .019, duration: .19}],
+  'lele-feed-bite': [
+    {pitch: [435, 230], volume: .031, duration: .075},
+    {filter: 1010, resonance: 1.2, volume: .017, duration: .11, delay: .03},
+  ],
+  'lele-water-flow': [
+    {filter: 520, resonance: .7, volume: .036, duration: .38},
+    {filter: 890, resonance: .9, volume: .020, duration: .36, delay: .15},
+  ],
+  'lele-water-settle': [{filter: 355, resonance: .8, volume: .018, duration: .23}],
+  'lele-clean': [
+    {filter: 1230, resonance: .55, volume: .025, duration: .27},
+    {filter: 725, resonance: .66, volume: .022, duration: .31, delay: .12},
+  ],
+  'lele-bubble': [{pitch: [265, 485], volume: .021, duration: .085}],
 };
 
 function noiseBuffer(ctx: AudioContext) {
@@ -93,7 +112,7 @@ function noiseBuffer(ctx: AudioContext) {
 export function playPetAudioCue(id: string, soundEnabled = true): (() => void) | undefined {
   const ctx = primedPetContext;
   if (!appSoundEnabled || !soundEnabled || !ctx || ctx.state !== 'running' ||
-      !Object.hasOwn(henVoices, id) || activePetVoices.size >= 2) return;
+      !Object.hasOwn(petVoices, id) || activePetVoices.size >= 2) return;
 
   const nodes = new Set<AudioScheduledSourceNode>();
   const cancel = () => {
@@ -105,7 +124,7 @@ export function playPetAudioCue(id: string, soundEnabled = true): (() => void) |
   };
   activePetVoices.add(cancel);
   try {
-    for (const voice of henVoices[id]) {
+    for (const voice of petVoices[id]) {
       const start = ctx.currentTime + (voice.delay ?? 0);
       const end = start + voice.duration;
       const gain = ctx.createGain();

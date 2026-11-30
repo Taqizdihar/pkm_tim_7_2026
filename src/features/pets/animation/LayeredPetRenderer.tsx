@@ -1,4 +1,4 @@
-import {useLayoutEffect, useRef} from 'react';
+import {useId, useLayoutEffect, useMemo, useRef} from 'react';
 import {AnimationController, getPersistentClip} from './animationController.ts';
 import {petAnimationAssetUrl} from './registry.ts';
 import {createRig, transformPoint} from './rig.ts';
@@ -9,6 +9,7 @@ export interface PetSceneGuides {
   fixed: {label: string; point: Point}[];
   moving: {label: string; point: Point; layer: string}[];
   paths?: {label: string; points: Point[]}[];
+  chains?: {label: string; points: PetSceneGuides['moving']}[];
 }
 
 interface LayeredPetRendererProps {
@@ -39,11 +40,40 @@ function setAttribute(element: Element, name: string, value: string) {
   if (element.getAttribute(name) !== value) element.setAttribute(name, value);
 }
 
-function paintRig(svg: SVGSVGElement, pkg: PetAnimationPackage, onImageError: () => void) {
+type StripColumn = {x: number; first: number; last: number; ratio: number};
+type TextureStrip = {left: StripColumn; right: StripColumn};
+const stripOverlap = 1.5;
+
+function buildTextureStrips(layers: PetAnimationLayer[]) {
+  const strips = new Map<string, TextureStrip[]>();
+  const indices = new Map(layers.map((layer, index) => [layer.id, index]));
+  for (const layer of layers) {
+    if (!layer.bounds || !layer.deform) continue;
+    const [start, , width] = layer.bounds;
+    const end = start + width;
+    const anchors = layer.deform.anchors.map(id => {
+      const index = indices.get(id)!;
+      return {index, x: layers[index].pivot[0]};
+    });
+    const cuts = [start, ...anchors.map(a => a.x).filter(x => x > start && x < end), end];
+    const columns = cuts.map(x => {
+      const next = anchors.findIndex(anchor => anchor.x >= x);
+      const right = anchors[next < 0 ? anchors.length - 1 : next];
+      const left = next > 0 ? anchors[next - 1] : right;
+      return {x, first: left.index, last: right.index, ratio: left === right ? 0 : (x - left.x) / (right.x - left.x)};
+    });
+    strips.set(layer.id, columns.slice(1).map((right, index) => ({left: columns[index], right})));
+  }
+  return strips;
+}
+
+function paintRig(svg: SVGSVGElement, pkg: PetAnimationPackage, strips: Map<string, TextureStrip[]>, onImageError: () => void) {
   const {entry, manifest} = pkg;
   const rig = createRig(manifest.layers, manifest.plantedFeet);
+  const layerIndices = new Map(manifest.layers.map((layer, index) => [layer.id, index]));
   const layerElements = manifest.layers.map(layer => svg.querySelector<SVGGElement>(`[data-rig-layer="${layer.id}"]`));
-  const layerImages = layerElements.map(element => element?.querySelector('image'));
+  const layerImages = layerElements.map(element => element?.querySelectorAll('image'));
+  const textureElements = layerElements.map(element => element?.querySelectorAll<SVGGElement>('[data-rig-strip]'));
   const layerUrls = manifest.layers.map(layer => new Map([
     ...Object.entries(layer.variants ?? {}),
     ...(layer.asset ? [['default', layer.asset]] : []),
@@ -53,7 +83,7 @@ function paintRig(svg: SVGSVGElement, pkg: PetAnimationPackage, onImageError: ()
   let previousTransforms: ReturnType<typeof rig.calculate> | undefined;
   let debugElements: Array<SVGGElement | null> | undefined;
 
-  for (const image of layerImages) image?.addEventListener('error', onImageError);
+  for (const images of layerImages) images?.forEach(image => image.addEventListener('error', onImageError));
 
   function draw(controller: AnimationController, {debug, guides, isolatedLayer}: LayeredPetRendererProps) {
     const transforms = rig.calculate(controller.pose);
@@ -62,9 +92,9 @@ function paintRig(svg: SVGSVGElement, pkg: PetAnimationPackage, onImageError: ()
 
     transforms.forEach(({matrix, opacity}, index) => {
       const element = layerElements[index];
-      const image = layerImages[index];
+      const images = layerImages[index];
       const layer = manifest.layers[index];
-      if (element && image) {
+      if (element && images?.length) {
         const previous = previousTransforms?.[index];
         if (!previous || matrix.some((value, axis) => value !== previous.matrix[axis])) {
           setAttribute(element, 'transform', `matrix(${matrix.map(value => Number(value.toFixed(4))).join(' ')})`);
@@ -77,8 +107,21 @@ function paintRig(svg: SVGSVGElement, pkg: PetAnimationPackage, onImageError: ()
         const variant = controller.pose[index].variant;
         if (variant !== previousVariants[index]) {
           const url = layerUrls[index].get(variant);
-          if (url) setAttribute(image, 'href', url);
+          if (url) images.forEach(image => setAttribute(image, 'href', url));
           previousVariants[index] = variant;
+        }
+        const sections = strips.get(layer.id);
+        if (sections) {
+          const displacement = ({first, last, ratio}: StripColumn) => {
+            const left = controller.pose[first].y;
+            return left + (controller.pose[last].y - left) * ratio;
+          };
+          textureElements[index]?.forEach((strip, i) => {
+            const {left, right} = sections[i];
+            const atLeft = displacement(left);
+            const slope = (displacement(right) - atLeft) / (right.x - left.x);
+            setAttribute(strip, 'transform', `matrix(1 ${slope.toFixed(5)} 0 1 0 ${(atLeft - slope * left.x).toFixed(4)})`);
+          });
         }
       }
 
@@ -98,12 +141,22 @@ function paintRig(svg: SVGSVGElement, pkg: PetAnimationPackage, onImageError: ()
     if (guides) {
       const markers = svg.querySelectorAll<SVGGElement>('[data-moving-guide]');
       guides.moving.forEach(({layer, point}, index) => {
-        const layerIndex = manifest.layers.findIndex(item => item.id === layer);
+        const layerIndex = layerIndices.get(layer);
         const marker = markers[index];
-        if (layerIndex >= 0 && marker) {
+        if (layerIndex !== undefined && marker) {
           const [x, y] = transformPoint(transforms[layerIndex].matrix, point);
           setAttribute(marker, 'transform', `translate(${x} ${y})`);
         }
+      });
+      const chains = svg.querySelectorAll('[data-moving-chain]');
+      guides.chains?.forEach(({points}, index) => {
+        const chain = chains[index];
+        if (!chain) return;
+        const coordinates = points.map(({layer, point}) => {
+          const layerIndex = layerIndices.get(layer);
+          return (layerIndex === undefined ? point : transformPoint(transforms[layerIndex].matrix, point)).join(',');
+        });
+        setAttribute(chain, 'points', coordinates.join(' '));
       });
     }
     previousTransforms = transforms;
@@ -112,14 +165,14 @@ function paintRig(svg: SVGSVGElement, pkg: PetAnimationPackage, onImageError: ()
   return {
     draw,
     dispose() {
-      for (const image of layerImages) image?.removeEventListener('error', onImageError);
+      for (const images of layerImages) images?.forEach(image => image.removeEventListener('error', onImageError));
     },
   };
 }
 
-function connectRenderer(svg: SVGSVGElement, initial: LayeredPetRendererProps) {
+function connectRenderer(svg: SVGSVGElement, initial: LayeredPetRendererProps, strips: Map<string, TextureStrip[]>) {
   const controller = new AnimationController(initial.pkg.manifest);
-  const painter = paintRig(svg, initial.pkg, fail);
+  const painter = paintRig(svg, initial.pkg, strips, fail);
   const media = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   let props = initial;
   let visible = typeof IntersectionObserver === 'undefined';
@@ -231,18 +284,20 @@ export function LayeredPetRenderer(props: LayeredPetRendererProps) {
   const {pkg, label, debug, guides, isolatedLayer} = props;
   const {manifest, entry} = pkg;
   const {width, height} = manifest.canvas;
+  const stripId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const textureStrips = useMemo(() => buildTextureStrips(manifest.layers), [manifest]);
   const svg = useRef<SVGSVGElement>(null);
   const active = useRef<ReturnType<typeof connectRenderer>>(null);
 
   useLayoutEffect(() => {
     if (!svg.current) return;
-    const connection = connectRenderer(svg.current, props);
+    const connection = connectRenderer(svg.current, props, textureStrips);
     active.current = connection;
     return () => {
       connection.dispose();
       active.current = null;
     };
-  }, [pkg]);
+  }, [pkg, textureStrips]);
   useLayoutEffect(() => { active.current?.sync(props); });
 
   return <svg
@@ -255,25 +310,30 @@ export function LayeredPetRenderer(props: LayeredPetRendererProps) {
     aria-label={label}
     focusable="false"
     data-pet-version={pkg.manifest.assetVersion}
+    data-pet-species={pkg.manifest.speciesSlug}
   >
     {[...manifest.layers].sort((a, b) => a.zIndex - b.zIndex).map(layer => {
       if (!layer.asset || !layer.bounds) return null;
       const [x, y, layerWidth, layerHeight] = layer.bounds;
       const path = layerAsset(layer.asset, layer.variants, layer.defaults?.variant);
+      const image = <image href={petAnimationAssetUrl(entry, path)} x={x} y={y} width={layerWidth} height={layerHeight} preserveAspectRatio="none" />;
+      const strips = textureStrips.get(layer.id);
       return <g
         key={layer.id}
         data-rig-layer={layer.id}
         visibility={isolatedLayer && isolatedLayer !== layer.id ? 'hidden' : undefined}
         opacity={layer.defaults?.opacity ?? 1}
       >
-        <image
-          href={petAnimationAssetUrl(entry, path)}
-          x={x}
-          y={y}
-          width={layerWidth}
-          height={layerHeight}
-          preserveAspectRatio="none"
-        />
+        {strips ? strips.map(({left, right}, i) => {
+          const id = `${stripId}-${layer.id}-${i}`;
+          // The clip edges are anti-aliased independently after scaling to a mobile viewport.
+          const start = left.x - (i > 0 ? stripOverlap : 0);
+          const end = right.x + (i < strips.length - 1 ? stripOverlap : 0);
+          return <g key={id}>
+            <clipPath id={id} clipPathUnits="userSpaceOnUse"><rect x={start} y={y} width={end - start} height={layerHeight} /></clipPath>
+            <g data-rig-strip={i} data-strip-start={left.x} clipPath={`url(#${id})`}>{image}</g>
+          </g>;
+        }) : image}
       </g>;
     })}
     {debug && <g className="layered-pet__debug" aria-hidden="true">
@@ -285,6 +345,7 @@ export function LayeredPetRenderer(props: LayeredPetRendererProps) {
     </g>}
     {guides && <g className="layered-pet__debug layered-pet__guides" aria-hidden="true">
       {guides.paths?.map(({label, points}) => <polyline key={label} points={points.map(point => point.join(',')).join(' ')}><title>{label}</title></polyline>)}
+      {guides.chains?.map(({label}) => <polyline key={label} data-moving-chain><title>{label}</title></polyline>)}
       {guides.fixed.map(({label, point: [x, y]}) => <g key={label} transform={`translate(${x} ${y})`}>
         <line x1="-16" x2="16" />
         <text x="-8" y="-10" textAnchor="end">{label}</text>

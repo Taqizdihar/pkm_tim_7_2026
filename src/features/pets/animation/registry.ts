@@ -18,7 +18,13 @@ export const petelurAnimationV12: PetAnimationEntry = {
   manifestUrl: '/assets/pets/petelur/v1.2/manifest.json',
   assetVersion: '1.2.0',
 };
-const registry: readonly PetAnimationEntry[] = [petelurAnimationV12];
+export const leleAnimationV1: PetAnimationEntry = {
+  speciesSlug: 'lele',
+  sourceImages: ['/assets/generated/lele.webp'],
+  manifestUrl: '/assets/pets/lele/v1/manifest.json',
+  assetVersion: '1.0.0',
+};
+const registry: readonly PetAnimationEntry[] = [petelurAnimationV12, leleAnimationV1];
 const packages = new Map<PetAnimationEntry, Promise<PetAnimationPackage>>();
 const loaded = new Map<PetAnimationEntry, PetAnimationPackage>();
 

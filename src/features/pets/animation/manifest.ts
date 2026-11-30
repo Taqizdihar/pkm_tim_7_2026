@@ -53,6 +53,7 @@ function checkPose(
   if (Object.hasOwn(pose, 'variant')) {
     check(pose.variant === 'default' || has(variants, pose.variant), 'variant reference');
   }
+  check(pose.flipX === undefined || typeof pose.flipX === 'boolean', 'horizontal orientation');
 }
 
 export function validatePetAnimationManifest(value: unknown): PetAnimationManifest {
@@ -71,7 +72,8 @@ export function validatePetAnimationManifest(value: unknown): PetAnimationManife
     usesSharedPetelurArt && typeof path === 'string' && path.length <= 160 &&
     (sharedPetelurLayer.test(path) || (petelurV12 && sharedPetelurV11Asset.test(path)))
   );
-  check(asset(value.staticFallback) || (usesSharedPetelurArt && value.staticFallback === sharedPetelurPreview),
+  check(asset(value.staticFallback) || value.staticFallback === value.sourceImage ||
+    (usesSharedPetelurArt && value.staticFallback === sharedPetelurPreview),
     'fallback path');
   check(integer(value.transitionMs, 0, 600), 'transition duration');
   const canvas = value.canvas;
@@ -84,7 +86,7 @@ export function validatePetAnimationManifest(value: unknown): PetAnimationManife
   const layers = new Map<string, PetAnimationLayer>();
   for (const layer of value.layers) {
     check(record(layer) && fields(layer, [
-      'id', 'asset', 'parent', 'bounds', 'pivot', 'zIndex', 'defaults', 'variants',
+      'id', 'asset', 'parent', 'bounds', 'pivot', 'zIndex', 'defaults', 'variants', 'deform',
     ]), 'layer fields');
     check(id(layer.id) && !layers.has(layer.id), 'layer identifier');
     check(layer.parent === undefined || layer.parent === null || id(layer.parent), 'parent identifier');
@@ -98,7 +100,7 @@ export function validatePetAnimationManifest(value: unknown): PetAnimationManife
         integer(bounds[0], 0, width) && integer(bounds[1], 0, height) &&
         integer(bounds[2], 1, width - bounds[0]) && integer(bounds[3], 1, height - bounds[1]), 'layer bounds');
     } else {
-      check(layer.bounds === undefined && layer.variants === undefined, 'transform-only layer');
+      check(layer.bounds === undefined && layer.variants === undefined && layer.deform === undefined, 'transform-only layer');
     }
     let variants: Record<string, unknown> = {};
     if (layer.variants !== undefined) {
@@ -107,8 +109,13 @@ export function validatePetAnimationManifest(value: unknown): PetAnimationManife
       variants = layer.variants;
     }
     if (layer.defaults !== undefined) {
-      check(record(layer.defaults) && fields(layer.defaults, [...poseProperties, 'variant']), 'layer defaults');
+      check(record(layer.defaults) && fields(layer.defaults, [...poseProperties, 'variant', 'flipX']), 'layer defaults');
       checkPose(layer.defaults, variants, scene);
+    }
+    if (layer.deform !== undefined) {
+      const deform = layer.deform;
+      check(record(deform) && fields(deform, ['anchors']) && Array.isArray(deform.anchors) &&
+        deform.anchors.length >= 2 && deform.anchors.length <= 8 && deform.anchors.every(id), 'deformation anchors');
     }
     layers.set(layer.id, layer as unknown as PetAnimationLayer);
   }
@@ -122,6 +129,15 @@ export function validatePetAnimationManifest(value: unknown): PetAnimationManife
       check(ancestor, 'parent reference');
       ancestors.add(parent);
       parent = ancestor.parent;
+    }
+    if (layer.deform) {
+      let previousX = -1;
+      for (const anchorId of layer.deform.anchors) {
+        const anchor = layers.get(anchorId);
+        check(anchor && !anchor.asset && anchor.parent === layer.parent && anchor.pivot[0] > previousX,
+          'deformation anchor hierarchy or order');
+        previousX = anchor.pivot[0];
+      }
     }
   }
   if (value.plantedFeet !== undefined) {
@@ -148,7 +164,7 @@ export function validatePetAnimationManifest(value: unknown): PetAnimationManife
   check(record(clips) && Object.keys(clips).length > 0 && Object.keys(clips).length <= 32, 'clip count');
   let totalFrames = 0;
   for (const [clipId, clip] of Object.entries(clips)) {
-    check(id(clipId) && record(clip) && fields(clip, ['durationMs', 'loop', 'transitionMs', 'tracks', 'cues']), 'clip fields');
+    check(id(clipId) && record(clip) && fields(clip, ['durationMs', 'loop', 'transitionMs', 'tracks', 'cues', 'waves']), 'clip fields');
     check(integer(clip.durationMs, 50, 15000), 'clip duration');
     check(clip.loop === undefined || typeof clip.loop === 'boolean', 'clip loop');
     check(clip.transitionMs === undefined || integer(clip.transitionMs, 0, 1000), 'clip transition duration');
@@ -160,11 +176,26 @@ export function validatePetAnimationManifest(value: unknown): PetAnimationManife
       check(totalFrames <= 2048, 'manifest keyframe count');
       let last = -1;
       for (const frame of frames) {
-        check(record(frame) && fields(frame, ['at', 'ease', ...poseProperties, 'variant']), 'keyframe fields');
+        check(record(frame) && fields(frame, ['at', 'ease', ...poseProperties, 'variant', 'flipX']), 'keyframe fields');
         check(integer(frame.at, last + 1, clip.durationMs), 'keyframe timing');
         check(frame.ease === undefined || (typeof frame.ease === 'string' && easings.has(frame.ease)), 'easing');
         checkPose(frame, layer.variants ?? {}, scene);
         last = frame.at;
+      }
+    }
+    if (clip.waves !== undefined) {
+      check(record(clip.waves) && Object.keys(clip.waves).length <= layers.size, 'clip waves');
+      for (const [layerId, wave] of Object.entries(clip.waves)) {
+        const layer = layers.get(layerId);
+        check(layer && record(wave) && fields(wave, ['property', 'amplitude', 'cycles', 'phase']) &&
+          (wave.property === 'rotation' || wave.property === 'y') && integer(wave.cycles, 1, 16) &&
+          within(wave.phase, -360, 360) && within(wave.amplitude, 0, wave.property === 'rotation' ? 40 : scene / 4),
+          'clip wave target or bounds');
+        const limit = (wave.property === 'rotation' ? 180 : scene) - wave.amplitude;
+        const frames = clip.tracks[layerId] as Record<string, unknown>[] | undefined;
+        check(Math.abs(layer.defaults?.[wave.property] ?? 0) <= limit &&
+          (!frames || frames.every(frame => frame[wave.property as string] === undefined ||
+          within(frame[wave.property as string], -limit, limit))), 'clip wave plus existing motion');
       }
     }
     if (clip.cues !== undefined) {

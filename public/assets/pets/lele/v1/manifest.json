@@ -1,0 +1,3897 @@
+{
+  "schemaVersion": 1,
+  "assetVersion": "1.0.0",
+  "speciesSlug": "lele",
+  "renderer": "layered-2d",
+  "sourceImage": "/assets/generated/lele.webp",
+  "staticFallback": "/assets/generated/lele.webp",
+  "canvas": {
+    "width": 720,
+    "height": 350
+  },
+  "layers": [
+    {
+      "id": "fish-motion-root",
+      "pivot": [
+        256,
+        85
+      ],
+      "zIndex": 0,
+      "defaults": {
+        "x": 104,
+        "y": 92
+      }
+    },
+    {
+      "id": "orientation-root",
+      "parent": "fish-motion-root",
+      "pivot": [
+        256,
+        85
+      ],
+      "zIndex": 0,
+      "defaults": {
+        "flipX": false
+      }
+    },
+    {
+      "id": "spine-front",
+      "parent": "orientation-root",
+      "pivot": [
+        155,
+        86
+      ],
+      "zIndex": 0
+    },
+    {
+      "id": "spine-shoulder",
+      "parent": "orientation-root",
+      "pivot": [
+        171,
+        101
+      ],
+      "zIndex": 0
+    },
+    {
+      "id": "spine-anterior",
+      "parent": "orientation-root",
+      "pivot": [
+        228,
+        86
+      ],
+      "zIndex": 0
+    },
+    {
+      "id": "spine-middle",
+      "parent": "orientation-root",
+      "pivot": [
+        278,
+        105
+      ],
+      "zIndex": 0
+    },
+    {
+      "id": "spine-rear",
+      "parent": "orientation-root",
+      "pivot": [
+        366,
+        82
+      ],
+      "zIndex": 0
+    },
+    {
+      "id": "spine-peduncle",
+      "parent": "orientation-root",
+      "pivot": [
+        456,
+        84
+      ],
+      "zIndex": 0
+    },
+    {
+      "id": "body",
+      "asset": "layers/body.webp",
+      "parent": "orientation-root",
+      "bounds": [
+        153,
+        23,
+        315,
+        103
+      ],
+      "pivot": [
+        155,
+        86
+      ],
+      "zIndex": 10,
+      "deform": {
+        "anchors": [
+          "spine-front",
+          "spine-shoulder",
+          "spine-anterior",
+          "spine-middle",
+          "spine-rear",
+          "spine-peduncle"
+        ]
+      }
+    },
+    {
+      "id": "tail-fin",
+      "asset": "layers/tail-fin.webp",
+      "parent": "spine-peduncle",
+      "bounds": [
+        446,
+        52,
+        64,
+        70
+      ],
+      "pivot": [
+        456,
+        84
+      ],
+      "zIndex": 12
+    },
+    {
+      "id": "barbel-upper",
+      "asset": "layers/barbel-upper.webp",
+      "parent": "head",
+      "bounds": [
+        34,
+        63,
+        37,
+        25
+      ],
+      "pivot": [
+        68,
+        82
+      ],
+      "zIndex": 18
+    },
+    {
+      "id": "barbel-upper-tip",
+      "asset": "layers/barbel-upper-tip.webp",
+      "parent": "barbel-upper",
+      "bounds": [
+        3,
+        50,
+        37,
+        20
+      ],
+      "pivot": [
+        37,
+        65
+      ],
+      "zIndex": 19
+    },
+    {
+      "id": "barbel-lower",
+      "asset": "layers/barbel-lower.webp",
+      "parent": "head",
+      "bounds": [
+        27,
+        89,
+        37,
+        12
+      ],
+      "pivot": [
+        60,
+        92
+      ],
+      "zIndex": 20
+    },
+    {
+      "id": "barbel-lower-tip",
+      "asset": "layers/barbel-lower-tip.webp",
+      "parent": "barbel-lower",
+      "bounds": [
+        3,
+        97,
+        29,
+        23
+      ],
+      "pivot": [
+        29,
+        98
+      ],
+      "zIndex": 21
+    },
+    {
+      "id": "pelvic-near",
+      "asset": "layers/pelvic-near.webp",
+      "parent": "spine-middle",
+      "bounds": [
+        270,
+        100,
+        37,
+        26
+      ],
+      "pivot": [
+        278,
+        105
+      ],
+      "zIndex": 23
+    },
+    {
+      "id": "barbels-chin",
+      "asset": "layers/barbels-chin.webp",
+      "parent": "jaw-lower",
+      "bounds": [
+        28,
+        101,
+        123,
+        55
+      ],
+      "pivot": [
+        63,
+        105
+      ],
+      "zIndex": 27
+    },
+    {
+      "id": "mouth-interior",
+      "asset": "layers/mouth-interior.webp",
+      "parent": "head",
+      "bounds": [
+        52,
+        95,
+        56,
+        29
+      ],
+      "pivot": [
+        96,
+        105
+      ],
+      "zIndex": 31,
+      "variants": {
+        "half-open": "variants/mouth-half-open.webp",
+        "open": "variants/mouth-open.webp"
+      }
+    },
+    {
+      "id": "head",
+      "asset": "layers/head.webp",
+      "parent": "orientation-root",
+      "bounds": [
+        52,
+        48,
+        125,
+        73
+      ],
+      "pivot": [
+        165,
+        86
+      ],
+      "zIndex": 33
+    },
+    {
+      "id": "gill-cover",
+      "asset": "layers/gill-cover.webp",
+      "parent": "head",
+      "bounds": [
+        144,
+        62,
+        37,
+        55
+      ],
+      "pivot": [
+        166,
+        73
+      ],
+      "zIndex": 34
+    },
+    {
+      "id": "jaw-lower",
+      "asset": "layers/jaw-lower.webp",
+      "parent": "head",
+      "bounds": [
+        56,
+        104,
+        56,
+        14
+      ],
+      "pivot": [
+        96,
+        105
+      ],
+      "zIndex": 35
+    },
+    {
+      "id": "pectoral-near",
+      "asset": "layers/pectoral-near.webp",
+      "parent": "spine-shoulder",
+      "bounds": [
+        155,
+        94,
+        68,
+        41
+      ],
+      "pivot": [
+        171,
+        101
+      ],
+      "zIndex": 40
+    },
+    {
+      "id": "water-flow",
+      "asset": "props/water-flow.webp",
+      "bounds": [
+        257,
+        105,
+        186,
+        34
+      ],
+      "pivot": [
+        350,
+        122
+      ],
+      "zIndex": 21,
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "cleanup",
+      "asset": "props/cleanup.webp",
+      "bounds": [
+        115,
+        239,
+        130,
+        40
+      ],
+      "pivot": [
+        180,
+        259
+      ],
+      "zIndex": 22,
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "feed-pellet-a",
+      "asset": "props/pellet.webp",
+      "bounds": [
+        97,
+        158,
+        12,
+        12
+      ],
+      "pivot": [
+        103,
+        164
+      ],
+      "zIndex": 31,
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "feed-pellet-b",
+      "asset": "props/pellet.webp",
+      "bounds": [
+        118,
+        131,
+        12,
+        12
+      ],
+      "pivot": [
+        124,
+        137
+      ],
+      "zIndex": 31,
+      "defaults": {
+        "opacity": 0
+      }
+    },
+    {
+      "id": "bubbles",
+      "asset": "props/bubbles.webp",
+      "bounds": [
+        95,
+        96,
+        27,
+        34
+      ],
+      "pivot": [
+        108.5,
+        113
+      ],
+      "zIndex": 32,
+      "defaults": {
+        "opacity": 0
+      }
+    }
+  ],
+  "states": {
+    "normal": "idle",
+    "needsCare": "needs-care",
+    "resting": "rest"
+  },
+  "actions": {
+    "beri_makan": "feed",
+    "ganti_air": "water-change",
+    "bersihkan_kolam": "clean"
+  },
+  "transitionMs": 270,
+  "clips": {
+    "idle": {
+      "durationMs": 5000,
+      "loop": true,
+      "tracks": {
+        "fish-motion-root": [
+          {
+            "at": 0,
+            "x": 118,
+            "y": 93,
+            "rotation": 0
+          },
+          {
+            "at": 780,
+            "x": 126,
+            "y": 87,
+            "rotation": 0.8
+          },
+          {
+            "at": 1820,
+            "x": 82,
+            "y": 83,
+            "rotation": 3.6
+          },
+          {
+            "at": 2820,
+            "x": 57,
+            "y": 96,
+            "rotation": -2.2
+          },
+          {
+            "at": 3860,
+            "x": 86,
+            "y": 103,
+            "rotation": -2.5
+          },
+          {
+            "at": 5000,
+            "x": 118,
+            "y": 93,
+            "rotation": 0
+          }
+        ]
+      },
+      "waves": {
+        "spine-anterior": {
+          "property": "y",
+          "amplitude": 3,
+          "phase": -24,
+          "cycles": 4
+        },
+        "spine-middle": {
+          "property": "y",
+          "amplitude": 7.5,
+          "phase": -56,
+          "cycles": 4
+        },
+        "spine-rear": {
+          "property": "y",
+          "amplitude": 13,
+          "phase": -103,
+          "cycles": 4
+        },
+        "spine-peduncle": {
+          "property": "y",
+          "amplitude": 16,
+          "phase": -146,
+          "cycles": 4
+        },
+        "tail-fin": {
+          "property": "rotation",
+          "amplitude": 14,
+          "phase": -169,
+          "cycles": 4
+        },
+        "pectoral-near": {
+          "property": "rotation",
+          "amplitude": 6,
+          "phase": 34,
+          "cycles": 4
+        },
+        "pelvic-near": {
+          "property": "rotation",
+          "amplitude": 4.5,
+          "phase": -48,
+          "cycles": 4
+        },
+        "gill-cover": {
+          "property": "rotation",
+          "amplitude": 2,
+          "phase": -42,
+          "cycles": 3
+        },
+        "barbel-upper": {
+          "property": "rotation",
+          "amplitude": 3,
+          "phase": 19,
+          "cycles": 4
+        },
+        "barbel-upper-tip": {
+          "property": "rotation",
+          "amplitude": 7,
+          "phase": -56,
+          "cycles": 4
+        },
+        "barbel-lower": {
+          "property": "rotation",
+          "amplitude": 3.5,
+          "phase": 103,
+          "cycles": 4
+        },
+        "barbel-lower-tip": {
+          "property": "rotation",
+          "amplitude": 5.8,
+          "phase": 44,
+          "cycles": 4
+        },
+        "barbels-chin": {
+          "property": "rotation",
+          "amplitude": 2,
+          "phase": 27,
+          "cycles": 3
+        }
+      }
+    },
+    "swim-up": {
+      "durationMs": 5000,
+      "tracks": {
+        "fish-motion-root": [
+          {
+            "at": 0,
+            "x": 118,
+            "y": 93,
+            "rotation": 0
+          },
+          {
+            "at": 620,
+            "x": 132,
+            "y": 108,
+            "rotation": -3
+          },
+          {
+            "at": 1210,
+            "x": 119,
+            "y": 91,
+            "rotation": 12
+          },
+          {
+            "at": 2070,
+            "x": 73,
+            "y": 52,
+            "rotation": 14
+          },
+          {
+            "at": 2850,
+            "x": 51,
+            "y": 48,
+            "rotation": 4
+          },
+          {
+            "at": 3630,
+            "x": 69,
+            "y": 67,
+            "rotation": -6
+          },
+          {
+            "at": 4370,
+            "x": 97,
+            "y": 93,
+            "rotation": -4
+          },
+          {
+            "at": 5000,
+            "x": 118,
+            "y": 93,
+            "rotation": 0
+          }
+        ],
+        "head": [
+          {
+            "at": 0,
+            "rotation": 0
+          },
+          {
+            "at": 890,
+            "rotation": 2
+          },
+          {
+            "at": 1750,
+            "rotation": 5
+          },
+          {
+            "at": 2770,
+            "rotation": -1.8
+          },
+          {
+            "at": 4490,
+            "rotation": 0
+          }
+        ],
+        "pectoral-near": [
+          {
+            "at": 0,
+            "rotation": 0
+          },
+          {
+            "at": 1150,
+            "rotation": 8
+          },
+          {
+            "at": 2100,
+            "rotation": -9
+          },
+          {
+            "at": 2870,
+            "rotation": 8
+          },
+          {
+            "at": 5000,
+            "rotation": 0
+          }
+        ]
+      },
+      "waves": {
+        "spine-anterior": {
+          "property": "y",
+          "amplitude": 3.3899999999999997,
+          "phase": -24,
+          "cycles": 4
+        },
+        "spine-middle": {
+          "property": "y",
+          "amplitude": 8.475,
+          "phase": -56,
+          "cycles": 4
+        },
+        "spine-rear": {
+          "property": "y",
+          "amplitude": 14.689999999999998,
+          "phase": -103,
+          "cycles": 4
+        },
+        "spine-peduncle": {
+          "property": "y",
+          "amplitude": 18.08,
+          "phase": -146,
+          "cycles": 4
+        },
+        "tail-fin": {
+          "property": "rotation",
+          "amplitude": 15.819999999999999,
+          "phase": -169,
+          "cycles": 4
+        },
+        "pectoral-near": {
+          "property": "rotation",
+          "amplitude": 6,
+          "phase": 34,
+          "cycles": 4
+        },
+        "pelvic-near": {
+          "property": "rotation",
+          "amplitude": 4.5,
+          "phase": -48,
+          "cycles": 4
+        },
+        "gill-cover": {
+          "property": "rotation",
+          "amplitude": 2,
+          "phase": -42,
+          "cycles": 3
+        },
+        "barbel-upper": {
+          "property": "rotation",
+          "amplitude": 3,
+          "phase": 19,
+          "cycles": 4
+        },
+        "barbel-upper-tip": {
+          "property": "rotation",
+          "amplitude": 7,
+          "phase": -56,
+          "cycles": 4
+        },
+        "barbel-lower": {
+          "property": "rotation",
+          "amplitude": 3.5,
+          "phase": 103,
+          "cycles": 4
+        },
+        "barbel-lower-tip": {
+          "property": "rotation",
+          "amplitude": 5.8,
+          "phase": 44,
+          "cycles": 4
+        },
+        "barbels-chin": {
+          "property": "rotation",
+          "amplitude": 2,
+          "phase": 27,
+          "cycles": 3
+        }
+      }
+    },
+    "mouth-gulp": {
+      "durationMs": 5000,
+      "tracks": {
+        "fish-motion-root": [
+          {
+            "at": 0,
+            "x": 118,
+            "y": 93,
+            "rotation": 0
+          },
+          {
+            "at": 940,
+            "x": 87,
+            "y": 86,
+            "rotation": 3
+          },
+          {
+            "at": 2020,
+            "x": 67,
+            "y": 91,
+            "rotation": 1.8
+          },
+          {
+            "at": 3100,
+            "x": 82,
+            "y": 107,
+            "rotation": -1
+          },
+          {
+            "at": 4150,
+            "x": 112,
+            "y": 107,
+            "rotation": -0.8
+          },
+          {
+            "at": 5000,
+            "x": 118,
+            "y": 93,
+            "rotation": 0
+          }
+        ],
+        "jaw-lower": [
+          {
+            "at": 0,
+            "rotation": 0
+          },
+          {
+            "at": 918,
+            "rotation": 0
+          },
+          {
+            "at": 1072,
+            "rotation": -14
+          },
+          {
+            "at": 1152,
+            "rotation": -11.479999999999999
+          },
+          {
+            "at": 1298,
+            "rotation": 0
+          },
+          {
+            "at": 1868,
+            "rotation": 0
+          },
+          {
+            "at": 2022,
+            "rotation": -18
+          },
+          {
+            "at": 2102,
+            "rotation": -14.76
+          },
+          {
+            "at": 2248,
+            "rotation": 0
+          },
+          {
+            "at": 2918,
+            "rotation": 0
+          },
+          {
+            "at": 3072,
+            "rotation": -15
+          },
+          {
+            "at": 3152,
+            "rotation": -12.299999999999999
+          },
+          {
+            "at": 3298,
+            "rotation": 0
+          }
+        ],
+        "mouth-interior": [
+          {
+            "at": 0,
+            "variant": "default"
+          },
+          {
+            "at": 976,
+            "variant": "half-open"
+          },
+          {
+            "at": 1048,
+            "variant": "half-open"
+          },
+          {
+            "at": 1175,
+            "variant": "half-open"
+          },
+          {
+            "at": 1290,
+            "variant": "default"
+          },
+          {
+            "at": 1926,
+            "variant": "half-open"
+          },
+          {
+            "at": 1998,
+            "variant": "open"
+          },
+          {
+            "at": 2125,
+            "variant": "half-open"
+          },
+          {
+            "at": 2240,
+            "variant": "default"
+          },
+          {
+            "at": 2976,
+            "variant": "half-open"
+          },
+          {
+            "at": 3048,
+            "variant": "open"
+          },
+          {
+            "at": 3175,
+            "variant": "half-open"
+          },
+          {
+            "at": 3290,
+            "variant": "default"
+          }
+        ],
+        "head": [
+          {
+            "at": 0,
+            "rotation": 0
+          },
+          {
+            "at": 1010,
+            "rotation": 3.8
+          },
+          {
+            "at": 1420,
+            "rotation": -0.8
+          },
+          {
+            "at": 2060,
+            "rotation": 4
+          },
+          {
+            "at": 2530,
+            "rotation": 0.6
+          },
+          {
+            "at": 3080,
+            "rotation": 4
+          },
+          {
+            "at": 4630,
+            "rotation": 0
+          }
+        ]
+      },
+      "waves": {
+        "spine-anterior": {
+          "property": "y",
+          "amplitude": 3,
+          "phase": -24,
+          "cycles": 4
+        },
+        "spine-middle": {
+          "property": "y",
+          "amplitude": 7.5,
+          "phase": -56,
+          "cycles": 4
+        },
+        "spine-rear": {
+          "property": "y",
+          "amplitude": 13,
+          "phase": -103,
+          "cycles": 4
+        },
+        "spine-peduncle": {
+          "property": "y",
+          "amplitude": 16,
+          "phase": -146,
+          "cycles": 4
+        },
+        "tail-fin": {
+          "property": "rotation",
+          "amplitude": 14,
+          "phase": -169,
+          "cycles": 4
+        },
+        "pectoral-near": {
+          "property": "rotation",
+          "amplitude": 6,
+          "phase": 34,
+          "cycles": 4
+        },
+        "pelvic-near": {
+          "property": "rotation",
+          "amplitude": 4.5,
+          "phase": -48,
+          "cycles": 4
+        },
+        "gill-cover": {
+          "property": "rotation",
+          "amplitude": 2,
+          "phase": -42,
+          "cycles": 3
+        },
+        "barbel-upper": {
+          "property": "rotation",
+          "amplitude": 3,
+          "phase": 19,
+          "cycles": 4
+        },
+        "barbel-upper-tip": {
+          "property": "rotation",
+          "amplitude": 7,
+          "phase": -56,
+          "cycles": 4
+        },
+        "barbel-lower": {
+          "property": "rotation",
+          "amplitude": 3.5,
+          "phase": 103,
+          "cycles": 4
+        },
+        "barbel-lower-tip": {
+          "property": "rotation",
+          "amplitude": 5.8,
+          "phase": 44,
+          "cycles": 4
+        },
+        "barbels-chin": {
+          "property": "rotation",
+          "amplitude": 2,
+          "phase": 27,
+          "cycles": 3
+        }
+      }
+    },
+    "swim-down": {
+      "durationMs": 5000,
+      "tracks": {
+        "fish-motion-root": [
+          {
+            "at": 0,
+            "x": 118,
+            "y": 93,
+            "rotation": 0
+          },
+          {
+            "at": 770,
+            "x": 119,
+            "y": 79,
+            "rotation": 5
+          },
+          {
+            "at": 1420,
+            "x": 116,
+            "y": 94,
+            "rotation": -8
+          },
+          {
+            "at": 2360,
+            "x": 69,
+            "y": 132,
+            "rotation": -11
+          },
+          {
+            "at": 3060,
+            "x": 45,
+            "y": 144,
+            "rotation": -3
+          },
+          {
+            "at": 3900,
+            "x": 76,
+            "y": 132,
+            "rotation": 4
+          },
+          {
+            "at": 5000,
+            "x": 118,
+            "y": 93,
+            "rotation": 0
+          }
+        ],
+        "head": [
+          {
+            "at": 0,
+            "rotation": 0
+          },
+          {
+            "at": 1350,
+            "rotation": -3
+          },
+          {
+            "at": 2170,
+            "rotation": -4
+          },
+          {
+            "at": 3270,
+            "rotation": 2
+          },
+          {
+            "at": 4700,
+            "rotation": 0
+          }
+        ],
+        "pelvic-near": [
+          {
+            "at": 0,
+            "rotation": 0
+          },
+          {
+            "at": 1270,
+            "rotation": 7
+          },
+          {
+            "at": 2320,
+            "rotation": -7
+          },
+          {
+            "at": 3350,
+            "rotation": 4
+          },
+          {
+            "at": 5000,
+            "rotation": 0
+          }
+        ]
+      },
+      "waves": {
+        "spine-anterior": {
+          "property": "y",
+          "amplitude": 3.3600000000000003,
+          "phase": -24,
+          "cycles": 4
+        },
+        "spine-middle": {
+          "property": "y",
+          "amplitude": 8.4,
+          "phase": -56,
+          "cycles": 4
+        },
+        "spine-rear": {
+          "property": "y",
+          "amplitude": 14.560000000000002,
+          "phase": -103,
+          "cycles": 4
+        },
+        "spine-peduncle": {
+          "property": "y",
+          "amplitude": 17.92,
+          "phase": -146,
+          "cycles": 4
+        },
+        "tail-fin": {
+          "property": "rotation",
+          "amplitude": 15.680000000000001,
+          "phase": -169,
+          "cycles": 4
+        },
+        "pectoral-near": {
+          "property": "rotation",
+          "amplitude": 7.199999999999999,
+          "phase": 34,
+          "cycles": 4
+        },
+        "pelvic-near": {
+          "property": "rotation",
+          "amplitude": 5.3999999999999995,
+          "phase": -48,
+          "cycles": 4
+        },
+        "gill-cover": {
+          "property": "rotation",
+          "amplitude": 2.4,
+          "phase": -42,
+          "cycles": 3
+        },
+        "barbel-upper": {
+          "property": "rotation",
+          "amplitude": 3,
+          "phase": 19,
+          "cycles": 4
+        },
+        "barbel-upper-tip": {
+          "property": "rotation",
+          "amplitude": 7,
+          "phase": -56,
+          "cycles": 4
+        },
+        "barbel-lower": {
+          "property": "rotation",
+          "amplitude": 3.5,
+          "phase": 103,
+          "cycles": 4
+        },
+        "barbel-lower-tip": {
+          "property": "rotation",
+          "amplitude": 5.8,
+          "phase": 44,
+          "cycles": 4
+        },
+        "barbels-chin": {
+          "property": "rotation",
+          "amplitude": 2,
+          "phase": 27,
+          "cycles": 3
+        }
+      }
+    },
+    "turn-around": {
+      "durationMs": 5000,
+      "tracks": {
+        "fish-motion-root": [
+          {
+            "at": 0,
+            "x": 118,
+            "y": 93,
+            "rotation": 0
+          },
+          {
+            "at": 760,
+            "x": 64,
+            "y": 93,
+            "rotation": 1
+          },
+          {
+            "at": 1260,
+            "x": 48,
+            "y": 106,
+            "rotation": -5
+          },
+          {
+            "at": 1740,
+            "x": 65,
+            "y": 114,
+            "rotation": 5
+          },
+          {
+            "at": 2620,
+            "x": 145,
+            "y": 112,
+            "rotation": 1.5
+          },
+          {
+            "at": 3280,
+            "x": 173,
+            "y": 94,
+            "rotation": -2
+          },
+          {
+            "at": 3820,
+            "x": 159,
+            "y": 83,
+            "rotation": 6
+          },
+          {
+            "at": 4430,
+            "x": 135,
+            "y": 89,
+            "rotation": 2
+          },
+          {
+            "at": 5000,
+            "x": 118,
+            "y": 93,
+            "rotation": 0
+          }
+        ],
+        "orientation-root": [
+          {
+            "at": 0,
+            "scaleX": 1,
+            "flipX": false
+          },
+          {
+            "at": 670,
+            "scaleX": 1
+          },
+          {
+            "at": 1060,
+            "scaleX": 0.72
+          },
+          {
+            "at": 1330,
+            "scaleX": 0.43
+          },
+          {
+            "at": 1350,
+            "scaleX": 0.43,
+            "flipX": true
+          },
+          {
+            "at": 1770,
+            "scaleX": 0.82
+          },
+          {
+            "at": 2150,
+            "scaleX": 1
+          },
+          {
+            "at": 3000,
+            "scaleX": 1
+          },
+          {
+            "at": 3320,
+            "scaleX": 0.7
+          },
+          {
+            "at": 3540,
+            "scaleX": 0.44
+          },
+          {
+            "at": 3560,
+            "scaleX": 0.44,
+            "flipX": false
+          },
+          {
+            "at": 4060,
+            "scaleX": 0.86
+          },
+          {
+            "at": 4410,
+            "scaleX": 1
+          }
+        ],
+        "head": [
+          {
+            "at": 0,
+            "rotation": 0
+          },
+          {
+            "at": 800,
+            "rotation": 3
+          },
+          {
+            "at": 1120,
+            "rotation": 9
+          },
+          {
+            "at": 1480,
+            "rotation": -9
+          },
+          {
+            "at": 1960,
+            "rotation": 0
+          },
+          {
+            "at": 3300,
+            "rotation": -9
+          },
+          {
+            "at": 3740,
+            "rotation": 7
+          },
+          {
+            "at": 4340,
+            "rotation": 0
+          }
+        ],
+        "pectoral-near": [
+          {
+            "at": 0,
+            "rotation": 0
+          },
+          {
+            "at": 1020,
+            "rotation": -10
+          },
+          {
+            "at": 1390,
+            "rotation": 13
+          },
+          {
+            "at": 2000,
+            "rotation": 0
+          },
+          {
+            "at": 3290,
+            "rotation": 13
+          },
+          {
+            "at": 3630,
+            "rotation": -10
+          },
+          {
+            "at": 4780,
+            "rotation": 0
+          }
+        ]
+      },
+      "waves": {
+        "spine-anterior": {
+          "property": "y",
+          "amplitude": 2.7,
+          "phase": -24,
+          "cycles": 4
+        },
+        "spine-middle": {
+          "property": "y",
+          "amplitude": 6.75,
+          "phase": -56,
+          "cycles": 4
+        },
+        "spine-rear": {
+          "property": "y",
+          "amplitude": 11.700000000000001,
+          "phase": -103,
+          "cycles": 4
+        },
+        "spine-peduncle": {
+          "property": "y",
+          "amplitude": 14.4,
+          "phase": -146,
+          "cycles": 4
+        },
+        "tail-fin": {
+          "property": "rotation",
+          "amplitude": 12.6,
+          "phase": -169,
+          "cycles": 4
+        },
+        "pectoral-near": {
+          "property": "rotation",
+          "amplitude": 6.959999999999999,
+          "phase": 34,
+          "cycles": 4
+        },
+        "pelvic-near": {
+          "property": "rotation",
+          "amplitude": 5.22,
+          "phase": -48,
+          "cycles": 4
+        },
+        "gill-cover": {
+          "property": "rotation",
+          "amplitude": 2.32,
+          "phase": -42,
+          "cycles": 3
+        },
+        "barbel-upper": {
+          "property": "rotation",
+          "amplitude": 3,
+          "phase": 19,
+          "cycles": 4
+        },
+        "barbel-upper-tip": {
+          "property": "rotation",
+          "amplitude": 7,
+          "phase": -56,
+          "cycles": 4
+        },
+        "barbel-lower": {
+          "property": "rotation",
+          "amplitude": 3.5,
+          "phase": 103,
+          "cycles": 4
+        },
+        "barbel-lower-tip": {
+          "property": "rotation",
+          "amplitude": 5.8,
+          "phase": 44,
+          "cycles": 4
+        },
+        "barbels-chin": {
+          "property": "rotation",
+          "amplitude": 2,
+          "phase": 27,
+          "cycles": 3
+        }
+      }
+    },
+    "barbel-sense": {
+      "durationMs": 5000,
+      "tracks": {
+        "fish-motion-root": [
+          {
+            "at": 0,
+            "x": 118,
+            "y": 93,
+            "rotation": 0
+          },
+          {
+            "at": 870,
+            "x": 89,
+            "y": 92,
+            "rotation": 2
+          },
+          {
+            "at": 2170,
+            "x": 74,
+            "y": 112,
+            "rotation": -2
+          },
+          {
+            "at": 3390,
+            "x": 93,
+            "y": 104,
+            "rotation": 1
+          },
+          {
+            "at": 5000,
+            "x": 118,
+            "y": 93,
+            "rotation": 0
+          }
+        ],
+        "head": [
+          {
+            "at": 0,
+            "rotation": 0
+          },
+          {
+            "at": 710,
+            "rotation": 2
+          },
+          {
+            "at": 1320,
+            "rotation": -4
+          },
+          {
+            "at": 1960,
+            "rotation": 2
+          },
+          {
+            "at": 2640,
+            "rotation": -5
+          },
+          {
+            "at": 3570,
+            "rotation": 3
+          },
+          {
+            "at": 4830,
+            "rotation": 0
+          }
+        ],
+        "barbel-upper": [
+          {
+            "at": 0,
+            "rotation": 0
+          },
+          {
+            "at": 920,
+            "rotation": 4
+          },
+          {
+            "at": 1560,
+            "rotation": -8
+          },
+          {
+            "at": 2480,
+            "rotation": 6
+          },
+          {
+            "at": 3260,
+            "rotation": -5
+          },
+          {
+            "at": 5000,
+            "rotation": 0
+          }
+        ],
+        "barbel-lower": [
+          {
+            "at": 0,
+            "rotation": 0
+          },
+          {
+            "at": 1130,
+            "rotation": -5
+          },
+          {
+            "at": 1820,
+            "rotation": 7
+          },
+          {
+            "at": 2740,
+            "rotation": -8
+          },
+          {
+            "at": 3500,
+            "rotation": 4
+          },
+          {
+            "at": 5000,
+            "rotation": 0
+          }
+        ]
+      },
+      "waves": {
+        "spine-anterior": {
+          "property": "y",
+          "amplitude": 1.98,
+          "phase": -24,
+          "cycles": 4
+        },
+        "spine-middle": {
+          "property": "y",
+          "amplitude": 4.95,
+          "phase": -56,
+          "cycles": 4
+        },
+        "spine-rear": {
+          "property": "y",
+          "amplitude": 8.58,
+          "phase": -103,
+          "cycles": 4
+        },
+        "spine-peduncle": {
+          "property": "y",
+          "amplitude": 10.56,
+          "phase": -146,
+          "cycles": 4
+        },
+        "tail-fin": {
+          "property": "rotation",
+          "amplitude": 9.24,
+          "phase": -169,
+          "cycles": 4
+        },
+        "pectoral-near": {
+          "property": "rotation",
+          "amplitude": 6,
+          "phase": 34,
+          "cycles": 4
+        },
+        "pelvic-near": {
+          "property": "rotation",
+          "amplitude": 4.5,
+          "phase": -48,
+          "cycles": 4
+        },
+        "gill-cover": {
+          "property": "rotation",
+          "amplitude": 2,
+          "phase": -42,
+          "cycles": 3
+        },
+        "barbel-upper": {
+          "property": "rotation",
+          "amplitude": 7.050000000000001,
+          "phase": 19,
+          "cycles": 4
+        },
+        "barbel-upper-tip": {
+          "property": "rotation",
+          "amplitude": 16.45,
+          "phase": -56,
+          "cycles": 4
+        },
+        "barbel-lower": {
+          "property": "rotation",
+          "amplitude": 8.225,
+          "phase": 103,
+          "cycles": 4
+        },
+        "barbel-lower-tip": {
+          "property": "rotation",
+          "amplitude": 13.63,
+          "phase": 44,
+          "cycles": 4
+        },
+        "barbels-chin": {
+          "property": "rotation",
+          "amplitude": 4.7,
+          "phase": 27,
+          "cycles": 3
+        }
+      }
+    },
+    "swim-burst": {
+      "durationMs": 5000,
+      "tracks": {
+        "fish-motion-root": [
+          {
+            "at": 0,
+            "x": 118,
+            "y": 93,
+            "rotation": 0
+          },
+          {
+            "at": 620,
+            "x": 150,
+            "y": 100,
+            "rotation": -2
+          },
+          {
+            "at": 1060,
+            "x": 165,
+            "y": 96,
+            "rotation": 2
+          },
+          {
+            "at": 1350,
+            "x": 143,
+            "y": 79,
+            "rotation": 7,
+            "ease": "in"
+          },
+          {
+            "at": 1770,
+            "x": 72,
+            "y": 79,
+            "rotation": -1,
+            "ease": "linear"
+          },
+          {
+            "at": 2120,
+            "x": 34,
+            "y": 91,
+            "rotation": -5,
+            "ease": "out"
+          },
+          {
+            "at": 2830,
+            "x": 39,
+            "y": 107,
+            "rotation": -2
+          },
+          {
+            "at": 3900,
+            "x": 78,
+            "y": 103,
+            "rotation": 3
+          },
+          {
+            "at": 5000,
+            "x": 118,
+            "y": 93,
+            "rotation": 0
+          }
+        ],
+        "head": [
+          {
+            "at": 0,
+            "rotation": 0
+          },
+          {
+            "at": 1030,
+            "rotation": 3
+          },
+          {
+            "at": 1840,
+            "rotation": 0
+          },
+          {
+            "at": 2460,
+            "rotation": -3
+          },
+          {
+            "at": 4740,
+            "rotation": 0
+          }
+        ],
+        "tail-fin": [
+          {
+            "at": 0,
+            "rotation": 0
+          },
+          {
+            "at": 740,
+            "rotation": -2
+          },
+          {
+            "at": 1050,
+            "rotation": -9
+          },
+          {
+            "at": 2190,
+            "rotation": 3
+          },
+          {
+            "at": 3530,
+            "rotation": 0
+          }
+        ]
+      },
+      "waves": {
+        "spine-anterior": {
+          "property": "y",
+          "amplitude": 3.9000000000000004,
+          "phase": -24,
+          "cycles": 7
+        },
+        "spine-middle": {
+          "property": "y",
+          "amplitude": 9.75,
+          "phase": -56,
+          "cycles": 7
+        },
+        "spine-rear": {
+          "property": "y",
+          "amplitude": 16.900000000000002,
+          "phase": -103,
+          "cycles": 7
+        },
+        "spine-peduncle": {
+          "property": "y",
+          "amplitude": 20.8,
+          "phase": -146,
+          "cycles": 7
+        },
+        "tail-fin": {
+          "property": "rotation",
+          "amplitude": 18.2,
+          "phase": -169,
+          "cycles": 7
+        },
+        "pectoral-near": {
+          "property": "rotation",
+          "amplitude": 6.8999999999999995,
+          "phase": 34,
+          "cycles": 7
+        },
+        "pelvic-near": {
+          "property": "rotation",
+          "amplitude": 5.175,
+          "phase": -48,
+          "cycles": 7
+        },
+        "gill-cover": {
+          "property": "rotation",
+          "amplitude": 2.3,
+          "phase": -42,
+          "cycles": 3
+        },
+        "barbel-upper": {
+          "property": "rotation",
+          "amplitude": 3,
+          "phase": 19,
+          "cycles": 7
+        },
+        "barbel-upper-tip": {
+          "property": "rotation",
+          "amplitude": 7,
+          "phase": -56,
+          "cycles": 7
+        },
+        "barbel-lower": {
+          "property": "rotation",
+          "amplitude": 3.5,
+          "phase": 103,
+          "cycles": 7
+        },
+        "barbel-lower-tip": {
+          "property": "rotation",
+          "amplitude": 5.8,
+          "phase": 44,
+          "cycles": 7
+        },
+        "barbels-chin": {
+          "property": "rotation",
+          "amplitude": 2,
+          "phase": 27,
+          "cycles": 3
+        }
+      }
+    },
+    "fin-flutter": {
+      "durationMs": 5000,
+      "tracks": {
+        "fish-motion-root": [
+          {
+            "at": 0,
+            "x": 118,
+            "y": 93,
+            "rotation": 0
+          },
+          {
+            "at": 900,
+            "x": 92,
+            "y": 84,
+            "rotation": 3
+          },
+          {
+            "at": 1970,
+            "x": 78,
+            "y": 95,
+            "rotation": -3
+          },
+          {
+            "at": 2980,
+            "x": 81,
+            "y": 90,
+            "rotation": 2
+          },
+          {
+            "at": 4030,
+            "x": 103,
+            "y": 88,
+            "rotation": 1
+          },
+          {
+            "at": 5000,
+            "x": 118,
+            "y": 93,
+            "rotation": 0
+          }
+        ],
+        "pectoral-near": [
+          {
+            "at": 0,
+            "rotation": 0
+          },
+          {
+            "at": 720,
+            "rotation": 14
+          },
+          {
+            "at": 980,
+            "rotation": -13
+          },
+          {
+            "at": 1320,
+            "rotation": 16
+          },
+          {
+            "at": 1690,
+            "rotation": -12
+          },
+          {
+            "at": 2090,
+            "rotation": 14
+          },
+          {
+            "at": 2460,
+            "rotation": -7
+          },
+          {
+            "at": 3230,
+            "rotation": 10
+          },
+          {
+            "at": 3760,
+            "rotation": -5
+          },
+          {
+            "at": 5000,
+            "rotation": 0
+          }
+        ],
+        "pelvic-near": [
+          {
+            "at": 0,
+            "rotation": 0
+          },
+          {
+            "at": 910,
+            "rotation": -5
+          },
+          {
+            "at": 1140,
+            "rotation": 11
+          },
+          {
+            "at": 1490,
+            "rotation": -7
+          },
+          {
+            "at": 1940,
+            "rotation": 10
+          },
+          {
+            "at": 2410,
+            "rotation": -8
+          },
+          {
+            "at": 2950,
+            "rotation": 4
+          },
+          {
+            "at": 5000,
+            "rotation": 0
+          }
+        ]
+      },
+      "waves": {
+        "spine-anterior": {
+          "property": "y",
+          "amplitude": 2.34,
+          "phase": -24,
+          "cycles": 4
+        },
+        "spine-middle": {
+          "property": "y",
+          "amplitude": 5.8500000000000005,
+          "phase": -56,
+          "cycles": 4
+        },
+        "spine-rear": {
+          "property": "y",
+          "amplitude": 10.14,
+          "phase": -103,
+          "cycles": 4
+        },
+        "spine-peduncle": {
+          "property": "y",
+          "amplitude": 12.48,
+          "phase": -146,
+          "cycles": 4
+        },
+        "tail-fin": {
+          "property": "rotation",
+          "amplitude": 10.92,
+          "phase": -169,
+          "cycles": 4
+        },
+        "pectoral-near": {
+          "property": "rotation",
+          "amplitude": 8.100000000000001,
+          "phase": 34,
+          "cycles": 4
+        },
+        "pelvic-near": {
+          "property": "rotation",
+          "amplitude": 6.075,
+          "phase": -48,
+          "cycles": 4
+        },
+        "gill-cover": {
+          "property": "rotation",
+          "amplitude": 2.7,
+          "phase": -42,
+          "cycles": 3
+        },
+        "barbel-upper": {
+          "property": "rotation",
+          "amplitude": 3,
+          "phase": 19,
+          "cycles": 4
+        },
+        "barbel-upper-tip": {
+          "property": "rotation",
+          "amplitude": 7,
+          "phase": -56,
+          "cycles": 4
+        },
+        "barbel-lower": {
+          "property": "rotation",
+          "amplitude": 3.5,
+          "phase": 103,
+          "cycles": 4
+        },
+        "barbel-lower-tip": {
+          "property": "rotation",
+          "amplitude": 5.8,
+          "phase": 44,
+          "cycles": 4
+        },
+        "barbels-chin": {
+          "property": "rotation",
+          "amplitude": 2,
+          "phase": 27,
+          "cycles": 3
+        }
+      }
+    },
+    "explore-bottom": {
+      "durationMs": 5000,
+      "tracks": {
+        "fish-motion-root": [
+          {
+            "at": 0,
+            "x": 118,
+            "y": 93,
+            "rotation": 0
+          },
+          {
+            "at": 800,
+            "x": 118,
+            "y": 109,
+            "rotation": -7
+          },
+          {
+            "at": 1590,
+            "x": 94,
+            "y": 122,
+            "rotation": -9
+          },
+          {
+            "at": 2420,
+            "x": 48,
+            "y": 142,
+            "rotation": -5
+          },
+          {
+            "at": 3210,
+            "x": 46,
+            "y": 151,
+            "rotation": 2
+          },
+          {
+            "at": 4150,
+            "x": 86,
+            "y": 124,
+            "rotation": 7
+          },
+          {
+            "at": 5000,
+            "x": 118,
+            "y": 93,
+            "rotation": 0
+          }
+        ],
+        "jaw-lower": [
+          {
+            "at": 0,
+            "rotation": 0
+          },
+          {
+            "at": 2378,
+            "rotation": 0
+          },
+          {
+            "at": 2532,
+            "rotation": -12
+          },
+          {
+            "at": 2612,
+            "rotation": -9.84
+          },
+          {
+            "at": 2758,
+            "rotation": 0
+          }
+        ],
+        "mouth-interior": [
+          {
+            "at": 0,
+            "variant": "default"
+          },
+          {
+            "at": 2436,
+            "variant": "half-open"
+          },
+          {
+            "at": 2508,
+            "variant": "half-open"
+          },
+          {
+            "at": 2635,
+            "variant": "half-open"
+          },
+          {
+            "at": 2750,
+            "variant": "default"
+          }
+        ],
+        "head": [
+          {
+            "at": 0,
+            "rotation": 0
+          },
+          {
+            "at": 1300,
+            "rotation": -3
+          },
+          {
+            "at": 1960,
+            "rotation": -4
+          },
+          {
+            "at": 2780,
+            "rotation": -2
+          },
+          {
+            "at": 3760,
+            "rotation": 3
+          },
+          {
+            "at": 4850,
+            "rotation": 0
+          }
+        ]
+      },
+      "waves": {
+        "spine-anterior": {
+          "property": "y",
+          "amplitude": 2.4000000000000004,
+          "phase": -24,
+          "cycles": 4
+        },
+        "spine-middle": {
+          "property": "y",
+          "amplitude": 6,
+          "phase": -56,
+          "cycles": 4
+        },
+        "spine-rear": {
+          "property": "y",
+          "amplitude": 10.4,
+          "phase": -103,
+          "cycles": 4
+        },
+        "spine-peduncle": {
+          "property": "y",
+          "amplitude": 12.8,
+          "phase": -146,
+          "cycles": 4
+        },
+        "tail-fin": {
+          "property": "rotation",
+          "amplitude": 11.200000000000001,
+          "phase": -169,
+          "cycles": 4
+        },
+        "pectoral-near": {
+          "property": "rotation",
+          "amplitude": 6,
+          "phase": 34,
+          "cycles": 4
+        },
+        "pelvic-near": {
+          "property": "rotation",
+          "amplitude": 4.5,
+          "phase": -48,
+          "cycles": 4
+        },
+        "gill-cover": {
+          "property": "rotation",
+          "amplitude": 2,
+          "phase": -42,
+          "cycles": 3
+        },
+        "barbel-upper": {
+          "property": "rotation",
+          "amplitude": 4.949999999999999,
+          "phase": 19,
+          "cycles": 4
+        },
+        "barbel-upper-tip": {
+          "property": "rotation",
+          "amplitude": 11.549999999999999,
+          "phase": -56,
+          "cycles": 4
+        },
+        "barbel-lower": {
+          "property": "rotation",
+          "amplitude": 5.7749999999999995,
+          "phase": 103,
+          "cycles": 4
+        },
+        "barbel-lower-tip": {
+          "property": "rotation",
+          "amplitude": 9.569999999999999,
+          "phase": 44,
+          "cycles": 4
+        },
+        "barbels-chin": {
+          "property": "rotation",
+          "amplitude": 3.3,
+          "phase": 27,
+          "cycles": 3
+        }
+      }
+    },
+    "surface-gulp": {
+      "durationMs": 5000,
+      "tracks": {
+        "fish-motion-root": [
+          {
+            "at": 0,
+            "x": 118,
+            "y": 93,
+            "rotation": 0
+          },
+          {
+            "at": 610,
+            "x": 127,
+            "y": 95,
+            "rotation": 3
+          },
+          {
+            "at": 1350,
+            "x": 96,
+            "y": 58,
+            "rotation": 17
+          },
+          {
+            "at": 2070,
+            "x": 66,
+            "y": 38,
+            "rotation": 9
+          },
+          {
+            "at": 2720,
+            "x": 62,
+            "y": 49,
+            "rotation": -3
+          },
+          {
+            "at": 3910,
+            "x": 91,
+            "y": 82,
+            "rotation": -6
+          },
+          {
+            "at": 5000,
+            "x": 118,
+            "y": 93,
+            "rotation": 0
+          }
+        ],
+        "jaw-lower": [
+          {
+            "at": 0,
+            "rotation": 0
+          },
+          {
+            "at": 1848,
+            "rotation": 0
+          },
+          {
+            "at": 2002,
+            "rotation": -16
+          },
+          {
+            "at": 2082,
+            "rotation": -13.12
+          },
+          {
+            "at": 2228,
+            "rotation": 0
+          }
+        ],
+        "mouth-interior": [
+          {
+            "at": 0,
+            "variant": "default"
+          },
+          {
+            "at": 1906,
+            "variant": "half-open"
+          },
+          {
+            "at": 1978,
+            "variant": "open"
+          },
+          {
+            "at": 2105,
+            "variant": "half-open"
+          },
+          {
+            "at": 2220,
+            "variant": "default"
+          }
+        ],
+        "head": [
+          {
+            "at": 0,
+            "rotation": 0
+          },
+          {
+            "at": 1180,
+            "rotation": 4
+          },
+          {
+            "at": 1980,
+            "rotation": 8
+          },
+          {
+            "at": 2520,
+            "rotation": -2
+          },
+          {
+            "at": 4820,
+            "rotation": 0
+          }
+        ],
+        "bubbles": [
+          {
+            "at": 0,
+            "opacity": 0
+          },
+          {
+            "at": 1950,
+            "x": 15,
+            "y": 7,
+            "opacity": 0
+          },
+          {
+            "at": 2080,
+            "x": 11,
+            "y": -1,
+            "opacity": 0.58
+          },
+          {
+            "at": 2520,
+            "x": 10,
+            "y": -22,
+            "opacity": 0.3
+          },
+          {
+            "at": 3050,
+            "x": 12,
+            "y": -33,
+            "opacity": 0
+          }
+        ]
+      },
+      "waves": {
+        "spine-anterior": {
+          "property": "y",
+          "amplitude": 3.1500000000000004,
+          "phase": -24,
+          "cycles": 4
+        },
+        "spine-middle": {
+          "property": "y",
+          "amplitude": 7.875,
+          "phase": -56,
+          "cycles": 4
+        },
+        "spine-rear": {
+          "property": "y",
+          "amplitude": 13.65,
+          "phase": -103,
+          "cycles": 4
+        },
+        "spine-peduncle": {
+          "property": "y",
+          "amplitude": 16.8,
+          "phase": -146,
+          "cycles": 4
+        },
+        "tail-fin": {
+          "property": "rotation",
+          "amplitude": 14.700000000000001,
+          "phase": -169,
+          "cycles": 4
+        },
+        "pectoral-near": {
+          "property": "rotation",
+          "amplitude": 6,
+          "phase": 34,
+          "cycles": 4
+        },
+        "pelvic-near": {
+          "property": "rotation",
+          "amplitude": 4.5,
+          "phase": -48,
+          "cycles": 4
+        },
+        "gill-cover": {
+          "property": "rotation",
+          "amplitude": 2,
+          "phase": -42,
+          "cycles": 3
+        },
+        "barbel-upper": {
+          "property": "rotation",
+          "amplitude": 3,
+          "phase": 19,
+          "cycles": 4
+        },
+        "barbel-upper-tip": {
+          "property": "rotation",
+          "amplitude": 7,
+          "phase": -56,
+          "cycles": 4
+        },
+        "barbel-lower": {
+          "property": "rotation",
+          "amplitude": 3.5,
+          "phase": 103,
+          "cycles": 4
+        },
+        "barbel-lower-tip": {
+          "property": "rotation",
+          "amplitude": 5.8,
+          "phase": 44,
+          "cycles": 4
+        },
+        "barbels-chin": {
+          "property": "rotation",
+          "amplitude": 2,
+          "phase": 27,
+          "cycles": 3
+        }
+      }
+    },
+    "needs-care": {
+      "durationMs": 5000,
+      "loop": true,
+      "tracks": {
+        "fish-motion-root": [
+          {
+            "at": 0,
+            "x": 111,
+            "y": 116,
+            "rotation": 0
+          },
+          {
+            "at": 1050,
+            "x": 112,
+            "y": 113,
+            "rotation": 0.3
+          },
+          {
+            "at": 2370,
+            "x": 83,
+            "y": 117,
+            "rotation": -0.3
+          },
+          {
+            "at": 3790,
+            "x": 91,
+            "y": 120,
+            "rotation": -0.9
+          },
+          {
+            "at": 5000,
+            "x": 111,
+            "y": 116,
+            "rotation": 0
+          }
+        ]
+      },
+      "waves": {
+        "spine-anterior": {
+          "property": "y",
+          "amplitude": 1.3800000000000001,
+          "phase": -24,
+          "cycles": 2
+        },
+        "spine-middle": {
+          "property": "y",
+          "amplitude": 3.45,
+          "phase": -56,
+          "cycles": 2
+        },
+        "spine-rear": {
+          "property": "y",
+          "amplitude": 5.98,
+          "phase": -103,
+          "cycles": 2
+        },
+        "spine-peduncle": {
+          "property": "y",
+          "amplitude": 7.36,
+          "phase": -146,
+          "cycles": 2
+        },
+        "tail-fin": {
+          "property": "rotation",
+          "amplitude": 6.44,
+          "phase": -169,
+          "cycles": 2
+        },
+        "pectoral-near": {
+          "property": "rotation",
+          "amplitude": 3.9000000000000004,
+          "phase": 34,
+          "cycles": 2
+        },
+        "pelvic-near": {
+          "property": "rotation",
+          "amplitude": 2.9250000000000003,
+          "phase": -48,
+          "cycles": 2
+        },
+        "gill-cover": {
+          "property": "rotation",
+          "amplitude": 1.3,
+          "phase": -42,
+          "cycles": 3
+        },
+        "barbel-upper": {
+          "property": "rotation",
+          "amplitude": 1.9500000000000002,
+          "phase": 19,
+          "cycles": 2
+        },
+        "barbel-upper-tip": {
+          "property": "rotation",
+          "amplitude": 4.55,
+          "phase": -56,
+          "cycles": 2
+        },
+        "barbel-lower": {
+          "property": "rotation",
+          "amplitude": 2.275,
+          "phase": 103,
+          "cycles": 2
+        },
+        "barbel-lower-tip": {
+          "property": "rotation",
+          "amplitude": 3.77,
+          "phase": 44,
+          "cycles": 2
+        },
+        "barbels-chin": {
+          "property": "rotation",
+          "amplitude": 1.3,
+          "phase": 27,
+          "cycles": 3
+        }
+      }
+    },
+    "needs-care-hover": {
+      "durationMs": 5000,
+      "tracks": {
+        "fish-motion-root": [
+          {
+            "at": 0,
+            "x": 111,
+            "y": 116,
+            "rotation": 0
+          },
+          {
+            "at": 1040,
+            "x": 102,
+            "y": 116,
+            "rotation": 1
+          },
+          {
+            "at": 2540,
+            "x": 92,
+            "y": 112,
+            "rotation": 1.8
+          },
+          {
+            "at": 3900,
+            "x": 101,
+            "y": 117,
+            "rotation": -0.6
+          },
+          {
+            "at": 5000,
+            "x": 111,
+            "y": 116,
+            "rotation": 0
+          }
+        ],
+        "head": [
+          {
+            "at": 0,
+            "rotation": 0
+          },
+          {
+            "at": 1170,
+            "rotation": 2
+          },
+          {
+            "at": 2910,
+            "rotation": -2
+          },
+          {
+            "at": 4730,
+            "rotation": 0
+          }
+        ],
+        "pectoral-near": [
+          {
+            "at": 0,
+            "rotation": 0
+          },
+          {
+            "at": 1390,
+            "rotation": 6
+          },
+          {
+            "at": 2640,
+            "rotation": -5
+          },
+          {
+            "at": 3850,
+            "rotation": 4
+          },
+          {
+            "at": 5000,
+            "rotation": 0
+          }
+        ]
+      },
+      "waves": {
+        "spine-anterior": {
+          "property": "y",
+          "amplitude": 0.96,
+          "phase": -24,
+          "cycles": 2
+        },
+        "spine-middle": {
+          "property": "y",
+          "amplitude": 2.4,
+          "phase": -56,
+          "cycles": 2
+        },
+        "spine-rear": {
+          "property": "y",
+          "amplitude": 4.16,
+          "phase": -103,
+          "cycles": 2
+        },
+        "spine-peduncle": {
+          "property": "y",
+          "amplitude": 5.12,
+          "phase": -146,
+          "cycles": 2
+        },
+        "tail-fin": {
+          "property": "rotation",
+          "amplitude": 4.48,
+          "phase": -169,
+          "cycles": 2
+        },
+        "pectoral-near": {
+          "property": "rotation",
+          "amplitude": 4.32,
+          "phase": 34,
+          "cycles": 2
+        },
+        "pelvic-near": {
+          "property": "rotation",
+          "amplitude": 3.2399999999999998,
+          "phase": -48,
+          "cycles": 2
+        },
+        "gill-cover": {
+          "property": "rotation",
+          "amplitude": 1.44,
+          "phase": -42,
+          "cycles": 3
+        },
+        "barbel-upper": {
+          "property": "rotation",
+          "amplitude": 2.04,
+          "phase": 19,
+          "cycles": 2
+        },
+        "barbel-upper-tip": {
+          "property": "rotation",
+          "amplitude": 4.760000000000001,
+          "phase": -56,
+          "cycles": 2
+        },
+        "barbel-lower": {
+          "property": "rotation",
+          "amplitude": 2.3800000000000003,
+          "phase": 103,
+          "cycles": 2
+        },
+        "barbel-lower-tip": {
+          "property": "rotation",
+          "amplitude": 3.944,
+          "phase": 44,
+          "cycles": 2
+        },
+        "barbels-chin": {
+          "property": "rotation",
+          "amplitude": 1.36,
+          "phase": 27,
+          "cycles": 3
+        }
+      }
+    },
+    "needs-care-swim": {
+      "durationMs": 5000,
+      "tracks": {
+        "fish-motion-root": [
+          {
+            "at": 0,
+            "x": 111,
+            "y": 116,
+            "rotation": 0
+          },
+          {
+            "at": 980,
+            "x": 112,
+            "y": 117,
+            "rotation": -0.6
+          },
+          {
+            "at": 2250,
+            "x": 80,
+            "y": 130,
+            "rotation": -5
+          },
+          {
+            "at": 3000,
+            "x": 67,
+            "y": 131,
+            "rotation": -1
+          },
+          {
+            "at": 4150,
+            "x": 84,
+            "y": 123,
+            "rotation": 2.4
+          },
+          {
+            "at": 5000,
+            "x": 111,
+            "y": 116,
+            "rotation": 0
+          }
+        ],
+        "jaw-lower": [
+          {
+            "at": 0,
+            "rotation": 0
+          },
+          {
+            "at": 2788,
+            "rotation": 0
+          },
+          {
+            "at": 2942,
+            "rotation": -8
+          },
+          {
+            "at": 3022,
+            "rotation": -6.56
+          },
+          {
+            "at": 3168,
+            "rotation": 0
+          }
+        ],
+        "mouth-interior": [
+          {
+            "at": 0,
+            "variant": "default"
+          },
+          {
+            "at": 2846,
+            "variant": "half-open"
+          },
+          {
+            "at": 2918,
+            "variant": "half-open"
+          },
+          {
+            "at": 3045,
+            "variant": "half-open"
+          },
+          {
+            "at": 3160,
+            "variant": "default"
+          }
+        ],
+        "head": [
+          {
+            "at": 0,
+            "rotation": 0
+          },
+          {
+            "at": 2050,
+            "rotation": -2
+          },
+          {
+            "at": 3430,
+            "rotation": 2
+          },
+          {
+            "at": 4780,
+            "rotation": 0
+          }
+        ]
+      },
+      "waves": {
+        "spine-anterior": {
+          "property": "y",
+          "amplitude": 1.5,
+          "phase": -24,
+          "cycles": 3
+        },
+        "spine-middle": {
+          "property": "y",
+          "amplitude": 3.75,
+          "phase": -56,
+          "cycles": 3
+        },
+        "spine-rear": {
+          "property": "y",
+          "amplitude": 6.5,
+          "phase": -103,
+          "cycles": 3
+        },
+        "spine-peduncle": {
+          "property": "y",
+          "amplitude": 8,
+          "phase": -146,
+          "cycles": 3
+        },
+        "tail-fin": {
+          "property": "rotation",
+          "amplitude": 7,
+          "phase": -169,
+          "cycles": 3
+        },
+        "pectoral-near": {
+          "property": "rotation",
+          "amplitude": 3.9000000000000004,
+          "phase": 34,
+          "cycles": 3
+        },
+        "pelvic-near": {
+          "property": "rotation",
+          "amplitude": 2.9250000000000003,
+          "phase": -48,
+          "cycles": 3
+        },
+        "gill-cover": {
+          "property": "rotation",
+          "amplitude": 1.3,
+          "phase": -42,
+          "cycles": 3
+        },
+        "barbel-upper": {
+          "property": "rotation",
+          "amplitude": 2.16,
+          "phase": 19,
+          "cycles": 3
+        },
+        "barbel-upper-tip": {
+          "property": "rotation",
+          "amplitude": 5.04,
+          "phase": -56,
+          "cycles": 3
+        },
+        "barbel-lower": {
+          "property": "rotation",
+          "amplitude": 2.52,
+          "phase": 103,
+          "cycles": 3
+        },
+        "barbel-lower-tip": {
+          "property": "rotation",
+          "amplitude": 4.176,
+          "phase": 44,
+          "cycles": 3
+        },
+        "barbels-chin": {
+          "property": "rotation",
+          "amplitude": 1.44,
+          "phase": 27,
+          "cycles": 3
+        }
+      }
+    },
+    "rest": {
+      "durationMs": 5000,
+      "loop": true,
+      "tracks": {
+        "fish-motion-root": [
+          {
+            "at": 0,
+            "x": 104,
+            "y": 148,
+            "rotation": 0
+          },
+          {
+            "at": 1320,
+            "x": 101,
+            "y": 151,
+            "rotation": -0.3
+          },
+          {
+            "at": 3140,
+            "x": 99,
+            "y": 148,
+            "rotation": 1
+          },
+          {
+            "at": 5000,
+            "x": 104,
+            "y": 148,
+            "rotation": 0
+          }
+        ]
+      },
+      "waves": {
+        "spine-anterior": {
+          "property": "y",
+          "amplitude": 0.5700000000000001,
+          "phase": -24,
+          "cycles": 2
+        },
+        "spine-middle": {
+          "property": "y",
+          "amplitude": 1.425,
+          "phase": -56,
+          "cycles": 2
+        },
+        "spine-rear": {
+          "property": "y",
+          "amplitude": 2.47,
+          "phase": -103,
+          "cycles": 2
+        },
+        "spine-peduncle": {
+          "property": "y",
+          "amplitude": 3.04,
+          "phase": -146,
+          "cycles": 2
+        },
+        "tail-fin": {
+          "property": "rotation",
+          "amplitude": 2.66,
+          "phase": -169,
+          "cycles": 2
+        },
+        "pectoral-near": {
+          "property": "rotation",
+          "amplitude": 3,
+          "phase": 34,
+          "cycles": 2
+        },
+        "pelvic-near": {
+          "property": "rotation",
+          "amplitude": 2.25,
+          "phase": -48,
+          "cycles": 2
+        },
+        "gill-cover": {
+          "property": "rotation",
+          "amplitude": 1,
+          "phase": -42,
+          "cycles": 3
+        },
+        "barbel-upper": {
+          "property": "rotation",
+          "amplitude": 1.44,
+          "phase": 19,
+          "cycles": 2
+        },
+        "barbel-upper-tip": {
+          "property": "rotation",
+          "amplitude": 3.36,
+          "phase": -56,
+          "cycles": 2
+        },
+        "barbel-lower": {
+          "property": "rotation",
+          "amplitude": 1.68,
+          "phase": 103,
+          "cycles": 2
+        },
+        "barbel-lower-tip": {
+          "property": "rotation",
+          "amplitude": 2.784,
+          "phase": 44,
+          "cycles": 2
+        },
+        "barbels-chin": {
+          "property": "rotation",
+          "amplitude": 0.96,
+          "phase": 27,
+          "cycles": 3
+        }
+      }
+    },
+    "petting": {
+      "durationMs": 1900,
+      "tracks": {
+        "fish-motion-root": [
+          {
+            "at": 0,
+            "x": 111,
+            "y": 98,
+            "rotation": 0
+          },
+          {
+            "at": 370,
+            "x": 93,
+            "y": 94,
+            "rotation": 5
+          },
+          {
+            "at": 820,
+            "x": 70,
+            "y": 84,
+            "rotation": 5
+          },
+          {
+            "at": 1230,
+            "x": 77,
+            "y": 87,
+            "rotation": -1
+          },
+          {
+            "at": 1900,
+            "x": 101,
+            "y": 97,
+            "rotation": 0
+          }
+        ],
+        "head": [
+          {
+            "at": 0,
+            "rotation": 0
+          },
+          {
+            "at": 380,
+            "rotation": 4
+          },
+          {
+            "at": 744,
+            "rotation": 8
+          },
+          {
+            "at": 1100,
+            "rotation": -4
+          },
+          {
+            "at": 1820,
+            "rotation": 0
+          }
+        ],
+        "pectoral-near": [
+          {
+            "at": 0,
+            "rotation": 0
+          },
+          {
+            "at": 410,
+            "rotation": -7
+          },
+          {
+            "at": 756,
+            "rotation": 10
+          },
+          {
+            "at": 1240,
+            "rotation": -5
+          },
+          {
+            "at": 1900,
+            "rotation": 0
+          }
+        ]
+      },
+      "waves": {
+        "spine-anterior": {
+          "property": "y",
+          "amplitude": 2.7,
+          "phase": -24,
+          "cycles": 2
+        },
+        "spine-middle": {
+          "property": "y",
+          "amplitude": 6.75,
+          "phase": -56,
+          "cycles": 2
+        },
+        "spine-rear": {
+          "property": "y",
+          "amplitude": 11.700000000000001,
+          "phase": -103,
+          "cycles": 2
+        },
+        "spine-peduncle": {
+          "property": "y",
+          "amplitude": 14.4,
+          "phase": -146,
+          "cycles": 2
+        },
+        "tail-fin": {
+          "property": "rotation",
+          "amplitude": 12.6,
+          "phase": -169,
+          "cycles": 2
+        },
+        "pectoral-near": {
+          "property": "rotation",
+          "amplitude": 6,
+          "phase": 34,
+          "cycles": 2
+        },
+        "pelvic-near": {
+          "property": "rotation",
+          "amplitude": 4.5,
+          "phase": -48,
+          "cycles": 2
+        },
+        "gill-cover": {
+          "property": "rotation",
+          "amplitude": 2,
+          "phase": -42,
+          "cycles": 3
+        },
+        "barbel-upper": {
+          "property": "rotation",
+          "amplitude": 4.050000000000001,
+          "phase": 19,
+          "cycles": 2
+        },
+        "barbel-upper-tip": {
+          "property": "rotation",
+          "amplitude": 9.450000000000001,
+          "phase": -56,
+          "cycles": 2
+        },
+        "barbel-lower": {
+          "property": "rotation",
+          "amplitude": 4.7250000000000005,
+          "phase": 103,
+          "cycles": 2
+        },
+        "barbel-lower-tip": {
+          "property": "rotation",
+          "amplitude": 7.83,
+          "phase": 44,
+          "cycles": 2
+        },
+        "barbels-chin": {
+          "property": "rotation",
+          "amplitude": 2.7,
+          "phase": 27,
+          "cycles": 3
+        }
+      },
+      "cues": [
+        {
+          "at": 570,
+          "id": "lele-pet"
+        }
+      ]
+    },
+    "feed": {
+      "durationMs": 3540,
+      "tracks": {
+        "fish-motion-root": [
+          {
+            "at": 0,
+            "x": 118,
+            "y": 101,
+            "rotation": 0
+          },
+          {
+            "at": 420,
+            "x": 120,
+            "y": 92,
+            "rotation": 2
+          },
+          {
+            "at": 900,
+            "x": 77,
+            "y": 71,
+            "rotation": 6
+          },
+          {
+            "at": 1290,
+            "x": 44,
+            "y": 66,
+            "rotation": 0
+          },
+          {
+            "at": 1550,
+            "x": 49,
+            "y": 67,
+            "rotation": 0
+          },
+          {
+            "at": 1840,
+            "x": 85,
+            "y": 64,
+            "rotation": 7
+          },
+          {
+            "at": 2060,
+            "x": 81,
+            "y": 49,
+            "rotation": 3
+          },
+          {
+            "at": 2230,
+            "x": 65,
+            "y": 39,
+            "rotation": 0
+          },
+          {
+            "at": 2420,
+            "x": 63,
+            "y": 43,
+            "rotation": -1.2
+          },
+          {
+            "at": 2890,
+            "x": 78,
+            "y": 63,
+            "rotation": -5
+          },
+          {
+            "at": 3540,
+            "x": 110,
+            "y": 96,
+            "rotation": -2
+          }
+        ],
+        "jaw-lower": [
+          {
+            "at": 0,
+            "rotation": 0
+          },
+          {
+            "at": 1103,
+            "rotation": 0
+          },
+          {
+            "at": 1257,
+            "rotation": -17
+          },
+          {
+            "at": 1337,
+            "rotation": -13.94
+          },
+          {
+            "at": 1483,
+            "rotation": 0
+          },
+          {
+            "at": 2048,
+            "rotation": 0
+          },
+          {
+            "at": 2202,
+            "rotation": -16
+          },
+          {
+            "at": 2282,
+            "rotation": -13.12
+          },
+          {
+            "at": 2428,
+            "rotation": 0
+          }
+        ],
+        "mouth-interior": [
+          {
+            "at": 0,
+            "variant": "default"
+          },
+          {
+            "at": 1161,
+            "variant": "half-open"
+          },
+          {
+            "at": 1233,
+            "variant": "open"
+          },
+          {
+            "at": 1360,
+            "variant": "half-open"
+          },
+          {
+            "at": 1475,
+            "variant": "default"
+          },
+          {
+            "at": 2106,
+            "variant": "half-open"
+          },
+          {
+            "at": 2178,
+            "variant": "open"
+          },
+          {
+            "at": 2305,
+            "variant": "half-open"
+          },
+          {
+            "at": 2420,
+            "variant": "default"
+          }
+        ],
+        "feed-pellet-a": [
+          {
+            "at": 0,
+            "opacity": 0
+          },
+          {
+            "at": 180,
+            "opacity": 0.95
+          },
+          {
+            "at": 1289,
+            "opacity": 0.95
+          },
+          {
+            "at": 1290,
+            "opacity": 0
+          }
+        ],
+        "feed-pellet-b": [
+          {
+            "at": 0,
+            "opacity": 0
+          },
+          {
+            "at": 240,
+            "opacity": 0.95
+          },
+          {
+            "at": 2229,
+            "opacity": 0.95
+          },
+          {
+            "at": 2230,
+            "opacity": 0
+          }
+        ]
+      },
+      "waves": {
+        "spine-anterior": {
+          "property": "y",
+          "amplitude": 3.12,
+          "phase": -24,
+          "cycles": 4
+        },
+        "spine-middle": {
+          "property": "y",
+          "amplitude": 7.800000000000001,
+          "phase": -56,
+          "cycles": 4
+        },
+        "spine-rear": {
+          "property": "y",
+          "amplitude": 13.52,
+          "phase": -103,
+          "cycles": 4
+        },
+        "spine-peduncle": {
+          "property": "y",
+          "amplitude": 16.64,
+          "phase": -146,
+          "cycles": 4
+        },
+        "tail-fin": {
+          "property": "rotation",
+          "amplitude": 14.56,
+          "phase": -169,
+          "cycles": 4
+        },
+        "pectoral-near": {
+          "property": "rotation",
+          "amplitude": 6,
+          "phase": 34,
+          "cycles": 4
+        },
+        "pelvic-near": {
+          "property": "rotation",
+          "amplitude": 4.5,
+          "phase": -48,
+          "cycles": 4
+        },
+        "gill-cover": {
+          "property": "rotation",
+          "amplitude": 2,
+          "phase": -42,
+          "cycles": 3
+        },
+        "barbel-upper": {
+          "property": "rotation",
+          "amplitude": 3,
+          "phase": 19,
+          "cycles": 4
+        },
+        "barbel-upper-tip": {
+          "property": "rotation",
+          "amplitude": 7,
+          "phase": -56,
+          "cycles": 4
+        },
+        "barbel-lower": {
+          "property": "rotation",
+          "amplitude": 3.5,
+          "phase": 103,
+          "cycles": 4
+        },
+        "barbel-lower-tip": {
+          "property": "rotation",
+          "amplitude": 5.8,
+          "phase": 44,
+          "cycles": 4
+        },
+        "barbels-chin": {
+          "property": "rotation",
+          "amplitude": 2,
+          "phase": 27,
+          "cycles": 3
+        }
+      },
+      "cues": [
+        {
+          "at": 330,
+          "id": "lele-feed-approach"
+        },
+        {
+          "at": 1290,
+          "id": "lele-feed-bite"
+        },
+        {
+          "at": 2230,
+          "id": "lele-feed-bite"
+        }
+      ]
+    },
+    "water-change": {
+      "durationMs": 3700,
+      "tracks": {
+        "fish-motion-root": [
+          {
+            "at": 0,
+            "x": 118,
+            "y": 93,
+            "rotation": 0
+          },
+          {
+            "at": 590,
+            "x": 139,
+            "y": 89,
+            "rotation": 3
+          },
+          {
+            "at": 1140,
+            "x": 123,
+            "y": 75,
+            "rotation": 5
+          },
+          {
+            "at": 1710,
+            "x": 77,
+            "y": 87,
+            "rotation": -3
+          },
+          {
+            "at": 2390,
+            "x": 44,
+            "y": 105,
+            "rotation": -5
+          },
+          {
+            "at": 2950,
+            "x": 57,
+            "y": 116,
+            "rotation": 0.4
+          },
+          {
+            "at": 3700,
+            "x": 108,
+            "y": 102,
+            "rotation": 0
+          }
+        ],
+        "water-flow": [
+          {
+            "at": 0,
+            "opacity": 0,
+            "x": 97
+          },
+          {
+            "at": 330,
+            "opacity": 0.55,
+            "x": 60
+          },
+          {
+            "at": 1200,
+            "opacity": 0.62,
+            "x": -13
+          },
+          {
+            "at": 2220,
+            "opacity": 0.36,
+            "x": -95
+          },
+          {
+            "at": 3150,
+            "opacity": 0,
+            "x": -153
+          }
+        ],
+        "bubbles": [
+          {
+            "at": 0,
+            "opacity": 0
+          },
+          {
+            "at": 540,
+            "opacity": 0,
+            "x": 170,
+            "y": 71
+          },
+          {
+            "at": 1020,
+            "opacity": 0.65,
+            "x": 129,
+            "y": 38
+          },
+          {
+            "at": 2280,
+            "opacity": 0.4,
+            "x": 85,
+            "y": -26
+          },
+          {
+            "at": 3250,
+            "opacity": 0,
+            "x": 57,
+            "y": -41
+          }
+        ],
+        "pectoral-near": [
+          {
+            "at": 0,
+            "rotation": 0
+          },
+          {
+            "at": 490,
+            "rotation": -5
+          },
+          {
+            "at": 1210,
+            "rotation": 10
+          },
+          {
+            "at": 1850,
+            "rotation": -8
+          },
+          {
+            "at": 2640,
+            "rotation": 8
+          },
+          {
+            "at": 3590,
+            "rotation": 0
+          }
+        ]
+      },
+      "waves": {
+        "spine-anterior": {
+          "property": "y",
+          "amplitude": 3.4799999999999995,
+          "phase": -24,
+          "cycles": 4
+        },
+        "spine-middle": {
+          "property": "y",
+          "amplitude": 8.7,
+          "phase": -56,
+          "cycles": 4
+        },
+        "spine-rear": {
+          "property": "y",
+          "amplitude": 15.079999999999998,
+          "phase": -103,
+          "cycles": 4
+        },
+        "spine-peduncle": {
+          "property": "y",
+          "amplitude": 18.56,
+          "phase": -146,
+          "cycles": 4
+        },
+        "tail-fin": {
+          "property": "rotation",
+          "amplitude": 16.24,
+          "phase": -169,
+          "cycles": 4
+        },
+        "pectoral-near": {
+          "property": "rotation",
+          "amplitude": 6,
+          "phase": 34,
+          "cycles": 4
+        },
+        "pelvic-near": {
+          "property": "rotation",
+          "amplitude": 4.5,
+          "phase": -48,
+          "cycles": 4
+        },
+        "gill-cover": {
+          "property": "rotation",
+          "amplitude": 2,
+          "phase": -42,
+          "cycles": 3
+        },
+        "barbel-upper": {
+          "property": "rotation",
+          "amplitude": 3,
+          "phase": 19,
+          "cycles": 4
+        },
+        "barbel-upper-tip": {
+          "property": "rotation",
+          "amplitude": 7,
+          "phase": -56,
+          "cycles": 4
+        },
+        "barbel-lower": {
+          "property": "rotation",
+          "amplitude": 3.5,
+          "phase": 103,
+          "cycles": 4
+        },
+        "barbel-lower-tip": {
+          "property": "rotation",
+          "amplitude": 5.8,
+          "phase": 44,
+          "cycles": 4
+        },
+        "barbels-chin": {
+          "property": "rotation",
+          "amplitude": 2,
+          "phase": 27,
+          "cycles": 3
+        }
+      },
+      "cues": [
+        {
+          "at": 330,
+          "id": "lele-water-flow"
+        },
+        {
+          "at": 2780,
+          "id": "lele-water-settle"
+        }
+      ]
+    },
+    "clean": {
+      "durationMs": 3050,
+      "tracks": {
+        "fish-motion-root": [
+          {
+            "at": 0,
+            "x": 118,
+            "y": 102,
+            "rotation": 0
+          },
+          {
+            "at": 470,
+            "x": 126,
+            "y": 123,
+            "rotation": -6
+          },
+          {
+            "at": 1030,
+            "x": 77,
+            "y": 133,
+            "rotation": -2
+          },
+          {
+            "at": 1500,
+            "x": 53,
+            "y": 113,
+            "rotation": 9
+          },
+          {
+            "at": 2090,
+            "x": 66,
+            "y": 93,
+            "rotation": 4
+          },
+          {
+            "at": 3050,
+            "x": 105,
+            "y": 103,
+            "rotation": 0
+          }
+        ],
+        "cleanup": [
+          {
+            "at": 0,
+            "opacity": 0,
+            "scaleX": 0.7,
+            "scaleY": 0.7
+          },
+          {
+            "at": 460,
+            "opacity": 0.55,
+            "scaleX": 1,
+            "scaleY": 0.8
+          },
+          {
+            "at": 1360,
+            "opacity": 0.54,
+            "scaleX": 1.5,
+            "scaleY": 1.05
+          },
+          {
+            "at": 2470,
+            "opacity": 0,
+            "scaleX": 2.1,
+            "scaleY": 1.25
+          }
+        ],
+        "pelvic-near": [
+          {
+            "at": 0,
+            "rotation": 0
+          },
+          {
+            "at": 450,
+            "rotation": 9
+          },
+          {
+            "at": 1000,
+            "rotation": -6
+          },
+          {
+            "at": 1600,
+            "rotation": 7
+          },
+          {
+            "at": 2560,
+            "rotation": 0
+          }
+        ]
+      },
+      "waves": {
+        "spine-anterior": {
+          "property": "y",
+          "amplitude": 2.8499999999999996,
+          "phase": -24,
+          "cycles": 3
+        },
+        "spine-middle": {
+          "property": "y",
+          "amplitude": 7.125,
+          "phase": -56,
+          "cycles": 3
+        },
+        "spine-rear": {
+          "property": "y",
+          "amplitude": 12.35,
+          "phase": -103,
+          "cycles": 3
+        },
+        "spine-peduncle": {
+          "property": "y",
+          "amplitude": 15.2,
+          "phase": -146,
+          "cycles": 3
+        },
+        "tail-fin": {
+          "property": "rotation",
+          "amplitude": 13.299999999999999,
+          "phase": -169,
+          "cycles": 3
+        },
+        "pectoral-near": {
+          "property": "rotation",
+          "amplitude": 6.6000000000000005,
+          "phase": 34,
+          "cycles": 3
+        },
+        "pelvic-near": {
+          "property": "rotation",
+          "amplitude": 4.95,
+          "phase": -48,
+          "cycles": 3
+        },
+        "gill-cover": {
+          "property": "rotation",
+          "amplitude": 2.2,
+          "phase": -42,
+          "cycles": 3
+        },
+        "barbel-upper": {
+          "property": "rotation",
+          "amplitude": 3,
+          "phase": 19,
+          "cycles": 3
+        },
+        "barbel-upper-tip": {
+          "property": "rotation",
+          "amplitude": 7,
+          "phase": -56,
+          "cycles": 3
+        },
+        "barbel-lower": {
+          "property": "rotation",
+          "amplitude": 3.5,
+          "phase": 103,
+          "cycles": 3
+        },
+        "barbel-lower-tip": {
+          "property": "rotation",
+          "amplitude": 5.8,
+          "phase": 44,
+          "cycles": 3
+        },
+        "barbels-chin": {
+          "property": "rotation",
+          "amplitude": 2,
+          "phase": 27,
+          "cycles": 3
+        }
+      },
+      "cues": [
+        {
+          "at": 460,
+          "id": "lele-clean"
+        }
+      ]
+    }
+  },
+  "ambient": {
+    "idle": {
+      "mode": "fixed-segments",
+      "segmentDurationMs": 5000,
+      "alternateBase": true,
+      "selection": "round-robin",
+      "variations": [
+        {
+          "clip": "swim-up"
+        },
+        {
+          "clip": "mouth-gulp"
+        },
+        {
+          "clip": "swim-down"
+        },
+        {
+          "clip": "turn-around"
+        },
+        {
+          "clip": "barbel-sense"
+        },
+        {
+          "clip": "swim-burst"
+        },
+        {
+          "clip": "fin-flutter"
+        },
+        {
+          "clip": "explore-bottom"
+        },
+        {
+          "clip": "surface-gulp"
+        }
+      ]
+    },
+    "needs-care": {
+      "mode": "fixed-segments",
+      "segmentDurationMs": 5000,
+      "alternateBase": true,
+      "selection": "round-robin",
+      "variations": [
+        {
+          "clip": "needs-care-hover"
+        },
+        {
+          "clip": "needs-care-swim"
+        }
+      ]
+    }
+  },
+  "group": {
+    "representatives": 1
+  }
+}

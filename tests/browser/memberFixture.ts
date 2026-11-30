@@ -2,8 +2,8 @@ import type {Page} from '@playwright/test';
 export function fixturePet(id:string,slug='sorgum',extra:Record<string,unknown>={}) {
   const type=/ayam|petelur/.test(slug)?'kuning':/lele|nila|mas/.test(slug)?'koki':'tunas';
   const name=({sorgum:'Sorgum',sawi:'Sawi',lele:'Lele',petelur:'Ayam petelur'} as Record<string,string>)[slug]||slug.split('-').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
-  const slots=type==='tunas'?['Siram','Beri pupuk','Cek kondisi']:type==='koki'?['Beri pakan','Ganti air','Cek kondisi']:['Beri makan','Beri minum','Bersihkan kandang'];
-  const codes=type==='tunas'?['siram','beri_pupuk','cek_kondisi']:type==='koki'?['beri_pakan','ganti_air','cek_kondisi']:['beri_makan','beri_minum','bersihkan_kandang'];
+  const slots=type==='tunas'?['Siram','Beri pupuk','Cek kondisi']:type==='koki'?['Beri makan','Ganti air','Bersihkan kolam']:['Beri makan','Beri minum','Bersihkan kandang'];
+  const codes=type==='tunas'?['siram','beri_pupuk','cek_kondisi']:type==='koki'?['beri_makan','ganti_air','bersihkan_kolam']:['beri_makan','beri_minum','bersihkan_kandang'];
   return {id,nickname:name,petMode:'individual',quantity:1,locationLabel:'Pekarangan',ownershipConfirmed:true,status:'active',visualState:'normal',metrics:{stat1:40,stat2:40,stat3:40},startedAt:'2026-11-01T00:00:00Z',archivedAt:null,archiveReason:null,
     species:{id:slug,slug,name,type,status:'published',categoryName:type,images:{normal:`/assets/generated/${slug==='petelur'?'ayam-petelur':slug}.webp`},careActions:slots.map((label,i)=>({id:String(i+1),associationId:String(i+1),slot:`action${i+1}`,code:codes[i],label,description:'Catat perawatan yang sudah dilakukan',icon:'plant'})),guides:[{title:`Panduan ${name}`,bodyText:'Periksa kondisi budidaya secara rutin.'}]},...extra};
 }

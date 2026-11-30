@@ -4,7 +4,7 @@ export type Easing = 'linear' | 'smooth' | 'in' | 'out';
 
 export const poseProperties = ['x', 'y', 'rotation', 'scaleX', 'scaleY', 'opacity'] as const;
 export type PoseProperty = typeof poseProperties[number];
-export type LayerPose = Record<PoseProperty, number> & {variant: string};
+export type LayerPose = Record<PoseProperty, number> & {variant: string; flipX?: boolean};
 
 export interface PetAnimationLayer {
   id: string;
@@ -15,6 +15,7 @@ export interface PetAnimationLayer {
   zIndex: number;
   defaults?: Partial<LayerPose>;
   variants?: Record<string, string>;
+  deform?: {anchors: string[]};
 }
 
 export interface Frame extends Partial<LayerPose> {
@@ -27,6 +28,7 @@ export interface AnimationClip {
   loop?: boolean;
   transitionMs?: number;
   tracks: Record<string, Frame[]>;
+  waves?: Record<string, {property: 'y' | 'rotation'; amplitude: number; cycles: number; phase: number}>;
   cues?: {at: number; id: string}[];
 }
 

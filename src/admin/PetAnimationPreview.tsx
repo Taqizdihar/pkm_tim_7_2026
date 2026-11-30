@@ -5,42 +5,17 @@ import {AnimationController} from '../features/pets/animation/animationControlle
 import {LayeredPetRenderer} from '../features/pets/animation/LayeredPetRenderer.tsx';
 import type {PetSceneGuides} from '../features/pets/animation/LayeredPetRenderer.tsx';
 import {
-  getPetAnimationPackage, petAnimationAssetUrl, petelurAnimationV1, petelurAnimationV11, petelurAnimationV12,
-  usePetAnimationPackage,
+  getPetAnimationPackage, petAnimationAssetUrl, usePetAnimationPackage,
 } from '../features/pets/animation/registry.ts';
 import {createRig, transformPoint} from '../features/pets/animation/rig.ts';
-import type {PetAnimationEvent, PetAnimationPackage, PetAnimationProgress, PetAnimationStatus} from '../features/pets/animation/types.ts';
+import type {PetAnimationEvent, PetAnimationPackage, PetAnimationProgress, PetAnimationStatus, Point} from '../features/pets/animation/types.ts';
 import {playPetAudioCue, primePetAudio} from '../utils/audioEffects.ts';
+import {animationPreviewProfile, animationPreviewProfiles, previewClipLabel} from './petAnimationPreviewProfiles.ts';
+import type {AnimationPreviewProfile} from './petAnimationPreviewProfiles.ts';
 import './pet-animation-preview.css';
 
 export const petAnimationPreviewPath = '/admin/pet-animation-preview';
 
-const original = '/assets/generated/ayam-petelur.webp';
-const species = {slug: 'petelur', name: 'Ayam Petelur', images: {normal: original}, type: 'kuning'} as const;
-const pilotEntry = getPetAnimationPackage(species);
-const versions = {'1.2': petelurAnimationV12, '1.1': petelurAnimationV11, '1': petelurAnimationV1};
-type Version = keyof typeof versions;
-const clipLabels: Record<string, string> = {
-  idle: 'Gerak tenang',
-  blink: 'Kedip',
-  'look-around': 'Lihat sekitar',
-  petting: 'Elus',
-  feed: 'Beri makan',
-  drink: 'Beri minum',
-  clean: 'Bersihkan kandang',
-  'wing-flap': 'Kepakkan sayap',
-  'wing-stretch': 'Regangkan sayap',
-  preening: 'Bersihkan bulu',
-  'tail-sway': 'Gerakkan ekor',
-  'small-step': 'Langkah kecil',
-  rest: 'Istirahat',
-  'needs-care': 'Perlu dirawat',
-  'idle-peck': 'Patuk tanah',
-  'idle-scratch': 'Kais tanah',
-  'idle-feather-settle': 'Rapikan bulu',
-  'needs-care-look': 'Lihat sekitar perlahan',
-};
-const clipLabel = (id: string) => clipLabels[id] ?? id;
 const secondsLabel = (elapsed: number) => `${(elapsed / 1000).toFixed(2).replace('.', ',')} dtk`;
 
 const sizes = {
@@ -50,13 +25,37 @@ const sizes = {
   desktop: 'Habitat desktop',
 };
 
-function contactGuides(clip: string, version: Version): PetSceneGuides {
+function contactGuides(pkg: PetAnimationPackage, clip: string): PetSceneGuides {
+  const {manifest} = pkg;
+  if (manifest.speciesSlug === 'lele') {
+    const layers = new Map(manifest.layers.map(layer => [layer.id, layer]));
+    const landmarks = [
+      ['pectoral-near', 'Sirip dada'], ['pelvic-near', 'Sirip perut'],
+      ['tail-fin', 'Pangkal ekor'],
+    ];
+    const spine = (layers.get('body')?.deform?.anchors ?? []).flatMap(id => {
+      const layer = layers.get(id);
+      return layer ? [{label: id, layer: id, point: layer.pivot}] : [];
+    });
+    const feed = clip === 'feed' ? ['feed-pellet-a', 'feed-pellet-b'].flatMap((id, index) => {
+      const layer = layers.get(id);
+      return layer ? [{label: `Pakan ${index + 1}`, point: layer.pivot}] : [];
+    }) : [];
+    return {
+      fixed: feed,
+      moving: [{label: 'Mulut', layer: 'head', point: [59, 98]}, ...landmarks.flatMap(([id, label]) => {
+        const layer = layers.get(id);
+        return layer ? [{label, layer: id, point: layer.pivot}] : [];
+      })],
+      chains: [{label: 'Garis tengah tubuh', points: spine}],
+    };
+  }
   const fixed: PetSceneGuides['fixed'] = [
     {label: 'Pijakan dekat', point: [241, 619]},
     {label: 'Pijakan jauh', point: [371, 614]},
   ];
-  if (version !== '1' && clip === 'feed') fixed.push({label: 'Permukaan pakan', point: [728, 627]});
-  if (version !== '1' && clip === 'drink') fixed.push({label: 'Permukaan air', point: [736, 611]});
+  if (manifest.assetVersion !== '1.0.0' && clip === 'feed') fixed.push({label: 'Permukaan pakan', point: [728, 627]});
+  if (manifest.assetVersion !== '1.0.0' && clip === 'drink') fixed.push({label: 'Permukaan air', point: [736, 611]});
   return {fixed, moving: [
     {label: 'Paruh', layer: 'head', point: [613, 105]},
     {label: 'Kaki dekat', layer: 'foot-near', point: [241, 619]},
@@ -68,23 +67,32 @@ function motionPaths(pkg: PetAnimationPackage, clip: string): NonNullable<PetSce
   const {manifest} = pkg;
   const controller = new AnimationController(manifest);
   const rig = createRig(manifest.layers, manifest.plantedFeet);
-  const landmarks = [{id: 'head', label: 'Sambungan kepala'}, {id: 'foot-near', label: 'Kaki dekat'}];
-  const tracked = landmarks.flatMap(({id, label}) => {
+  const landmarks: {id: string; label: string; point?: Point}[] = manifest.speciesSlug === 'lele'
+    ? [{id: 'fish-motion-root', label: 'Lintasan renang'}, {id: 'tail-fin', label: 'Lintasan ekor', point: [502, 88]}]
+    : [{id: 'head', label: 'Sambungan kepala'}, {id: 'foot-near', label: 'Kaki dekat'}];
+  const tracked = landmarks.flatMap(({id, label, point}) => {
     const index = manifest.layers.findIndex(layer => layer.id === id);
-    return index < 0 ? [] : [{index, label, points: [] as PetSceneGuides['fixed'][number]['point'][]}];
+    return index < 0 ? [] : [{index, label, point: point ?? manifest.layers[index].pivot, points: [] as Point[]}];
   });
   for (let frame = 0; frame <= 60; frame++) {
     controller.seek(clip, manifest.clips[clip].durationMs * frame / 60);
     const transforms = rig.calculate(controller.pose);
-    for (const {index, points} of tracked) points.push(transformPoint(transforms[index].matrix, manifest.layers[index].pivot));
+    for (const {index, point, points} of tracked) points.push(transformPoint(transforms[index].matrix, point));
   }
-  return tracked.map(({label, points}) => ({label, points}));
+  const paths = tracked.map(({label, points}) => ({label, points}));
+  if (manifest.speciesSlug === 'lele') {
+    const {width, height} = manifest.canvas;
+    paths.push({label: 'Batas kanvas kolam', points: [[2, 2], [width - 2, 2], [width - 2, height - 2], [2, height - 2], [2, 2]]});
+  }
+  return paths;
 }
 
 export function PetAnimationMetadata({slug, source}: {slug: string; source?: string}) {
+  const profile = animationPreviewProfile(slug);
   const entry = getPetAnimationPackage({slug, images: source ? {normal: source} : {}});
   const {status, pkg} = usePetAnimationPackage(entry);
-  if (slug !== pilotEntry?.speciesSlug) return null;
+  if (!profile) return null;
+  const {species, originalSize} = profile;
 
   const message = !entry ? 'Aset animasi belum kompatibel. Menggunakan gambar statis.' :
     status === 'ready' ? 'Animasi tersedia.' :
@@ -93,14 +101,14 @@ export function PetAnimationMetadata({slug, source}: {slug: string; source?: str
   return <section className="admin-animation-metadata" aria-label="Visual dan Animasi">
     <h2>Visual dan Animasi</h2>
     <div className="admin-animation-metadata-body">
-      <img src={original} alt="Ilustrasi asli Ayam Petelur" width={512} height={468} />
+      <img src={species.images.normal} alt={`Ilustrasi asli ${species.name}`} width={originalSize[0]} height={originalSize[1]} />
       <div>
         <p role="status">{message}</p>
         {pkg && <>
           <p>Layered 2D · Versi {pkg.manifest.assetVersion}</p>
-          <p>{Object.keys(pkg.manifest.clips).map(clipLabel).join(', ')}</p>
+          <p>{Object.keys(pkg.manifest.clips).map(id => previewClipLabel(profile, id)).join(', ')}</p>
         </>}
-        <a className="admin-primary-link" href={petAnimationPreviewPath}>Buka pratinjau animasi</a>
+        <a className="admin-primary-link" href={`${petAnimationPreviewPath}?species=${encodeURIComponent(slug)}`}>Buka pratinjau animasi</a>
       </div>
     </div>
   </section>;
@@ -135,15 +143,19 @@ function SoundToggle({sound, reducedMotion, onChange}: {
   }} /> Efek suara</label>;
 }
 
-function PlaybackStatus({status}: {status: PetAnimationStatus}) {
-  if (status === 'loading') return <p className="admin-state" role="status">Memuat lapisan Ayam Petelur…</p>;
+function PlaybackStatus({status, name}: {status: PetAnimationStatus; name: string}) {
+  if (status === 'loading') return <p className="admin-state" role="status">Memuat lapisan {name}…</p>;
   if (status === 'failed' || status === 'static') {
     return <p className="admin-error" role="alert">Paket animasi gagal dimuat. Ilustrasi asli masih tersedia.</p>;
   }
   return null;
 }
 
-function ProductionPlayback({suspended, reducedMotion}: {suspended: boolean; reducedMotion: boolean}) {
+interface PreviewModeProps {profile: AnimationPreviewProfile; suspended: boolean; reducedMotion: boolean}
+
+function ProductionPlayback({profile, suspended, reducedMotion}: PreviewModeProps) {
+  const {species, actions} = profile;
+  const productionEntry = getPetAnimationPackage(species);
   const [visualState, setVisualState] = useState('normal');
   const [group, setGroup] = useState(false);
   const [size, setSize] = useState('home');
@@ -158,9 +170,9 @@ function ProductionPlayback({suspended, reducedMotion}: {suspended: boolean; red
   const controlsDisabled = status !== 'ready' || reducedMotion;
   const reportProgress = (clip: string, time: number, info: PetAnimationProgress) => {
     const segment = info.segment;
-    const active = clip === 'neutral' ? 'Pose netral' : clipLabel(clip);
+    const active = clip === 'neutral' ? 'Pose netral' : previewClipLabel(profile, clip);
     if (current.current && current.current.textContent !== active) current.current.textContent = active;
-    const next = segment?.nextClipId ? clipLabel(segment.nextClipId) : '—';
+    const next = segment?.nextClipId ? previewClipLabel(profile, segment.nextClipId) : '—';
     if (upcoming.current && upcoming.current.textContent !== next) upcoming.current.textContent = next;
     if (progress.current) {
       if (progress.current.hidden !== !segment) progress.current.hidden = !segment;
@@ -182,12 +194,12 @@ function ProductionPlayback({suspended, reducedMotion}: {suspended: boolean; red
   };
 
   return <section className="admin-panel admin-animation-preview" aria-label="Simulasi Tampilan Anggota">
-    <PlaybackStatus status={status} />
+    <PlaybackStatus status={status} name={species.name} />
     <div className="admin-animation-scenes">
       <div className="admin-animation-scene admin-animation-scene-live">
-        <h2>Animasi anggota V{pilotEntry?.assetVersion}</h2>
-        <div className="admin-animation-canvas admin-animation-canvas-production gh-habitat--kuning" data-size={size}>
-          <PetVisual pet={{id: 'production-preview-hen', species, visualState}} animated paused={paused || suspended}
+        <h2>Animasi anggota V{productionEntry?.assetVersion}</h2>
+        <div className={`admin-animation-canvas admin-animation-canvas-production gh-habitat--${species.type}`} data-size={size}>
+          <PetVisual pet={{id: `production-preview-${species.slug}`, species, visualState}} animated paused={paused || suspended}
             sound={sound} event={event} onStatus={setStatus} onProgress={reportProgress} />
         </div>
         <p className="admin-animation-representation">{group ? 'Kelompok' : 'Individual'} · {quantityLabel({quantity: group ? 12 : 1, species})}</p>
@@ -229,9 +241,7 @@ function ProductionPlayback({suspended, reducedMotion}: {suspended: boolean; red
             <legend>Uji respons pada data contoh</legend>
             <div className="admin-animation-actions">
               <button type="button" onClick={() => simulate()}>Elus</button>
-              <button type="button" onClick={() => simulate('beri_makan')}>Beri makan</button>
-              <button type="button" onClick={() => simulate('beri_minum')}>Beri minum</button>
-              <button type="button" onClick={() => simulate('bersihkan_kandang')}>Bersihkan kandang</button>
+              {actions.map(({code, label}) => <button key={code} type="button" onClick={() => simulate(code)}>{label}</button>)}
             </div>
           </fieldset>
         </>}
@@ -240,11 +250,13 @@ function ProductionPlayback({suspended, reducedMotion}: {suspended: boolean; red
   </section>;
 }
 
-function ClipInspection({suspended, reducedMotion}: {suspended: boolean; reducedMotion: boolean}) {
-  const [version, setVersion] = useState<Version>('1.2');
-  const {status, pkg} = usePetAnimationPackage(versions[version]);
-  const [failedVersion, setFailedVersion] = useState<Version>();
-  const renderFailed = failedVersion === version;
+function ClipInspection({profile, suspended, reducedMotion}: PreviewModeProps) {
+  const {species, originalSize, versions} = profile;
+  const [versionId, setVersionId] = useState(versions[0].id);
+  const version = versions.find(item => item.id === versionId) ?? versions[0];
+  const {status, pkg} = usePetAnimationPackage(version.entry);
+  const [failedVersion, setFailedVersion] = useState<string>();
+  const renderFailed = failedVersion === version.id;
   const ready = renderFailed ? undefined : pkg;
   const [clip, setClip] = useState('idle');
   const [event, setEvent] = useState<PetAnimationEvent>();
@@ -263,13 +275,14 @@ function ClipInspection({suspended, reducedMotion}: {suspended: boolean; reduced
   const timeline = useRef<HTMLInputElement>(null);
   const elapsed = useRef<HTMLOutputElement>(null);
   const activeClip = useRef('neutral');
-  const sceneAspect = ready ? `${ready.manifest.canvas.width} / ${ready.manifest.canvas.height}` : undefined;
+  const originalAspect = originalSize.join(' / ');
+  const sceneAspect = ready ? `${ready.manifest.canvas.width} / ${ready.manifest.canvas.height}` : originalAspect;
   const selected = ready?.manifest.clips[clip] ? clip : 'idle';
   const guides = useMemo(() => {
     if (!ready || !(contact || arcs)) return undefined;
-    const markers = contact ? contactGuides(selected, version) : {fixed: [], moving: []};
+    const markers = contact ? contactGuides(ready, selected) : {fixed: [], moving: []};
     return {...markers, paths: arcs ? motionPaths(ready, selected) : undefined};
-  }, [ready, contact, arcs, selected, version]);
+  }, [ready, contact, arcs, selected]);
   const reportProgress = (clipId: string, timeMs: number) => {
     activeClip.current = clipId;
     if (clipId !== selected) return;
@@ -308,15 +321,15 @@ function ClipInspection({suspended, reducedMotion}: {suspended: boolean; reduced
   };
 
   return <>
-    <PlaybackStatus status={renderFailed ? 'failed' : status} />
+    <PlaybackStatus status={renderFailed ? 'failed' : status} name={species.name} />
     <section className="admin-panel admin-animation-preview" aria-label="Perbandingan ilustrasi">
       <div className="admin-animation-scenes">
         <div className="admin-animation-scene admin-animation-scene-live">
-          <h2>Animasi V{version}</h2>
-          <div className="admin-animation-canvas" data-size={size} style={{'--scene-aspect': sceneAspect} as CSSProperties}>
+          <h2>Animasi {version.label}</h2>
+          <div className={`admin-animation-canvas gh-habitat--${species.type}`} data-size={size} style={{'--scene-aspect': sceneAspect} as CSSProperties}>
             {ready ? <LayeredPetRenderer
               key={rendererKey}
-              label="Ayam Petelur saat dianimasikan"
+              label={`${species.name} saat dianimasikan`}
               pkg={ready}
               event={event}
               paused={paused || suspended}
@@ -329,22 +342,22 @@ function ClipInspection({suspended, reducedMotion}: {suspended: boolean; reduced
               inspection={inspection?.clip === selected ? inspection : undefined}
               onProgress={reportProgress}
               onCue={playPetAudioCue}
-              onError={() => setFailedVersion(version)}
-            /> : <img src={original} width={512} height={468} alt="Ayam Petelur" />}
+              onError={() => setFailedVersion(version.id)}
+            /> : <img src={species.images.normal} width={originalSize[0]} height={originalSize[1]} alt={species.name} />}
           </div>
         </div>
         <div className="admin-animation-controls">
           {reducedMotion && <p role="status">Pengurangan gerak aktif. Pratinjau menampilkan pose netral.</p>}
           <div className="admin-animation-selects">
             <label>Versi
-              <select value={version} onChange={e => {
+              <select value={version.id} disabled={versions.length === 1} onChange={e => {
                 if (timeline.current) seek(selected, Number(timeline.current.value));
                 setEvent(undefined);
                 setLayerId('');
                 setFailedVersion(undefined);
-                setVersion(e.target.value as Version);
+                setVersionId(e.target.value);
               }}>
-                <option value="1.2">V1.2</option><option value="1.1">V1.1</option><option value="1">V1</option>
+                {versions.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
               </select>
             </label>
             <SceneSizeSelect size={size} onChange={setSize} />
@@ -356,7 +369,7 @@ function ClipInspection({suspended, reducedMotion}: {suspended: boolean; reduced
                   setClip(e.target.value);
                   seek(e.target.value, 0);
                 }} disabled={reducedMotion}>
-                  {Object.keys(ready.manifest.clips).map(id => <option key={id} value={id}>{clipLabel(id)}</option>)}
+                  {Object.keys(ready.manifest.clips).map(id => <option key={id} value={id}>{previewClipLabel(profile, id)}</option>)}
                 </select>
               </label>
               <label>Kecepatan
@@ -384,24 +397,29 @@ function ClipInspection({suspended, reducedMotion}: {suspended: boolean; reduced
               <label><input type="checkbox" checked={arcs} onChange={e => setArcs(e.target.checked)} /> Tampilkan lintasan gerak</label>
               <SoundToggle sound={sound} reducedMotion={reducedMotion} onChange={setSound} />
             </div>
+            {!!ready.manifest.clips[selected].cues?.length && <details className="admin-animation-cues">
+              <summary>Penanda suara</summary>
+              <ul>{ready.manifest.clips[selected].cues?.map(cue =>
+                <li key={`${cue.at}-${cue.id}`}>{secondsLabel(cue.at)} · {cue.id}</li>)}</ul>
+            </details>}
           </>}
         </div>
         <div className="admin-animation-scene">
           <h2>Ilustrasi asli</h2>
-          <div className="admin-animation-canvas">
-            <img src={original} width={512} height={468} alt="Ilustrasi asli Ayam Petelur" />
+          <div className="admin-animation-canvas" style={{'--scene-aspect': originalAspect} as CSSProperties}>
+            <img src={species.images.normal} width={originalSize[0]} height={originalSize[1]} alt={`Ilustrasi asli ${species.name}`} />
           </div>
         </div>
         <div className="admin-animation-scene">
           <h2>Pose netral</h2>
-          <div className="admin-animation-canvas">
+          <div className={`admin-animation-canvas gh-habitat--${species.type}`} style={{'--scene-aspect': species.type === 'koki' ? sceneAspect : originalAspect} as CSSProperties}>
             {ready && <LayeredPetRenderer
-              label="Ayam Petelur dalam pose netral"
+              label={`${species.name} dalam pose netral`}
               pkg={ready}
               neutral
               debug={debug}
               isolatedLayer={isolate && layerId ? layerId : null}
-              onError={() => setFailedVersion(version)}
+              onError={() => setFailedVersion(version.id)}
             />}
           </div>
         </div>
@@ -436,14 +454,31 @@ function ClipInspection({suspended, reducedMotion}: {suspended: boolean; reduced
 
 export function PetAnimationPreview({suspended = false}: {suspended?: boolean}) {
   const [mode, setMode] = useState<'production' | 'inspection'>('production');
+  const [profile, setProfile] = useState(() =>
+    animationPreviewProfile(new URLSearchParams(window.location.search).get('species')) ?? animationPreviewProfiles[0]);
   const reducedMotion = useReducedMotionPreference();
+  const selectSpecies = (slug: string) => {
+    const next = animationPreviewProfile(slug);
+    if (!next || next === profile) return;
+    setProfile(next);
+    const url = new URL(window.location.href);
+    url.searchParams.set('species', slug);
+    window.history.replaceState(window.history.state, '', url);
+  };
   return <>
     <div className="admin-page-heading">
       <div>
-        <h1>Pratinjau animasi Ayam Petelur</h1>
+        <h1>Pratinjau animasi {profile.species.name}</h1>
         <p>{mode === 'production' ? 'Amati gerakan otomatis seperti di Beranda anggota.' :
           'Bandingkan versi dan periksa posisi pada setiap klip.'}</p>
       </div>
+    </div>
+    <div className="admin-animation-species">
+      <label>Jenis Pet
+        <select value={profile.species.slug} onChange={event => selectSpecies(event.target.value)}>
+          {animationPreviewProfiles.map(({species}) => <option key={species.slug} value={species.slug}>{species.name}</option>)}
+        </select>
+      </label>
     </div>
     <div className="admin-animation-actions admin-animation-modes" role="group" aria-label="Mode pratinjau">
       <button type="button" className={mode === 'production' ? 'primary' : undefined} aria-pressed={mode === 'production'}
@@ -451,7 +486,7 @@ export function PetAnimationPreview({suspended = false}: {suspended?: boolean}) 
       <button type="button" className={mode === 'inspection' ? 'primary' : undefined} aria-pressed={mode === 'inspection'}
         onClick={() => setMode('inspection')}>Inspeksi Animasi</button>
     </div>
-    {mode === 'production' ? <ProductionPlayback suspended={suspended} reducedMotion={reducedMotion} /> :
-      <ClipInspection suspended={suspended} reducedMotion={reducedMotion} />}
+    {mode === 'production' ? <ProductionPlayback key={profile.species.slug} profile={profile} suspended={suspended} reducedMotion={reducedMotion} /> :
+      <ClipInspection key={profile.species.slug} profile={profile} suspended={suspended} reducedMotion={reducedMotion} />}
   </>;
 }
