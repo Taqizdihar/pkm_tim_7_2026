@@ -19,6 +19,8 @@ import {petConditionLabel} from './expressions/expressionRegistry.ts';
 import {usePetExpressions} from './expressions/usePetExpressions.ts';
 import {conditionLabels,homeOccurrences,todayOccurrences} from './condition/presentation.ts';
 import {OccurrenceList} from './condition/OccurrenceList.tsx';
+import {useTutorialScene} from '../tutorial/tutorialScene.ts';
+import type {ReactNode} from 'react';
 
 const categoryOrder: PetType[] = ['tunas', 'koki', 'kuning'];
 const icons = {tunas: Sprout, koki: Fish, kuning: Bird};
@@ -122,12 +124,16 @@ interface PetsHomeProps {
   onNavigate: (screen: ActiveScreen) => void;
   onSound: () => void;
   onReward: () => void;
+  onTutorial: (element: HTMLElement) => void;
+  tutorialInvitation?: ReactNode;
 }
 
 export function PetsHome({pet, pets, type, ready, profile, now, schedules,agenda,conditionStatus,stale,onOpenOccurrence,unreadCount,onNotifications,totalCareCount, totalPoints, streakDays,
   dailyClaimed, obscured, animationPaused = false, careSuccessId,careOutcome,onSelectCategory, onPick, onAdd, onDetail,
-  onCare, onBulk, onPhoto, onComplete, onNavigate, onSound, onReward}: PetsHomeProps) {
+  onCare, onBulk, onPhoto, onComplete, onNavigate, onSound, onReward,onTutorial,tutorialInvitation}: PetsHomeProps) {
   const [weather, setWeather] = useState(false);
+  const scene = useTutorialScene();
+  const weatherOpen = weather || scene?.panel === 'weather' || scene?.panel === 'location';
   const {snapshot, skyMode, result} = useWeather();
   const environment = useDeviceEnvironment(skyMode === 'garden' && result?.status === 'ready' ? snapshot : undefined);
   const entries = schedules.filter(schedule => (schedule.effective??schedule.enabled) && (schedule.eligibleToday??true) && schedule.rule?.taskKind!=='check');
@@ -147,7 +153,7 @@ export function PetsHome({pet, pets, type, ready, profile, now, schedules,agenda
   const ConditionIcon=condition==='Terawat'?CircleCheck:authoritative?.status==='due'?Clock3:CircleHelp;
 
   return <main className="garden-home-v2 app-content pet-home" data-sky-phase={environment.sky.phase} data-text-size={profile.textSize}>
-    <DynamicSky phase={environment.sky.phase} weather={environment.sky.weather} paused={obscured || weather || !environment.visible}/>
+    <DynamicSky phase={environment.sky.phase} weather={environment.sky.weather} paused={obscured || weatherOpen || !environment.visible}/>
     <header className="gh-masthead" data-tour="home.header">
       <div className="gh-header">
         <Brand/>
@@ -163,14 +169,19 @@ export function PetsHome({pet, pets, type, ready, profile, now, schedules,agenda
       </div>
       <div className="gh-greeting">
         <div><p>{environment.greeting}{firstName ? `, ${firstName}` : ''}.</p><h1>{environment.dateLabel}</h1></div>
-        <div data-tour="home.notifications">
+        <div className="gh-greeting-actions">
+          <button type="button" className="tutorial-launcher" data-tour="home.tutorial" onClick={event=>onTutorial(event.currentTarget)}>
+            <CircleHelp size={18} aria-hidden="true"/>Panduan
+          </button>
+          <div data-tour="home.notifications">
           <button type="button" className="gh-schedule-bell" data-tour="notifications.bell"
             aria-label={unreadCount?`Buka notifikasi, ${unreadCount} pengingat aktif belum dibaca`:'Buka notifikasi'} onClick={onNotifications}>
             <Bell size={21} aria-hidden="true"/>{unreadCount>0&&<span>{unreadCount>99?'99+':unreadCount}</span>}
-          </button>
+          </button></div>
         </div>
       </div>
     </header>
+    {tutorialInvitation}
     <div className="gh-columns">
       <div className="gh-primary">
         <section className="gh-garden" aria-label="Tanaman dan ternak Anda">
@@ -183,12 +194,12 @@ export function PetsHome({pet, pets, type, ready, profile, now, schedules,agenda
             })}
           </div>}
           <div className={`gh-habitat gh-habitat--${type}`} data-tour={pet ? 'home.focused-pet' : undefined}>
-            {!ready ? <div className="pet-habitat-empty"><Sprout size={48}/><h2>Pet sedang disiapkan</h2><p>Hubungi pengelola untuk mengaktifkan pengelolaan Pet. Tanya Tani tetap bisa digunakan.</p></div> : pet ? <>
+            {!ready ? <div className="pet-habitat-empty" data-tour="home.pet-unavailable"><Sprout size={48}/><h2>Pet sedang disiapkan</h2><p>Hubungi pengelola untuk mengaktifkan pengelolaan Pet. Tanya Tani tetap bisa digunakan.</p></div> : pet ? <>
               <div className="gh-habitat-heading">
                 <div><h2>{pet.nickname}</h2></div>
                 {categoryPets.length > 1 && <button type="button" data-tour="home.select-pet" onClick={onPick}>Pilih Pet <ChevronRight size={16}/></button>}
               </div>
-              <HabitatPet key={pet.id} pet={pet} category={type} sound={profile.soundEnabled} obscured={obscured || weather}
+              <HabitatPet key={pet.id} pet={pet} category={type} sound={profile.soundEnabled} obscured={obscured || weatherOpen}
                 animationPaused={animationPaused} careSuccessId={careSuccessId} careOutcome={careOutcome}/>
               <button type="button" className="gh-pet-information" data-tour="home.pet-information" aria-label={`Lihat detail ${pet.nickname}`} onClick={onDetail}>
                 <ConditionIcon size={23} aria-hidden="true"/>
@@ -240,6 +251,6 @@ export function PetsHome({pet, pets, type, ready, profile, now, schedules,agenda
         </section>
       </div>
     </div>
-    {weather && <WeatherDialog petType={pet?.species.type ?? undefined} textSize={profile.textSize} onClose={() => setWeather(false)}/>}
+    {weatherOpen && <WeatherDialog petType={pet?.species.type ?? undefined} textSize={profile.textSize} onClose={() => setWeather(false)}/>}
   </main>;
 }

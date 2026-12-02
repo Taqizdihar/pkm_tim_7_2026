@@ -38,7 +38,7 @@ export function RiwayatChatScreen({ conversations, activeConversationId, onBackT
 
   return (
     <div className="sc-screen sc-history">
-      <header className="sc-header"><button type="button" className="sc-icon-button" onClick={onBackToChat} aria-label="Kembali ke Tanya Tani"><ArrowLeft size={23} /></button><div><h1>Riwayat konsultasi</h1><p>{conversations.length} percakapan dimuat dari akun Anda</p></div></header>
+      <header className="sc-header" data-tour="chat.history-page"><button type="button" className="sc-icon-button" onClick={onBackToChat} aria-label="Kembali ke Tanya Tani"><ArrowLeft size={23} /></button><div><h1>Riwayat konsultasi</h1><p>{conversations.length} percakapan dimuat dari akun Anda</p></div></header>
       <main className="sc-main">
         <button type="button" className="sc-button sc-button-primary sc-history-new" onClick={() => { playPop(); onNewChat(); }}><Plus size={20} />Mulai pertanyaan baru</button>
         <div className="sc-history-search"><label htmlFor="sc-history-search">Cari percakapan</label><div className="sc-input-wrap"><Search size={20} aria-hidden="true" /><input id="sc-history-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Cari tanaman atau topik" /></div>{query && <button type="button" className="sc-search-clear" onClick={() => setQuery('')}>Hapus pencarian<X size={15} /></button>}</div>

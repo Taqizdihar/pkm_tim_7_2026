@@ -296,3 +296,9 @@ Backend mengaktifkan Open-Meteo dengan konfigurasi nonkomersial melalui [contoh 
 - Metadata gambar disimpan di `media_assets`, sedangkan file fisiknya di penyimpanan server. Aset katalog bersifat publik; foto konsultasi pribadi harus mempunyai kontrol akses.
 - Data lama `localStorage` dipertahankan tanpa dimuat ke akun; verifikasi pemilik diperlukan sebelum migrasi yang dibantu pengembang. Akun administrator diprovisi melalui CLI; **tidak ada password atau akun admin dummy di seed**.
 - Jenis CMS dibaca melalui katalog dinamis. Slug hanya mengidentifikasi jenis; progres pribadi dan jadwal menggunakan ID cultivation. Jenis katalog arsip tidak ditawarkan untuk pembuatan baru; identitas Pet lama, referensi media dan riwayatnya tetap tersimpan.
+
+## Panduan interaktif Phase 9F
+
+Buka **Panduan** di Beranda atau **Cara memakai Dewi Sri** di Profil. Anggota dapat mengikuti panduan awal, memilih satu dari sembilan bab fitur, atau membaca panduan tertulis. Sorotan mengikuti layar dan dialog aplikasi yang digunakan sehari-hari. Formulir latihan dan interaksi penjelasan menjaga catatan budidaya tetap utuh.
+
+Progres tersimpan pada akun dalam `user_preferences.preferences_json.guidedTutorial`. Anggota dapat melanjutkan, mengulang, atau menutup panduan kapan saja. Fitur ini menggunakan tabel preferensi yang sudah ada. [Arsitektur](docs/tutorial/architecture.md) · [Bab](docs/tutorial/chapter-registry.md) · [Penyimpanan](docs/database/09f-tutorial-progress.md) · [UI Phase 9F](docs/ui-refinement/phase-9f.md)

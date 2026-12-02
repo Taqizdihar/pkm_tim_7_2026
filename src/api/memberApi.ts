@@ -1,14 +1,59 @@
 import type {CareOccurrence} from './careConditionTypes.ts';
 import type {NotificationFilter,NotificationPage,NotificationSummary} from './notificationTypes.ts';
+import {TUTORIAL_PROGRESS_PATH} from '../../backend/src/modules/member/tutorial-progress-types.ts';
 
 let csrf = '';
 let generation = 0;
 let controller = new AbortController();
+const tutorialGuards = new Set<symbol>();
+const tutorialReads = new Set([
+  '/auth/me', '/catalog', '/member/bootstrap', '/member/profile', '/member/preferences',
+  '/member/cultivations', '/member/schedules', '/member/journal', '/member/progress',
+  '/member/care-occurrences', '/member/care-inspections', '/member/notifications',
+  '/member/notifications/unread-count', '/member/weather', '/member/weather/location',
+  '/member/chat/capabilities', '/member/chat/conversations', TUTORIAL_PROGRESS_PATH,
+]);
+
 export class MemberApiError extends Error {
   constructor(public status: number,public code: string,message: string) {super(message);}
 }
-export function clearMemberMemory() { generation++;controller.abort();controller=new AbortController();csrf=''; }
+
+export function activateTutorialMutationGuard() {
+  const owner = Symbol();
+  tutorialGuards.add(owner);
+  return () => { tutorialGuards.delete(owner); };
+}
+
+export function isTutorialMutationGuardActive() {
+  return tutorialGuards.size > 0;
+}
+
+function assertTutorialRequest(path: string, method: string) {
+  if (!isTutorialMutationGuardActive()) return;
+  const route = path.split('?')[0];
+  if ((method === 'GET' || method === 'HEAD') && (
+    tutorialReads.has(route) ||
+    /^\/member\/cultivations\/\d+(?:\/(?:care-plan|effective-schedules|condition))?$/.test(route) ||
+    /^\/member\/chat\/conversations\/\d+$/.test(route)
+  )) return;
+  if (method === 'PATCH' && route === TUTORIAL_PROGRESS_PATH) return;
+  if (method === 'POST' && (route === '/auth/logout' || route === '/member/weather/location/search')) return;
+  throw new MemberApiError(409, 'TUTORIAL_MUTATION_BLOCKED', 'Keluar dari panduan untuk melakukan tindakan ini.');
+}
+
+export function clearMemberMemory() {
+  generation++;
+  controller.abort();
+  controller = new AbortController();
+  csrf = '';
+  tutorialGuards.clear();
+}
+
+export function memberSessionGeneration() { return generation; }
+
 export async function memberApi<T = any>(path: string,method='GET',body?: unknown): Promise<T> {
+  method = method.toUpperCase();
+  assertTutorialRequest(path, method);
   const epoch=generation,form=body instanceof FormData;
   let response:Response;
   try {response=await fetch(`/api/v1${path}`,{method,credentials:'same-origin',cache:'no-store',signal:controller.signal,
@@ -27,7 +72,10 @@ export async function memberApi<T = any>(path: string,method='GET',body?: unknow
   return result.data;
 }
 export async function uploadDataImage(url:string,endpoint:string) {
+  assertTutorialRequest(endpoint, 'POST');
+  const epoch = generation;
   const blob=await (await fetch(url)).blob(),form=new FormData();form.set('image',blob,'foto.jpg');
+  if (epoch !== generation) throw new DOMException('Sesi telah berubah.', 'AbortError');
   return memberApi(endpoint,'POST',form);
 }
 

@@ -28,5 +28,5 @@ export default function App() {
   if(error)return <main className="member-load"><h1>Akses belum tersedia</h1><p role="alert">{error}</p><button className="app-button" onClick={()=>{setChecking(true);void inspect();}}>Coba lagi</button></main>;
   if(!member)return path==='/'&&!location.search?<WelcomeScreen onStart={()=>route('/login')}/>:<LoginScreen onLoginSuccess={m=>{setMember(m);route(m.must_change_password?'/change-password':'/?screen=beranda');}}/>;
   if(member.must_change_password||path==='/change-password')return <ChangePasswordScreen required={!!member.must_change_password} onSuccess={m=>{setMember(m);route('/?screen=beranda');}} onLogout={()=>void logout()}/>;
-  return <WeatherProvider key={member.id} memberId={member.id}><MemberGarden onLogout={()=>void logout()}/></WeatherProvider>;
+  return <WeatherProvider key={member.id} memberId={member.id}><MemberGarden memberId={member.id} onLogout={()=>void logout()}/></WeatherProvider>;
 }

@@ -4,6 +4,7 @@ import { Dialog } from '../../components/ui/Dialog.tsx';
 import type { PetType, UserProfile } from '../../types/index.ts';
 import { LocationPicker } from './LocationPicker.tsx';
 import { useWeather } from './WeatherProvider.tsx';
+import {useTutorialScene} from '../tutorial/tutorialScene.ts';
 import { WeatherIcon } from './WeatherIcon.tsx';
 import {
   formatWeatherTime, formatWeatherWeekday, weatherConditionLabel, weatherLocalDate, weatherValue,
@@ -48,7 +49,9 @@ export function WeatherLocationDialog({ onClose, textSize }: { onClose: () => vo
 
 export function WeatherDialog({ petType, textSize, onClose }: { petType?: PetType; textSize: TextSize; onClose: () => void }) {
   const { result, snapshot, location, loading, offline, refresh, retryAt } = useWeather();
-  const [editing, setEditing] = useState(false);
+  const tutorial = useTutorialScene();
+  const [editingLocation, setEditing] = useState(false);
+  const editing = editingLocation || tutorial?.panel === 'location';
   const [busy, setBusy] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const wasEditing = useRef(false);
@@ -101,7 +104,7 @@ export function WeatherDialog({ petType, textSize, onClose }: { petType?: PetTyp
             <DailyForecast snapshot={snapshot} today={today} />
           </div>
         </> : loading || (!status && !offline) ? <div className="weather-loading" role="status">Memuat prakiraan cuaca…</div> :
-          status === 'location-required' ? <div className="weather-empty">
+          status === 'location-required' ? <div className="weather-empty" data-tour="weather.location">
             <MapPin size={32} aria-hidden="true" /><h3>Atur lokasi kebun</h3>
             <p>Lihat prakiraan dan saran perawatan sesuai area budidaya Anda.</p>
             <button className="app-button" type="button" data-tour="weather.change-location" onClick={() => setEditing(true)}>Atur lokasi</button>

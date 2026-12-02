@@ -1,4 +1,5 @@
 import {useEffect,useState} from 'react';
+import {useTutorialScene} from '../tutorial/tutorialScene.ts';
 import {Check,Clock3,Plus,Pencil} from 'lucide-react';
 import type {CareDefinition,CareRule,Cultivation,InstanceSchedule,MemberCarePlan} from '../../api/memberTypes.ts';
 import type {CareOccurrence} from '../../api/careConditionTypes.ts';
@@ -69,6 +70,8 @@ export function PetSchedules({pets,schedules,defaults=[],plans=[],timezone=JAKAR
   const [editor,setEditor]=useState<InstanceSchedule|'new'|null>(startEditor?'new':null);
   const [source,setSource]=useState('');
 
+  const tutorial=useTutorialScene();
+  const demonstration=tutorial?.panel==='schedule-editor'||tutorial?.panel==='schedule-options';
   const eligible=pets.filter(p=>p.status==='active'&&p.ownershipConfirmed&&p.species.careActions.length);
   const focused=eligible.find(p=>p.id===petId);
   const scoped=schedules.filter(s=>!petId||s.cultivationId===petId);
@@ -123,7 +126,7 @@ export function PetSchedules({pets,schedules,defaults=[],plans=[],timezone=JAKAR
       {agenda?<details className="condition-surface condition-adherence" data-tour="schedule.manage-definitions"><summary>Kelola jadwal</summary>
         <p className="pet-help">Perubahan jadwal berlaku untuk kegiatan berikutnya.</p>{definitions}</details>:definitions}
     </>}
-    {editor&&<InstanceScheduleEditor key={editor==='new'?'new':editor.id} entry={editor==='new'?undefined:editor} pets={pets} initialPetId={petId}
+    {(editor||demonstration)&&<InstanceScheduleEditor key={!editor||editor==='new'?'new':editor.id} entry={editor&&editor!=='new'?editor:undefined} pets={pets} initialPetId={petId}
       initialSlot={editor==='new'?initialSlot:undefined} accountTimezone={timezone} planning={planning} mutate={mutate} onClose={()=>setEditor(null)}/>}
   </main>;
 }
@@ -132,6 +135,7 @@ function InstanceScheduleEditor({entry,pets,initialPetId,initialSlot,accountTime
   entry?:InstanceSchedule;pets:Cultivation[];initialPetId?:string;initialSlot?:CareSlot;accountTimezone:string;
   planning:boolean;mutate:PetMutation;onClose:()=>void;
 }){
+  const tutorial=useTutorialScene();
   const eligible=pets.filter(p=>p.status==='active'&&p.ownershipConfirmed&&p.species.careActions.length);
   const original=entry?pets.find(p=>p.id===entry.cultivationId):undefined;
   const [petId,setPetId]=useState(entry?.cultivationId||eligible.find(p=>p.id===initialPetId)?.id||eligible[0]?.id||'');
@@ -148,11 +152,13 @@ function InstanceScheduleEditor({entry,pets,initialPetId,initialSlot,accountTime
     return ()=>{active=false;};
   },[entry,petId,planning]);
   const preset=plan?.defaults.find(item=>item.speciesCareActionId===action?.associationId);
-  const currentRule=!entry&&!ruleEdited&&preset ? {
+  const effectiveRule=!entry&&!ruleEdited&&preset ? {
     label:preset.label,time:preset.time,taskKind:preset.taskKind,recurrence:preset.recurrence,
     weekdaysMask:preset.weekdaysMask,intervalDays:preset.intervalDays,graceMinutes:preset.graceMinutes,
     priority:preset.priority,instructions:preset.instructions,
   } : rule;
+  const currentRule:CareRule=tutorial?.stepId==='plan.weekdays'?{...effectiveRule,recurrence:'weekly',weekdaysMask:9}
+    :tutorial?.stepId==='plan.interval'?{...effectiveRule,recurrence:'interval',intervalDays:3}:effectiveRule;
   const currentTimezone=!entry&&!timezoneEdited ? plan?.timezone??accountTimezone : timezone;
   const effectiveDate=currentRule.effectiveFrom??localDay(new Date(),safeZone(currentTimezone,accountTimezone));
   const changeRule=(changes:Partial<CareRule>)=>{
@@ -184,7 +190,7 @@ function InstanceScheduleEditor({entry,pets,initialPetId,initialSlot,accountTime
           <RuleFields rule={{...currentRule,effectiveFrom:effectiveDate}} member anchor onChange={changeRule}/>
           {invalidWeek&&<p className="status-note" role="alert">Pilih setidaknya satu hari.</p>}
           {currentRule.taskKind==='check'&&<p className="pet-help">Catat hasil pemeriksaan dari kegiatan bertanggal di Jadwal.</p>}
-          <details className="care-schedule-advanced"><summary>Pengaturan tambahan</summary>
+          <details className="care-schedule-advanced" open={tutorial?.panel==='schedule-options'||undefined}><summary>Pengaturan tambahan</summary>
             <div className="care-context-fields">
               <label>Nama kegiatan (opsional)<input value={currentRule.label} maxLength={160} onChange={e=>changeRule({label:e.target.value})}/></label>
               <TimezoneField value={currentTimezone} onChange={value=>{setTimezone(value);setTimezoneEdited(true);}} kind="schedule"/>

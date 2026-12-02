@@ -10,7 +10,7 @@
 | Kategori | home.category-navigation | Dua atau tiga kategori dengan Pet aktif |
 | Pet fokus | home.focused-pet, home.pet-interaction, home.pet-information | Pet aktif yang terpilih |
 | Pemilih | home.select-pet | Lebih dari satu Pet aktif dalam kategori terpilih |
-| Pet kosong | home.add-pet-empty-state | Akun tanpa Pet aktif dan fitur pengelolaan siap |
+| Pet kosong | home.add-pet-empty-state, home.pet-unavailable | Akun tanpa Pet aktif ketika fitur siap atau pengumuman pengelolaan Pet sedang disiapkan |
 | Pengelolaan | home.my-pets, home.bulk-care | Beranda, Rawat Bersama dapat disabled |
 | Kegiatan | home.care, home.photo-condition, home.schedule | Beranda, Rawat dapat disabled |
 | Agenda | home.today-agenda | Ringkasan Beranda termasuk keadaan kosong |
@@ -47,20 +47,25 @@
 | Lokasi dan langit | profile.weather-location, profile.weather-sky-mode | Profil, setelah sesi anggota dimuat |
 | Cuaca agenda | schedule.weather-summary, schedule.weather-advisory | Tanggal agenda tercakup oleh prakiraan, saran memerlukan data segar dan kategori yang relevan |
 | Konsultasi | chat.weather-context | Komposer atau formulir foto ketika AI dan prakiraan segar tersedia |
+| Formulir perawatan | care.action-list, care.bulk-selection, care.bulk-confirmation | Dialog Rawat atau Rawat Bersama ketika Pet memiliki pilihan perawatan |
+| Kalender bulanan | schedule.calendar-picker, schedule.tutorial-date | Tombol pembuka dan tanggal latihan pada dialog kalender |
+| Tanya Tani | chat.question-input, chat.photo, chat.photo-options, chat.send, chat.history, chat.history-page, chat.new | Komposer, pilihan lampiran, atau halaman riwayat. Percakapan baru tampil saat percakapan sudah terbuka. |
+| Profil | profile.text-size, profile.sound, profile.tutorial | Pilihan ukuran tulisan, suara, dan pintu masuk panduan |
+| Panduan | home.tutorial, tutorial.start, tutorial.chapter-list, tutorial.previous, tutorial.next, tutorial.skip, tutorial.exit, tutorial.progress, tutorial.finish | Tombol Panduan di Beranda dan kontrol pada alur panduan sesuai langkah |
 | Navigasi | navigation.home, navigation.schedule, navigation.tanya-tani, navigation.profile | Navigasi utama anggota, satu elemen yang sama menjadi sidebar desktop |
 
 `pet-list.pet-item` sengaja berulang pada koleksi dan dapat dibedakan melalui `data-pet-id`. Tombol `schedule.occurrence-complete` dapat berulang menurut kegiatan dan dapat dibedakan melalui `data-occurrence-id` dan section asalnya. Target tunggal lainnya memiliki paling banyak satu elemen terlihat. Fieldset mengelompokkan kontrol kategori, jenis, representasi, atau filter.
 
-`schedule.occurrence` memakai `data-occurrence-id`, dan `notifications.item` memakai `data-notification-id`. Di kotak masuk, `notifications.unread` muncul hanya pada item yang belum dibaca. Tutorial dapat memakai akun latihan untuk mencoba baca dan tutup pengingat serta navigasi menuju kegiatan. Konfirmasi tindakan fisik memakai alur anggota yang sama.
+`schedule.occurrence` memakai `data-occurrence-id`, dan `notifications.item` memakai `data-notification-id`. Di kotak masuk, `notifications.unread` muncul hanya pada item yang belum dibaca. Tutorial menjelaskan tanda baca, tindakan menutup pengingat, dan kaitan pengingat dengan kegiatan. Tindakan yang mengubah status pengingat dilakukan setelah keluar dari panduan.
 
 ## Kontrak controller Phase 9F
 
-Controller perlu menggunakan state dan callback aplikasi untuk berpindah halaman serta membuka sheet. Setelah bootstrap atau katalog siap, tunggu target dengan ID semantik, pilih elemen terlihat yang masih terhubung ke dokumen, lalu gulirkan ke area tampak. Ukur `getBoundingClientRect` setelah transisi sheet selesai.
+Controller memilih layar dan panel melalui state aplikasi. Setelah memasang layar, resolver menunggu target ber-ID semantik, mencari elemen terlihat pada layar atau dialog aktif, lalu menggulirkannya ke area tampak.
 
 Hitung ulang area sorotan setelah ResizeObserver, perubahan viewport visual, orientasi, scroll, perubahan ukuran teks, pembukaan sheet, dan pergantian target. Target yang belum tersedia memerlukan penjelasan atau langkah yang dilewati. Keadaan kosong, kontrol disabled, dan beberapa item koleksi harus ditangani secara eksplisit.
 
-Controller menyimpan layar, sheet, dan elemen fokus pembuka agar dapat memulihkannya ketika tutorial berakhir. DOM navigation yang sama dipakai di ponsel, tablet, dan desktop sehingga resolver dapat mengikuti elemen yang terlihat tanpa koordinat screenshot.
+Navigasi aplikasi memakai elemen yang sama di ponsel, tablet, dan desktop. Tambahkan ID pada kontrol nyata yang menjalankan fungsi yang dijelaskan. Untuk koleksi, letakkan ID pada kartu atau tombol yang semantik dan gunakan atribut konteks yang sudah tersedia ketika harus memilih item tertentu.
 
-Pembukaan detail atau form dapat dipraktikkan melalui callback aplikasi. Pembuatan Pet, pencatatan perawatan, hadiah, konsultasi, dan penyelesaian jadwal memerlukan keputusan anggota. Latihan yang menyimpan data memerlukan sandbox frontend tersendiri atau penjelasan tanpa submit. Atribut target Phase 9A tidak menjalankan mutasi.
+Pembukaan detail atau formulir menggunakan aksi bernama yang terdaftar di adapter tutorial. Elemen yang disorot untuk penjelasan tetap dapat berupa tombol Simpan, Catat, Kirim, atau kontrol disabled. ID target memberi posisi visual. Izin untuk menjalankan aksi ditentukan secara terpisah oleh langkah dan kebijakan tutorial.
 
-Driver.js dapat dievaluasi ketika controller diimplementasikan. Phase 9A menyediakan kontrak target dan uji ketersediaan responsif. Mesin spotlight, overlay, navigasi langkah, serta penyimpanan progres tutorial dijadwalkan pada Phase 9F.
+Langkah memakai [registri bab](chapter-registry.md) untuk memilih konteks, urutan, dan penjelasan cadangan ketika target belum tersedia.

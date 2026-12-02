@@ -9,6 +9,7 @@ import {activityByDate,activityFilters,addDays,calendarDate,calendarMonth,filter
   monthDates,moveMonth,weekDates,weekday,type ActivityFilter} from './calendar.ts';
 import {useAgendaRange} from './useAgendaRange.ts';
 import {AgendaWeather} from './AgendaWeather.tsx';
+import {useTutorialScene} from '../../tutorial/tutorialScene.ts';
 
 function NavButton({direction,label,onClick,disabled,target}:{direction:'previous'|'next';label:string;
   onClick:()=>void;disabled?:boolean;target?:string}){
@@ -17,9 +18,9 @@ function NavButton({direction,label,onClick,disabled,target}:{direction:'previou
     onClick={onClick} disabled={disabled}><Icon size={19} aria-hidden="true"/></button>;
 }
 
-function Days({dates,selected,today,maxDate,counts,month,onSelect,grid=false}:{
+function Days({dates,selected,today,maxDate,counts,month,onSelect,grid=false,tutorialDate}:{
   dates:string[];selected:string;today:string;maxDate:string;counts:Map<string,number>;
-  month:string;onSelect:(date:string)=>void;grid?:boolean;
+  month:string;onSelect:(date:string)=>void;grid?:boolean;tutorialDate?:string;
 }){
   const focusDate=useRef<string|undefined>(undefined);
   const root=useRef<HTMLDivElement>(null);
@@ -43,7 +44,7 @@ function Days({dates,selected,today,maxDate,counts,month,onSelect,grid=false}:{
     {dates.map(date=>{
       const count=counts.get(date);
       return <button type="button" key={date} data-date={date} aria-pressed={date===selected} disabled={date>maxDate}
-        data-tour={date===selected&&!grid?'schedule.selected-date':undefined} aria-current={date===today?'date':undefined}
+        data-tour={date===tutorialDate?'schedule.tutorial-date':date===selected&&!grid?'schedule.selected-date':undefined} aria-current={date===today?'date':undefined}
         aria-label={calendarDate(date)+(date===today?', hari ini':'')+(count?`, ${count} kegiatan`:'')}
         className={`agenda-day ${date===selected?'is-selected':''} ${date===today?'is-today':''} ${date.slice(0,7)!==month?'is-adjacent':''}`}
         onKeyDown={event=>keys(event,date)} onClick={()=>onSelect(date)}>
@@ -57,6 +58,7 @@ function Days({dates,selected,today,maxDate,counts,month,onSelect,grid=false}:{
 function MonthPicker({selected,today,maxDate,petId,version,onChoose,onClose}:{
   selected:string;today:string;maxDate:string;petId:string;version:CareOccurrence[];onChoose:(date:string)=>void;onClose:()=>void;
 }){
+  const tutorial=useTutorialScene();
   const [draft,setDraft]=useState(selected);
   const from=firstOfMonth(draft),to=addDays(moveMonth(from,1),-1);
   const range=useAgendaRange(from,to>maxDate?maxDate:to,petId,version,from<=maxDate);
@@ -72,7 +74,8 @@ function MonthPicker({selected,today,maxDate,petId,version,onChoose,onClose}:{
       <label className="agenda-jump">Lompat ke bulan dan tahun<input type="month" value={draft.slice(0,7)}
         max={maxDate.slice(0,7)} onChange={event=>{if(/^\d{4}-\d{2}$/.test(event.target.value))choose(event.target.value+'-01');}}/></label>
       <div className="agenda-month-weekdays" aria-hidden="true">{dates.slice(0,7).map(day=><span key={day}>{weekday(day)}</span>)}</div>
-      <Days dates={dates} selected={draft} today={today} maxDate={maxDate} counts={counts} month={draft.slice(0,7)} onSelect={choose} grid/>
+      <Days dates={dates} selected={draft} today={today} maxDate={maxDate} counts={counts} month={draft.slice(0,7)} onSelect={choose} grid
+        tutorialDate={tutorial?.stepId==='schedule.choose-date'?addDays(selected,1):undefined}/>
       {range.error&&<p role="status" className="pet-help">Jumlah kegiatan belum dapat dimuat. <button className="text-button" onClick={range.retry}>Coba lagi</button></p>}
       <div className="pet-button-row">
         <button type="button" className="app-button app-button--secondary" onClick={()=>choose(today)}>Hari ini</button>
@@ -89,9 +92,10 @@ export function CalendarAgenda({version,pets,petId,timezone,evaluatedAt,initialD
   stale?:boolean;onOpen:(item:CareOccurrence)=>void;
 }){
   const [date,setDate]=useState(initialDate),[filter,setFilter]=useState<ActivityFilter>('all'),[picker,setPicker]=useState(false);
+  const tutorial=useTutorialScene();
   const now=evaluatedAt?new Date(evaluatedAt):new Date();
   const today=localDay(now,timezone),maxDate=addDays(now.toISOString().slice(0,10),31);
-  const selected=date??today,dates=weekDates(selected);
+  const selected=tutorial?addDays(today,tutorial.calendarOffset):date??today,dates=weekDates(selected);
   const end=dates[6]>maxDate?maxDate:dates[6];
   const range=useAgendaRange(dates[0],end,petId,version,dates[0]<=end&&pets.length>0);
   const items=range.data?.items??[];
@@ -116,7 +120,7 @@ export function CalendarAgenda({version,pets,petId,timezone,evaluatedAt,initialD
         <NavButton direction="previous" label="Bulan sebelumnya" onClick={()=>choose(moveMonth(selected,-1))}/>
         <h2>{calendarMonth(selected)}</h2>
         <NavButton direction="next" label="Bulan berikutnya" onClick={()=>choose(forwardMonth)} disabled={firstOfMonth(forwardMonth)>maxDate}/>
-        <button type="button" className="agenda-nav-button" aria-label="Buka kalender bulanan" onClick={()=>setPicker(true)}>
+        <button type="button" className="agenda-nav-button" data-tour="schedule.calendar-picker" aria-label="Buka kalender bulanan" onClick={()=>setPicker(true)}>
           <CalendarDays size={19} aria-hidden="true"/>
         </button>
       </div>
@@ -158,7 +162,7 @@ export function CalendarAgenda({version,pets,petId,timezone,evaluatedAt,initialD
       <h2>Sebelumnya, masih perlu dicatat</h2><OccurrenceList items={older} onOpen={onOpen} timeline/>
     </section>}
     </div>
-    {picker&&<MonthPicker selected={selected} today={today} maxDate={maxDate} petId={petId} version={version}
+    {(picker||tutorial?.panel==='calendar')&&<MonthPicker selected={selected} today={today} maxDate={maxDate} petId={petId} version={version}
       onChoose={value=>{setDate(value);setPicker(false);}} onClose={()=>setPicker(false)}/>}
   </div>;
 }

@@ -1,0 +1,9 @@
+# Interaksi panduan yang aman
+
+Langkah penjelasan menyorot bagian aplikasi sambil memblokir tindakan aslinya. Langkah interaktif mengizinkan satu kontrol yang cocok dengan target dan tujuan adegan berikut. Pengontrol mencegat aktivasi kontrol dan memanggil adapter React yang sesuai. Tombol **Lanjut** memakai perintah yang sama ketika tersedia. Pengguna dapat membuka Pet Saya, formulir Pet, detail, Rawat, Rawat Bersama, rencana, jadwal, kalender, notifikasi, cuaca, pilihan lokasi, pilihan lampiran, riwayat, dan Profil. Perpindahan minggu dan pilihan tanggal di kalender hanya mengubah tanggal sesi belajar.
+
+Kontrol selain target yang diizinkan dinonaktifkan bagi pointer, keyboard, dan aksesibilitas selama panduan. Layer input mencegat submit dan reset formulir. Callback mutasi anggota memiliki pemeriksaan sesi belajar. Semua permintaan lewat `memberApi` juga diperiksa terhadap daftar eksplisit. Jalur yang diizinkan meliputi bacaan yang telah diaudit, progres panduan, pencarian lokasi yang hanya membaca, dan logout. Tutorial lokasi sendiri hanya membuka pemilih. Tutorial foto berhenti di panel pemilihan sumber. Keduanya dapat dijelaskan sebelum anggota memakai fitur tersebut setelah keluar dari panduan.
+
+Selama belajar, tidak ada perubahan pilihan Pet, kepemilikan, perawatan, jadwal, tanda notifikasi, poin, lokasi, preferensi biasa, percakapan, unggahan, atau izin perangkat. Operasi pemeliharaan server yang sudah terjadi pada bacaan biasa masih berjalan sesuai kebijakan masing-masing fase. Backend tetap memakai autentikasi dan CSRF yang sama.
+
+Contoh nama Pet dijelaskan dalam teks. Mode kelompok, formulir konfirmasi, dan pilihan jadwal hanya memakai state lokal komponen asli. Pengujian menggunakan data sintetis. Uji HTTP MySQL membandingkan tabel domain sebelum dan sesudah progres tutorial, dan uji browser memasukkan aktivasi paksa serta submit pada kontrol yang disorot.

@@ -1,0 +1,101 @@
+.garden-dialog[data-tutorial-hosted="active"]::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+}
+
+.tutorial-stage {
+  position: fixed;
+  z-index: 140;
+  pointer-events: none;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+
+.tutorial-stage[data-settling="true"] { visibility: hidden; }
+.tutorial-shade { position: absolute; inset: 0; display: block; }
+
+.tutorial-bubble {
+  position: absolute;
+  max-width: calc(100% - max(12px, env(safe-area-inset-left)) - max(12px, env(safe-area-inset-right)));
+  width: 23rem;
+}
+
+.tutorial-bubble-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: relative;
+  pointer-events: auto;
+  max-height: calc(100dvh - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom)));
+  max-height: calc(var(--tutorial-viewport-height, 100dvh) - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom)));
+  padding: clamp(12px, 4vw, 19px);
+  border: 1px solid #dce8d1;
+  border-radius: 20px;
+  background: #fffdf7;
+  color: var(--ink);
+  box-shadow: 0 12px 34px #142a1f3d;
+  animation: tutorial-appear .17s ease-out;
+}
+
+.tutorial-bubble-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.tutorial-bubble-toolbar p { display: grid; gap: 2px; color: var(--muted); font-size: .82rem; font-weight: 800; }
+.tutorial-bubble-toolbar strong { color: var(--forest-deep); }
+.tutorial-bubble-toolbar .icon-button { align-self: start; flex: none; }
+.tutorial-bubble-body { overflow: auto; min-height: 0; overscroll-behavior: contain; overflow-wrap: anywhere; }
+.tutorial-bubble-body h2 { font-size: 1.3rem; color: var(--forest-deep); }
+.tutorial-bubble-body h2:focus { outline: 0; }
+.tutorial-bubble-body p { margin-top: 6px; font-size: 1rem; line-height: 1.4; }
+.tutorial-bubble-body .tutorial-anchor-status { color: var(--muted); font-size: .875rem; font-weight: 750; }
+.tutorial-bubble-body .tutorial-anchor-status:empty { margin: 0; }
+.tutorial-bubble-card[data-compact="true"] { overflow-y: auto; overscroll-behavior: contain; }
+.tutorial-bubble-card[data-compact="true"] > * { flex-shrink: 0; }
+.tutorial-bubble-body:focus-visible { outline: 2px solid var(--forest); outline-offset: -2px; }
+
+.tutorial-bubble-footer,
+.tutorial-bubble-actions,
+.tutorial-bubble-extras { display: grid; gap: 8px; }
+.tutorial-bubble-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tutorial-bubble-extras { grid-auto-flow: column; justify-content: end; }
+
+.tutorial-bubble-actions .app-button {
+  min-height: 44px;
+  padding: 7px 9px;
+  font-size: .9rem;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.tutorial-bubble-progress {
+  display: block;
+  width: 100%;
+  height: 6px;
+  appearance: none;
+  border: 0;
+  border-radius: 8px;
+  background: #e0ebd7;
+  accent-color: var(--forest);
+}
+
+.tutorial-bubble-progress::-webkit-progress-bar { background: #e0ebd7; border-radius: 8px; }
+.tutorial-bubble-progress::-webkit-progress-value { background: var(--forest); border-radius: 8px; }
+.tutorial-bubble-progress::-moz-progress-bar { background: var(--forest); border-radius: 8px; }
+
+.tutorial-bubble-pointer {
+  position: absolute;
+  z-index: 1;
+  width: 12px;
+  height: 12px;
+  border: solid #dce8d1;
+  border-width: 1px 0 0 1px;
+  background: #fffdf7;
+}
+
+.tutorial-bubble[data-side="bottom"] .tutorial-bubble-pointer { top: 0; transform: translate(-50%, -50%) rotate(45deg); }
+.tutorial-bubble[data-side="top"] .tutorial-bubble-pointer { bottom: 0; transform: translate(-50%, 50%) rotate(225deg); }
+.tutorial-bubble[data-side="right"] .tutorial-bubble-pointer { left: 0; transform: translate(-50%, -50%) rotate(-45deg); }
+.tutorial-bubble[data-side="left"] .tutorial-bubble-pointer { right: 0; transform: translate(50%, -50%) rotate(135deg); }
+
+@keyframes tutorial-appear { from { opacity: .6; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .tutorial-bubble-card, .tutorial-bubble button { animation: none; transition: none; }
+}

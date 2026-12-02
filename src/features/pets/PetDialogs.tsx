@@ -5,6 +5,7 @@ import {memberApi} from '../../api/memberApi.ts';
 import type {Cultivation,MemberBootstrap} from '../../api/memberTypes.ts';
 import type {PetType} from '../../types/index.ts';
 import {PET_CATEGORIES,PetVisual,petDescription,quantityLabel} from './PetVisual.tsx';
+import {useTutorialScene} from '../tutorial/tutorialScene.ts';
 import {HabitatBackground} from '../environment/HabitatBackground.tsx';
 
 export type PetMutation=(path:string,method:'POST'|'PATCH'|'PUT',body:unknown,message?:string)=>Promise<MemberBootstrap>;
@@ -24,6 +25,7 @@ function catalogChoices(value:{categories:{id:string;parentId:string|null;habita
 const categoryIcons = {tunas: Sprout, koki: Fish, kuning: Bird};
 
 export function PetForm({pet,pets,type='tunas',mutate,onClose,onCreated}:{pet?:Cultivation;pets:Cultivation[];type?:PetType;mutate:PetMutation;onClose:()=>void;onCreated?:(id:string)=>void}) {
+  const tutorial = useTutorialScene();
   const confirming = !!pet && !pet.ownershipConfirmed;
   const [category,setCategory] = useState(type);
   const [choices,setChoices] = useState<Choice[]>([]);
@@ -31,7 +33,7 @@ export function PetForm({pet,pets,type='tunas',mutate,onClose,onCreated}:{pet?:C
   const [loaded,setLoaded] = useState(!!pet);
   const [nickname,setNickname] = useState(pet?.nickname || '');
   const [nameEdited,setNameEdited] = useState(!!pet);
-  const [mode,setMode] = useState<'individual'|'group'>(pet?.petMode || 'individual');
+  const [mode,setMode] = useState<'individual'|'group'>(pet?.petMode || (tutorial?.panel==='add-group'?'group':'individual'));
   const [catalogAttempt,setCatalogAttempt] = useState(0);
   const [quantity,setQuantity] = useState(String(pet?.quantity || 1));
   const [location,setLocation] = useState(pet?.locationLabel || '');

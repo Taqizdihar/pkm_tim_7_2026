@@ -14,11 +14,12 @@ interface PengaturanScreenProps {
   onOpenRankPetani: () => void;
   onUpdateProfile: (updated: Partial<UserProfile>) => Promise<unknown>;
   onLogout: () => void;
+  onTutorial: (element: HTMLElement) => void;
 }
 
-type SettingsDialog = 'about' | 'guide' | 'language' | 'logout' | null;
+type SettingsDialog = 'about' | 'language' | 'logout' | null;
 
-export function PengaturanScreen({ userProfile, farmerRank, onOpenEditProfile, onOpenRankPetani, onUpdateProfile, onLogout }: PengaturanScreenProps) {
+export function PengaturanScreen({ userProfile, farmerRank, onOpenEditProfile, onOpenRankPetani, onUpdateProfile, onLogout, onTutorial }: PengaturanScreenProps) {
   const [dialog, setDialog] = useState<SettingsDialog>(null);
   const [toast, setToast] = useState('');
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -79,7 +80,7 @@ export function PengaturanScreen({ userProfile, farmerRank, onOpenEditProfile, o
             <section className="sc-section" aria-labelledby="sc-text-title">
               <h2 id="sc-text-title">Ukuran tulisan</h2>
               <div className="sc-card sc-text-card">
-                <div className="sc-text-options" role="group" aria-label="Pilih ukuran tulisan">
+                <div className="sc-text-options" role="group" aria-label="Pilih ukuran tulisan" data-tour="profile.text-size">
                   {(['small', 'medium', 'large'] as const).map((size) => <button key={size} type="button" aria-pressed={userProfile.textSize === size} className={userProfile.textSize === size ? 'is-selected' : ''} onClick={() => setTextSize(size)}><span className={`sc-text-letter sc-text-letter-${size}`}>A</span><span>{size === 'small' ? 'Kecil' : size === 'large' ? 'Besar' : 'Normal'}</span>{userProfile.textSize === size && <Check size={15} aria-hidden="true" />}</button>)}
                 </div>
                 <p className="sc-text-preview">Tanaman dan ternak lebih terawat dengan rutinitas setiap hari.</p>
@@ -92,7 +93,7 @@ export function PengaturanScreen({ userProfile, farmerRank, onOpenEditProfile, o
             <section className="sc-section" aria-labelledby="sc-comfort-title">
               <h2 id="sc-comfort-title">Suara dan pengingat</h2>
               <div className="sc-card sc-preferences">
-                <div className="sc-preference-row"><span className="sc-row-icon" aria-hidden="true"><Volume2 size={21} /></span><span className="sc-preference-copy"><strong>Suara aplikasi</strong><small>Bunyi saat memilih dan merawat</small></span><button className={`sc-switch ${userProfile.soundEnabled ? 'is-on' : ''}`} type="button" role="switch" aria-label="Suara aplikasi" aria-checked={userProfile.soundEnabled} onClick={setSound}><span /></button></div>
+                <div className="sc-preference-row" data-tour="profile.sound"><span className="sc-row-icon" aria-hidden="true"><Volume2 size={21} /></span><span className="sc-preference-copy"><strong>Suara aplikasi</strong><small>Bunyi saat memilih dan merawat</small></span><button className={`sc-switch ${userProfile.soundEnabled ? 'is-on' : ''}`} type="button" role="switch" aria-label="Suara aplikasi" aria-checked={userProfile.soundEnabled} onClick={setSound}><span /></button></div>
                 <div className="sc-preference-row" data-tour="profile.in-app-reminders"><span className="sc-row-icon" aria-hidden="true"><Bell size={21} /></span><span className="sc-preference-copy"><strong>Pengingat dalam aplikasi</strong><small>Tampilkan pengingat saat jadwal tiba atau belum tercatat</small></span><button className={`sc-switch ${userProfile.reminderEnabled ? 'is-on' : ''}`} type="button" role="switch" aria-label="Pengingat dalam aplikasi" aria-checked={userProfile.reminderEnabled} onClick={setReminder}><span /></button></div>
               </div>
               <p className="sc-field-help">Pengingat tersedia saat Anda membuka Dewi Sri. Notifikasi perangkat belum tersedia.</p>
@@ -108,7 +109,7 @@ export function PengaturanScreen({ userProfile, farmerRank, onOpenEditProfile, o
               <div className="sc-card sc-link-list">
                 <a href="/change-password"><ShieldCheck size={21} /><span><strong>Ubah Kata Sandi</strong><small>Kelola akses akun Anda</small></span><ChevronRight size={18} /></a>
                 <button type="button" onClick={() => setDialog('language')}><Languages size={21} /><span><strong>Bahasa</strong><small>Bahasa Indonesia</small></span><ChevronRight size={18} /></button>
-                <button type="button" onClick={() => setDialog('guide')}><CircleHelp size={21} /><span><strong>Cara memakai Dewi Sri</strong><small>Pet Saya, perawatan, dan foto</small></span><ChevronRight size={18} /></button>
+                <button type="button" data-tour="profile.tutorial" onClick={event=>onTutorial(event.currentTarget)}><CircleHelp size={21} /><span><strong>Cara memakai Dewi Sri</strong><small>Panduan awal dan panduan per fitur</small></span><ChevronRight size={18} /></button>
                 <button type="button" onClick={() => setDialog('about')}><Leaf size={21} /><span><strong>Tentang Dewi Sri</strong><small>Teman merawat kebun dan ternak</small></span><ChevronRight size={18} /></button>
               </div>
             </section>
@@ -120,10 +121,9 @@ export function PengaturanScreen({ userProfile, farmerRank, onOpenEditProfile, o
       {toast && <div className="sc-toast" role="status"><Check size={18} aria-hidden="true" />{toast}</div>}
 
       {dialog && <Dialog onClose={() => setDialog(null)} labelledBy="sc-settings-dialog-title" className="sc-dialog">
-        <div className="sc-dialog-heading"><h2 id="sc-settings-dialog-title">{dialog === 'about' ? 'Tentang Dewi Sri' : dialog === 'language' ? 'Bahasa aplikasi' : dialog === 'logout' ? 'Keluar ke layar awal?' : 'Cara memakai Dewi Sri'}</h2><button type="button" className="sc-icon-button" aria-label="Tutup informasi" onClick={() => setDialog(null)}><X size={21} /></button></div>
+        <div className="sc-dialog-heading"><h2 id="sc-settings-dialog-title">{dialog === 'about' ? 'Tentang Dewi Sri' : dialog === 'language' ? 'Bahasa aplikasi' : 'Keluar ke layar awal?'}</h2><button type="button" className="sc-icon-button" aria-label="Tutup informasi" onClick={() => setDialog(null)}><X size={21} /></button></div>
         {dialog === 'about' && <><span className="sc-dialog-illustration" aria-hidden="true"><Leaf size={34} /></span><p>Dewi Sri membantu anggota KWT mencatat perawatan tanaman, ikan, dan ayam. Tanya Tani dapat menganalisis foto saat layanan AI terhubung. Cuaca Tani menampilkan prakiraan untuk lokasi kebun yang Anda pilih.</p><button type="button" className="sc-button sc-button-primary" onClick={() => setDialog(null)}>Mengerti</button></>}
         {dialog === 'language' && <><p>Saat ini aplikasi tersedia dalam Bahasa Indonesia.</p><div className="sc-language-choice"><Check size={20} aria-hidden="true" />Bahasa Indonesia<span>Dipilih</span></div><button type="button" className="sc-button sc-button-primary" onClick={() => setDialog(null)}>Mengerti</button></>}
-        {dialog === 'guide' && <><ol className="sc-guide-list"><li><strong>Tambahkan Pet Anda.</strong><span>Buka Pet Saya, pilih jenis dan beri nama. Satu Pet dapat mewakili satu tanaman / hewan atau satu kelompok yang benar-benar Anda rawat.</span></li><li><strong>Catat perawatan.</strong><span>Catat setelah perawatan dilakukan. Gunakan Rawat Bersama untuk beberapa Pet sejenis, atau atur jadwal masing-masing Pet.</span></li><li><strong>Gunakan foto.</strong><span>Ambil atau pilih foto, lalu pilih jenis dan kebutuhan. AI dapat menganalisis foto saat layanan terhubung.</span></li><li><strong>Baca lagi jawabannya.</strong><span>Percakapan tersimpan di Riwayat konsultasi.</span></li></ol><p className="sc-dialog-note">Periksa asal jawaban pada setiap pesan: AI atau panduan lokal. Indikator Pet adalah catatan virtual, bukan diagnosis kondisi nyata.</p><button type="button" className="sc-button sc-button-primary" onClick={() => setDialog(null)}>Sudah mengerti</button></>}
         {dialog === 'logout' && <><span className="sc-dialog-illustration sc-dialog-illustration-danger" aria-hidden="true"><LogOut size={32} /></span><p>Catatan tetap tersimpan pada akun Anda. Masuk kembali untuk membukanya.</p><div className="sc-dialog-actions"><button type="button" className="sc-button sc-button-light" onClick={() => setDialog(null)}>Batal</button><button type="button" className="sc-button sc-button-danger" onClick={() => { setDialog(null); onLogout(); }}>Ya, keluar</button></div></>}
       </Dialog>}
     </div>

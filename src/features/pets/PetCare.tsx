@@ -7,6 +7,7 @@ import {PetVisual,petDescription,quantityLabel} from './PetVisual.tsx';
 import {PetPreview} from './PetPlayback.tsx';
 import {canAnimateOwnedPet,type CareReaction,type TakeCareReaction} from './careAnimation.ts';
 import {CareRecordingFields,newRecording,recordingPayload} from './condition/CareRecordingFields.tsx';
+import {useTutorialScene} from '../tutorial/tutorialScene.ts';
 
 export function IndividualCare({pet,sound,takeReaction,mutate,onClose,onReview,timezone,evaluatedAt}:{
   pet:Cultivation;sound:boolean;takeReaction:TakeCareReaction;mutate:PetMutation;onClose:()=>void;onReview:()=>void;
@@ -15,7 +16,9 @@ export function IndividualCare({pet,sound,takeReaction,mutate,onClose,onReview,t
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[saved,setSaved]=useState('');const requestId=useRequestId();
   const [reaction,setReaction]=useState<CareReaction>();
   const [pendingPlantState,setPendingPlantState]=useState<string>();
-  const [actionToRecord,setActionToRecord]=useState<Cultivation['species']['careActions'][number]>();
+  const tutorial=useTutorialScene();
+  const [actionToRecord,setActionToRecord]=useState<Cultivation['species']['careActions'][number] | undefined>(
+    tutorial?.panel==='care-confirmation'?pet.species.careActions[0]:undefined);
   const [recording,setRecording]=useState(newRecording),[confirmed,setConfirmed]=useState(false);
   const animated=canAnimateOwnedPet(pet);
   const record=async(action:Cultivation['species']['careActions'][number])=>{
@@ -46,7 +49,7 @@ export function IndividualCare({pet,sound,takeReaction,mutate,onClose,onReview,t
         <button type="button" className="app-button app-button--secondary" disabled={busy} onClick={()=>{setActionToRecord(undefined);setConfirmed(false);setError('');}}>Pilih tindakan lain</button></div>
     </form>
     :<><p>Catat setelah perawatan benar-benar dilakukan.{pet.petMode==='group'&&<> Satu catatan berlaku untuk seluruh {quantityLabel(pet)}.</>}</p>
-      <div className="pet-care-actions">{pet.species.careActions.map(action=><button type="button" className="pet-care-button" key={action.associationId} disabled={busy} onClick={()=>timezone?setActionToRecord(action):void record(action)}><strong>{timezone?action.label:`Sudah ${action.label.toLocaleLowerCase('id-ID')}`}</strong><span>{action.description||'Simpan catatan perawatan ini'}</span></button>)}</div>
+      <div className="pet-care-actions" data-tour="care.action-list">{pet.species.careActions.map(action=><button type="button" className="pet-care-button" key={action.associationId} disabled={busy} onClick={()=>timezone?setActionToRecord(action):void record(action)}><strong>{timezone?action.label:`Sudah ${action.label.toLocaleLowerCase('id-ID')}`}</strong><span>{action.description||'Simpan catatan perawatan ini'}</span></button>)}</div>
       {!pet.species.careActions.length&&<p>Jenis ini belum memiliki tindakan perawatan. Hubungi pengelola katalog.</p>}
     </>}
     {error&&<p className="status-note status-note--warning" role="alert">{error}</p>}
@@ -93,14 +96,14 @@ export function BulkCare({pets,initialSpecies,visiblePet,sound,takeReaction,limi
       <p>Pilih Pet sejenis yang sudah Anda rawat. Satu kegiatan bersama dihitung satu kali dalam perjalanan tani.</p>
       {!eligible.length?<p>Tambahkan atau konfirmasikan Pet aktif dengan tindakan perawatan terlebih dahulu.</p>:<><label>Jenis budidaya<select disabled={busy} value={speciesId} onChange={e=>{setSpeciesId(e.target.value);setSelected([]);setActionId('');setConfirmed(false);}}>{species.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
       <label>Perawatan<select disabled={busy} value={action?.id||''} onChange={e=>{setActionId(e.target.value);setConfirmed(false);}}>{descriptor?.careActions.map(a=><option key={a.associationId} value={a.id}>{a.label}</option>)}</select></label>
-      <div className="pet-select-heading"><strong>Pilih Pet</strong><button type="button" className="text-button" disabled={busy||scoped.length>limit} onClick={()=>{setSelected(selected.length===scoped.length?[]:scoped.map(p=>p.id));setConfirmed(false);}}>{selected.length===scoped.length?'Batal pilih semua':'Pilih semua jenis ini'}</button></div>
+      <div className="pet-select-heading" data-tour="care.bulk-selection"><strong>Pilih Pet</strong><button type="button" className="text-button" disabled={busy||scoped.length>limit} onClick={()=>{setSelected(selected.length===scoped.length?[]:scoped.map(p=>p.id));setConfirmed(false);}}>{selected.length===scoped.length?'Batal pilih semua':'Pilih semua jenis ini'}</button></div>
       <div className="pet-bulk-list">{scoped.map(p=><label key={p.id} className="pet-check pet-bulk-choice"><input type="checkbox" checked={selected.includes(p.id)} disabled={busy||(!selected.includes(p.id)&&selected.length>=limit)} onChange={e=>{setSelected(prev=>e.target.checked?[...prev,p.id]:prev.filter(id=>id!==p.id));setConfirmed(false);}}/><PetVisual pet={p} compact/><span><strong>{p.nickname}</strong><small>{petDescription(p)}</small><small>{p.locationLabel||'Lokasi belum diisi'}</small></span></label>)}</div>
       <p className="pet-bulk-summary" aria-live="polite"><Users size={21}/><span><strong>{selected.length} Pet dipilih</strong><br/>Mewakili {represented.toLocaleString('id-ID')} {unit}</span></p><p className="pet-help">Maksimal {limit} Pet per kegiatan. Pet arsip dan Pet yang belum dikonfirmasi tidak disertakan.</p>
       {conditionReady&&zones.length>0&&<fieldset className="care-schedule-fields" disabled={busy}>
         <CareRecordingFields value={recording} onChange={setRecording} timezone={zones[0]} otherTimezones={zones.slice(1)} evaluatedAt={evaluatedAt}/>
       </fieldset>}
       <label className="pet-check" data-tour={conditionReady?'care.confirmation':undefined}><input required type="checkbox" disabled={busy||!selected.length} checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/><span>Saya sudah melakukan {action?.label.toLocaleLowerCase('id-ID')} untuk semua Pet yang dipilih.</span></label>
-      <button className="app-button app-button--wide" disabled={busy||!selected.length||!confirmed}>{busy?'Menyimpan…':`Catat ${action?.label.toLocaleLowerCase('id-ID')||'perawatan'} bersama`}</button></>}
+      <button className="app-button app-button--wide" data-tour="care.bulk-confirmation" disabled={busy||!selected.length||!confirmed}>{busy?'Menyimpan…':`Catat ${action?.label.toLocaleLowerCase('id-ID')||'perawatan'} bersama`}</button></>}
       {error&&<p className="status-note status-note--warning" role="alert">{error}</p>}
     </form>}</PetDialogFrame>;
 }

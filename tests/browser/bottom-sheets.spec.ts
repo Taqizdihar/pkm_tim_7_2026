@@ -52,11 +52,11 @@ for (const width of [320, 390]) test(`all member bottom sheets slide in and drag
   const fixture = await memberFixture(page);
   fixture.states.a.cultivations.push(fixturePet('second-plant', 'sawi'));
   await page.setViewportSize({ width, height: 844 });
-  const cases = [
+  const cases: [string, string | RegExp][] = [
     ['beranda', 'Pilih Pet'], ['pet_saya', 'Tambah Pet'], ['pet_saya', 'Rawat Bersama'],
-    ['beranda', 'Rawat'], ['beranda', 'Panduan budidaya'], ['beranda', 'Cuaca tani'],
+    ['beranda', 'Rawat'], ['beranda', 'Panduan budidaya'], ['beranda', /^Cuaca tani/],
     ['jadwal', 'Tambah jadwal'], ['chat_ai', 'Lampirkan foto'],
-    ['pengaturan', 'Bahasa Bahasa Indonesia'], ['pengaturan', 'Cara memakai Dewi Sri Pet Saya, perawatan, dan foto'],
+    ['pengaturan', 'Bahasa Bahasa Indonesia'], ['pengaturan', 'Cara memakai Dewi Sri Panduan awal dan panduan per fitur'],
     ['pengaturan', 'Tentang Dewi Sri Teman merawat kebun dan ternak'], ['pengaturan', 'Keluar ke layar awal'],
   ];
   for (const [screen, name] of cases) {
@@ -67,12 +67,12 @@ for (const width of [320, 390]) test(`all member bottom sheets slide in and drag
     await expect(sheet).toHaveAttribute('data-sheet', 'true');
     // Record the real call: a busy browser can finish the 280 ms entrance before inspection.
     const entrance = await sheet.evaluate(element => (element as any).__recordedFrames as Keyframe[]);
-    expect(entrance[0]?.transform?.toString().startsWith('translateY('), name).toBe(true);
+    expect(entrance[0]?.transform?.toString().startsWith('translateY('), String(name)).toBe(true);
     await rest(sheet);
     const bounds = (await sheet.boundingBox())!;
-    expect(Math.abs(bounds.y + bounds.height - 844), name).toBeLessThan(2);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name).toBe(true);
-    if (width === 390 && ['Pilih Pet', 'Rawat', 'Lampirkan foto'].includes(name))
+    expect(Math.abs(bounds.y + bounds.height - 844), String(name)).toBeLessThan(2);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), String(name)).toBe(true);
+    if (width === 390 && typeof name === 'string' && ['Pilih Pet', 'Rawat', 'Lampirkan foto'].includes(name))
       await page.screenshot({ path: `.artifacts/sheet-${screen}-${name === 'Pilih Pet' ? 'species' : name === 'Lampirkan foto' ? 'photo' : 'care'}.png` });
     await dragHandle(page);
     await expect(sheet).toHaveCount(0);
@@ -124,7 +124,7 @@ test('real touch can pull the handle and unscrolled content, with cancellation a
   await memberFixture(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/?screen=beranda');
-  const opener = page.getByRole('button', { name: 'Cuaca tani', exact: true });
+  const opener = page.getByRole('button', { name: /^Cuaca tani/ });
   const sheet = page.getByRole('dialog');
   await opener.click();
   await rest(sheet);
@@ -165,7 +165,7 @@ test('reduced motion skips automatic animations while drag dismissal still works
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/?screen=beranda');
-  await page.getByRole('button', { name: 'Cuaca tani', exact: true }).click();
+  await page.getByRole('button', { name: /^Cuaca tani/ }).click();
   const sheet = page.getByRole('dialog');
   expect(await sheet.evaluate(element => element.getAnimations().length)).toBe(0);
   await dragHandle(page);
@@ -176,7 +176,7 @@ test('desktop dialogs stay centered; resizing a dragged sheet resets its transfo
   await memberFixture(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/?screen=beranda');
-  await page.getByRole('button', { name: 'Cuaca tani', exact: true }).click();
+  await page.getByRole('button', { name: /^Cuaca tani/ }).click();
   const sheet = page.getByRole('dialog');
   await rest(sheet);
   const handle = (await page.getByRole('button', { name: 'Tutup panel', exact: true }).boundingBox())!;

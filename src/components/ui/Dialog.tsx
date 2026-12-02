@@ -44,6 +44,7 @@ export function Dialog({
     let gesture: Gesture | null = null;
     let closing = false;
     let mounted = true;
+    const canDismiss = () => dismissibleRef.current && !dialog.hasAttribute('data-tutorial-hosted');
     const stopAnimation = () => {
       if (animation) { animation.onfinish = null; animation.cancel(); animation = null; }
     };
@@ -70,20 +71,20 @@ export function Dialog({
       animateTo(offset, 0, 200);
     };
     requestClose.current = () => {
-      if (!dismissibleRef.current || closing) return;
+      if (!canDismiss() || closing) return;
       closing = true;
       const offset = currentOffset();
       reset();
       if (!mobile.matches) { onCloseRef.current(); return; }
       animateTo(offset, window.innerHeight - dialog.getBoundingClientRect().top + offset + 24, 220, () => {
-        if (dismissibleRef.current) onCloseRef.current();
+        if (canDismiss()) onCloseRef.current();
         else settle();
       });
     };
     cancelDrag.current = settle;
 
     const begin = (target: EventTarget | null, x: number, y: number, pointerId?: number) => {
-      if (!mobile.matches || !dismissibleRef.current || closing || !(target instanceof Element)) return;
+      if (!mobile.matches || !canDismiss() || closing || !(target instanceof Element)) return;
       const handle = target.closest('.dialog-sheet-handle');
       if (!handle) {
         if (target.closest('button, a, input, textarea, select, label, summary, [contenteditable], [role="button"], [role="slider"]')) return;
@@ -157,7 +158,7 @@ export function Dialog({
     };
     const syncMotion = () => {
       if (!reducedMotion.matches) return;
-      if (closing && dismissibleRef.current) { stopAnimation(); onCloseRef.current(); }
+      if (closing && canDismiss()) { stopAnimation(); onCloseRef.current(); }
       else settle();
     };
     syncLayout();
@@ -218,6 +219,7 @@ export function Dialog({
     >
       <button type="button" className="dialog-sheet-handle" aria-label="Tutup panel" title="Geser ke bawah untuk menutup" disabled={!dismissible} onClick={() => requestClose.current()}><span aria-hidden="true" /></button>
       <div className="garden-dialog-content">{children}</div>
+      <div data-tutorial-dialog-host />
     </dialog>
   );
 }

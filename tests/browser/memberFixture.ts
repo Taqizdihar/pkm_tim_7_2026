@@ -1,4 +1,5 @@
 import type {Page} from '@playwright/test';
+import {chapterProgress,emptyTutorialProgress,withChapterProgress,type TutorialProgressUpdate} from '../../backend/src/modules/member/tutorial-progress-types.ts';
 export function fixturePet(id:string,slug='sorgum',extra:Record<string,unknown>={}) {
   const type=/ayam|petelur/.test(slug)?'kuning':/lele|nila|mas/.test(slug)?'koki':'tunas';
   const name=({sorgum:'Sorgum',sawi:'Sawi',lele:'Lele',mas:'Ikan Mas',petelur:'Ayam petelur'} as Record<string,string>)[slug]||slug.split('-').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
@@ -11,7 +12,7 @@ export function fixturePet(id:string,slug='sorgum',extra:Record<string,unknown>=
 export const fixtureCatalog={categories:[{id:'1',parentId:null,slug:'tanaman',habitatKey:'kebun'},{id:'2',parentId:null,slug:'ikan',habitatKey:'kolam'},{id:'3',parentId:null,slug:'ayam',habitatKey:'kandang'}],species:['sorgum','sawi','lele','petelur'].map(slug=>{const pet=fixturePet(slug,slug);return {slug,name:pet.species.name,categoryId:pet.species.type==='tunas'?'1':pet.species.type==='koki'?'2':'3',shortNote:'',media:[{stateKey:'normal',storagePath:pet.species.images.normal}],careActions:[]};})};
 
 
-export async function memberFixture(page:Page,authenticated=true,options:{empty?:boolean}={}) {
+export async function memberFixture(page:Page,authenticated=true,options:{empty?:boolean;inviteTutorial?:boolean}={}) {
   let logged=authenticated,restricted=false,current='a',csrf='fixture-member';
   const states:Record<string,any>={};
   const make=(id:string)=>({profile:{name:`Anggota ${id.toUpperCase()}`,region:'Bandung',email:`${id}@example.test`,phoneNumber:'081234567890',careFocus:['tanaman'],soundEnabled:false,reminderEnabled:false,textSize:'medium',language:'Indonesia',avatarUrl:'/assets/generated/avatar-penyuluh.png',isLoggedIn:true},cultivations:options.empty?[]:[fixturePet('1'),fixturePet('2','lele'),fixturePet('3','petelur')],selectedCultivations:{tunas:options.empty?null:'1',koki:options.empty?null:'2',kuning:options.empty?null:'3'},activePetType:'tunas',schedules:[],careRecords:[],journalTotal:0,journalHasMore:false,multiPetReady:true,bulkCareMaxPets:50,totalCareCount:0,totalPoints:0,streakDays:0,dailyRewardDate:'',chats:[]});
@@ -27,6 +28,22 @@ export async function memberFixture(page:Page,authenticated=true,options:{empty?
     if(p==='/auth/change-password'){restricted=false;csrf='rotated';return send(session());}
     if(restricted)return send(null,403);
     const data=get();
+    if(p==='/member/tutorial/progress'){
+      const progress=data.tutorialProgress??{...emptyTutorialProgress(),invitationDismissed:!options.inviteTutorial};
+      if(req.method()==='GET')return send(progress);
+      const update=b as TutorialProgressUpdate;
+      if(update.operation==='dismiss-invitation')data.tutorialProgress={...progress,invitationDismissed:true};
+      else{
+        const old=chapterProgress(progress,update.chapterId);
+        const updatedAt=new Date().toISOString();
+        data.tutorialProgress=withChapterProgress(progress,update.chapterId,{
+          ...old,contentVersion:update.contentVersion,runId:update.runId,sequence:'sequence'in update?update.sequence:0,
+          lastStepId:update.stepId,updatedAt,status:update.operation==='complete'?'completed':'in-progress',
+          ...(update.operation==='complete'?{completedAt:updatedAt,completedContentVersion:update.contentVersion}:{}),
+        });
+      }
+      return send(data.tutorialProgress);
+    }
     if(p==='/member/chat/capabilities')return send({externalEnabled:false,imageAnalysis:false,connectionVerified:false,localFallback:true});
     if(p==='/member/weather/location')return send({enabled:false,location:null,skyMode:'device',onboardingDismissed:false});
     if(p==='/member/bootstrap')return send(data);

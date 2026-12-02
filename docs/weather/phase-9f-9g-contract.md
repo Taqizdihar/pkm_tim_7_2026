@@ -4,7 +4,7 @@
 
 Gunakan [registri target tutorial](../tutorial/tutorial-target-contract.md) untuk membuka Cuaca Tani, menjelaskan pilihan lokasi, berpindah dari hasil pencarian ke konfirmasi, membaca prakiraan, lalu meninjau bagian cuaca di agenda. Gunakan contoh atau akun uji yang jelas bila latihan perlu meminta lokasi atau menyimpan perubahan. Tunggu target yang benar-benar terlihat. Pertimbangkan keadaan tanpa lokasi, penolakan izin, prakiraan tersimpan, dan lokasi yang baru dihapus.
 
-Langkah tutorial dapat membuka dialog dan memulihkan fokus semula. Meminta izin GPS, menyimpan lokasi, menghapus lokasi, memilih berbagi konteks AI, dan mengirim pesan tetap merupakan aksi anggota.
+Panduan Phase 9F membuka Cuaca Tani dan pemilih lokasi melalui adapter, lalu menjelaskan opsi perangkat, pencarian, prakiraan, sumber, dan saran menurut ketersediaan. Meminta izin GPS, menyimpan lokasi, menghapus lokasi, memilih berbagi konteks AI, dan mengirim pesan tetap merupakan aksi anggota di alur biasa. Lihat [kontrak interaksi](../tutorial/safe-interactions.md).
 
 ## Phase 9G
 

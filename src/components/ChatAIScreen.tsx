@@ -9,6 +9,7 @@ import { Dialog } from './ui/Dialog.tsx';
 import {memberApi,uploadDataImage} from '../api/memberApi.ts';
 import {AnswerText} from './consultation/AnswerText.tsx';
 import {useWeather} from '../features/weather/WeatherProvider.tsx';
+import {useTutorialScene} from '../features/tutorial/tutorialScene.ts';
 import '../styles/consultation.css';
 
 interface ChatAIScreenProps {
@@ -110,6 +111,7 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
   }));
   const [input, setInput] = useState('');
   const [showAttachDialog, setShowAttachDialog] = useState(false);
+  const tutorial = useTutorialScene();
   const [isSending, setIsSending] = useState(false);
   const [isProcessingPhoto, setIsProcessingPhoto] = useState(false);
   const [photoDraft, setPhotoDraft] = useState<PhotoDraft | null>(null);
@@ -392,10 +394,10 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
         <div className="consultation-header-inner">
           <div className="consultation-heading"><span className="consultation-mark"><Leaf size={24} aria-hidden="true" /></span><div><h1>Tanya Tani</h1><p>Panduan tanaman & ternak</p></div></div>
           <div className="consultation-header-actions consultation-header-tools">
-            <button type="button" className="consultation-history-button care-chat-history" onClick={onOpenHistory} aria-label="Riwayat">
+            <button type="button" className="consultation-history-button care-chat-history" data-tour="chat.history" onClick={onOpenHistory} aria-label="Riwayat">
               <History size={20} aria-hidden="true"/><span>Riwayat</span>
             </button>
-            {(conversation||hasUserMessages)&&<button type="button" onClick={onNewChat} aria-label="Percakapan baru">
+            {(conversation||hasUserMessages)&&<button type="button" data-tour="chat.new" onClick={onNewChat} aria-label="Percakapan baru">
               <Plus size={20} aria-hidden="true"/>
             </button>}
           </div>
@@ -461,19 +463,19 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
         {weatherControl}
         <label htmlFor="consultation-question">Tulis pertanyaan</label>
         <div className="consultation-composer-row">
-          <button type="button" className="consultation-composer-photo" disabled={isProcessingPhoto||isSending||Boolean(pending.current)} onClick={() => setShowAttachDialog(true)} aria-label="Lampirkan foto" title="Lampirkan foto"><Camera size={22} /><span>Foto</span></button>
-          <textarea id="consultation-question" ref={inputRef} value={input} readOnly={isSending||Boolean(pending.current)} onChange={(event) => setInput(event.target.value)} onKeyDown={handleInputKey} maxLength={4000} rows={1} placeholder="Tanyakan sesuatu..." />
-          <button type="submit" className="consultation-send" disabled={!input.trim() || isSending||Boolean(pending.current)} aria-label="Kirim pertanyaan" title="Kirim pertanyaan"><Send size={21} /><span>Kirim</span></button>
+          <button type="button" className="consultation-composer-photo" data-tour="chat.photo" disabled={isProcessingPhoto||isSending||Boolean(pending.current)} onClick={() => setShowAttachDialog(true)} aria-label="Lampirkan foto" title="Lampirkan foto"><Camera size={22} /><span>Foto</span></button>
+          <textarea id="consultation-question" data-tour="chat.question-input" ref={inputRef} value={input} readOnly={isSending||Boolean(pending.current)} onChange={(event) => setInput(event.target.value)} onKeyDown={handleInputKey} maxLength={4000} rows={1} placeholder="Tanyakan sesuatu..." />
+          <button type="submit" className="consultation-send" data-tour="chat.send" disabled={!input.trim() || isSending||Boolean(pending.current)} aria-label="Kirim pertanyaan" title="Kirim pertanyaan"><Send size={21} /><span>Kirim</span></button>
         </div>
       </form>}
 
       <input ref={cameraPickerRef} type="file" accept="image/*" capture="environment" onChange={(event) => void handlePhoto(event)} className="consultation-file-input" tabIndex={-1} aria-label="Ambil foto dengan kamera" />
       <input ref={galleryPickerRef} type="file" accept="image/*" onChange={(event) => void handlePhoto(event)} className="consultation-file-input" tabIndex={-1} aria-label="Pilih foto dari galeri" />
 
-      {showAttachDialog && <Dialog onClose={() => setShowAttachDialog(false)} labelledBy="consultation-photo-title" className="consultation-dialog">
+      {(showAttachDialog||tutorial?.panel==='chat-photo') && <Dialog onClose={() => setShowAttachDialog(false)} labelledBy="consultation-photo-title" className="consultation-dialog">
         <div className="consultation-dialog-heading"><div><span className="consultation-step-label">FOTO KONDISI</span><h2 id="consultation-photo-title">Tambahkan foto</h2></div><button type="button" onClick={() => setShowAttachDialog(false)} aria-label="Tutup pilihan foto"><X size={22} /></button></div>
         <p>Pilih foto tanaman, ikan, atau ayam yang ingin dirawat.</p>
-        <div className="consultation-photo-options"><button type="button" onClick={() => openPhotoPicker('camera')}><Camera size={26} /><span><strong>Ambil foto</strong><small>Buka kamera ponsel</small></span><ChevronRight size={20} /></button><button type="button" onClick={() => openPhotoPicker('gallery')}><ImagePlus size={26} /><span><strong>Pilih dari galeri</strong><small>Gunakan foto yang sudah ada</small></span><ChevronRight size={20} /></button></div>
+        <div className="consultation-photo-options" data-tour="chat.photo-options"><button type="button" onClick={() => openPhotoPicker('camera')}><Camera size={26} /><span><strong>Ambil foto</strong><small>Buka kamera ponsel</small></span><ChevronRight size={20} /></button><button type="button" onClick={() => openPhotoPicker('gallery')}><ImagePlus size={26} /><span><strong>Pilih dari galeri</strong><small>Gunakan foto yang sudah ada</small></span><ChevronRight size={20} /></button></div>
         <p className="consultation-dialog-note">Maksimal 12 MB. Foto diproses di perangkat ini.</p>
       </Dialog>}
       {feedback && <div className="consultation-feedback" role="status"><Check size={18} />{feedback}</div>}
