@@ -13,11 +13,15 @@ import {petRouter} from './pet-routes.js';
 import { privateImage } from './media.js';
 import { conversation,generateTurn,newConversation,messageInput } from './chat.js';
 import { createAI, type AIService } from '../../integrations/ai/router.js';
+import {timezoneInput} from '../care-planning/validation.js';
+import {careNotes} from './shared.js';
 
 const page=z.object({offset:z.coerce.number().int().min(0).max(1000000).default(0)}).strict();
 const prefs=z.object({region:z.string().trim().max(160).optional(),careFocus:z.array(z.enum(['tanaman','ikan','ayam'])).min(1).max(3).optional(),
   textSize:z.enum(['small','medium','large']).optional(),soundEnabled:z.boolean().optional(),reminderEnabled:z.boolean().optional(),language:z.literal('Indonesia').optional(),
-  activePetType:z.enum(['tunas','koki','kuning']).optional()}).strict();
+  activePetType:z.enum(['tunas','koki','kuning']).optional(),cultivationTimezone:timezoneInput.optional(),
+  cultivationTimezoneSource:z.enum(['manual','device']).optional()}).strict()
+  .refine(value=>!value.cultivationTimezoneSource||!!value.cultivationTimezone,'Isi zona waktu yang dikonfirmasi.');
 const upload=multer({storage:multer.memoryStorage(),limits:{fileSize:5*1024*1024,files:1,fields:0}}).single('image');
 
 export function memberRouter(pool:Pool,auth:MemberAuth,root:string,ai:AIService=createAI(),bulkLimit=50) {
@@ -53,9 +57,14 @@ export function memberRouter(pool:Pool,auth:MemberAuth,root:string,ai:AIService=
     await mutate(res,async db=>{
       const columns:Record<string,string>={region:'region',careFocus:'care_focus_json',textSize:'text_size',soundEnabled:'sound_enabled',reminderEnabled:'reminder_enabled'};
       for(const [key,value] of Object.entries(b)) if(columns[key]) await db.execute(`UPDATE user_preferences SET ${columns[key]}=? WHERE user_id=?`,[key==='careFocus'?JSON.stringify(value):value,user(res)]);
-      if(b.activePetType) {
-        const p=json<Record<string,unknown>>((await rows(db,'SELECT preferences_json FROM user_preferences WHERE user_id=?',[user(res)]))[0].preferences_json,{});
-        p.activePetType=b.activePetType;
+      if(b.activePetType||b.cultivationTimezone) {
+        const p=careNotes((await rows(db,'SELECT preferences_json FROM user_preferences WHERE user_id=?',[user(res)]))[0].preferences_json);
+        if(b.activePetType) p.activePetType=b.activePetType;
+        if(b.cultivationTimezone){
+          p.cultivationTimezoneConfirmed=true;
+          p.cultivationTimezoneSource=b.cultivationTimezoneSource??'manual';
+          await db.execute('UPDATE user_preferences SET timezone=? WHERE user_id=?',[b.cultivationTimezone,user(res)]);
+        }
         await db.execute('UPDATE user_preferences SET preferences_json=? WHERE user_id=?',[JSON.stringify(p),user(res)]);
       }
     });res.json({success:true,data:await profile(pool,user(res))});

@@ -7,7 +7,7 @@ import {Brand} from '../../components/ui/Brand.tsx';
 import {HomeActionIcon} from '../../components/garden/HomeActionIcon.tsx';
 import {DynamicSky, HabitatBackground, useDeviceEnvironment} from '../environment/index.ts';
 import {PET_CATEGORIES, PetVisual} from './PetVisual.tsx';
-import {InstanceScheduleItems} from './PetSchedules.tsx';
+import {InstanceScheduleItems,scheduleDone} from './PetSchedules.tsx';
 import {PetDialogFrame} from './PetDialogs.tsx';
 import {canAnimateOwnedPet} from './careAnimation.ts';
 import type {PetAnimationEvent, PetAnimationStatus} from './animation/types.ts';
@@ -114,8 +114,8 @@ export function PetsHome({pet, pets, type, ready, profile, now, schedules, total
   onCare, onBulk, onPhoto, onComplete, onNavigate, onSound, onReward}: PetsHomeProps) {
   const [weather, setWeather] = useState(false);
   const environment = useDeviceEnvironment();
-  const entries = schedules.filter(schedule => schedule.enabled);
-  const pending = entries.filter(schedule => schedule.doneOn !== now.date);
+  const entries = schedules.filter(schedule => (schedule.effective??schedule.enabled) && (schedule.eligibleToday??true) && schedule.rule?.taskKind!=='check');
+  const pending = entries.filter(schedule => !scheduleDone(schedule,now.date));
   const due = profile.reminderEnabled ? pending.filter(schedule => schedule.time <= now.time) : [];
   const activePets = pets.filter(candidate => candidate.status === 'active');
   const categories = categoryOrder.filter(category => activePets.some(candidate => candidate.species.type === category));
@@ -188,7 +188,7 @@ export function PetsHome({pet, pets, type, ready, profile, now, schedules, total
       <div className="gh-support">
         <section className="gh-today" data-tour="home.today-agenda" aria-labelledby="today-heading">
           <div className="section-title"><h2 id="today-heading">Jadwal hari ini</h2>{entries.length > 0 && <button type="button" className="text-button" onClick={() => onNavigate('jadwal')}>Lihat semua <ChevronRight size={16}/></button>}</div>
-          {entries.length ? <><p className="gh-today-count">{entries.length - pending.length} dari {entries.length} kegiatan selesai</p><InstanceScheduleItems entries={[...pending, ...entries.filter(schedule => schedule.doneOn === now.date)].slice(0, 2)} today={now.date} onComplete={onComplete}/></> : <div className="gh-today-empty"><p>Belum ada jadwal perawatan.</p><button type="button" className="text-button" onClick={() => onNavigate('jadwal')}>Buka jadwal <ChevronRight size={16}/></button></div>}
+          {entries.length ? <><p className="gh-today-count">{entries.length - pending.length} dari {entries.length} perawatan langsung selesai</p><InstanceScheduleItems entries={[...pending, ...entries.filter(schedule=>scheduleDone(schedule,now.date))].slice(0, 2)} today={now.date} onComplete={onComplete}/></> : <div className="gh-today-empty"><p>Belum ada perawatan langsung untuk dicatat hari ini.</p><button type="button" className="text-button" onClick={() => onNavigate('jadwal')}>Buka jadwal <ChevronRight size={16}/></button></div>}
         </section>
         <section className="gh-more" aria-labelledby="more-heading">
           <h2 id="more-heading">Panduan & catatan</h2>

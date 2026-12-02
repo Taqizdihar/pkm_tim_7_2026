@@ -1,0 +1,103 @@
+-- Phase 9B | MySQL 8.0.30 | additive, aligned with the Laragon schema.
+USE `dewi_sri`;
+SET NAMES utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `species_care_profiles` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `species_id` bigint unsigned NOT NULL,
+  `version` int unsigned NOT NULL DEFAULT '1',
+  `title` varchar(160) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `status` enum('draft','published','retired') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'draft',
+  `applicability_note` text COLLATE utf8mb4_unicode_ci,
+  `source_json` json NOT NULL,
+  `review_note` text COLLATE utf8mb4_unicode_ci,
+  `published_by` bigint unsigned DEFAULT NULL,
+  `published_at` datetime(3) DEFAULT NULL,
+  `retired_at` datetime(3) DEFAULT NULL,
+  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+  `published_species_id` bigint unsigned GENERATED ALWAYS AS ((case when (`status` = _utf8mb4'published') then `species_id` else NULL end)) STORED,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_scp_species_version` (`species_id`,`version`),
+  UNIQUE KEY `uq_scp_current_published` (`published_species_id`),
+  KEY `idx_scp_species_status` (`species_id`,`status`),
+  KEY `idx_scp_published_by` (`published_by`),
+  CONSTRAINT `fk_scp_publisher` FOREIGN KEY (`published_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `fk_scp_species` FOREIGN KEY (`species_id`) REFERENCES `species` (`id`) ON DELETE RESTRICT,
+  CONSTRAINT `chk_scp_version` CHECK ((`version` >= 1))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS `species_default_schedules` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `care_profile_id` bigint unsigned NOT NULL,
+  `species_care_action_id` bigint unsigned NOT NULL,
+  `rule_key` varchar(80) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `label` varchar(160) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `task_kind` enum('direct','check') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'check',
+  `recurrence` enum('daily','weekly','interval') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'daily',
+  `care_time` time NOT NULL,
+  `weekdays_mask` tinyint unsigned DEFAULT NULL,
+  `interval_days` smallint unsigned DEFAULT NULL,
+  `grace_minutes` smallint unsigned NOT NULL DEFAULT '120',
+  `priority` enum('routine','important','essential') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'routine',
+  `condition_reason_code` varchar(60) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `instructions` text COLLATE utf8mb4_unicode_ci,
+  `sort_order` int NOT NULL DEFAULT '0',
+  `is_enabled` tinyint(1) NOT NULL DEFAULT '1',
+  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_sds_profile_rule` (`care_profile_id`,`rule_key`),
+  KEY `idx_sds_profile_enabled` (`care_profile_id`,`is_enabled`,`sort_order`),
+  KEY `idx_sds_action` (`species_care_action_id`),
+  CONSTRAINT `fk_sds_action` FOREIGN KEY (`species_care_action_id`) REFERENCES `species_care_actions` (`id`) ON DELETE RESTRICT,
+  CONSTRAINT `fk_sds_profile` FOREIGN KEY (`care_profile_id`) REFERENCES `species_care_profiles` (`id`) ON DELETE RESTRICT,
+  CONSTRAINT `chk_sds_care_time` CHECK (((`care_time` >= _utf8mb4'00:00:00') and (`care_time` <= _utf8mb4'23:59:59'))),
+  CONSTRAINT `chk_sds_enabled` CHECK ((`is_enabled` in (0,1))),
+  CONSTRAINT `chk_sds_grace` CHECK ((`grace_minutes` <= 1440)),
+  CONSTRAINT `chk_sds_recurrence` CHECK ((((`recurrence` = _utf8mb4'daily') and (`weekdays_mask` is null) and (`interval_days` is null)) or ((`recurrence` = _utf8mb4'weekly') and (`weekdays_mask` is not null) and (`weekdays_mask` between 1 and 127) and (`interval_days` is null)) or ((`recurrence` = _utf8mb4'interval') and (`weekdays_mask` is null) and (`interval_days` is not null) and (`interval_days` between 1 and 365))))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS `cultivation_care_plans` (
+  `user_cultivation_id` bigint unsigned NOT NULL,
+  `care_profile_id` bigint unsigned NOT NULL,
+  `timezone` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Asia/Jakarta',
+  `effective_from` date NOT NULL,
+  `confirmed_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `context_json` json DEFAULT NULL,
+  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+  PRIMARY KEY (`user_cultivation_id`),
+  KEY `idx_ccp_profile` (`care_profile_id`),
+  CONSTRAINT `fk_ccp_cultivation` FOREIGN KEY (`user_cultivation_id`) REFERENCES `user_cultivations` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_ccp_profile` FOREIGN KEY (`care_profile_id`) REFERENCES `species_care_profiles` (`id`) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS `cultivation_care_action_preferences` (
+  `user_cultivation_id` bigint unsigned NOT NULL,
+  `species_care_action_id` bigint unsigned NOT NULL,
+  `mode` enum('inherit','custom','paused') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'inherit',
+  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+  PRIMARY KEY (`user_cultivation_id`,`species_care_action_id`),
+  KEY `idx_ccap_action` (`species_care_action_id`),
+  CONSTRAINT `fk_ccap_action` FOREIGN KEY (`species_care_action_id`) REFERENCES `species_care_actions` (`id`) ON DELETE RESTRICT,
+  CONSTRAINT `fk_ccap_cultivation` FOREIGN KEY (`user_cultivation_id`) REFERENCES `user_cultivations` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS `care_schedule_rules` (
+  `schedule_id` bigint unsigned NOT NULL,
+  `label` varchar(160) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `task_kind` enum('direct','check') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'direct',
+  `effective_from` date NOT NULL,
+  `weekdays_mask` tinyint unsigned DEFAULT NULL,
+  `interval_days` smallint unsigned DEFAULT NULL,
+  `grace_minutes` smallint unsigned NOT NULL DEFAULT '120',
+  `priority` enum('routine','important','essential') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'routine',
+  `condition_reason_code` varchar(60) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `instructions` text COLLATE utf8mb4_unicode_ci,
+  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+  PRIMARY KEY (`schedule_id`),
+  CONSTRAINT `fk_csr_schedule` FOREIGN KEY (`schedule_id`) REFERENCES `care_schedules` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `chk_csr_grace` CHECK ((`grace_minutes` <= 1440)),
+  CONSTRAINT `chk_csr_interval` CHECK (((`interval_days` is null) or (`interval_days` between 1 and 365))),
+  CONSTRAINT `chk_csr_recurrence_options` CHECK (((`weekdays_mask` is null) or (`interval_days` is null))),
+  CONSTRAINT `chk_csr_weekdays` CHECK (((`weekdays_mask` is null) or (`weekdays_mask` between 1 and 127)))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -1,0 +1,21 @@
+.care-admin-filters { margin-block-end: 1rem; }
+.care-admin-list, .care-version-list { padding: 0; list-style: none; }
+.care-admin-list li { display: grid; grid-template-columns: 3.75rem minmax(0,1fr) minmax(0,1fr) auto; gap: .8rem; align-items: center; padding-block: .75rem; border-top: 1px solid #dee6dc; }
+.care-admin-list small { display: block; margin-top: .2rem; }
+.care-admin-thumb { display: grid; place-items: center; background: #edf4e9; border-radius: .65rem; color: #006a3e; }
+.care-admin-thumb img { object-fit: contain; }
+.care-admin-section { min-inline-size: 0; margin-block: 1.25rem; padding: 1rem; border: 1px solid #dce6da; border-radius: 12px; }
+.care-admin-section h3 { margin-block: 0 .75rem; }
+.care-admin-section legend, .care-admin-section summary { font-weight: 750; }
+.care-admin-section summary { cursor: pointer; }
+.care-admin-card { padding: .9rem; border: 1px solid #e1e9df; border-radius: .65rem; margin-block: .7rem; overflow-wrap: anywhere; }
+.care-admin-actions, .care-version-list { display: flex; flex-wrap: wrap; gap: .55rem; }
+.care-admin .care-admin-checkbox { display: flex; align-items: center; gap: .55rem; min-height: 44px; margin-block: .4rem; font-weight: 600; }
+.care-admin .care-admin-checkbox input, .care-weekdays input { inline-size: 1.1rem; block-size: 1.1rem; min-height: 0; }
+.care-admin button.secondary, .care-admin button.primary { min-height: 44px; }
+.admin-shell .care-weekdays { grid-column: 1 / -1; }
+@media (max-width: 600px) {
+  .care-admin-list li { grid-template-columns: 3.75rem minmax(0,1fr); }
+  .care-admin-list li > :nth-child(n+3) { grid-column: 2; justify-self: start; }
+  .care-admin-section { padding: .7rem; }
+}

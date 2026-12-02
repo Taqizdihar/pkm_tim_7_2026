@@ -7,10 +7,12 @@ import { saveMedia } from './media.js';
 import { createAI, type AIService } from '../../integrations/ai/router.js';
 import rateLimit from 'express-rate-limit';
 import {petSummary} from './member-pets.js';
+import {careProfileRouter} from '../care-planning/admin-routes.js';
 
 export function adminRouter(pool: Pool, uploadRoot: string,ai:AIService=createAI()) {
   const router = Router();
   const catalog = adminCatalog(pool);
+  router.use('/care-profiles',careProfileRouter(pool));
   router.get('/ai/status',(_req,res)=>res.json({success:true,data:ai.diagnostics()}));
   router.post('/ai/test',rateLimit({windowMs:60000,limit:2,keyGenerator:(_req,res)=>String(res.locals.admin.id),standardHeaders:'draft-8',legacyHeaders:false,
     message:{success:false,error:{code:'RATE_LIMIT',message:'Uji koneksi maksimal dua kali per menit.'}}}),async(req,res)=>{

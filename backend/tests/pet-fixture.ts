@@ -9,6 +9,7 @@ export function petFixture(){
   const ownLogs=(user:string)=>state.logs.filter(l=>state.pets.some(p=>p.id===l.user_cultivation_id&&p.user_id===user));
   const joinLog=(l:any)=>({...l,...{nickname:state.pets.find(p=>p.id===l.user_cultivation_id)?.nickname},...(()=>{const pet=state.pets.find(p=>p.id===l.user_cultivation_id),s=species.find(s=>s.id===pet?.species_id),a=actions.find(a=>a.id===l.species_care_action_id);return {species_name:s?.name,slug:s?.slug,category_id:s?.category_id,action_label:a?.name,slot_key:a?.slot_key,action_code:a?.code};})()});
   const query=async(sql:string,p:any[]=[])=>{
+    if(sql.includes('AS planning_tables'))return [[{planning_tables:0}]];
     if(sql.includes('information_schema.TABLE_CONSTRAINTS'))return [[...['uq_uc_create_request','chk_uc_mode_quantity','uq_care_logs_client_event'].map(CONSTRAINT_NAME=>({CONSTRAINT_NAME}))]];
     if(sql.includes('FROM users u JOIN user_preferences'))return [[{name:'Anggota',email:null,username:null,phone_number:'081234567890',avatar_url:null,region:'Bandung',care_focus_json:['tanaman'],text_size:'medium',sound_enabled:0,reminder_enabled:0}]];
     if(sql.includes('LIMIT 0')){if(!state.ready)throw Object.assign(Error('missing'),{code:'ER_BAD_FIELD_ERROR'});return [[]];}
@@ -40,6 +41,7 @@ export function petFixture(){
     if(sql.startsWith('SELECT cl.*,uc.nickname'))return [ownLogs(p[0]).filter(l=>p.slice(1).includes(l.batch_id)||p.slice(1).includes(l.id)).map(joinLog)];
     if(sql.startsWith('SELECT id FROM care_logs'))return [state.logs.filter(l=>l.schedule_id===p[0]&&l.local_date===p[1])];
     if(sql.includes('FROM care_schedules')){
+      if(sql.startsWith('SELECT cs.id,cs.timezone,cs.care_time'))return [state.schedules.filter(s=>s.user_cultivation_id===String(p[0])&&s.species_care_action_id===String(p[1])&&s.is_enabled)];
       if(sql.includes('NOT EXISTS'))return [state.schedules.filter(s=>s.user_cultivation_id===String(p[0])&&s.species_care_action_id===String(p[1])&&s.is_enabled&&!state.logs.some(l=>l.schedule_id===s.id&&l.local_date===p[2])).sort((a,b)=>Number(a.id)-Number(b.id)).slice(0,1)];
       if(sql.startsWith('SELECT id,timezone'))return [state.schedules.filter(s=>s.id===p[0]&&s.user_cultivation_id===String(p[1])&&s.species_care_action_id===String(p[2])&&s.is_enabled)];
       if(sql.startsWith('SELECT id FROM care_schedules'))return [state.schedules.filter(s=>s.user_cultivation_id===String(p[0])&&s.species_care_action_id===String(p[1])).slice(0,1)];

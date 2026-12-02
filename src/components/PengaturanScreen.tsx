@@ -3,6 +3,7 @@ import { Bell, Check, ChevronRight, CircleHelp, Database, Languages, Leaf, LogOu
 import type { FarmerRank, UserProfile } from '../types/index.ts';
 import { playPop, playSparkle } from '../utils/audioEffects.ts';
 import { Dialog } from './ui/Dialog.tsx';
+import {TimezoneField,timezoneName} from '../features/care-planning/rules.tsx';
 import '../styles/secondary.css';
 
 interface PengaturanScreenProps {
@@ -55,7 +56,7 @@ export function PengaturanScreen({ userProfile, farmerRank, onOpenEditProfile, o
       <header className="sc-header">
         <div className="sc-settings-header">
           <span className="sc-header-symbol" aria-hidden="true"><Settings size={23} /></span>
-          <div><h1>Pengaturan</h1><p>Atur kenyamanan aplikasi</p></div>
+          <div><h1>Profil</h1><p>Pengaturan akun dan perawatan</p></div>
         </div>
       </header>
 
@@ -96,6 +97,9 @@ export function PengaturanScreen({ userProfile, farmerRank, onOpenEditProfile, o
               <p className="sc-field-help">Pengingat muncul saat aplikasi dibuka. Notifikasi perangkat belum tersedia.</p>
             </section>
 
+            {userProfile.cultivationTimezone&&<TimezoneSettings key={`${userProfile.cultivationTimezone}:${userProfile.cultivationTimezoneConfirmed}`}
+              profile={userProfile} save={onUpdateProfile}/>}
+
             <section className="sc-section" aria-labelledby="sc-help-title">
               <h2 id="sc-help-title">Profil dan bantuan</h2>
               <div className="sc-card sc-link-list">
@@ -121,4 +125,29 @@ export function PengaturanScreen({ userProfile, farmerRank, onOpenEditProfile, o
       </Dialog>}
     </div>
   );
+}
+
+function TimezoneSettings({profile,save}:{profile:UserProfile;save:PengaturanScreenProps['onUpdateProfile']}) {
+  const [zone,setZone]=useState(profile.cultivationTimezone!);
+  const [source,setSource]=useState<'manual'|'device'>('manual');
+  const [busy,setBusy]=useState(false),[error,setError]=useState('');
+  const device=Intl.DateTimeFormat().resolvedOptions().timeZone;
+  return <section className="sc-section" aria-labelledby="sc-timezone-title">
+    <h2 id="sc-timezone-title">Jadwal perawatan</h2>
+    <form className="sc-card sc-care-timezone" onSubmit={async e=>{
+      e.preventDefault();setBusy(true);setError('');
+      try{await save({cultivationTimezone:zone,cultivationTimezoneSource:source});}
+      catch(e){setError((e as Error).message);}finally{setBusy(false);}
+    }}>
+      <TimezoneField value={zone} onChange={value=>{setZone(value);setSource('manual');}} kind="profile" disabled={busy}/>
+      <p className="sc-field-help">{profile.cultivationTimezoneConfirmed?`Tersimpan · ${timezoneName(profile.cultivationTimezone!)}`:'Pilihan zona waktu belum dikonfirmasi.'}
+        {' '}Jadwal baru mengikuti pilihan ini. Untuk mengubah jadwal lama, buka rencana atau jadwal Pet.</p>
+      <div className="care-timezone-actions">
+        {device&&<button className="sc-button sc-button-light" type="button" disabled={busy}
+          onClick={()=>{setZone(device);setSource('device');}}>Pilih zona perangkat</button>}
+        <button className="sc-button sc-button-primary" type="submit" disabled={busy||!zone.trim()}>Simpan zona waktu</button>
+      </div>
+      {error&&<p role="alert" className="status-note status-note--warning">{error}</p>}
+    </form>
+  </section>;
 }

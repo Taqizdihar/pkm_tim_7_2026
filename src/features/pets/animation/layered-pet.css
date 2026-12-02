@@ -9,10 +9,6 @@
   max-height: 260px;
 }
 
-.pet-home .gh-subject:has(> .pet-visual--layered) {
-  height: var(--layered-pet-habitat-height, clamp(212px, 59vw, 260px));
-}
-
 .pet-detail-visual:has(> .pet-visual--layered) {
   height: clamp(216px, 66vw, 258px);
   padding: 6px;

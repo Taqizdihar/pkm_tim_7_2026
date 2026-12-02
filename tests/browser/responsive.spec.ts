@@ -30,7 +30,7 @@ for (const width of [320, 768, 1440]) test(`member screens reflow at ${width}px`
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(picker).toBeFocused();
   await page.locator('.app-nav').getByRole('button', { name: 'Jadwal' }).click();
-  await expect(page.getByRole('heading', { name: 'Jadwal perawatan' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Jadwal', exact: true })).toBeVisible();
   await page.goBack();
   await expect(page.locator('[data-tour="home.header"]').getByRole('heading', {level:1})).toBeVisible();
   await page.locator('.app-nav').getByRole('button', { name: 'Profil' }).click();

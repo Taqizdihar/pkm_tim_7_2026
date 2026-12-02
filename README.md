@@ -133,14 +133,14 @@ npm run build
 2. Lengkapi panduan pada **Panduan Budidaya**. Jenis baru dimuat dari API tanpa mengubah union TypeScript.
 3. Untuk aset bawaan yang disertakan dalam kode, simpan di `public/assets/generated/` dan catat prompt pada `prompts.json`. Gunakan WebP ringan; sumber PNG boleh disimpan.
 
-Progres dan jadwal disimpan per ID Pet milik anggota. Jenis katalog yang baru terbit tersedia pada formulir **Pet Saya → Tambah Pet**, tanpa membuat Pet secara otomatis. Beberapa Pet sejenis dapat memiliki metrik dan jadwal masing-masing. Data prototipe lama tidak diimpor otomatis. Semua tanggal harian memakai Asia/Jakarta.
+Progres dan jadwal disimpan per ID Pet milik anggota. Jenis katalog yang baru terbit tersedia pada formulir **Pet Saya → Tambah Pet**, tanpa membuat Pet secara otomatis. Beberapa Pet sejenis dapat memiliki metrik dan jadwal masing-masing. Data prototipe lama tidak diimpor otomatis. Zona perangkat mengatur Beranda, zona yang tersimpan mengatur jadwal, dan hadiah harian memakai Asia/Jakarta.
 
 ## Batas frontend dan titik integrasi
 
 - Kamera/galeri mendukung pratinjau, jenis yang belum diketahui, tujuan konsultasi, dan pengiriman langsung. Gemini menerima gambar sebenarnya saat layanan tersedia; fallback lokal dengan jelas menyatakan foto tidak dianalisis.
 - Jawaban lokal terpisah di `localGuide.ts`, sehingga penyedia jawaban backend dapat disambungkan melalui lapisan ini dan state konsultasi tanpa mengganti tampilan.
 - Panel cuaca menampilkan status belum terhubung. Lokasi profil sudah tersedia sebagai masukan layanan cuaca kelak.
-- Jadwal berulang setiap hari. Tanda pengingat hanya tampil di beranda saat aplikasi dibuka dan diaktifkan; belum ada push notification.
+- Jadwal mendukung harian, mingguan, dan interval. Anggota dapat menerima versi rekomendasi yang terbit, mengatur jadwal sendiri, atau menjeda tindakan per Pet. Penyelesaian tersedia untuk perawatan langsung pada jadwal sendiri yang berlaku.
 - Profil, jadwal, jurnal, poin, dan percakapan dimuat dari MySQL setelah login; kegagalan backend ditampilkan dan tidak memberi akses luring ke data pribadi.
 - Kunci AI/cuaca dan autentikasi produksi harus berada di backend. Jangan menaruh rahasia pada variabel `VITE_*` atau browser.
 
@@ -152,7 +152,7 @@ Arsitektur responsif aplikasi anggota dan CMS, matriks ukuran layar, hasil uji b
 
 ## Rancangan backend dan database MySQL (tahap pengembangan)
 
-> **Status:** API katalog publik, CMS, autentikasi admin dan anggota, serta persistensi pribadi tersedia. Skrip 03–06 adalah perluasan manual. Bagian pemasangan schema/seed berikut hanya untuk database baru yang kosong, bukan database pengembangan yang sudah berisi data.
+> API katalog publik, CMS, autentikasi admin dan anggota, serta persistensi pribadi tersedia. Skrip 03–09B adalah perluasan manual. Untuk database berisi data yang telah menjalankan Phase 06, ikuti [migrasi Phase 9B](docs/database/09b-migration.md).
 
 Tujuan desain: anggota KWT Dewi Sri dapat mencatat budidaya dan riwayatnya; admin pengembang dapat menambah kategori/jenis (misalnya **Ayam Jantan**), mengganti gambar sesuai kondisi, mengelola tindakan dan panduan; Tanya Tani memakai adapter backend Gemini dengan batas integrasi RAG untuk tahap berikutnya. API key dan password **tidak** disimpan dalam repository atau pengaturan publik.
 
@@ -168,6 +168,8 @@ Database **`dewi_sri` sudah dibuat secara manual** melalui phpMyAdmin. Karena it
 | 4 | [`docs/database/04_member_auth.sql`](docs/database/04_member_auth.sql) | Identitas dan sesi anggota; total 21 tabel |
 | 5 | [`docs/database/05_ai_consultation.sql`](docs/database/05_ai_consultation.sql) | Kolom/index konsultasi AI; tetap 21 tabel |
 | 6 | [`docs/database/06_multi_pet_management.sql`](docs/database/06_multi_pet_management.sql) | Identitas individual/kelompok, kepemilikan dan snapshot batch; tetap 21 tabel |
+| 7 | [`docs/database/09b_species_care_profiles_ddl.sql`](docs/database/09b_species_care_profiles_ddl.sql) | Lima tabel standar dan jadwal hibrida; total 26 tabel |
+| 8 | [`docs/database/09b_species_care_profiles_seed.sql`](docs/database/09b_species_care_profiles_seed.sql) | 11 draf, 38 template pemeriksaan untuk ditinjau |
 
 **Cara menjalankan:**
 
@@ -177,6 +179,7 @@ Database **`dewi_sri` sudah dibuat secara manual** melalui phpMyAdmin. Karena it
 4. Buka file **`02_seed.sql`**, salin seluruh isinya, lalu tempel pada tab **SQL** di database yang sama dan tekan **Go/Kirim**.
 5. Hasil awal yang diharapkan: **6 kategori, 11 jenis Pet, 8 tindakan dasar, 33 hubungan jenis–tindakan, 12 referensi media, 12 hubungan jenis–media**. Tabel aktivitas pengguna dan percakapan masih kosong, begitu pula konten panduan hingga dimigrasikan/ditambahkan.
 6. Jika muncul kesalahan, **catat pesan kesalahan dan perintah yang gagal**, kemudian perbaiki perintah tersebut; jangan langsung melakukan reset database.
+7. Jalankan perluasan 03–06 sesuai urutan sebelum DDL dan seed Phase 9B. Gunakan [panduan migrasi](docs/database/09b-migration.md) untuk verifikasi.
 
 Skrip ditujukan untuk **MySQL 8.0+/8.4, InnoDB, UTF-8 (`utf8mb4`)**. Laragon dapat menggunakan mesin/versi database berbeda (misalnya MariaDB); cek versinya dengan `SELECT VERSION();` dan uji kompatibilitas bila berbeda. SQL disediakan agar **di-copy–paste dari tab SQL**, bukan melalui menu **Import**.
 
@@ -197,6 +200,10 @@ erDiagram
     USERS |o--o{ CULTIVATION_GUIDES : menyunting
     USERS |o--o{ APP_SETTINGS : mengubah
     USERS |o--o{ ADMIN_AUDIT_LOGS : tercatat
+    SPECIES ||--o{ SPECIES_CARE_PROFILES : memiliki_versi
+    USERS |o--o{ SPECIES_CARE_PROFILES : menerbitkan
+    SPECIES_CARE_PROFILES ||--o{ SPECIES_DEFAULT_SCHEDULES : berisi
+    SPECIES_CARE_ACTIONS ||--o{ SPECIES_DEFAULT_SCHEDULES : menentukan_tindakan
 ```
 
 `cultivation_categories` menyimpan hierarki **Tanaman → Sayuran/Buah/Biji-bijian**, serta kategori **Ikan** dan **Ayam**. `species` adalah **master katalog**, bukan Pet pribadi. `species_media.state_key` dapat mengacu ke `normal`, `wilted`, `sick`, dan keadaan tambahan dari CMS; `species_care_actions.slot_key` sementara mempertahankan kompatibilitas `action1`–`action3` frontend.
@@ -213,8 +220,13 @@ erDiagram
     USERS |o--o{ USERS : membuat_anggota
     USERS ||--o{ USER_CULTIVATIONS : merawat
     SPECIES ||--o{ USER_CULTIVATIONS : menjadi_jenis
+    USER_CULTIVATIONS ||--o| CULTIVATION_CARE_PLANS : menerima
+    SPECIES_CARE_PROFILES ||--o{ CULTIVATION_CARE_PLANS : memilih_versi
+    USER_CULTIVATIONS ||--o{ CULTIVATION_CARE_ACTION_PREFERENCES : mengatur
+    SPECIES_CARE_ACTIONS ||--o{ CULTIVATION_CARE_ACTION_PREFERENCES : mengubah_mode
     USER_CULTIVATIONS ||--o{ CARE_SCHEDULES : menjadwalkan
     SPECIES_CARE_ACTIONS ||--o{ CARE_SCHEDULES : dilakukan
+    CARE_SCHEDULES ||--o| CARE_SCHEDULE_RULES : memiliki_aturan
     USER_CULTIVATIONS ||--o{ CARE_LOGS : mencatat
     SPECIES_CARE_ACTIONS ||--o{ CARE_LOGS : direkam
     CARE_SCHEDULES |o--o{ CARE_LOGS : penyelesaian
@@ -224,9 +236,9 @@ erDiagram
     MEDIA_ASSETS |o--o{ CHAT_MESSAGES : melampirkan
 ```
 
-Satu anggota dapat membuat **lebih dari satu `user_cultivations`** untuk jenis yang sama. Setiap baris memiliki mode, jumlah, nama, lokasi dan konfirmasi kepemilikan sendiri. `care_logs.batch_id` menghubungkan beberapa log Rawat Bersama sebagai satu kegiatan; tidak ada tabel batch baru. Snapshot `pet_name_at_care` dan `quantity_at_care` tidak mengikuti perubahan nama/jumlah saat ini. Penyelesaian jadwal ditentukan dari `schedule_id` + `local_date` Jakarta. `point_transactions` tetap mencatat hadiah harian terpisah. Metadata provider AI dan percakapan disimpan di MySQL; adapter RAG menunggu kontrak integrasi.
+Satu anggota dapat membuat **lebih dari satu `user_cultivations`** untuk jenis yang sama. Setiap baris memiliki mode, jumlah, nama, lokasi dan konfirmasi kepemilikan sendiri. `care_logs.batch_id` mengelompokkan beberapa log Rawat Bersama sebagai satu kegiatan. Snapshot `pet_name_at_care` dan `quantity_at_care` mengikuti data saat kegiatan dilakukan. Penyelesaian memakai `schedule_id` dan `local_date` sesuai zona jadwal. `point_transactions` mencatat hadiah harian terpisah. Metadata provider AI dan percakapan disimpan di MySQL.
 
-### Inventaris 21 tabel setelah perluasan manual
+### Inventaris 26 tabel setelah Phase 9B
 
 | Kelompok | Tabel |
 | --- | --- |
@@ -236,6 +248,9 @@ Satu anggota dapat membuat **lebih dari satu `user_cultivations`** untuk jenis y
 | Konsultasi (2) | `chat_conversations`, `chat_messages` |
 | Pengaturan dan jejak admin (2) | `app_settings`, `admin_audit_logs` |
 | Sesi terpisah (2) | `admin_sessions`, `member_sessions` |
+| Rencana perawatan (5) | `species_care_profiles`, `species_default_schedules`, `cultivation_care_plans`, `cultivation_care_action_preferences`, `care_schedule_rules` |
+
+[Standar dan penerbitan](docs/care-planning/species-care-profiles.md) · [Rujukan pertanian](docs/care-planning/agricultural-references.md) · [Resolusi jadwal](docs/care-planning/effective-scheduling.md) · [Zona dan pengulangan](docs/care-planning/timezone-and-recurrence.md) · [Kontrak Phase 9C](docs/care-planning/phase-9c-contract.md) · [Penyempurnaan UI](docs/ui-refinement/phase-9b.md)
 
 ### Aturan perubahan struktur selama PKM
 

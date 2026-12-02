@@ -23,7 +23,7 @@ function catalogChoices(value:{categories:{id:string;parentId:string|null;habita
 }
 const categoryIcons = {tunas: Sprout, koki: Fish, kuning: Bird};
 
-export function PetForm({pet,pets,type='tunas',mutate,onClose}:{pet?:Cultivation;pets:Cultivation[];type?:PetType;mutate:PetMutation;onClose:()=>void}) {
+export function PetForm({pet,pets,type='tunas',mutate,onClose,onCreated}:{pet?:Cultivation;pets:Cultivation[];type?:PetType;mutate:PetMutation;onClose:()=>void;onCreated?:(id:string)=>void}) {
   const confirming = !!pet && !pet.ownershipConfirmed;
   const [category,setCategory] = useState(type);
   const [choices,setChoices] = useState<Choice[]>([]);
@@ -76,7 +76,8 @@ export function PetForm({pet,pets,type='tunas',mutate,onClose}:{pet?:Cultivation
         } else {
           if (!selected) throw new Error('Pilih jenis budidaya yang tersedia.');
           const payload = {...body,species_slug:selected.slug,ownership_confirmed:confirmed};
-          await mutate('/cultivations','POST',{...payload,client_request_id:requestId(payload)},'Pet ditambahkan.');
+          const result=await mutate('/cultivations','POST',{...payload,client_request_id:requestId(payload)},'Pet ditambahkan.');
+          if (result.createdCultivationId&&onCreated) {onCreated(result.createdCultivationId);return;}
         }
         onClose();
       } catch (error) { setError((error as Error).message); }

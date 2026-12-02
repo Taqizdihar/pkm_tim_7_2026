@@ -1,0 +1,44 @@
+.care-detail-entry, .care-plan-section { padding: .9rem; border: 1px solid #dbe5d8; border-radius: 14px; background: #fffdf8; }
+.care-detail-entry { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+.care-detail-entry h3, .care-plan-section h3 { margin: 0; font-size: 1.1rem; }
+.care-detail-entry p, .care-plan-section p { margin-block: .45rem; }
+.care-plan-section { display: grid; gap: .55rem; overflow-wrap: anywhere; }
+.care-recommendation { background: #eef6eb; }
+.care-definitions, .care-mode-list { list-style: none; padding: 0; margin: 0; }
+.care-definitions li, .care-mode-list li { display: grid; gap: .25rem; padding-block: .7rem; border-bottom: 1px solid #d7e4d2; }
+.care-definitions li:last-child, .care-mode-list li:last-child { border-bottom: 0; }
+.care-definitions small, .care-mode-list small { color: #4c6256; }
+.care-mode-list label, .care-context-fields, .care-schedule-fields { display: grid; gap: .4rem; min-inline-size: 0; }
+.care-mode-list select, .care-context-fields select, .care-context-fields input {
+  width: 100%; min-height: 44px; padding: .45rem .55rem; border: 1px solid #b7ccbb; border-radius: 8px; background: white; color: #193829;
+}
+.care-context-fields { padding-block: .65rem; gap: .7rem; }
+.care-schedule-fields { border: 0; margin: 0; padding: 0; gap: .8rem; }
+.care-plan-section summary, .care-schedule-advanced summary { cursor: pointer; min-height: 44px; padding-block: .55rem; font-weight: 750; color: #006a3e; }
+.care-weekdays { min-inline-size: 0; display: flex; flex-wrap: wrap; gap: .2rem .5rem; border: 1px solid #d7e4d2; padding: .4rem .55rem; }
+.care-weekdays legend { font-weight: 750; }
+:is(.pet-form,.admin-shell) .care-weekdays label { display: inline-flex; align-items: center; gap: .3rem; padding-inline: .3rem; min-height: 44px; }
+:is(.pet-form,.admin-shell) .care-weekdays input { min-height: 0; width: 1.1rem; height: 1.1rem; }
+.schedule-plan-filters { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap: .65rem; }
+.schedule-plan-link { justify-self: start; text-align: start; }
+.schedule-definition-lists { display: grid; gap: .65rem; }
+.pet-schedule-time { flex-wrap: wrap; }
+.pet-schedule-time small { font-size: .75rem; overflow-wrap: anywhere; }
+.pet-schedule-copy { overflow-wrap: anywhere; }
+.sc-care-timezone { padding: .9rem; display: grid; gap: .55rem; }
+.sc-care-timezone .care-timezone-field { display: grid; gap: .45rem; }
+.sc-care-timezone input, .sc-care-timezone select { width: 100%; min-height: 44px; color: #193829; background: white; border: 1px solid #b7ccbb; border-radius: 8px; padding: .4rem; }
+.sc-care-timezone .sc-field-help { margin: 0; }
+.care-timezone-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
+.consultation-header-tools { display: flex; gap: .35rem; align-items: center; }
+.consultation-header-tools button, .consultation-header-tools .care-chat-history {
+  display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-width: 44px;
+  flex-direction: row;
+  min-height: 44px; padding: .45rem .6rem; color: #006a3e; background: #fffdf8;
+  border: 1px solid #d0ded1; border-radius: 10px; font-weight: 750; cursor: pointer;
+}
+.consultation-header-tools .care-chat-history span { display: inline; }
+@media (max-width: 375px) {
+  .consultation-header-tools:has(button:nth-child(2)) .care-chat-history span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .consultation-header-tools button, .consultation-header-tools .care-chat-history { padding-inline: .4rem; }
+}

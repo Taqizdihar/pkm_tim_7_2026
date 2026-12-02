@@ -22,7 +22,15 @@
 | Jumlah | add-pet.quantity | Mode kelompok |
 | Detail | pet-detail.condition, pet-detail.care | Detail, tindakan care mengikuti status/konfirmasi |
 | Gerak | pet-detail.animation-control | Pet aktif dengan paket animasi produksi yang berhasil dimuat |
+| Rencana | pet-detail.care-plan | Detail dengan kepemilikan terkonfirmasi dan modul Phase 9B siap |
+| Rekomendasi | pet-detail.recommended-plan, pet-detail.accept-plan | Dialog rencana ketika ada versi terbit yang bisa diterima |
+| Jadwal sendiri | pet-detail.custom-plan | Dialog rencana untuk Pet aktif yang terkonfirmasi |
 | Jadwal | schedule.add, schedule.pet-filter, schedule.status-filter, schedule.activity-list | Halaman Jadwal dengan pengelolaan Pet siap |
+| Sumber | schedule.source-filter | Halaman Jadwal dengan Phase 9B siap |
+| Pengulangan | schedule.recurrence, schedule.weekdays, schedule.interval | Editor Phase 9B, hari dan interval mengikuti pilihan pengulangan |
+| Pengaturan jadwal | schedule.timezone, schedule.grace-period | Panel Pengaturan tambahan di editor Phase 9B setelah dibuka |
+| Simpan jadwal | schedule.submit | Formulir tambah atau ubah jadwal |
+| Zona akun | profile.cultivation-timezone | Profil anggota dengan preferensi zona dari server |
 | Navigasi | navigation.home, navigation.schedule, navigation.tanya-tani, navigation.profile | Navigasi utama anggota, satu elemen yang sama menjadi sidebar desktop |
 
 `pet-list.pet-item` sengaja berulang pada koleksi. Resolver masa depan harus memilih ID budidaya melalui `data-pet-id`. Target tunggal lainnya memiliki paling banyak satu elemen terlihat. Fieldset merupakan target yang mengelompokkan kontrol kategori, jenis, representasi, atau filter. Kontrol input berada di dalamnya.

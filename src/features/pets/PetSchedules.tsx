@@ -1,14 +1,19 @@
-import {useState} from 'react';
+import {useEffect,useState} from 'react';
 import {Check,Clock3,Plus,Pencil} from 'lucide-react';
-import type {Cultivation,InstanceSchedule} from '../../api/memberTypes.ts';
+import type {CareDefinition,CareRule,Cultivation,InstanceSchedule,MemberCarePlan} from '../../api/memberTypes.ts';
 import type {CareSlot} from '../../data/care.ts';
 import {PetDialogFrame,type PetMutation} from './PetDialogs.tsx';
 import {petDescription} from './PetVisual.tsx';
+import {fetchPetPlan} from './PetCarePlan.tsx';
+import {defaultRule,GraceFields,localDay,longDate,recurrenceLabel,RuleFields,TimezoneField,timezoneLabel} from '../care-planning/rules.tsx';
 import {JAKARTA_TIME_ZONE} from '../../utils/dateTime.ts';
 
-const scheduleTimezoneLabel = new Intl.DateTimeFormat('id-ID',{timeZone:JAKARTA_TIME_ZONE,timeZoneName:'short'}).formatToParts(new Date()).find(part => part.type === 'timeZoneName')?.value || JAKARTA_TIME_ZONE;
+const effective = (entry:InstanceSchedule)=>entry.effective??entry.enabled;
+export const scheduleDone = (entry:InstanceSchedule,today:string)=>entry.rule?.taskKind!=='check'&&entry.doneOn===(entry.localDay??today);
+const availableToday=(entry:InstanceSchedule)=>effective(entry)&&(entry.eligibleToday??true);
 
-export function InstanceScheduleItems({entries,today,onComplete,onEdit}:{entries:InstanceSchedule[];today:string;onComplete:(entry:InstanceSchedule)=>Promise<unknown>;onEdit?:(entry:InstanceSchedule)=>void}){
+export function InstanceScheduleItems({entries,today,onComplete,onEdit}:{entries:InstanceSchedule[];today:string;
+  onComplete:(entry:InstanceSchedule)=>Promise<unknown>;onEdit?:(entry:InstanceSchedule)=>void}){
   const [busy,setBusy]=useState<string|null>(null),[error,setError]=useState('');
   const complete=async(entry:InstanceSchedule)=>{
     setBusy(entry.id);setError('');
@@ -17,43 +22,172 @@ export function InstanceScheduleItems({entries,today,onComplete,onEdit}:{entries
     finally {setBusy(null);}
   };
   return <div className="pet-schedule-list">{entries.map(s=>{
-    const done=s.doneOn===today,blocked=s.petStatus!=='active'||!s.ownershipConfirmed;
+    const done=scheduleDone(s,today),blocked=s.petStatus!=='active'||!s.ownershipConfirmed;
+    const check=s.rule?.taskKind==='check',active=effective(s);
     return <article key={s.id} className={`pet-schedule ${done?'is-done':''}`}>
-      <span className="pet-schedule-time"><Clock3 size={18}/>{s.time}</span>
-      <div className="pet-schedule-copy"><h3>{s.actionLabel} · {s.nickname}</h3><p>{s.speciesName} · {s.quantity.toLocaleString('id-ID')}</p><p>{s.enabled?'Setiap hari':'Nonaktif'}</p>{blocked&&<small>{s.petStatus==='archived'?'Pet diarsipkan':'Pet perlu dikonfirmasi'}</small>}</div>
+      <span className="pet-schedule-time"><Clock3 size={18}/>{s.time}{s.timezone&&<small>{timezoneLabel(s.timezone)}</small>}</span>
+      <div className="pet-schedule-copy"><h3>{s.rule?.label||s.actionLabel} · {s.nickname}</h3>
+        <p>{s.speciesName} · {s.quantity.toLocaleString('id-ID')}</p>
+        <p>{s.phase9b?'Jadwal sendiri · ':''}{s.rule?recurrenceLabel(s.rule):'Setiap hari'}{active?'':' · Dijeda'}</p>
+        {check&&<small>Pemeriksaan kondisi</small>}{s.rule?.instructions&&<p>{s.rule.instructions}</p>}
+        {blocked&&<small>{s.petStatus==='archived'?'Pet diarsipkan':'Pet perlu dikonfirmasi'}</small>}
+      </div>
       <div className="pet-schedule-actions">
-        {s.enabled&&<button type="button" className="app-button app-button--secondary" disabled={blocked} aria-disabled={done||!!busy}
+        {active&&!check&&(s.canComplete??true)&&<button type="button" className="app-button app-button--secondary" disabled={blocked} aria-disabled={done||!!busy}
           onClick={()=>{if(!done&&!busy)void complete(s);}}>{done?<><Check size={17}/>Selesai</>:busy===s.id?'Menyimpan…':'Sudah dirawat'}</button>}
-        {onEdit&&<button className="icon-button" aria-label={`Ubah jadwal ${s.actionLabel} ${s.nickname}`} onClick={()=>onEdit(s)}><Pencil size={18}/></button>}
+        {onEdit&&<button className="icon-button" aria-label={`Ubah jadwal ${s.rule?.label||s.actionLabel} ${s.nickname}`} onClick={()=>onEdit(s)}><Pencil size={18}/></button>}
       </div>
     </article>;
   })}{error&&<p role="alert" className="status-note status-note--warning">{error}</p>}</div>;
 }
-export function PetSchedules({pets,schedules,today,ready,initialPetId,onManage,onComplete,mutate}:{pets:Cultivation[];schedules:InstanceSchedule[];today:string;ready:boolean;initialPetId?:string;onManage:()=>void;onComplete:(entry:InstanceSchedule)=>Promise<unknown>;mutate:PetMutation}){
-  const [filter,setFilter]=useState<'all'|'pending'|'done'|'disabled'>('all'),[petId,setPetId]=useState(initialPetId||''),[editor,setEditor]=useState<InstanceSchedule|'new'|null>(null);
-  const active=schedules.filter(s=>s.enabled),doneCount=active.filter(s=>s.doneOn===today).length;
-  const entries=schedules.filter(s=>(!petId||s.cultivationId===petId)&&(filter==='disabled'?!s.enabled:s.enabled&&(filter==='all'||(filter==='done'?s.doneOn===today:s.doneOn!==today))));
+
+function DefaultScheduleItems({entries,pets}:{entries:CareDefinition[];pets:Cultivation[]}) {
+  const names=new Map(pets.map(p=>[p.id,p.nickname]));
+  return <div className="pet-schedule-list">{entries.map(d=><article key={d.key} className="pet-schedule">
+    <span className="pet-schedule-time"><Clock3 size={18}/>{d.time}<small>{timezoneLabel(d.timezone)}</small></span>
+    <div className="pet-schedule-copy"><h3>{d.label} · {names.get(d.cultivationId)}</h3>
+      <p>Jadwal bawaan · {recurrenceLabel(d)}</p>
+      <small>{d.taskKind==='check'?'Pemeriksaan kondisi':'Perawatan langsung'}</small>
+      {d.instructions&&<p>{d.instructions}</p>}
+    </div>
+  </article>)}</div>;
+}
+
+export function PetSchedules({pets,schedules,defaults=[],plans=[],timezone=JAKARTA_TIME_ZONE,today,ready,planning=false,initialPetId,
+  startEditor=false,initialSlot,onManage,onPlan,onComplete,mutate}:{
+  pets:Cultivation[];schedules:InstanceSchedule[];defaults?:CareDefinition[];plans?:{cultivationId:string;timezone:string}[];
+  timezone?:string;today:string;ready:boolean;planning?:boolean;
+  initialPetId?:string;startEditor?:boolean;initialSlot?:CareSlot;onManage:()=>void;onPlan:(pet:Cultivation)=>void;
+  onComplete:(entry:InstanceSchedule)=>Promise<unknown>;mutate:PetMutation;
+}){
+  const [filter,setFilter]=useState<'all'|'pending'|'done'|'disabled'>('all'),[petId,setPetId]=useState(initialPetId||'');
+  const [editor,setEditor]=useState<InstanceSchedule|'new'|null>(startEditor?'new':null);
+  const [source,setSource]=useState('');
   const eligible=pets.filter(p=>p.status==='active'&&p.ownershipConfirmed&&p.species.careActions.length);
-  return <main className="schedule-page app-content pet-schedules-page"><header className="page-heading"><div><h1>Jadwal perawatan</h1><p>{new Intl.DateTimeFormat('id-ID',{weekday:'long',day:'numeric',month:'long',timeZone:JAKARTA_TIME_ZONE}).format(new Date(`${today}T12:00:00Z`))} · {scheduleTimezoneLabel}</p></div><button className="app-button" data-tour="schedule.add" disabled={!ready||!eligible.length} onClick={()=>setEditor('new')}><Plus size={19} aria-hidden="true"/>Tambah jadwal</button></header>
-    <div className="pet-schedule-summary"><strong>{doneCount} dari {active.length} jadwal aktif selesai</strong><p>Jadwal disimpan untuk masing-masing Pet. Notifikasi perangkat belum aktif.</p></div>
-    {!ready?<p className="status-note status-note--warning">Pengelolaan Pet sedang disiapkan. Hubungi pengelola.</p>:<><button type="button" className="text-button pet-schedule-manage" onClick={onManage}>Buka Pet Saya</button>
-    {!eligible.length&&<p className="status-note">Tambahkan atau konfirmasikan Pet aktif sebelum membuat jadwal.</p>}
-    <label className="pet-filter-label" data-tour="schedule.pet-filter">Pet<select value={petId} onChange={e=>setPetId(e.target.value)}><option value="">Semua Pet</option>{pets.map(p=><option value={p.id} key={p.id}>{p.nickname} · {p.species.name}{p.locationLabel?` · ${p.locationLabel}`:''}</option>)}</select></label>
-    <div className="schedule-filters" data-tour="schedule.status-filter" role="group" aria-label="Tampilkan jadwal">{([{id:'all',label:'Aktif'},{id:'pending',label:'Belum selesai'},{id:'done',label:'Selesai'},{id:'disabled',label:'Nonaktif'}] as const).map(f=><button key={f.id} className={filter===f.id?'is-active':''} aria-pressed={filter===f.id} onClick={()=>setFilter(f.id)}>{f.label}</button>)}</div>
-    <section data-tour="schedule.activity-list" aria-label="Daftar jadwal">{entries.length?<InstanceScheduleItems entries={entries} today={today} onComplete={onComplete} onEdit={setEditor}/>:<div className="pet-empty"><h2>Belum ada jadwal sesuai pilihan</h2><p>Pilih Pet, perawatan, dan waktu untuk membangun rutinitas.</p></div>}</section></>}
-    {editor&&<InstanceScheduleEditor key={editor==='new'?'new':editor.id} entry={editor==='new'?undefined:editor} pets={pets} initialPetId={petId} mutate={mutate} onClose={()=>setEditor(null)}/>}
+  const focused=eligible.find(p=>p.id===petId);
+  const scoped=schedules.filter(s=>!petId||s.cultivationId===petId);
+  const directToday=scoped.filter(s=>availableToday(s)&&s.rule?.taskKind!=='check');
+  const entries=source==='default'?[]:scoped.filter(s=>filter==='disabled'?!effective(s):
+    effective(s)&&(filter==='all'||(s.rule?.taskKind!=='check'&&availableToday(s)&&(filter==='done')===scheduleDone(s,today))));
+  const defaultEntries=filter==='all'&&source!=='custom'?defaults.filter(d=>!petId||d.cultivationId===petId):[];
+  const summaryZone=focused ? plans.find(p=>p.cultivationId===focused.id)?.timezone??scoped.find(s=>effective(s))?.timezone??timezone : timezone;
+  const summaryDate=summaryZone===JAKARTA_TIME_ZONE?today:localDay(new Date(),summaryZone);
+  return <main className="schedule-page app-content pet-schedules-page">
+    <header className="page-heading"><div><h1>Jadwal</h1><p>{longDate(summaryDate)} · {timezoneLabel(summaryZone)}</p></div>
+      <button className="app-button" aria-label="Tambah jadwal" data-tour="schedule.add" disabled={!ready||!eligible.length} onClick={()=>setEditor('new')}>
+        <Plus size={19} aria-hidden="true"/>Tambah
+      </button>
+    </header>
+    {directToday.length>0&&<p className="pet-schedule-summary"><strong>{directToday.filter(s=>scheduleDone(s,today)).length} dari {directToday.length} perawatan langsung selesai hari ini</strong></p>}
+    {!ready?<p className="status-note status-note--warning">Pengelolaan Pet sedang disiapkan. Hubungi pengelola.</p>:<>
+      {!eligible.length&&<div className="status-note"><p>Tambahkan atau konfirmasikan Pet aktif sebelum membuat jadwal.</p><button type="button" className="text-button" onClick={onManage}>Buka Pet Saya</button></div>}
+      <div className="schedule-plan-filters">
+        <label className="pet-filter-label" data-tour="schedule.pet-filter">Pet<select value={petId} onChange={e=>setPetId(e.target.value)}>
+          <option value="">Semua Pet</option>{pets.map(p=><option value={p.id} key={p.id}>{p.nickname} · {p.species.name}{p.locationLabel?` · ${p.locationLabel}`:''}</option>)}
+        </select></label>
+        {planning&&<label className="pet-filter-label" data-tour="schedule.source-filter">Sumber jadwal<select value={source}
+          onChange={e=>{setSource(e.target.value);if(e.target.value==='default')setFilter('all');}}>
+          <option value="">Semua sumber</option><option value="default">Jadwal bawaan</option><option value="custom">Jadwal sendiri</option>
+        </select></label>}
+      </div>
+      {planning&&focused&&<button type="button" className="text-button schedule-plan-link" onClick={()=>onPlan(focused)}>Atur rencana perawatan {focused.nickname}</button>}
+      {source!=='default'&&<div className="schedule-filters" data-tour="schedule.status-filter" role="group" aria-label="Tampilkan jadwal">
+        {([{id:'all',label:'Aktif'},{id:'pending',label:'Belum selesai'},{id:'done',label:'Selesai'},{id:'disabled',label:'Nonaktif'}] as const)
+          .map(f=><button key={f.id} className={filter===f.id?'is-active':''} aria-pressed={filter===f.id} onClick={()=>setFilter(f.id)}>{f.label}</button>)}
+      </div>}
+      <section className="schedule-definition-lists" data-tour="schedule.activity-list" aria-label="Daftar jadwal">
+        {defaultEntries.length>0&&<DefaultScheduleItems entries={defaultEntries} pets={pets}/>}
+        {entries.length>0&&<InstanceScheduleItems entries={entries} today={today} onComplete={onComplete} onEdit={setEditor}/>}
+        {!entries.length&&!defaultEntries.length&&<div className="pet-empty"><h2>Belum ada jadwal sesuai pilihan</h2><p>Pilih Pet, perawatan, dan waktu untuk membangun rutinitas.</p></div>}
+      </section>
+    </>}
+    {editor&&<InstanceScheduleEditor key={editor==='new'?'new':editor.id} entry={editor==='new'?undefined:editor} pets={pets} initialPetId={petId}
+      initialSlot={editor==='new'?initialSlot:undefined} accountTimezone={timezone} planning={planning} mutate={mutate} onClose={()=>setEditor(null)}/>}
   </main>;
 }
-function InstanceScheduleEditor({entry,pets,initialPetId,mutate,onClose}:{entry?:InstanceSchedule;pets:Cultivation[];initialPetId?:string;mutate:PetMutation;onClose:()=>void}){
-  const eligible=pets.filter(p=>p.status==='active'&&p.ownershipConfirmed&&p.species.careActions.length),original=entry?pets.find(p=>p.id===entry.cultivationId):undefined;
-  const [petId,setPetId]=useState(entry?.cultivationId||eligible.find(p=>p.id===initialPetId)?.id||eligible[0]?.id||''),[slot,setSlot]=useState<CareSlot|''>(entry?.slot||''),[time,setTime]=useState(entry?.time||'07:00'),[enabled,setEnabled]=useState(entry?.enabled??true),[busy,setBusy]=useState(false),[error,setError]=useState('');
-  const pet=pets.find(p=>p.id===petId),action=pet?.species.careActions.find(a=>a.slot===slot)||pet?.species.careActions[0],blocked=!pet||pet.status!=='active'||!pet.ownershipConfirmed||!action;
-  return <PetDialogFrame title={entry?'Ubah jadwal':'Tambah jadwal'} onClose={onClose} busy={busy}><form className="pet-form" onSubmit={async e=>{e.preventDefault();if(!action||blocked)return;setBusy(true);setError('');try{await mutate(`/schedules${entry?`/${entry.id}`:''}`,entry?'PATCH':'POST',{cultivation_id:petId,slot:action.slot,time,enabled},'Jadwal tersimpan.');onClose();}catch(e){setError((e as Error).message);}finally{setBusy(false);}}}>
-    <label>Pet<select required disabled={!!entry||busy} value={petId} onChange={e=>{setPetId(e.target.value);setSlot('');}}>{(original&&!eligible.some(p=>p.id===original.id)?[original,...eligible]:eligible).map(p=><option key={p.id} value={p.id}>{p.nickname} · {p.species.name}{p.locationLabel?` · ${p.locationLabel}`:''}</option>)}</select></label>{pet&&<p className="pet-help">{petDescription(pet)}</p>}
-    <label>Perawatan<select required disabled={!!entry||busy} value={action?.slot||''} onChange={e=>setSlot(e.target.value as CareSlot)}>{pet?.species.careActions.map(a=><option value={a.slot} key={a.associationId}>{a.label}</option>)}</select></label><label>Waktu setiap hari ({scheduleTimezoneLabel})<input type="time" required disabled={busy} value={time} onChange={e=>setTime(e.target.value)}/></label>
-    <label className="pet-check"><input type="checkbox" checked={enabled} disabled={busy||blocked} onChange={e=>setEnabled(e.target.checked)}/>Jadwal aktif</label>
-    {blocked&&<p className="status-note">Pet atau tindakannya belum tersedia. Konfirmasikan Pet atau periksa katalog sebelum mengaktifkan jadwal.</p>}
-    <div className="pet-button-row"><button className="app-button" disabled={busy||blocked}>{busy?'Menyimpan…':'Simpan jadwal'}</button>{entry&&<button type="button" className="app-button app-button--secondary" disabled={busy||!entry.enabled} onClick={async()=>{setBusy(true);try{await mutate(`/schedules/${entry.id}`,'PATCH',{enabled:false},'Jadwal dinonaktifkan.');onClose();}catch(e){setError((e as Error).message);}finally{setBusy(false);}}}>Nonaktifkan jadwal</button>}</div>
-    {error&&<p className="status-note status-note--warning" role="alert">{error}</p>}
-  </form></PetDialogFrame>;
+
+function InstanceScheduleEditor({entry,pets,initialPetId,initialSlot,accountTimezone,planning,mutate,onClose}:{
+  entry?:InstanceSchedule;pets:Cultivation[];initialPetId?:string;initialSlot?:CareSlot;accountTimezone:string;
+  planning:boolean;mutate:PetMutation;onClose:()=>void;
+}){
+  const eligible=pets.filter(p=>p.status==='active'&&p.ownershipConfirmed&&p.species.careActions.length);
+  const original=entry?pets.find(p=>p.id===entry.cultivationId):undefined;
+  const [petId,setPetId]=useState(entry?.cultivationId||eligible.find(p=>p.id===initialPetId)?.id||eligible[0]?.id||'');
+  const [slot,setSlot]=useState<CareSlot|''>(entry?.slot||initialSlot||''),[rule,setRule]=useState(entry?.rule??{...defaultRule(),time:entry?.time??'07:00'});
+  const [timezone,setTimezone]=useState(entry?.timezone??accountTimezone),[enabled,setEnabled]=useState(entry?.enabled??true);
+  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[plan,setPlan]=useState<MemberCarePlan>();
+  const [ruleEdited,setRuleEdited]=useState(false),[timezoneEdited,setTimezoneEdited]=useState(false);
+  const pet=pets.find(p=>p.id===petId),action=pet?.species.careActions.find(a=>a.slot===slot)||pet?.species.careActions[0];
+  const blocked=!pet||pet.status!=='active'||!pet.ownershipConfirmed||!action;
+  useEffect(()=>{
+    if (!planning||entry||!petId) return;
+    let active=true;
+    fetchPetPlan(petId).then(value=>{if(active)setPlan(value);}).catch(()=>{});
+    return ()=>{active=false;};
+  },[entry,petId,planning]);
+  const preset=plan?.defaults.find(item=>item.speciesCareActionId===action?.associationId);
+  const currentRule=!entry&&!ruleEdited&&preset ? {
+    label:preset.label,time:preset.time,taskKind:preset.taskKind,recurrence:preset.recurrence,
+    weekdaysMask:preset.weekdaysMask,intervalDays:preset.intervalDays,graceMinutes:preset.graceMinutes,
+    priority:preset.priority,instructions:preset.instructions,
+  } : rule;
+  const currentTimezone=!entry&&!timezoneEdited ? plan?.timezone??accountTimezone : timezone;
+  const effectiveDate=currentRule.effectiveFrom??localDay(new Date(),safeZone(currentTimezone,accountTimezone));
+  const changeRule=(changes:Partial<CareRule>)=>{
+    const resetLabel=changes.taskKind&&changes.taskKind!==currentRule.taskKind;
+    setRule({...currentRule,...(resetLabel?{label:'',instructions:''}:{}),...changes});setRuleEdited(true);
+  };
+  const invalidWeek=currentRule.recurrence==='weekly'&&!currentRule.weekdaysMask;
+  return <PetDialogFrame title={entry?'Ubah jadwal':'Tambah jadwal'} onClose={onClose} busy={busy}>
+    <form className="pet-form" onSubmit={async e=>{
+      e.preventDefault();if(!action||blocked||invalidWeek)return;
+      setBusy(true);setError('');
+      const {time,...rest}=currentRule;
+      const {effectiveFrom,...metadata}=rest;
+      const needsRule=planning&&(!entry||ruleEdited||timezoneEdited);
+      const body={cultivation_id:petId,slot:action.slot,time,enabled,...(needsRule?{rule:{...metadata,...(timezoneEdited?{timezone:currentTimezone}:{}),
+        ...(effectiveFrom||currentRule.recurrence!=='daily'?{effectiveFrom:effectiveDate}:{})}}:{})};
+      try{await mutate(`/schedules${entry?`/${entry.id}`:''}`,entry?'PATCH':'POST',body,'Jadwal tersimpan.');onClose();}
+      catch(e){setError((e as Error).message);}finally{setBusy(false);}
+    }}>
+      <fieldset className="care-schedule-fields" disabled={busy}>
+        <label>Pet<select required disabled={!!entry} value={petId} onChange={e=>{setPetId(e.target.value);setSlot('');setPlan(undefined);setRule(defaultRule());setRuleEdited(false);setTimezoneEdited(false);}}>
+          {(original&&!eligible.some(p=>p.id===original.id)?[original,...eligible]:eligible).map(p=><option key={p.id} value={p.id}>{p.nickname} · {p.species.name}</option>)}
+        </select></label>
+        {pet&&<p className="pet-help">{petDescription(pet)}</p>}
+        <label>Perawatan<select required disabled={!!entry} value={action?.slot||''} onChange={e=>{setSlot(e.target.value as CareSlot);setRule(defaultRule());setRuleEdited(false);}}>
+          {pet?.species.careActions.map(a=><option value={a.slot} key={a.associationId}>{a.label}</option>)}
+        </select></label>
+        {planning?<>
+          <RuleFields rule={{...currentRule,effectiveFrom:effectiveDate}} member anchor onChange={changeRule}/>
+          {invalidWeek&&<p className="status-note" role="alert">Pilih setidaknya satu hari.</p>}
+          {currentRule.taskKind==='check'&&<p className="pet-help">Pemeriksaan dapat dilihat di jadwal. Pencatatan hasil pemeriksaan belum tersedia.</p>}
+          <details className="care-schedule-advanced"><summary>Pengaturan tambahan</summary>
+            <div className="care-context-fields">
+              <label>Nama kegiatan (opsional)<input value={currentRule.label} maxLength={160} onChange={e=>changeRule({label:e.target.value})}/></label>
+              <TimezoneField value={currentTimezone} onChange={value=>{setTimezone(value);setTimezoneEdited(true);}} kind="schedule"/>
+              <GraceFields rule={currentRule} member onChange={changeRule}/>
+            </div>
+          </details>
+        </>:<label>Waktu setiap hari ({timezoneLabel(entry?.timezone??JAKARTA_TIME_ZONE)})<input type="time" required
+          value={currentRule.time} onChange={e=>changeRule({time:e.target.value})}/></label>}
+        <label className="pet-check"><input type="checkbox" checked={enabled} disabled={blocked} onChange={e=>setEnabled(e.target.checked)}/>Jadwal aktif</label>
+      </fieldset>
+      {blocked&&<p className="status-note">Pet atau tindakannya belum tersedia. Konfirmasikan Pet atau periksa katalog sebelum mengaktifkan jadwal.</p>}
+      <div className="pet-button-row">
+        <button className="app-button" data-tour="schedule.submit" disabled={busy||blocked||invalidWeek}>{busy?'Menyimpan…':'Simpan jadwal'}</button>
+        {entry&&entry.enabled&&<button type="button" className="app-button app-button--secondary" disabled={busy} onClick={async()=>{
+          setBusy(true);setError('');
+          try{await mutate(`/schedules/${entry.id}`,'PATCH',{enabled:false},'Jadwal dinonaktifkan.');onClose();}
+          catch(e){setError((e as Error).message);}finally{setBusy(false);}
+        }}>Nonaktifkan jadwal</button>}
+      </div>
+      {error&&<p className="status-note status-note--warning" role="alert">{error}</p>}
+    </form>
+  </PetDialogFrame>;
+}
+
+function safeZone(value:string,fallback:string) {
+  try {new Intl.DateTimeFormat('en',{timeZone:value});return value;}
+  catch {return fallback;}
 }

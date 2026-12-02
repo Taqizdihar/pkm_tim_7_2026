@@ -9,6 +9,7 @@ import {rows,requirePetSchema} from './shared.js';
 import {archivePet,archiveReasons,confirmPetInput,createPet,createPetInput,listPets,petInfo,restorePet,savePet,selectionInput,selectPet} from './pets.js';
 import {bulkInput,performCare,recordCare} from './care.js';
 import {disableSchedule,saveSchedule,scheduleInput,schedules} from './scheduling.js';
+import {mountCarePlanning} from '../care-planning/member-routes.js';
 
 export function petRouter(pool:Pool,auth:MemberAuth,bulkLimit=50){
   const router=Router(),event=z.string().uuid();
@@ -16,6 +17,7 @@ export function petRouter(pool:Pool,auth:MemberAuth,bulkLimit=50){
   const mutate=<T>(res:Response,action:(db:PoolConnection)=>Promise<T>)=>auth.mutate(user(res),res.locals.memberToken,action);
   const result=async(res:Response,extra:Record<string,unknown>={})=>res.json({success:true,data:{...await bootstrap(pool,user(res)),bulkCareMaxPets:bulkLimit,...extra}});
   router.use(['/cultivations','/schedules'],async(_req,_res,next)=>{await requirePetSchema(pool);next();});
+  mountCarePlanning(router,pool,mutate,result);
   router.get('/cultivations',async(_req,res)=>res.json({success:true,data:await listPets(pool,user(res))}));
   router.post('/cultivations',async(req,res)=>{
     const b=createPetInput.parse(req.body);

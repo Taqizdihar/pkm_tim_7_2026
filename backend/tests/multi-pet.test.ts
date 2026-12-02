@@ -60,15 +60,16 @@ test('bulk target ownership, confirmation, active status, species and action are
 });
 test('per-instance schedules, manual/bulk matching, occurrence deduplication, extra physical action and archive/restore',async()=>{
   const f=petFixture(),ids=await three(f);
+  const now=new Date('2026-12-02T04:00:00Z');
   for(const id of ids)await saveSchedule(f.db,'1',{cultivation_id:id,slot:'action1',time:'07:00',enabled:true});
   await saveSchedule(f.db,'1',{cultivation_id:ids[0],slot:'action2',time:'08:00',enabled:true});assert.equal(f.state.schedules.length,4);
   const first=f.state.schedules.find(s=>s.user_cultivation_id===ids[0]&&s.species_care_action_id==='51')!;
   f.state.schedules.push({...first,id:'99'});
-  await performCare(f.db,'1',ids[0],'action1',randomUUID());assert.equal(f.state.logs[0].schedule_id,first.id);assert.equal(f.state.logs.length,1);
-  const completed=await performCare(f.db,'1',ids[0],'action1',randomUUID(),first.id);assert.equal(f.state.logs.length,1);
+  await performCare(f.db,'1',ids[0],'action1',randomUUID(),undefined,now);assert.equal(f.state.logs[0].schedule_id,first.id);assert.equal(f.state.logs.length,1);
+  const completed=await performCare(f.db,'1',ids[0],'action1',randomUUID(),first.id,now);assert.equal(f.state.logs.length,1);
   assert.ok('alreadyCompleted' in completed && completed.alreadyCompleted);assert.deepEqual(completed.updatedCultivationIds,[]);
-  await recordCare(f.db,'1',{ids,event:randomUUID(),operation:'bulk',actionId:'31'});assert.equal(f.state.logs.length,4);assert.equal(f.state.logs[1].schedule_id,'99');assert.ok(!f.state.logs.some(l=>l.species_care_action_id==='52'));assert.ok(f.state.logs.every(l=>l.local_date===localDate()));
-  await performCare(f.db,'1',ids[0],'action1',randomUUID());assert.equal(f.state.logs.length,5);assert.equal(f.state.logs[4].schedule_id,null);
+  await recordCare(f.db,'1',{ids,event:randomUUID(),operation:'bulk',actionId:'31'},now);assert.equal(f.state.logs.length,4);assert.equal(f.state.logs[1].schedule_id,'99');assert.ok(!f.state.logs.some(l=>l.species_care_action_id==='52'));assert.ok(f.state.logs.every(l=>l.local_date===localDate(now)));
+  await performCare(f.db,'1',ids[0],'action1',randomUUID(),undefined,now);assert.equal(f.state.logs.length,5);assert.equal(f.state.logs[4].schedule_id,null);
   f.state.preferences={...f.state.preferences,selectedCultivations:{kuning:ids[0]},activePetType:'kuning'};await archivePet(f.db,'1',ids[0],'sold');assert.equal(f.state.schedules.filter(s=>s.user_cultivation_id===ids[0]&&s.is_enabled).length,0);assert.notEqual(f.state.preferences.selectedCultivations.kuning,ids[0]);
   f.species[0].status='archived';await restorePet(f.db,'1',ids[0]);assert.equal(f.state.pets[0].status,'active');assert.ok(f.state.schedules.filter(s=>s.user_cultivation_id===ids[0]).every(s=>!s.is_enabled));assert.equal(f.state.logs.length,5);
   await assert.rejects(createPet(f.db,'1',input()),/tidak tersedia/);

@@ -248,6 +248,12 @@ For deployment, persist and back up both MySQL and the uploads directory. Config
 
 Original tables used: `users`, `roles`, `user_roles`, `cultivation_categories`, `species`, `media_assets`, `species_media`, `care_actions`, `species_care_actions`, `cultivation_guides`, `app_settings`, `admin_audit_logs`. `admin_sessions` is an additive twentieth table. No automatic migrations or seed execution exist.
 
+## Phase 9B care planning
+
+Apply the [manual database migration](../docs/database/09b-migration.md) after Multi-Pet. Admin routes under `/api/v1/admin/care-profiles` use the existing admin session and mutation CSRF checks. Member routes under `/api/v1/member/cultivations/:id/care-plan` expose the accepted plan, recommendation, context, and per-action preferences. The sibling `effective-schedules` route returns confirmed definitions. Custom rules extend `/api/v1/member/schedules`; existing daily requests remain valid.
+
+The backend tests include a MySQL lifecycle case. Set `PHASE9B_TEST_SCHEMA` to an isolated, seeded schema with a name beginning with `dewi_sri_phase9b_` before running `npm test`. For a test instance, replace database selectors in copies of the installation scripts, including fully qualified table references in SQL 06. The test inserts synthetic accounts, a catalog species and activity records. Connection overrides are `PHASE9B_TEST_PORT`, `PHASE9B_TEST_USER` and `PHASE9B_TEST_PASSWORD`. The integration case is skipped when the schema variable is absent.
+
 ## Verification
 
 ```powershell

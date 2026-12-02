@@ -9,7 +9,10 @@ export const TUTORIAL_TARGETS = [
   'add-pet.category', 'add-pet.species', 'add-pet.preview', 'add-pet.name',
   'add-pet.representation', 'add-pet.quantity', 'add-pet.submit',
   'pet-detail.condition', 'pet-detail.care', 'pet-detail.animation-control',
+  'pet-detail.care-plan', 'pet-detail.recommended-plan', 'pet-detail.accept-plan', 'pet-detail.custom-plan',
   'schedule.add', 'schedule.pet-filter', 'schedule.status-filter', 'schedule.activity-list',
+  'schedule.source-filter', 'schedule.recurrence', 'schedule.weekdays', 'schedule.interval',
+  'schedule.timezone', 'schedule.grace-period', 'schedule.submit', 'profile.cultivation-timezone',
   'navigation.home', 'navigation.schedule', 'navigation.tanya-tani', 'navigation.profile',
 ] as const;
 

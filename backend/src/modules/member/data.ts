@@ -1,7 +1,10 @@
-import {rows,json,localDate,multiPetReady,type DB} from './shared.js';
+import {rows,json,careNotes,localDate,multiPetReady,type DB} from './shared.js';
 import {listPets,selections} from './pets.js';
 import {schedules} from './scheduling.js';
 import {journal} from './journal.js';
+import {fallbackTimezone} from '../care-planning/recurrence.js';
+import {planningReady} from '../care-planning/schema.js';
+import {memberPlanning} from '../care-planning/plans.js';
 export * from './shared.js';
 export {performCare} from './care.js';
 export {schedules} from './scheduling.js';
@@ -9,7 +12,10 @@ export {journal} from './journal.js';
 
 export async function profile(db:DB,user:string){
   const p=(await rows(db,`SELECT u.name,u.email,u.username,u.phone_number,u.avatar_url,p.* FROM users u JOIN user_preferences p ON p.user_id=u.id WHERE u.id=?`,[user]))[0];
-  return {name:p.name,email:p.email||'',username:p.username||'',phoneNumber:p.phone_number||'',avatarUrl:p.avatar_url||'/assets/generated/avatar-penyuluh.png',region:p.region||'',careFocus:json(p.care_focus_json,['tanaman']),textSize:p.text_size,soundEnabled:Boolean(Number(p.sound_enabled)),reminderEnabled:Boolean(Number(p.reminder_enabled)),language:'Indonesia',isLoggedIn:true};
+  const settings=careNotes(p.preferences_json);
+  return {name:p.name,email:p.email||'',username:p.username||'',phoneNumber:p.phone_number||'',avatarUrl:p.avatar_url||'/assets/generated/avatar-penyuluh.png',region:p.region||'',careFocus:json(p.care_focus_json,['tanaman']),textSize:p.text_size,soundEnabled:Boolean(Number(p.sound_enabled)),reminderEnabled:Boolean(Number(p.reminder_enabled)),language:'Indonesia',isLoggedIn:true,
+    cultivationTimezone:fallbackTimezone(p.timezone),cultivationTimezoneConfirmed:settings.cultivationTimezoneConfirmed===true,
+    cultivationTimezoneSource:settings.cultivationTimezoneSource==='device'?'device':settings.cultivationTimezoneSource==='manual'?'manual':undefined};
 }
 export async function progress(db:DB,user:string,ready?:boolean){
   const extended=ready??await multiPetReady(db);
@@ -25,5 +31,9 @@ export async function progress(db:DB,user:string,ready?:boolean){
 export async function bootstrap(db:DB,user:string){
   const ready=await multiPetReady(db),cultivations=ready?await listPets(db,user):[];
   const selection=await selections(db,user,cultivations),history=ready?await journal(db,user):{items:[],total:0,hasMore:false};
-  return {profile:await profile(db,user),cultivations,...selection,schedules:ready?await schedules(db,user):[],careRecords:history.items,journalTotal:history.total,journalHasMore:history.hasMore,multiPetReady:ready,...await progress(db,user,ready)};
+  const carePlanningReady=ready&&await planningReady(db),now=new Date();
+  const [instanceSchedules,planning]=await Promise.all([
+    ready?schedules(db,user,now,carePlanningReady):[],carePlanningReady?memberPlanning(db,user):{defaultSchedules:[],acceptedCarePlans:[]},
+  ]);
+  return {profile:await profile(db,user),cultivations,...selection,schedules:instanceSchedules,...planning,carePlanningReady,careRecords:history.items,journalTotal:history.total,journalHasMore:history.hasMore,multiPetReady:ready,...await progress(db,user,ready)};
 }

@@ -14,6 +14,29 @@ export interface Cultivation {
 export interface InstanceSchedule {
   id:string;cultivationId:string;nickname:string;speciesName:string;quantity:number;petStatus:string;ownershipConfirmed:boolean;
   slot:CareSlot;actionLabel:string;time:string;enabled:boolean;doneOn?:string;
+  speciesCareActionId?:string;timezone?:string;localDay?:string;rule?:CareRule;
+  effective?:boolean;eligibleToday?:boolean;canComplete?:boolean;phase9b?:boolean;
+}
+export type Recurrence = 'daily'|'weekly'|'interval';
+export type CareMode = 'inherit'|'custom'|'paused';
+export interface CareRule {
+  label:string;taskKind:'direct'|'check';time:string;recurrence:Recurrence;effectiveFrom?:string|null;
+  weekdaysMask?:number|null;intervalDays?:number|null;graceMinutes:number;priority:'routine'|'important'|'essential';
+  reasonCode?:string|null;instructions?:string;
+}
+export interface CareDefinition extends CareRule {
+  key:string;cultivationId:string;speciesCareActionId:string;source:'recommended'|'default'|'custom';
+  timezone:string;profileVersion?:number;templateId?:string;scheduleId?:string;isConfirmed:boolean;
+}
+export interface MemberCareProfile {
+  id:string;version:number;status:'published'|'retired';title:string;applicability:string;
+  cultivationMethod:string;growthStage:string;
+}
+export interface MemberCarePlan {
+  timezone:string;actions:{id:string;slot:CareSlot;label:string;mode:CareMode}[];
+  defaults:CareDefinition[];effective:CareDefinition[];
+  accepted:(MemberCareProfile&{timezone:string;effectiveFrom:string;confirmedAt:string;context:Record<string,string>})|null;
+  recommendation:(MemberCareProfile&{definitions:CareDefinition[]})|null;
 }
 export interface JournalEntry {
   id:string;cultivationId:string;petName:string;quantity:number|null;petMode:string|null;speciesName:string;speciesSlug:string;
@@ -24,6 +47,8 @@ export interface JournalPage {items:JournalActivity[];total:number;hasMore:boole
 export interface MemberBootstrap {
   profile:UserProfile;cultivations:Cultivation[];selectedCultivations:Record<PetType,string|null>;activePetType:PetType;
   schedules:InstanceSchedule[];careRecords:JournalActivity[];journalTotal:number;journalHasMore:boolean;multiPetReady:boolean;bulkCareMaxPets?:number;
+  carePlanningReady?:boolean;defaultSchedules?:CareDefinition[];
+  acceptedCarePlans?:{cultivationId:string;version:number;timezone:string}[];
   totalCareCount:number;totalPoints:number;streakDays:number;dailyRewardDate:string;createdCultivationId?:string;
   careResult?:{batchId:string|null;affectedPetCount:number;representedQuantity:number|null;updatedCultivationIds:string[];alreadyCompleted?:boolean;actionCode?:string};
 }

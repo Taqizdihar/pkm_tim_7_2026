@@ -43,6 +43,9 @@ export interface UserProfile {
   language: string;
   avatarUrl: string;
   isLoggedIn?: boolean;
+  cultivationTimezone?: string;
+  cultivationTimezoneConfirmed?: boolean;
+  cultivationTimezoneSource?: 'manual'|'device';
 }
 
 export interface DiagnosisDetails {
