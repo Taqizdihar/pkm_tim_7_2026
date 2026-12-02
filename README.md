@@ -1,5 +1,11 @@
 # Dewi Sri
 
+## Beranda adaptif Phase 9A
+
+Beranda menampilkan tanggal dan sapaan menurut zona perangkat, lima fase langit, serta habitat bersama untuk Tanaman, Ikan, dan Ayam. Kategori dan Pilih Pet mengikuti budidaya aktif anggota. Sentuh ilustrasi untuk Elus, lalu gunakan Informasi Pet untuk detail serta jeda animasi. Tambah Pet menyediakan pilihan jenis bergambar dan satu preview animasi senyap. Jadwal memakai satu tombol tambah dan filter yang tersusun responsif.
+
+Zona perangkat mengatur tampilan Beranda. Jadwal, tanggal pencatatan, dan hadiah mengikuti implementasi backend yang tersedia. Dokumentasi mencakup hasil pemeriksaan, aset image_gen, batas fase, kontrak tutorial, dan batas verifikasi perangkat. [Implementasi Phase 9A](docs/ui-refinement/phase-9a.md)
+
 ## Multi-Pet: budidaya nyata milik anggota
 
 **Konsep sementara untuk ditinjau pembimbing PKM.** Jenis dalam **Katalog Pet & Kategori** berbeda dari Pet milik anggota. Identitas Pet adalah `user_cultivations.id` (string BIGINT); anggota dapat membuat beberapa Pet sejenis dengan nama, lokasi, metrik, jadwal, dan riwayat terpisah. Pet individual berjumlah satu; kelompok dapat berjumlah 1–1.000.000 tanaman atau ekor. Akun baru tidak mendapat Pet otomatis.

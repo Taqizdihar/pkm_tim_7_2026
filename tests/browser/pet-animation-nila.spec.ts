@@ -399,7 +399,9 @@ test('Nila group and schedule use one affected representative and leave thumbnai
   await page.goto('/?screen=beranda');
   const habitat = activeHabitat(page);
   await expect(habitat).toHaveCount(1, {timeout: 12_000});
-  await expect(page.locator('.pet-habitat-caption')).toContainText('Kelompok · 230 ekor');
+  await page.getByRole('button', {name: 'Lihat detail Nila kolam', exact: true}).click();
+  await expect(page.getByRole('dialog')).toContainText('Kelompok budidaya · 230 ekor');
+  await page.keyboard.press('Escape');
   const bulk = page.getByRole('button', {name: 'Rawat Bersama', exact: true});
   const dialog = page.getByRole('dialog');
   async function recordBulk() {

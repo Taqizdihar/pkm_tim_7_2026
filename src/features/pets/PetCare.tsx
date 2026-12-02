@@ -4,31 +4,30 @@ import type {Cultivation} from '../../api/memberTypes.ts';
 import {primePetAudio} from '../../utils/audioEffects.ts';
 import {PetDialogFrame,useRequestId,type PetMutation} from './PetDialogs.tsx';
 import {PetVisual,petDescription,quantityLabel} from './PetVisual.tsx';
-import {PetPreview,type PetPlaybackSettings} from './PetPlayback.tsx';
+import {PetPreview} from './PetPlayback.tsx';
 import {canAnimateOwnedPet,type CareReaction,type TakeCareReaction} from './careAnimation.ts';
 
-export function IndividualCare({pet,playback,takeReaction,mutate,onClose,onReview}:{
-  pet:Cultivation;playback:PetPlaybackSettings;takeReaction:TakeCareReaction;mutate:PetMutation;onClose:()=>void;onReview:()=>void;
+export function IndividualCare({pet,sound,takeReaction,mutate,onClose,onReview}:{
+  pet:Cultivation;sound:boolean;takeReaction:TakeCareReaction;mutate:PetMutation;onClose:()=>void;onReview:()=>void;
 }){
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[saved,setSaved]=useState('');const requestId=useRequestId();
   const [reaction,setReaction]=useState<CareReaction>();
   const [pendingPlantState,setPendingPlantState]=useState<string>();
   const animated=canAnimateOwnedPet(pet);
   const record=async(action:Cultivation['species']['careActions'][number])=>{
-    if(animated&&!playback.paused)primePetAudio(playback.sound);
+    if(animated)primePetAudio(sound);
     if(animated&&pet.species.type==='tunas')setPendingPlantState(pet.visualState);
     setBusy(true);setError('');
     const payload={slot:action.slot},id=requestId(payload);
     try {
       const result=await mutate(`/cultivations/${pet.id}/care-actions`,'POST',{...payload,client_event_id:id},'Perawatan tercatat.');
-      const feedback=takeReaction(result,id,pet.id,undefined,pet.visualState);
-      if(!playback.paused)setReaction(feedback);
+      setReaction(takeReaction(result,id,pet.id,undefined,pet.visualState));
       setSaved(action.label);
     } catch(e) {setError((e as Error).message);}
     finally {setBusy(false);setPendingPlantState(undefined);}
   };
   return <PetDialogFrame title={`Rawat ${pet.nickname}`} busy={busy} onClose={onClose}>
-    {animated&&<PetPreview pet={pendingPlantState===undefined?pet:{...pet,visualState:pendingPlantState}} playback={playback} event={reaction?.event}/>}
+    {animated&&<PetPreview pet={pendingPlantState===undefined?pet:{...pet,visualState:pendingPlantState}} sound={sound} event={reaction?.event}/>}
     <div className={animated?'pet-care-caption':'pet-form-species'}>{!animated&&<PetVisual pet={pet} compact/>}<p>{petDescription(pet)}{pet.locationLabel&&<><br/>{pet.locationLabel}</>}</p></div>
     {!pet.ownershipConfirmed?<><p>Catatan lama ini belum dikonfirmasi. Tinjau identitas dan kepemilikannya terlebih dahulu.</p><button className="app-button" onClick={onReview}>Tinjau Pet</button></>
     :saved?<><p className="status-note" role="status"><Check size={20}/> {saved} berhasil dicatat.</p>
@@ -40,8 +39,8 @@ export function IndividualCare({pet,playback,takeReaction,mutate,onClose,onRevie
     {error&&<p className="status-note status-note--warning" role="alert">{error}</p>}
   </PetDialogFrame>;
 }
-export function BulkCare({pets,initialSpecies,visiblePet,playback,takeReaction,limit,mutate,onClose}:{
-  pets:Cultivation[];initialSpecies?:string;visiblePet?:Cultivation;playback:PetPlaybackSettings;takeReaction:TakeCareReaction;limit:number;mutate:PetMutation;onClose:()=>void;
+export function BulkCare({pets,initialSpecies,visiblePet,sound,takeReaction,limit,mutate,onClose}:{
+  pets:Cultivation[];initialSpecies?:string;visiblePet?:Cultivation;sound:boolean;takeReaction:TakeCareReaction;limit:number;mutate:PetMutation;onClose:()=>void;
 }){
   const eligible=pets.filter(p=>p.status==='active'&&p.ownershipConfirmed&&p.species.careActions.length);
   const species=[...new Map(eligible.map(p=>[p.species.id,p.species])).values()];
@@ -55,20 +54,20 @@ export function BulkCare({pets,initialSpecies,visiblePet,playback,takeReaction,l
     const representative=visiblePet
       ? scoped.find(p=>p.id===visiblePet.id&&selected.includes(p.id))
       : scoped.find(p=>p.species.type==='tunas'&&selected.includes(p.id)&&canAnimateOwnedPet(p));
-    if(canAnimateOwnedPet(representative)&&!playback.paused)primePetAudio(playback.sound);
+    if(canAnimateOwnedPet(representative))primePetAudio(sound);
     setBusy(true);setError('');
     const payload={cultivation_ids:[...selected].sort(),care_action_id:action.id,confirmed},id=requestId(payload);
     try {
       const result=await mutate('/cultivations/bulk-care','POST',{...payload,client_event_id:id},'Rawat Bersama tercatat.');
-      const saved=result.careResult,feedback=takeReaction(result,id,representative?.id,1,representative?.visualState);
-      if(!playback.paused)setReaction(feedback);
+      const saved=result.careResult;
+      setReaction(takeReaction(result,id,representative?.id,1,representative?.visualState));
       setSuccess(`${saved?.affectedPetCount??selected.length} Pet, mewakili ${(saved?.representedQuantity??represented).toLocaleString('id-ID')} ${unit}, berhasil dicatat.`);
     } catch(e) {setError((e as Error).message);}
     finally {setBusy(false);}
   };
   return <PetDialogFrame title="Rawat Bersama" onClose={onClose} busy={busy}>{success?<>
       <p className="status-note" role="status"><Check/>{success}</p>
-      {reaction&&<><PetPreview pet={reaction.pet} playback={playback} event={reaction.event}/><p>{reaction.pet.nickname!==reaction.pet.species.name&&<><strong>{reaction.pet.nickname}</strong> · </>}{petDescription(reaction.pet)}</p></>}
+      {reaction&&<><PetPreview pet={reaction.pet} sound={sound} event={reaction.event}/><p>{reaction.pet.nickname!==reaction.pet.species.name&&<><strong>{reaction.pet.nickname}</strong> · </>}{petDescription(reaction.pet)}</p></>}
       <button className="app-button" autoFocus onClick={onClose}>Selesai</button>
     </>:<form className="pet-form" onSubmit={e=>{e.preventDefault();void record();}}>
       <p>Pilih Pet sejenis yang sudah Anda rawat. Satu kegiatan bersama dihitung satu kali dalam perjalanan tani.</p>

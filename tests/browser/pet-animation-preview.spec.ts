@@ -135,11 +135,12 @@ for (const [width, height] of [[320, 568], [341, 760], [360, 800], [390, 844], [
     await page.route('**/api/v1/catalog', route => route.fulfill({json: {data: fixtureCatalog}}));
     await page.goto('/?screen=beranda');
     await expect(page.getByRole('heading', {name: 'Ayam halaman'})).toBeVisible();
-    await expect(page.getByText(/12 ekor/).first()).toBeVisible();
     await expect(page.locator('.layered-pet')).toHaveCount(1);
     await expect(page.locator('.layered-pet')).toHaveAttribute('data-pet-motion', 'playing');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({path: `${screenshots}/beranda-${width}x${height}.png`});
+    await page.getByRole('button', {name: 'Lihat detail Ayam halaman', exact: true}).click();
+    await expect(page.getByRole('dialog')).toContainText('Kelompok budidaya · 12 ekor');
   });
 }
 

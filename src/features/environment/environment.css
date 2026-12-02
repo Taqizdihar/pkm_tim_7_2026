@@ -1,0 +1,69 @@
+.environment-sky {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 740px;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(#83c6ec, #c3e5f5 65%, #fff8f5);
+}
+.environment-sky--daytime { background: linear-gradient(#5fade8, #daf2ff 65%, #fff8f5); }
+.environment-sky--afternoon { background: linear-gradient(#91b9d9, #ffe4a9 65%, #fff8f5); }
+.environment-sky--sunset { background: linear-gradient(#858cb9, #ffc19c 65%, #fff8f5); }
+.environment-sky--night { background: linear-gradient(#354c7a, #c6d4e7 70%, #fff8f5); }
+.environment-sky::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 50%, #fff8f5);
+}
+.environment-sky__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  opacity: 0;
+  transition: opacity 900ms ease;
+}
+.environment-sky__image.is-loaded { opacity: 1; }
+.environment-sky--night .environment-sky__image {
+  transform: translateY(-90px);
+  mask-image: linear-gradient(#000 70%, transparent);
+}
+.environment-sky__fallback-moon {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  top: 75px;
+  left: 64%;
+  border-radius: 50%;
+  background: #fff5d9;
+  box-shadow: 0 0 28px #fff5d970;
+}
+.environment-habitat {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: inherit;
+}
+.environment-habitat--garden { background: #eee0ca; }
+.environment-habitat--freshwater { background: #d7ebec; }
+.environment-habitat--farmyard { background: #e7dec6; }
+.environment-habitat img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: .65;
+}
+@media (min-width: 768px) {
+  .environment-sky { height: 880px; }
+  .environment-sky__image { object-position: center 30%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .environment-sky__image { transition: none; }
+}

@@ -38,7 +38,11 @@ test('all eleven production packages render in the administrator preview and mem
   expect([...petitions]).toEqual(['sorgum']);
   const results = [];
   for (const {id, type, image, version, manifest} of catalog) {
-    await page.getByRole('group', {name: 'Kategori Pet'}).getByRole('button', {name: categoryLabel[type], exact: true}).click();
+    const category = page.getByRole('group', {name: 'Kategori Pet'}).getByRole('button', {name: categoryLabel[type], exact: true});
+    await category.click();
+    await expect(category).toHaveAttribute('aria-pressed', 'true');
+    const selected = cultivations.find(pet => pet.id === states.a.selectedCultivations[type])!;
+    await expect(member).toHaveAttribute('data-pet-species', selected.species.slug);
     if (await member.getAttribute('data-pet-species') !== id) {
       await page.getByRole('button', {name: 'Pilih Pet', exact: true}).click();
       const pet = cultivations.find(item => item.species.slug === id)!;

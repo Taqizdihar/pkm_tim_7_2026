@@ -62,8 +62,8 @@ test('CMS publish workflow appears in the public app and archive keeps journal d
   await page.getByRole('combobox',{name:'Status',exact:true}).selectOption('published');await page.getByRole('button',{name:'Simpan',exact:true}).click();
   await page.reload();await expect(page.getByRole('heading',{name:'Katalog Pet',exact:true})).toBeVisible();
   await page.goto('/?screen=pet_saya');await page.getByRole('button',{name:'Tambah Pet',exact:true}).click();
-  await page.getByRole('dialog').getByRole('combobox',{name:'Kategori',exact:true}).selectOption('kuning');
-  await page.getByRole('dialog').getByRole('combobox',{name:'Jenis budidaya',exact:true}).selectOption('ayam-jantan');
+  await page.getByRole('dialog').getByRole('radio',{name:'Ayam',exact:true}).check();
+  await page.getByRole('dialog').getByRole('radio',{name:'Ayam Jantan',exact:true}).check();
   await page.getByLabel('Nama Pet',{exact:true}).fill('Jago Depan');await page.getByRole('dialog').getByRole('checkbox').check();await page.getByRole('button',{name:'Tambahkan Pet',exact:true}).click();
   await page.goto('/?screen=beranda');await expect(page.getByRole('heading',{name:'Jago Depan',exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Rawat',exact:true}).click();await page.getByRole('button',{name:/Sudah beri makan/}).click();
@@ -71,7 +71,7 @@ test('CMS publish workflow appears in the public app and archive keeps journal d
   const journal=JSON.stringify(member.states.a.careRecords);expect(journal).toContain('ayam-jantan');
   await page.goto('/admin/pets');await page.getByRole('button',{name:'Edit Ayam Jantan'}).click();await page.getByRole('combobox',{name:'Status',exact:true}).selectOption('archived');await page.getByRole('button',{name:'Simpan',exact:true}).click();await expect(page.getByText('Perubahan tersimpan.',{exact:true})).toBeVisible();
   await page.goto('/?screen=pet_saya');await page.getByRole('button',{name:/Jago Depan/}).click();await expect(page.getByRole('dialog').getByRole('heading',{name:'Jago Depan'})).toBeVisible();await page.keyboard.press('Escape');
-  await page.getByRole('button',{name:'Tambah Pet',exact:true}).click();await page.getByRole('dialog').getByRole('combobox',{name:'Kategori',exact:true}).selectOption('kuning');await expect(page.getByRole('dialog').getByRole('option',{name:'Ayam Jantan'})).toHaveCount(0);
+  await page.getByRole('button',{name:'Tambah Pet',exact:true}).click();await page.getByRole('dialog').getByRole('radio',{name:'Ayam',exact:true}).check();await expect(page.getByRole('dialog').getByRole('radio',{name:'Ayam Jantan',exact:true})).toHaveCount(0);
   expect(JSON.stringify(member.states.a.careRecords)).toBe(journal);
   expect(await page.evaluate(()=>localStorage.getItem('dewi_sri_care_journal'))).toBeNull();
 });

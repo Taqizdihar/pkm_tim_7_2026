@@ -1,0 +1,69 @@
+{
+  "created": "2026-12-02",
+  "sourceStyle": "Approved sky-morning-v1.webp",
+  "assets": [
+    {
+      "file": "public/assets/generated/sky-morning-v1.webp",
+      "width": 960,
+      "height": 1280,
+      "bytes": 18736,
+      "mode": "Reused approved existing asset"
+    },
+    {
+      "file": "public/assets/environment/sky/daytime-v1.webp",
+      "width": 960,
+      "height": 1280,
+      "bytes": 16886,
+      "mode": "Built-in image_gen",
+      "prompt": "Use case: stylized-concept. Asset type: portrait sky background for Dewi Sri, Indonesian farming companion. Match the provided morning sky as STYLE REFERENCE ONLY, similar cloud scale, dimensional softly painterly natural clouds, no grain, no landscape. Create the DAYTIME phase, clearer soft blue high sky #5FADE8 and airy white clouds with lower pale blue #DAF2FF fading toward cream #FFF8F5 at the bottom. Broad calm blue space in upper half, soft fluffy clouds entering edges and lower area, bright gentle daylight, no harsh contrast. Portrait composition 3:4 suitable cover crop and ample open central area. No sun disc, moon, stars, text, logos, UI, watermarks, people, animals, ground, buildings or vegetation. Only sky. Save as a new image."
+    },
+    {
+      "file": "public/assets/environment/sky/afternoon-v1.webp",
+      "width": 960,
+      "height": 1280,
+      "bytes": 19822,
+      "mode": "Built-in image_gen",
+      "prompt": "Use case: stylized-concept. Asset type: portrait sky background for Dewi Sri farming companion. Provided morning sky is STYLE REFERENCE ONLY. Create AFTERNOON 15:00?17:29 phase, similar composition cloud size and dimensional softly painterly natural texture to reference. Soft muted blue #91B9D9 upper sky, pale airy blue #C8D9E5 lower sky, warm golden highlights #FFE4A9 on soft fluffy cumulus clouds at sides and lower area. Gentle late afternoon sunlight, no sunset reds. Keep central and upper half broadly open for interface. Fade bottom atmosphere to warm ivory #FFF8F5. Portrait 3:4 for mobile cover crop. Only sky, no sun disc, moon, stars, text, logos, UI, watermark, people, animals, vegetation, horizon, land or buildings. New image."
+    },
+    {
+      "file": "public/assets/environment/sky/sunset-v1.webp",
+      "width": 960,
+      "height": 1280,
+      "bytes": 16652,
+      "mode": "Built-in image_gen",
+      "prompt": "Use case: stylized-concept. Asset type: portrait sky background for Dewi Sri farming app. Use provided morning sky solely as cloud style/composition reference. Create SUNSET 17:30?18:29 phase. Natural soft peach #FFC19C and pale warm orange #FFD3A6 lower cloud highlights, muted lavender-blue #858CB9 upper sky, softly dimensional white-pink cloud rendering matching reference scale. Peaceful subtle glow, restrained saturation. Broad open upper and center space, clouds gently enter sides and lower third. Bottom gradually lightens to warm cream #FFF8F5, no visible ground or horizon. Portrait 3:4 with central mobile crop. Only sky. No sun disc, moon, stars, text, logos, UI, watermark, people, animals, vegetation, land or buildings. New image."
+    },
+    {
+      "file": "public/assets/environment/sky/night-v1.webp",
+      "width": 960,
+      "height": 1280,
+      "bytes": 20340,
+      "mode": "Built-in image_gen",
+      "prompt": "Use case: stylized-concept. Asset type: portrait decorative moonlit sky for Dewi Sri farming companion. The provided morning sky is a style reference for dimensional softly painterly cloud softness. Create NIGHT phase, blue #354C7A upper sky, muted blue #667CA1 mid sky, lighter pale blue #C6D4E7 lower atmosphere fading to warm ivory #FFF8F5 bottom. ONE luminous full moon with subtle halo, at 64 percent horizontal and 22 percent vertical of canvas so visible in centered mobile cropping. Moon diameter about 10 percent width. A restrained scatter of tiny stars, thin softly illuminated clouds at sides and lower part, gentle approachable moonlight, no harsh black areas. Similar natural cloud scale and composition to reference but unmistakably night. Portrait 3:4, broad quiet central space for UI. Only sky, no text, logo, UI, watermark, people, animals, land, trees or buildings. Moon artistic decorative and softly rendered. New image."
+    },
+    {
+      "file": "public/assets/environment/habitats/garden-v1.webp",
+      "width": 960,
+      "height": 720,
+      "bytes": 26120,
+      "mode": "Built-in image_gen",
+      "prompt": "Use case: stylized-concept. Asset type: landscape reusable habitat background under existing separately rendered transparent botanical illustrations in Dewi Sri farming companion app. Create a calm cultivated garden soil environment in polished soft natural painterly 3D illustration. Warm light brown beige soil #DCC5A5 #EEE0CA, very subtle low contrast furrow textures, soft distant agricultural context at top edge, clean unobstructed central 75 percent region for a separate full plant and roots. Ground perspective gentle near frontal, soil front transitions softly and uniformly with no hard ground line or mound in the center. Muted saturation and restrained contrast, natural diffuse daylight. Width:height 4:3. No main foreground plants, trees, pots, crops, animals, people, faces, labels, text, logos, interface, watermark. The environment stays faded and subordinate to the plant cutout that will be added by the app. Don't render any plant or pet."
+    },
+    {
+      "file": "public/assets/environment/habitats/freshwater-v1.webp",
+      "width": 960,
+      "height": 720,
+      "bytes": 16950,
+      "mode": "Built-in image_gen",
+      "prompt": "Use case: stylized-concept. Asset type: landscape reusable freshwater habitat background for Dewi Sri farming companion app, behind separate animated Indonesian freshwater fish cutouts. Peaceful bright underwater pond view, pale blue turquoise water #D7EBEC #A7CFD8 #B7DAD5. Polished soft natural painterly 3D illustration. Soft underwater sunlight rays from above, subtle aquatic gradients, only a faint hint of sandy pond-bottom at bottom edge. Broad unobstructed central 80 percent swimming area. Muted low contrast environmental details and subdued saturation, no foreground rocks or plants projecting into swimming space. Width:height 4:3. No fish, other animals, bubbles in center, coral, sea reef, plants, people, characters, eyes, text, UI, logos or watermark. Bright enough for dark catfish and tilapia to stand out. Diffuse gentle daylight, environment subordinate to separately composited pet."
+    },
+    {
+      "file": "public/assets/environment/habitats/farmyard-v1.webp",
+      "width": 960,
+      "height": 720,
+      "bytes": 31588,
+      "mode": "Built-in image_gen",
+      "prompt": "Use case: stylized-concept. Asset type: landscape reusable farmyard habitat background for Dewi Sri Indonesian farming companion app behind a separately rendered natural brown laying hen with its own straw and eggs. Welcoming small rural farmyard, muted light green grass at distant edges #DDE7C7 #AFC29B, pale natural soil #E7DEC6 #F4EBD8, soft low distant wooden fence along top quarter, minimal pale shelter at far side edge optional, gentle diffuse daylight. Polished soft natural painterly 3D illustration. Keep central foreground 80 percent unobstructed, light low-detail soil, minimal ground texture, no foreground objects, no straw, no eggs, no animals, no chickens, no people, no plants occupying central foreground, no faces. Restrained saturation and contrast so brown hen remains focal point. Width:height 4:3, perspective gentle near frontal. No text, UI, logos, watermark."
+    }
+  ]
+}

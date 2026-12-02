@@ -19,14 +19,14 @@ for(const [width,height] of sizes)test(`member login and password form at ${widt
   await page.goto('/?screen=jadwal');await expect(page).toHaveURL(/change-password/);
   await expect(page.getByLabel('Kata sandi baru',{exact:true})).toHaveAttribute('minlength','6');
   await page.getByLabel('Kata sandi saat ini',{exact:true}).fill('frasa awal cukup panjang');await page.getByLabel('Kata sandi baru',{exact:true}).fill('baru12');await page.getByLabel('Konfirmasi kata sandi baru',{exact:true}).fill('baru12');
-  await page.getByRole('button',{name:'Simpan kata sandi',exact:true}).click();await expect(page.getByRole('heading',{name:'Kebun hari ini'})).toBeVisible();
+  await page.getByRole('button',{name:'Simpan kata sandi',exact:true}).click();await expect(page.locator('[data-tour="home.header"] h1')).toBeVisible();
 });
 
 test('closed routes, legacy data isolation, member switch, refresh and server failure',async({page})=>{
   await memberFixture(page,false);await page.route('**/api/v1/catalog',r=>r.fulfill({status:503,json:{}}));
   await page.addInitScript(()=>{localStorage.setItem('dewi_sri_profile',JSON.stringify({name:'Legacy pribadi',isLoggedIn:true}));localStorage.setItem('dewi_sri_points','999999');});
   for(const path of ['/?screen=beranda','/?screen=jadwal','/?screen=chat_ai','/register','/?screen=register','/?screen=forgot_password']){await page.goto(path);await expect(page).toHaveURL(/\/login$/);}
-  const login=async(id:string)=>{await page.getByLabel('Nomor HP, username, atau email').fill(id);await page.getByLabel('Kata sandi',{exact:true}).fill('frasa anggota cukup panjang');await page.getByRole('button',{name:'Masuk',exact:true}).click();await expect(page.getByRole('heading',{name:'Kebun hari ini'})).toBeVisible();};
+  const login=async(id:string)=>{await page.getByLabel('Nomor HP, username, atau email').fill(id);await page.getByLabel('Kata sandi',{exact:true}).fill('frasa anggota cukup panjang');await page.getByRole('button',{name:'Masuk',exact:true}).click();await expect(page.locator('[data-tour="home.header"] h1')).toBeVisible();};
   await login('anggota.a');await expect(page.getByText('Legacy pribadi')).toHaveCount(0);
   await page.goto('/?screen=pengaturan');await expect(page.getByRole('heading',{name:'Anggota A'})).toBeVisible();await page.reload();await expect(page.getByRole('heading',{name:'Anggota A'})).toBeVisible();
   await page.getByRole('button',{name:'Keluar ke layar awal',exact:true}).click();await page.getByRole('button',{name:'Ya, keluar'}).click();await expect(page).toHaveURL(/login/);

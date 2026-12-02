@@ -1,0 +1,40 @@
+.pet-expression {
+  position: absolute;
+  z-index: 3;
+  top: var(--expression-top, 18%);
+  left: var(--expression-left, 78%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: max-content;
+  min-width: 48px;
+  min-height: 42px;
+  max-width: 84px;
+  padding: 6px 9px;
+  border: 1px solid #d9ddcf;
+  border-radius: 16px;
+  background: #fffdf8;
+  box-shadow: 0 3px 7px #28432b12;
+  font-size: 1.5rem;
+  line-height: 1.1;
+  opacity: 0;
+  transform: translate(-50%, 4px) scale(.95);
+  transition: opacity 250ms ease, transform 250ms ease;
+  pointer-events: none;
+}
+.pet-expression::after {
+  position: absolute;
+  bottom: -5px;
+  left: 12px;
+  width: 8px;
+  height: 8px;
+  border-right: 1px solid #d9ddcf;
+  border-bottom: 1px solid #d9ddcf;
+  background: #fffdf8;
+  transform: rotate(45deg);
+  content: '';
+}
+.pet-expression.is-visible { opacity: 1; transform: translate(-50%, 0) scale(1); }
+@media (prefers-reduced-motion: reduce) {
+  .pet-expression { transition: none; transform: translateX(-50%); }
+}

@@ -132,7 +132,8 @@ for (const [width, height] of sizes) test(`member and CMS layouts have no collis
     await noOverflow(page);
     if (screen === 'beranda') {
       await separate(page, ['.gh-today', '.gh-journey', '.gh-main-actions', '.gh-more']);
-      await closeStackGap(page, '.gh-today', '.gh-journey');
+      await closeStackGap(page, '.gh-today', '.gh-more');
+      await closeStackGap(page, '.gh-more', '.gh-journey');
       await closeStackGap(page, '.gh-garden', '.gh-main-actions');
     }
     if (screen === 'chat_ai') await checkComposer(page, width);
@@ -214,7 +215,8 @@ test('desktop stacks flow independently with a schedule and the composer aligns 
   const schedule = (await page.locator('.gh-today').boundingBox())!;
   expect(Math.abs(schedule.y - habitat.y)).toBeLessThan(1);
   expect(schedule.x).toBeGreaterThan(habitat.x + habitat.width);
-  await closeStackGap(page, '.gh-today', '.gh-journey');
+  await closeStackGap(page, '.gh-today', '.gh-more');
+  await closeStackGap(page, '.gh-more', '.gh-journey');
   await page.goto('/?screen=pengaturan');
   const [left, right] = await Promise.all(
     [0, 1].map(index => page.locator('.sc-settings-column').nth(index).boundingBox()),

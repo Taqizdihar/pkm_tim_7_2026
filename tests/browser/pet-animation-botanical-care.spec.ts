@@ -315,7 +315,6 @@ for (const slug of ['sawi', 'selada', 'melon', 'semangka', 'cabai'] as const) te
   const visual = habitat.locator(svg(slug));
   await expect(visual).toHaveCount(1, {timeout: 12_000});
   await expect(visual).toHaveAttribute('data-pet-motion', 'playing');
-  await expect(habitat).toContainText('90 tanaman');
   await page.clock.runFor(5136);
   await expect(visual).toHaveAttribute('data-pet-clip', 'wilted-breeze');
   const elus = habitat.getByRole('button', {name: `Elus ${nickname}`});
@@ -326,4 +325,6 @@ for (const slug of ['sawi', 'selada', 'melon', 'semangka', 'cabai'] as const) te
   await expect(visual).toHaveAttribute('data-pet-clip', 'needs-care');
   expect(member.careRecords).toHaveLength(0);
   expect(member.totalPoints).toBe(0);
+  await page.getByRole('button', {name: `Lihat detail ${nickname}`, exact: true}).click();
+  await expect(page.getByRole('dialog')).toContainText('Kelompok budidaya · 90 tanaman');
 });

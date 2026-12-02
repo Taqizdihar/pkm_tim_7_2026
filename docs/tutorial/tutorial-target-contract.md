@@ -1,0 +1,40 @@
+# Kontrak target tutorial
+
+## Registri
+
+`src/features/tutorial/targets.ts` menjadi daftar ID semantik dan menyediakan `TutorialTarget` serta `tutorialTargetSelector`. Atribut `data-tour` menempel pada fungsi antarmuka yang sebenarnya. ID tetap sama saat CSS mengubah posisi komponen.
+
+| Kelompok | Target | Ketersediaan |
+| --- | --- | --- |
+| Kepala Beranda | home.header, home.notifications, home.sound, home.profile | Beranda sesudah bootstrap anggota |
+| Kategori | home.category-navigation | Dua atau tiga kategori dengan Pet aktif |
+| Pet fokus | home.focused-pet, home.pet-interaction, home.pet-information | Pet aktif yang terpilih |
+| Pemilih | home.select-pet | Lebih dari satu Pet aktif dalam kategori terpilih |
+| Pet kosong | home.add-pet-empty-state | Akun tanpa Pet aktif dan fitur pengelolaan siap |
+| Pengelolaan | home.my-pets, home.bulk-care | Beranda, Rawat Bersama dapat disabled |
+| Kegiatan | home.care, home.photo-condition, home.schedule | Beranda, Rawat dapat disabled |
+| Agenda | home.today-agenda | Ringkasan Beranda termasuk keadaan kosong |
+| Panduan | home.cultivation-guide, home.care-journal, home.consultation-history, home.weather | Beranda, panduan dapat disabled ketika Pet kosong |
+| Daftar | pet-list.add-pet, pet-list.pet-item | Pet Saya ketika fitur siap, item mengikuti hasil filter |
+| Tambah | add-pet.category, add-pet.species | Sheet Tambah Pet, katalog dapat masih dimuat |
+| Pratinjau | add-pet.preview | Sheet dengan jenis yang sudah tersedia |
+| Isian | add-pet.name, add-pet.representation, add-pet.submit | Sheet tambah/ubah/tinjau |
+| Jumlah | add-pet.quantity | Mode kelompok |
+| Detail | pet-detail.condition, pet-detail.care | Detail, tindakan care mengikuti status/konfirmasi |
+| Gerak | pet-detail.animation-control | Pet aktif dengan paket animasi produksi yang berhasil dimuat |
+| Jadwal | schedule.add, schedule.pet-filter, schedule.status-filter, schedule.activity-list | Halaman Jadwal dengan pengelolaan Pet siap |
+| Navigasi | navigation.home, navigation.schedule, navigation.tanya-tani, navigation.profile | Navigasi utama anggota, satu elemen yang sama menjadi sidebar desktop |
+
+`pet-list.pet-item` sengaja berulang pada koleksi. Resolver masa depan harus memilih ID budidaya melalui `data-pet-id`. Target tunggal lainnya memiliki paling banyak satu elemen terlihat. Fieldset merupakan target yang mengelompokkan kontrol kategori, jenis, representasi, atau filter. Kontrol input berada di dalamnya.
+
+## Kontrak controller Phase 9F
+
+Controller perlu menggunakan state dan callback aplikasi untuk berpindah halaman serta membuka sheet. Setelah bootstrap atau katalog siap, tunggu target dengan ID semantik, pilih elemen terlihat yang masih terhubung ke dokumen, lalu gulirkan ke area tampak. Ukur `getBoundingClientRect` setelah transisi sheet selesai.
+
+Hitung ulang area sorotan setelah ResizeObserver, perubahan viewport visual, orientasi, scroll, perubahan ukuran teks, pembukaan sheet, dan pergantian target. Target yang belum tersedia memerlukan penjelasan atau langkah yang dilewati. Keadaan kosong, kontrol disabled, dan beberapa item koleksi harus ditangani secara eksplisit.
+
+Controller menyimpan layar, sheet, dan elemen fokus pembuka agar dapat memulihkannya ketika tutorial berakhir. DOM navigation yang sama dipakai di ponsel, tablet, dan desktop sehingga resolver dapat mengikuti elemen yang terlihat tanpa koordinat screenshot.
+
+Pembukaan detail atau form dapat dipraktikkan melalui callback aplikasi. Pembuatan Pet, pencatatan perawatan, hadiah, konsultasi, dan penyelesaian jadwal memerlukan keputusan anggota. Latihan yang menyimpan data memerlukan sandbox frontend tersendiri atau penjelasan tanpa submit. Atribut target Phase 9A tidak menjalankan mutasi.
+
+Driver.js dapat dievaluasi ketika controller diimplementasikan. Phase 9A menyediakan kontrak target dan uji ketersediaan responsif. Mesin spotlight, overlay, navigasi langkah, serta penyimpanan progres tutorial dijadwalkan pada Phase 9F.

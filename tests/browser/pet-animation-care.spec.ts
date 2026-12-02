@@ -54,6 +54,7 @@ test('keyboard petting is decorative and confirmed individual care uses the sema
   await page.getByRole('button',{name:'Lihat detail Ayam petelur',exact:true}).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.locator(rig)).toHaveAttribute('data-pet-clip','needs-care');
+  await expect(dialog.getByRole('button',{name:'Jeda animasi',exact:true})).toBeVisible();
   await expect(habitatHen).toHaveAttribute('data-pet-motion','paused');
   await dialog.getByRole('button',{name:'Rawat',exact:true}).click();
   const reaction = dialog.locator(rig);
@@ -90,7 +91,9 @@ test('Bulk Care shows one representative only when the visible hen is affected',
   await page.goto('/?screen=beranda');
   const habitatHen = page.locator(home).locator(rig);
   await expect(habitatHen).toHaveCount(1,{timeout:texturePreflightTimeout});
-  await expect(page.locator('.pet-habitat-caption')).toContainText('Kelompok · 12 ekor');
+  await page.getByRole('button',{name:'Lihat detail Kandang belakang',exact:true}).click();
+  await expect(page.getByRole('dialog')).toContainText('Kelompok budidaya · 12 ekor');
+  await page.keyboard.press('Escape');
 
   const open = page.getByRole('button',{name:'Rawat Bersama',exact:true});
   const dialog = page.getByRole('dialog');
@@ -197,19 +200,20 @@ test('mobile habitat moves continuously, rests, and shows contact in the real ca
   await page.getByRole('button',{name:'Rawat',exact:true}).click();
   const dialog = page.getByRole('dialog');
   const scene = dialog.locator(rig);
+  await expect(dialog.getByRole('button',{name:'Jeda animasi',exact:true})).toHaveCount(0);
   for (const [label, clip, point] of [['beri makan', 'feed', [728, 627]], ['beri minum', 'drink', [736, 611]]] as const) {
     await dialog.getByRole('button',{name:`Sudah ${label}`}).click();
     await expect(scene).toHaveAttribute('data-pet-clip',clip);
     await expect(scene).toHaveAttribute('data-pet-motion','playing');
     await scene.evaluate((svg, [targetX, targetY]) => new Promise<void>((resolve, reject) => {
       const head = svg.querySelector<SVGGElement>('[data-rig-layer="head"]')!;
-      const pause = svg.closest('dialog')!.querySelector<HTMLButtonElement>('.pet-motion-toggle')!;
       const start = performance.now();
       const frame = (now: number) => {
         const matrix = head.transform.baseVal.getItem(0).matrix;
         const beak = new DOMPoint(613, 105).matrixTransform(matrix);
         if (Math.hypot(beak.x - targetX, beak.y - targetY) < 12) {
-          pause.click();
+          Object.defineProperty(document,'visibilityState',{value:'hidden',configurable:true});
+          document.dispatchEvent(new Event('visibilitychange'));
           resolve();
         } else if (now - start > 2600) reject(new Error('Beak did not reach the vessel'));
         else requestAnimationFrame(frame);
@@ -218,7 +222,10 @@ test('mobile habitat moves continuously, rests, and shows contact in the real ca
     }), point);
     await expect(scene).toHaveAttribute('data-pet-motion','paused');
     await page.screenshot({path:`${reviewPath}/mobile-${clip}-contact.png`});
-    await dialog.getByRole('button',{name:'Lanjutkan animasi'}).click();
+    await page.evaluate(() => {
+      Reflect.deleteProperty(document,'visibilityState');
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
     await dialog.getByRole('button',{name:'Catat kegiatan baru'}).click();
   }
   expect(data.careRecords).toHaveLength(2);

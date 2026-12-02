@@ -55,9 +55,9 @@ test('Lele cycles through connected swimming, subdued group behaviors and decora
 
   await page.getByRole('button', {name: 'Pilih Pet', exact: true}).click();
   await page.getByRole('dialog').getByRole('button', {name: /Lele kolam/}).click();
-  await expect(page.locator('.pet-habitat-caption')).toContainText('Kelompok · 100 ekor');
   await expect(fish).toHaveCount(1);
   await expect(fish).toHaveAttribute('data-pet-clip', 'needs-care');
+  await expect(fish).toHaveAttribute('data-pet-motion', 'playing');
   await page.clock.runFor(5200);
   await expect(fish).toHaveAttribute('data-pet-clip', 'needs-care-hover');
   await page.clock.runFor(10000);
@@ -68,6 +68,9 @@ test('Lele cycles through connected swimming, subdued group behaviors and decora
   await expect(fish).toHaveAttribute('data-pet-clip', 'needs-care');
   expect(member.careRecords).toHaveLength(0);
   expect(member.totalPoints).toBe(0);
+  await page.getByRole('button', {name: 'Lihat detail Lele kolam', exact: true}).click();
+  await expect(page.getByRole('dialog')).toContainText('Kelompok budidaya · 100 ekor');
+  await page.keyboard.press('Escape');
   await page.getByRole('button', {name: /Pet Saya/}).click();
   await expect(page.locator(fishRig)).toHaveCount(0);
   await expect(page.getByAltText('Lele', {exact: true})).toHaveCount(2);

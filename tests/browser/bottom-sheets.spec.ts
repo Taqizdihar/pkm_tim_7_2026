@@ -1,5 +1,5 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
-import { memberFixture } from './memberFixture';
+import { fixturePet, memberFixture } from './memberFixture';
 
 test.use({ hasTouch: true });
 const errors = new WeakMap<Page, string[]>();
@@ -50,6 +50,7 @@ for (const width of [320, 390]) test(`all member bottom sheets slide in and drag
     };
   });
   const fixture = await memberFixture(page);
+  fixture.states.a.cultivations.push(fixturePet('second-plant', 'sawi'));
   await page.setViewportSize({ width, height: 844 });
   const cases = [
     ['beranda', 'Pilih Pet'], ['pet_saya', 'Tambah Pet'], ['pet_saya', 'Rawat Bersama'],
@@ -88,7 +89,8 @@ for (const width of [320, 390]) test(`all member bottom sheets slide in and drag
 });
 
 test('a short pull springs back without clicking the handle; keyboard and backdrop still dismiss', async ({ page }) => {
-  await memberFixture(page);
+  const fixture = await memberFixture(page);
+  fixture.states.a.cultivations.push(fixturePet('second-plant', 'sawi'));
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/?screen=beranda');
   const opener = page.getByRole('button', { name: 'Pilih Pet', exact: true });

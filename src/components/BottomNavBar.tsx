@@ -3,6 +3,8 @@ import type { ActiveScreen } from '../types/index.ts';
 import { Brand } from './ui/Brand.tsx';
 import { useLayoutEffect, useRef } from 'react';
 
+const navigationTargets = {beranda: 'navigation.home', jadwal: 'navigation.schedule', chat_ai: 'navigation.tanya-tani', pengaturan: 'navigation.profile'} as const;
+
 const items = [
   { screen: 'beranda' as const, label: 'Beranda', icon: House, screens: ['beranda', 'pet_saya', 'jurnal'] },
   { screen: 'jadwal' as const, label: 'Jadwal', icon: CalendarDays, screens: ['jadwal'] },
@@ -29,5 +31,5 @@ export function BottomNavBar({ currentScreen, onNavigate }: { currentScreen: Act
       else root.style.removeProperty('--app-nav-height');
     };
   }, []);
-  return <nav ref={navRef} className="app-nav" aria-label="Navigasi utama"><div className="app-nav__brand"><Brand /></div><div className="app-nav__links">{items.map(({ screen, label, icon: Icon, screens }) => { const active = screens.includes(currentScreen); return <button key={screen} type="button" className={`app-nav__item ${active ? 'is-active' : ''}`} onClick={() => onNavigate(screen)} aria-current={active ? 'page' : undefined}><Icon size={23} strokeWidth={active ? 2.4 : 1.8} aria-hidden="true" /><span>{label}</span></button>; })}</div></nav>;
+  return <nav ref={navRef} className="app-nav" aria-label="Navigasi utama"><div className="app-nav__brand"><Brand /></div><div className="app-nav__links">{items.map(({ screen, label, icon: Icon, screens }) => { const active = screens.includes(currentScreen); return <button key={screen} data-tour={navigationTargets[screen]} type="button" className={`app-nav__item ${active ? 'is-active' : ''}`} onClick={() => onNavigate(screen)} aria-current={active ? 'page' : undefined}><Icon size={23} strokeWidth={active ? 2.4 : 1.8} aria-hidden="true" /><span>{label}</span></button>; })}</div></nav>;
 }

@@ -1,0 +1,20 @@
+export const TUTORIAL_TARGETS = [
+  'home.header', 'home.notifications', 'home.sound', 'home.profile',
+  'home.category-navigation', 'home.focused-pet', 'home.pet-interaction',
+  'home.pet-information', 'home.select-pet', 'home.my-pets', 'home.bulk-care',
+  'home.care', 'home.photo-condition', 'home.schedule', 'home.today-agenda',
+  'home.cultivation-guide', 'home.care-journal', 'home.consultation-history',
+  'home.weather', 'home.add-pet-empty-state',
+  'pet-list.add-pet', 'pet-list.pet-item',
+  'add-pet.category', 'add-pet.species', 'add-pet.preview', 'add-pet.name',
+  'add-pet.representation', 'add-pet.quantity', 'add-pet.submit',
+  'pet-detail.condition', 'pet-detail.care', 'pet-detail.animation-control',
+  'schedule.add', 'schedule.pet-filter', 'schedule.status-filter', 'schedule.activity-list',
+  'navigation.home', 'navigation.schedule', 'navigation.tanya-tani', 'navigation.profile',
+] as const;
+
+export type TutorialTarget = typeof TUTORIAL_TARGETS[number];
+
+export function tutorialTargetSelector(target: TutorialTarget): string {
+  return `[data-tour="${target}"]`;
+}

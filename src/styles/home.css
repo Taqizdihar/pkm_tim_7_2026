@@ -1,26 +1,26 @@
-.garden-app--beranda { background: linear-gradient(180deg, #f3fbff66, #fffaf2 720px), url('/assets/generated/sky-morning-v1.webp') center top / cover no-repeat; }
+.garden-app--beranda { background: var(--paper); }
 .garden-home-v2 {
   --home-sky-height: 560px;
   --home-stack-gap: 20px;
   display: flex;
   flex-direction: column;
   gap: var(--home-stack-gap);
-  background-color: var(--paper);
-  background-image: linear-gradient(180deg, #fffaf200 0%, #fffaf200 30%, #fffaf2 100%), linear-gradient(#f3fbff66, #f3fbff66), url('/assets/generated/sky-morning-v1.webp');
-  background-size: 100% var(--home-sky-height);
-  background-position: center top;
-  background-repeat: no-repeat;
+  position: relative;
+  isolation: isolate;
+  background: var(--paper);
 }
 .gh-masthead, .gh-columns, .gh-primary, .gh-support { display: grid; align-content: start; gap: var(--home-stack-gap); min-width: 0; }
-.garden-home-v2 .app-brand small, .gh-greeting p, .gh-profile { color: #294e46; }
+.gh-masthead, .gh-columns { position: relative; z-index: 1; }
+.garden-home-v2 .app-brand small, .gh-greeting p { color: #294e46; }
+.gh-header .app-brand, .gh-greeting > div { padding: 7px 10px; border-radius: 12px; background: #fffdf8ed; }
 .gh-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .gh-header-actions { display: flex; align-items: center; gap: 8px; }
 .gh-header .icon-button { width: 44px; min-width: 44px; height: 44px; border-color: #ffffffc9; background: #ffffffb8; }
-.gh-profile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 44px; min-height: 44px; padding: 0; color: #294e46; font-size: .65rem; font-weight: 800; }
-.gh-profile img { width: 35px; height: 35px; object-fit: cover; border: 2px solid #fff; border-radius: 50%; background: var(--leaf); }
+.gh-header .gh-profile { padding: 0; border: 0; }
+.gh-profile img { width: 100%; height: 100%; object-fit: cover; border: 2px solid #fff; border-radius: 50%; background: var(--leaf); }
 .gh-greeting { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.gh-greeting p { font-size: .88rem; margin-bottom: 4px; overflow-wrap: anywhere; }
-.gh-greeting h1 { font-size: 1.9rem; }
+.gh-greeting p { font-size: 1rem; margin-bottom: 4px; overflow-wrap: anywhere; }
+.garden-home-v2 .gh-greeting h1 { font-size: clamp(1.25rem, 3.4vw, 1.65rem); line-height: 1.3; }
 .gh-schedule-bell { position: relative; flex: none; display: grid; place-items: center; width: 44px; height: 44px; color: var(--forest); border: 1px solid #ffffffc9; border-radius: 14px; background: #ffffffcf; }
 .gh-schedule-bell > span { position: absolute; top: -6px; right: -4px; display: grid; place-items: center; min-width: 21px; height: 21px; padding: 0 4px; background: var(--forest); color: white; border: 2px solid var(--paper); border-radius: 50%; font-size: .62rem; font-weight: 900; }
 .gh-garden { min-width: 0; }
@@ -28,17 +28,28 @@
 .gh-categories button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 45px; padding: 9px 3px; border: 1px solid transparent; border-radius: 12px; color: #395b51; font-size: .9rem; font-weight: 850; }
 .gh-categories button:hover { background: #fff9; }
 .gh-categories button.is-active { background: white; color: var(--forest); border-color: #d6e4cc; box-shadow: 0 3px 8px #27482d09; }
-.gh-habitat { position: relative; isolation: isolate; border: 1px solid #d3e1c6; border-radius: 25px; background: #e4f1d5; }
+.gh-habitat { position: relative; isolation: isolate; border: 1px solid #d3e1c6; border-radius: 25px; background: #fffdf8; }
 .gh-habitat--koki { border-color: #cde3df; background: #e2f2ef; }
 .gh-habitat--kuning { border-color: #e8d9c1; background: #f5ead7; }
 .gh-habitat-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; color: white; }
-.gh-habitat-heading > div { min-width: 0; padding: 9px 12px; border-radius: 14px; background: #fffdf1f2; color: var(--forest-deep); }
-.gh-habitat-heading > div > span { display: block; color: #536b47; font-size: .62rem; font-weight: 850; letter-spacing: .06em; text-transform: uppercase; }
-.gh-habitat-heading h2 { margin-top: 3px; font-size: 1.4rem; }
-.gh-habitat-heading button { display: flex; align-items: center; gap: 2px; min-height: 44px; padding: 8px 10px; border: 1px solid #ffffffb3; border-radius: 22px; color: #244b33; background: #fffdf1ed; font-size: .8rem; font-weight: 900; }
+.gh-habitat-heading > div { min-width: 0; padding: 7px 0; color: var(--forest-deep); }
+.gh-habitat-heading h2 { margin: 0; font-size: 1.4rem; }
+.gh-habitat-heading button { display: flex; align-items: center; gap: 2px; min-height: 44px; padding: 8px 10px; border: 1px solid #b7cbb7; border-radius: 12px; color: #244b33; background: #fffdf8; font-size: .875rem; font-weight: 900; }
 .gh-subject { padding: 0; }
-.gh-subject img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 9px 7px #1a321e44); transition: transform .2s; }
-.gh-subject:hover img { transform: scale(1.03); }
+.gh-subject img { width: 100%; height: 100%; object-fit: contain; }
+.garden-home-v2.pet-home .gh-habitat { min-height: 0; padding-bottom: 0; background: #fffdf8; }
+.pet-home .gh-pet-scene { position: relative; isolation: isolate; min-width: 0; overflow: hidden; margin-block: 8px; }
+.pet-home .gh-pet-scene .gh-subject { position: relative; z-index: 2; width: 100%; height: clamp(220px, 64vw, 260px); margin: 0; border-radius: 12px; }
+.pet-home .gh-pet-scene .gh-subject:focus-visible { outline: 3px solid var(--forest); outline-offset: -4px; }
+.pet-home .gh-pet-scene .gh-subject:hover { background: #fffdf812; }
+.pet-home .gh-pet-scene .gh-subject:active { background: #fffdf82b; }
+.gh-pet-feedback { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.gh-pet-information { display: flex; align-items: center; gap: 10px; width: calc(100% - 24px); min-height: 64px; margin: 0 12px 12px; padding: 10px 12px; border: 1px solid #c6d7bf; border-radius: 14px; background: #f5f8ef; color: var(--forest); text-align: left; }
+.gh-pet-information > span { flex: 1; min-width: 0; }
+.gh-pet-information strong, .gh-pet-information small { display: block; overflow-wrap: anywhere; }
+.gh-pet-information strong { font-size: 1rem; }
+.gh-pet-information small { margin-top: 2px; color: #52664c; font-size: .875rem; }
+.gh-pet-information:hover { background: #eaf2e3; }
 .gh-main-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .gh-main-actions > button { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 9px 5px 14px; border: 1px solid #dce5d4; border-radius: 20px; background: #eef4e7; text-align: center; }
 .gh-main-actions > button:nth-child(2) { background: #fff0df; border-color: #f0dfcc; }
@@ -47,7 +58,7 @@
 .gh-action-art { display: grid; place-items: center; width: 100%; height: 80px; margin-bottom: 5px; }
 .gh-action-art svg { width: 54px; height: 54px; color: var(--forest); }
 .gh-main-actions strong { font-size: .96rem; font-weight: 900; color: #24492f; }
-.gh-main-actions > button > span:last-child { margin-top: 3px; color: #596b56; font-size: .65rem; }
+.gh-main-actions > button > span:last-child { margin-top: 3px; color: #496043; font-size: .875rem; }
 .gh-today { display: grid; gap: 8px; padding: clamp(14px, 2vw, 22px); border: 1px solid #dce6d5; border-radius: var(--radius-card); background: #fffdf9; }
 .gh-today-count, .gh-today-empty { color: var(--muted); font-size: .875rem; }
 .gh-today-empty .text-button { justify-content: flex-start; }
@@ -56,7 +67,7 @@
 .gh-empty-schedule h3 { font-size: .98rem; }
 .gh-empty-schedule p { margin-top: 4px; color: var(--muted); font-size: .84rem; }
 .gh-empty-schedule .text-button { justify-content: flex-start; margin-top: 1px; }
-.gh-more > h2 { margin-bottom: 13px; font-size: 1.17rem; }
+.gh-more > h2 { width: fit-content; max-width: 100%; margin-bottom: 13px; padding: 7px 10px; border-radius: 12px; background: #fffdf8ed; font-size: 1.17rem; }
 .gh-feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
 .gh-feature-grid > button { display: grid; grid-template-columns: 24px minmax(0, 1fr) 15px; align-items: center; gap: 9px; min-height: 76px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 16px; background: #fff; color: var(--forest); text-align: left; }
 .gh-feature-grid > button span { color: var(--ink); font-size: .85rem; font-weight: 800; line-height: 1.35; }
@@ -67,7 +78,7 @@
 .gh-journey-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 13px; background: #f4e6b6; color: #8c661f; }
 .gh-journey-link > span:nth-child(2) { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 2px; }
 .gh-journey-link strong { font-size: .92rem; font-weight: 900; }
-.gh-journey-link small { color: #5d6c51; font-size: .73rem; }
+.gh-journey-link small { color: #526248; font-size: .875rem; }
 .gh-checkin { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; min-height: 47px; padding: 10px 16px; border-top: 1px solid #e1e5cb; color: var(--forest); font-size: .82rem; font-weight: 900; }
 .gh-checkin > span { padding: 2px 7px; border-radius: 7px; background: #e0ebd2; font-size: .72rem; }
 .gh-checkin.is-done { justify-content: flex-start; color: #52664b; opacity: 1; }
@@ -164,14 +175,13 @@
 }
 @media (max-width: 360px) {
   .garden-home-v2 { --home-stack-gap: 18px; }
-  .gh-greeting h1 { font-size: 1.7rem; }
   .gh-categories button { font-size: .8rem; gap: 4px; }
   .gh-habitat-heading h2 { font-size: 1.3rem; }
   .gh-main-actions { gap: 7px; }
   .gh-action-art { height: 66px; }
   .gh-action-art svg { width: 46px; height: 46px; }
-  .gh-main-actions strong { font-size: .83rem; }
-  .gh-main-actions > button > span:last-child { font-size: .58rem; }
+  .gh-main-actions strong { font-size: .9rem; }
+  .gh-main-actions > button > span:last-child { font-size: .8rem; }
   .gh-feature-grid { gap: 7px; }
   .gh-feature-grid > button { padding: 10px; gap: 7px; grid-template-columns: 22px minmax(0, 1fr); }
   .gh-feature-grid > button > svg:last-child { display: none; }
@@ -179,4 +189,15 @@
   .schedule-card { padding-inline: 10px; gap: 7px; }
   .schedule-card > img { width: 39px; }
   .schedule-card-copy h3 { font-size: .84rem; }
+}
+@media (max-width: 767px) {
+  .garden-home-v2[data-text-size="large"] .gh-main-actions { grid-template-columns: 1fr; }
+  .garden-home-v2[data-text-size="large"] .gh-main-actions > button { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 2px 12px; padding: 10px 14px; text-align: left; }
+  .garden-home-v2[data-text-size="large"] .gh-main-actions .gh-action-art { grid-row: 1 / 3; width: 48px; height: 48px; margin: 0; }
+  .garden-home-v2[data-text-size="large"] .gh-main-actions .gh-action-art svg { width: 38px; height: 38px; }
+  .garden-home-v2[data-text-size="large"] .gh-main-actions > button > span:last-child { margin-top: 0; font-size: .875rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .garden-home-v2 button { transition: none; }
+  .garden-home-v2 button:hover { transform: none; }
 }

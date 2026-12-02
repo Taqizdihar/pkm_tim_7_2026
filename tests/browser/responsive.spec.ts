@@ -1,10 +1,11 @@
 import { expect, test } from '@playwright/test';
-import {memberFixture} from './memberFixture';
+import {fixturePet,memberFixture} from './memberFixture';
 
 const screens = ['beranda', 'pet_saya', 'jadwal', 'jurnal', 'chat_ai', 'chat_history', 'pengaturan', 'rank_petani', 'edit_profile'];
 
 for (const width of [320, 768, 1440]) test(`member screens reflow at ${width}px`, async ({ page }) => {
-  await memberFixture(page);
+  const fixture=await memberFixture(page);
+  fixture.states.a.cultivations.push(fixturePet('second-plant','sawi'));
   await page.route('**/api/v1/catalog', route => route.fulfill({ status: 503, json: { error: 'fixture offline' } }));
   await page.setViewportSize({ width, height: width === 320 ? 568 : 900 });
   for (const screen of screens) {
@@ -31,7 +32,7 @@ for (const width of [320, 768, 1440]) test(`member screens reflow at ${width}px`
   await page.locator('.app-nav').getByRole('button', { name: 'Jadwal' }).click();
   await expect(page.getByRole('heading', { name: 'Jadwal perawatan' })).toBeVisible();
   await page.goBack();
-  await expect(page.getByRole('heading', { name: 'Kebun hari ini' })).toBeVisible();
+  await expect(page.locator('[data-tour="home.header"]').getByRole('heading', {level:1})).toBeVisible();
   await page.locator('.app-nav').getByRole('button', { name: 'Profil' }).click();
   await page.locator('.sc-text-options').getByRole('button', { name: /Besar/ }).click();
   await page.locator('.app-nav').getByRole('button', { name: 'Beranda' }).click();

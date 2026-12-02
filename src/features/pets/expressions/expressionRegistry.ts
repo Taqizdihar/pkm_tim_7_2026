@@ -1,0 +1,47 @@
+import type {PetType} from '../../../types/index.ts';
+
+export type PetExpressionId = 'normal' | 'needs-care' | 'petting' | 'care-success' | 'resting' | 'unknown';
+export type PetInteraction = 'petting' | 'care-success';
+
+export interface PetExpressionContext {
+  speciesSlug: string;
+  category: PetType;
+  visualState?: string;
+  conditionReasons?: readonly string[];
+}
+
+export const expressionRegistry: Record<PetExpressionId, {
+  priority: number;
+  durationMs: number;
+  emoji: Record<PetType, string>;
+}> = {
+  normal: {priority: 0, durationMs: 2600, emoji: {tunas: '🌱✨', koki: '🐟❤️', kuning: '🐔❤️'}},
+  'needs-care': {priority: 1, durationMs: 3600, emoji: {tunas: '🌱❗', koki: '😟❗', kuning: '😟❗'}},
+  petting: {priority: 2, durationMs: 2000, emoji: {tunas: '🌿❤️', koki: '😊❤️', kuning: '🥰❤️'}},
+  'care-success': {priority: 3, durationMs: 2800, emoji: {tunas: '🌱✨', koki: '🐟✨', kuning: '😄✨'}},
+  resting: {priority: 0, durationMs: 2600, emoji: {tunas: '🌙', koki: '💤', kuning: '😴'}},
+  unknown: {priority: 0, durationMs: 2600, emoji: {tunas: '❔', koki: '❔', kuning: '❔'}},
+};
+
+export function resolvePetExpression(context: PetExpressionContext, interaction?: PetInteraction): PetExpressionId {
+  if (interaction) return interaction;
+  if (['sick', 'wilted', 'needs-care', 'needsCare'].includes(context.visualState || '')) return 'needs-care';
+  if (['resting', 'rest', 'sleeping'].includes(context.visualState || '')) return 'resting';
+  if (context.visualState === 'normal') return 'normal';
+  return 'unknown';
+}
+
+export function petConditionLabel(visualState?: string): string {
+  if (['sick', 'wilted', 'needs-care', 'needsCare'].includes(visualState || '')) return 'Perlu dirawat';
+  if (visualState === 'normal') return 'Terawat';
+  if (['resting', 'rest', 'sleeping'].includes(visualState || '')) return 'Beristirahat';
+  return 'Kondisi belum diketahui';
+}
+
+export function acceptsExpression(current: PetExpressionId | undefined, incoming: PetExpressionId): boolean {
+  return !current || expressionRegistry[incoming].priority >= expressionRegistry[current].priority;
+}
+
+export function ambientExpressionDelay(random = Math.random()): number {
+  return 18000 + Math.round(Math.max(0, Math.min(1, random)) * 10000);
+}

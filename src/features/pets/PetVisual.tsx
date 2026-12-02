@@ -9,7 +9,7 @@ import type {PetAnimationEvent, PetAnimationProgress, PetAnimationStatus} from '
 
 export const PET_CATEGORIES={tunas:'Tanaman',koki:'Ikan',kuning:'Ayam'} as const;
 export const quantityLabel=(pet:{quantity:number;species:Pick<PetSpecies,'type'>})=>`${pet.quantity.toLocaleString('id-ID')} ${pet.species.type==='tunas'?'tanaman':'ekor'}`;
-export const petDescription=(pet:Cultivation)=>`${pet.species.name} · ${pet.petMode==='group'?'Kelompok':'Individual'} · ${quantityLabel(pet)}`;
+export const petDescription=(pet:Cultivation)=>`${pet.species.name} · ${pet.petMode==='group'?'Kelompok':pet.species.type==='tunas'?'Satu tanaman':'Satu ekor'} · ${quantityLabel(pet)}`;
 
 interface PetVisualProps {
   pet: {
