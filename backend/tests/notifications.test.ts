@@ -87,6 +87,10 @@ test('MySQL inbox reconciles with authoritative care, ownership, preferences and
     assert.equal(due.kind,'care_due');
     assert.equal(due.target.localDate,'2026-09-01');
     assert.equal(due.triggeredAt,'2026-09-01T00:00:00.000Z');
+    const linked=await member.agent.get(path+`/notifications/${due.id}`).expect(200).expect('Cache-Control','private, no-store');
+    assert.equal(linked.body.data.readAt,undefined);
+    assert.equal(linked.body.data.actionable,true);
+    await other.agent.get(path+`/notifications/${due.id}`).expect(404);
     const parallel=await Promise.all([inbox(),inbox(),inbox()]);
     assert.ok(parallel.every(result=>result.items.length===1&&result.items[0].createdAt===due.createdAt));
     await other.patch(`/notifications/${due.id}/read`,{},404);
@@ -113,6 +117,9 @@ test('MySQL inbox reconciles with authoritative care, ownership, preferences and
     const original=(await inbox('?limit=1&cursor='+after.nextCursor)).items[0];
     assert.equal(original.resolutionReason,'superseded');
     assert.equal(original.id,due.id);
+    const staleLink=(await member.agent.get(path+`/notifications/${due.id}`).expect(200)).body.data;
+    assert.equal(staleLink.resolutionReason,'superseded');
+    assert.equal(staleLink.actionable,false);
     await member.agent.get(path+'/notifications?limit=51').expect(422);
     await member.agent.get(path+'/notifications?cursor=bad').expect(422);
 

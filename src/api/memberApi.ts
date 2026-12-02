@@ -1,6 +1,7 @@
 import type {CareOccurrence} from './careConditionTypes.ts';
-import type {NotificationFilter,NotificationPage,NotificationSummary} from './notificationTypes.ts';
+import type {MemberNotification,NotificationFilter,NotificationPage,NotificationSummary} from './notificationTypes.ts';
 import {TUTORIAL_PROGRESS_PATH} from '../../backend/src/modules/member/tutorial-progress-types.ts';
+import {beginAppMutation} from '../pwa/updateSafety.ts';
 
 let csrf = '';
 let generation = 0;
@@ -12,6 +13,7 @@ const tutorialReads = new Set([
   '/member/care-occurrences', '/member/care-inspections', '/member/notifications',
   '/member/notifications/unread-count', '/member/weather', '/member/weather/location',
   '/member/chat/capabilities', '/member/chat/conversations', TUTORIAL_PROGRESS_PATH,
+  '/member/push/config', '/member/push/subscriptions',
 ]);
 
 export class MemberApiError extends Error {
@@ -41,11 +43,11 @@ function assertTutorialRequest(path: string, method: string) {
   throw new MemberApiError(409, 'TUTORIAL_MUTATION_BLOCKED', 'Keluar dari panduan untuk melakukan tindakan ini.');
 }
 
-export function clearMemberMemory() {
+export function clearMemberMemory(nextCsrf = '') {
   generation++;
   controller.abort();
   controller = new AbortController();
-  csrf = '';
+  csrf = nextCsrf;
   tutorialGuards.clear();
 }
 
@@ -54,6 +56,15 @@ export function memberSessionGeneration() { return generation; }
 export async function memberApi<T = any>(path: string,method='GET',body?: unknown): Promise<T> {
   method = method.toUpperCase();
   assertTutorialRequest(path, method);
+  const mutation=method!=='GET'&&method!=='HEAD';
+  if(mutation&&typeof navigator!=='undefined'&&navigator.onLine===false)
+    throw new MemberApiError(503,'OFFLINE','Sambungkan perangkat ke internet sebelum menyimpan perubahan.');
+  const release=mutation?beginAppMutation():undefined;
+  try {return await requestMemberApi<T>(path,method,body);}
+  finally{release?.();}
+}
+
+async function requestMemberApi<T>(path:string,method:string,body?:unknown):Promise<T>{
   const epoch=generation,form=body instanceof FormData;
   let response:Response;
   try {response=await fetch(`/api/v1${path}`,{method,credentials:'same-origin',cache:'no-store',signal:controller.signal,
@@ -90,6 +101,10 @@ export function getNotifications(filter:NotificationFilter,cursor?:string){
   const query=new URLSearchParams({filter});
   if(cursor)query.set('cursor',cursor);
   return memberApi<NotificationPage>(`/member/notifications?${query}`);
+}
+
+export function getNotification(id:string){
+  return memberApi<MemberNotification>(`/member/notifications/${encodeURIComponent(id)}`);
 }
 
 export function updateNotification(action:'read'|'dismiss'|'read-all',id?:string){

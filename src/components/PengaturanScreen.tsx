@@ -5,10 +5,14 @@ import { playPop, playSparkle } from '../utils/audioEffects.ts';
 import { Dialog } from './ui/Dialog.tsx';
 import {TimezoneField,timezoneName} from '../features/care-planning/rules.tsx';
 import {WeatherSettings} from '../features/weather/WeatherSettings.tsx';
+import {InstallAppEntry,usePwa} from '../features/pwa/PwaProvider.tsx';
+import {DeviceNotificationSetting,PushDevicesEntry} from '../features/pwa/PushSettings.tsx';
+import {usePushSettings} from '../features/pwa/usePushSettings.ts';
 import '../styles/secondary.css';
 
 interface PengaturanScreenProps {
   userProfile: UserProfile;
+  memberId: string;
   farmerRank: FarmerRank;
   onOpenEditProfile: () => void;
   onOpenRankPetani: () => void;
@@ -19,10 +23,12 @@ interface PengaturanScreenProps {
 
 type SettingsDialog = 'about' | 'language' | 'logout' | null;
 
-export function PengaturanScreen({ userProfile, farmerRank, onOpenEditProfile, onOpenRankPetani, onUpdateProfile, onLogout, onTutorial }: PengaturanScreenProps) {
+export function PengaturanScreen({ userProfile, memberId, farmerRank, onOpenEditProfile, onOpenRankPetani, onUpdateProfile, onLogout, onTutorial }: PengaturanScreenProps) {
   const [dialog, setDialog] = useState<SettingsDialog>(null);
   const [toast, setToast] = useState('');
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pushSettings = usePushSettings(memberId,userProfile.reminderEnabled);
+  const {version} = usePwa();
   const progress = farmerRank.targetCare > 0 ? Math.min(100, Math.max(0, (farmerRank.currentCare / farmerRank.targetCare) * 100)) : 0;
 
   useEffect(() => () => { if (toastTimer.current) clearTimeout(toastTimer.current); }, []);
@@ -44,7 +50,7 @@ export function PengaturanScreen({ userProfile, farmerRank, onOpenEditProfile, o
     const enabled = !userProfile.reminderEnabled;
     try {await onUpdateProfile({ reminderEnabled: enabled });}catch {return;}
     playPop(userProfile.soundEnabled);
-    notify(enabled ? 'Tanda pengingat di beranda diaktifkan.' : 'Tanda pengingat dimatikan.');
+    notify(enabled ? 'Pengingat perawatan diaktifkan.' : 'Pengingat perawatan dijeda.');
   };
 
   const setTextSize = async (size: UserProfile['textSize']) => {
@@ -94,9 +100,18 @@ export function PengaturanScreen({ userProfile, farmerRank, onOpenEditProfile, o
               <h2 id="sc-comfort-title">Suara dan pengingat</h2>
               <div className="sc-card sc-preferences">
                 <div className="sc-preference-row" data-tour="profile.sound"><span className="sc-row-icon" aria-hidden="true"><Volume2 size={21} /></span><span className="sc-preference-copy"><strong>Suara aplikasi</strong><small>Bunyi saat memilih dan merawat</small></span><button className={`sc-switch ${userProfile.soundEnabled ? 'is-on' : ''}`} type="button" role="switch" aria-label="Suara aplikasi" aria-checked={userProfile.soundEnabled} onClick={setSound}><span /></button></div>
-                <div className="sc-preference-row" data-tour="profile.in-app-reminders"><span className="sc-row-icon" aria-hidden="true"><Bell size={21} /></span><span className="sc-preference-copy"><strong>Pengingat dalam aplikasi</strong><small>Tampilkan pengingat saat jadwal tiba atau belum tercatat</small></span><button className={`sc-switch ${userProfile.reminderEnabled ? 'is-on' : ''}`} type="button" role="switch" aria-label="Pengingat dalam aplikasi" aria-checked={userProfile.reminderEnabled} onClick={setReminder}><span /></button></div>
+                <div className="sc-preference-row" data-tour="profile.in-app-reminders"><span className="sc-row-icon" aria-hidden="true"><Bell size={21} /></span><span className="sc-preference-copy"><strong>Pengingat perawatan</strong><small>Atur pengingat akun di Dewi Sri dan perangkat yang terhubung</small></span><button className={`sc-switch ${userProfile.reminderEnabled ? 'is-on' : ''}`} type="button" role="switch" aria-label="Pengingat perawatan" aria-checked={userProfile.reminderEnabled} onClick={setReminder}><span /></button></div>
+                <DeviceNotificationSetting settings={pushSettings}/>
               </div>
-              <p className="sc-field-help">Pengingat tersedia saat Anda membuka Dewi Sri. Notifikasi perangkat belum tersedia.</p>
+            </section>
+
+            <section className="sc-section" aria-labelledby="sc-device-title">
+              <h2 id="sc-device-title">Aplikasi di perangkat</h2>
+              <InstallAppEntry/>
+              <div className="sc-card sc-link-list">
+                <PushDevicesEntry settings={pushSettings}/>
+                <p className="sc-field-help">Versi Dewi Sri {version}</p>
+              </div>
             </section>
 
             <WeatherSettings textSize={userProfile.textSize}>

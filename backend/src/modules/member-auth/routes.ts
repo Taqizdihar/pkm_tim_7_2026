@@ -34,7 +34,9 @@ export function memberAuthRouter(auth: MemberAuth, origin: string, secure: boole
   });
   router.get('/auth/me',(_req,res) => res.json({ success:true,data: { ...res.locals.member,csrfToken:csrfFor(res.locals.memberToken) } }));
   router.post('/auth/logout',async (_req,res) => {
-    await auth.logout(res.locals.memberToken); res.clearCookie('dewi_member',options); res.json({ success:true });
+    const {installationId}=z.object({installationId:z.uuid().transform(value=>value.toLowerCase()).optional()}).strict().parse(_req.body??{});
+    await auth.logout(res.locals.memberToken,String(res.locals.member.id),installationId);
+    res.clearCookie('dewi_member',options); res.json({ success:true });
   });
   router.post('/auth/change-password',async (req,res) => {
     const b=z.object({ current_password:z.string().min(1).max(200),password,confirm_password:password }).strict()

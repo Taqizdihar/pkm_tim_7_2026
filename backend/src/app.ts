@@ -20,6 +20,11 @@ import {conditionSchemaStatus} from './modules/care-condition/schema.js';
 import {notificationSchemaStatus} from './modules/notifications/schema.js';
 import { createWeatherService, type WeatherService } from './modules/weather/service.js';
 import { weatherRouter } from './modules/weather/routes.js';
+import {loadPushConfig,type PushConfig} from './modules/push/config.js';
+import {inspectPushSchema} from './modules/push/schema.js';
+import {pushReadiness,pushRouter} from './modules/push/routes.js';
+import {revokePushConsent} from './modules/push/subscriptions.js';
+import type {PushTransport} from './modules/push/transport.js';
 
 export interface AppDependencies {
   frontendOrigin: string;
@@ -30,6 +35,8 @@ export interface AppDependencies {
   bulkCareMaxPets?: number;
   clock?:()=>Date;
   weather?: WeatherService;
+  push?:PushConfig;
+  pushTransport?:PushTransport;
 }
 
 const slugSchema = z.object({ slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(120) });
@@ -37,6 +44,8 @@ const slugSchema = z.object({ slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$
 export function createApp(deps: AppDependencies) {
   const ai=deps.ai??createAI();
   const weather = deps.weather ?? createWeatherService();
+  const push=deps.push??loadPushConfig({});
+  const revokeConsent=deps.push?revokePushConsent:undefined;
   const app = express();
   app.disable('x-powered-by');
   app.use(helmet());
@@ -46,9 +55,10 @@ export function createApp(deps: AppDependencies) {
   if (deps.pool) {
     const auth = createAuthService(deps.pool, deps.sessionHours ?? 8);
     app.use('/api/v1/admin', authRouter(auth, deps.frontendOrigin, deps.secureCookies ?? false), adminRouter(deps.pool, deps.uploadRoot ?? 'storage/uploads',ai));
-    app.use('/api/v1/admin/members', membersRouter(deps.pool));
-    const memberAuth = createMemberAuth(deps.pool,deps.memberSessionHours ?? 24);
+    app.use('/api/v1/admin/members', membersRouter(deps.pool,revokeConsent));
+    const memberAuth = createMemberAuth(deps.pool,deps.memberSessionHours ?? 24,revokeConsent);
     app.use('/api/v1',memberAuthRouter(memberAuth,deps.frontendOrigin,deps.secureCookies ?? false));
+    app.use('/api/v1/member/push',pushRouter(deps.pool,memberAuth,push,deps.clock,deps.pushTransport));
     app.use('/api/v1/member/weather', weatherRouter(deps.pool, memberAuth, weather));
     app.use('/api/v1/member',memberRouter(deps.pool,memberAuth,deps.uploadRoot ?? 'storage/uploads',ai,deps.bulkCareMaxPets??50,deps.clock,weather));
     app.get('/api/v1/health/multi-pet-schema',async(_req,res)=>res.json({success:true,data:{ready:await multiPetReady(deps.pool!)}}));
@@ -88,6 +98,21 @@ export function createApp(deps: AppDependencies) {
   });
   app.get('/api/v1/health/weather', (_req, res) => {
     res.json({ success: true, data: weather.health() });
+  });
+  app.get('/api/v1/health/push-schema',async(_req,res)=>{
+    const data=deps.pool?await inspectPushSchema(deps.pool):{ready:false,status:'absent',issues:['Database not connected']};
+    res.set('Cache-Control','no-store').json({success:true,data});
+  });
+  app.get('/api/v1/health/web-push',async(_req,res)=>{
+    const readiness=deps.pool?await pushReadiness(deps.pool,push,deps.clock??(()=>new Date()))
+      :{ready:false,status:push.status==='configured'?'schema-not-ready':push.status,worker:{workerStatus:'unknown' as const,degraded:false}};
+    const {ready,status,worker}=readiness;
+    const operationalStatus=!ready?status:worker.workerStatus==='stopped'?'worker-stopped'
+      :worker.degraded?'delivery-degraded':worker.workerStatus==='unknown'?'worker-unknown':status;
+    res.set('Cache-Control','no-store').json({success:true,data:{
+      enabled:push.enabled,ready,status:operationalStatus,workerConfigured:push.workerEnabled,...worker,
+      ...(push.invalidFields?.length?{invalidFields:push.invalidFields}:{}),
+    }});
   });
   app.get('/api/v1/health/database', async (_req, res) => {
     try {

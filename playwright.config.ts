@@ -1,8 +1,8 @@
 import { defineConfig } from '@playwright/test';
 
-const tutorialBrowser=process.env.PHASE9F_BROWSER;
+const tutorialBrowser=process.env.PHASE9G_BROWSER||process.env.PHASE9F_BROWSER;
 const browserName=tutorialBrowser==='firefox'||tutorialBrowser==='webkit'?tutorialBrowser:'chromium';
-const previewUrl=process.env.PHASE9F_PREVIEW_URL;
+const previewUrl=process.env.PHASE9G_PREVIEW_URL||process.env.PHASE9F_PREVIEW_URL;
 
 export default defineConfig({
   testDir: './tests/browser',

@@ -66,6 +66,23 @@ test('tutorial progress handles out-of-order checkpoints, replay, resume and rem
   assert.equal(resumed.intro?.completedAt, timestamp);
 });
 
+test('Phase 9G chapters preserve Phase 9F completion and old chapter writes', () => {
+  const old=emptyTutorialProgress();
+  const legacyRun=randomUUID();
+  const legacyStart=parseTutorialUpdate({...intro,contentVersion:'9f-v1',operation:'start',stepId:startStep,runId:legacyRun,expected:null});
+  const started=advanceTutorialProgress(old,legacyStart,timestamp);
+  const finished=advanceTutorialProgress(started,{...intro,contentVersion:'9f-v1',operation:'complete',stepId:finalStep,
+    runId:legacyRun,sequence:1},timestamp);
+  const install={contentVersion,chapterId:'app-installation',stepId:'install.entry',runId:randomUUID(),
+    operation:'start',expected:null} as const;
+  assert.throws(()=>parseTutorialUpdate({...install,contentVersion:'9f-v1'}));
+  const expanded=advanceTutorialProgress(readTutorialProgress(finished),parseTutorialUpdate(install),timestamp);
+  assert.equal(expanded.intro?.status,'completed');
+  assert.equal(expanded.intro?.completedContentVersion,'9f-v1');
+  assert.equal(expanded.chapters['app-installation']?.status,'in-progress');
+  assert.equal(expanded.contentVersion,'9g-v1');
+});
+
 const schema = process.env.PHASE9F_TEST_SCHEMA;
 const origin = 'http://localhost:3000';
 const endpoint = '/api/v1/member/tutorial/progress';

@@ -14,6 +14,26 @@ const rank=`CASE WHEN n.notification_kind='care_concern' THEN 0
   WHEN n.notification_kind='care_overdue' AND n.priority='important' THEN 2
   WHEN n.notification_kind='care_due' THEN 3 ELSE 4 END`;
 
+const projection=`n.id,n.occurrence_id,n.notification_kind,n.priority,n.title,n.body,n.resolution_reason,
+    o.user_cultivation_id,DATE_FORMAT(o.local_date,'%Y-%m-%d') AS local_day,p.nickname,
+    DATE_FORMAT(n.triggered_at_utc,'${utc}') AS triggered,DATE_FORMAT(n.created_at_utc,'${utc}') AS created,
+    DATE_FORMAT(n.read_at_utc,'${utc}') AS read_time,DATE_FORMAT(n.dismissed_at_utc,'${utc}') AS dismissed,
+    DATE_FORMAT(n.resolved_at_utc,'${utc}') AS resolved`;
+
+function notification(row:Awaited<ReturnType<typeof rows>>[number],enabled:boolean):MemberNotification{
+  const occurrenceId=String(row.occurrence_id),cultivationId=String(row.user_cultivation_id);
+  return {id:String(row.id),occurrenceId,cultivationId,petName:row.nickname,kind:row.notification_kind,
+    priority:row.priority,title:row.title,body:row.body,triggeredAt:toIso(row.triggered)!,createdAt:toIso(row.created)!,
+    readAt:toIso(row.read_time),dismissedAt:toIso(row.dismissed),resolvedAt:toIso(row.resolved),
+    resolutionReason:row.resolution_reason??undefined,actionable:enabled&&!row.dismissed&&!row.resolved,
+    target:{type:'care-occurrence',occurrenceId,cultivationId,localDate:row.local_day}};
+}
+
+export async function getNotification(db:DB,user:string,id:string,enabled:boolean){
+  const [record]=await rows(db,`SELECT ${projection} ${base} WHERE n.user_id=? AND n.id=?`,[user,id]);
+  return record?notification(record,enabled):null;
+}
+
 export async function storeReconciliation(db:PoolConnection,user:string,candidates:NotificationCandidate[],enabled:boolean,now:Date){
   const keys=JSON.stringify(candidates.map(({occurrenceId,kind})=>({occurrenceId,kind})));
   // Only a complete evaluation for this member may resolve an omitted candidate.
@@ -57,24 +77,13 @@ export async function listNotifications(db:DB,user:string,enabled:boolean,filter
   const values:unknown[]=[user];
   if(cursor)values.push(cursor.rank,cursor.rank,sqlUtc(new Date(cursor.at)),sqlUtc(new Date(cursor.at)),cursor.id);
   values.push(limit+1);
-  const records=await rows(db,`SELECT n.id,n.occurrence_id,n.notification_kind,n.priority,n.title,n.body,n.resolution_reason,
-    o.user_cultivation_id,DATE_FORMAT(o.local_date,'%Y-%m-%d') AS local_day,p.nickname,
-    DATE_FORMAT(n.triggered_at_utc,'${utc}') AS triggered,DATE_FORMAT(n.created_at_utc,'${utc}') AS created,
-    DATE_FORMAT(n.read_at_utc,'${utc}') AS read_time,DATE_FORMAT(n.dismissed_at_utc,'${utc}') AS dismissed,
-    DATE_FORMAT(n.resolved_at_utc,'${utc}') AS resolved,(${priority}) AS display_rank ${base}
+  const records=await rows(db,`SELECT ${projection},(${priority}) AS display_rank ${base}
     WHERE n.user_id=? AND (${where})
       ${cursor?`AND ((${priority})>? OR ((${priority})=? AND
         (n.triggered_at_utc<? OR (n.triggered_at_utc=? AND n.id<?))))`:''}
     ORDER BY display_rank,n.triggered_at_utc DESC,n.id DESC LIMIT ?`,values);
   const page=records.slice(0,limit);
-  const items:MemberNotification[]=page.map(row=>{
-    const occurrenceId=String(row.occurrence_id),cultivationId=String(row.user_cultivation_id);
-    return {id:String(row.id),occurrenceId,cultivationId,petName:row.nickname,kind:row.notification_kind,
-      priority:row.priority,title:row.title,body:row.body,triggeredAt:toIso(row.triggered)!,createdAt:toIso(row.created)!,
-      readAt:toIso(row.read_time),dismissedAt:toIso(row.dismissed),resolvedAt:toIso(row.resolved),
-      resolutionReason:row.resolution_reason??undefined,actionable:enabled&&!row.dismissed&&!row.resolved,
-      target:{type:'care-occurrence',occurrenceId,cultivationId,localDate:row.local_day}};
-  });
+  const items=page.map(row=>notification(row,enabled));
   const last=page.at(-1);
   const nextCursor=records.length>limit&&last?Buffer.from(JSON.stringify({
     at:toIso(last.triggered),id:String(last.id),rank:Number(last.display_rank),

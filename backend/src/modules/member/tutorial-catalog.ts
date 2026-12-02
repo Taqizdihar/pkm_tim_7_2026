@@ -1,4 +1,5 @@
-export const TUTORIAL_CONTENT_VERSION = '9f-v1';
+export const TUTORIAL_CONTENT_VERSION = '9g-v1';
+export const TUTORIAL_WRITABLE_VERSIONS = ['9f-v1', TUTORIAL_CONTENT_VERSION] as const;
 
 export const TUTORIAL_CHAPTER_STEPS = {
   intro: [
@@ -43,6 +44,13 @@ export const TUTORIAL_CHAPTER_STEPS = {
   profile: [
     'profile.open', 'profile.text', 'profile.sound', 'profile.reminders', 'profile.location',
     'profile.timezone', 'profile.sky', 'profile.guide',
+  ],
+  'app-installation': [
+    'install.entry', 'install.icon', 'install.instructions', 'install.action', 'install.offline',
+  ],
+  'device-notifications': [
+    'push.master', 'push.status', 'push.permission', 'push.manage', 'push.devices',
+    'push.preview', 'push.open', 'push.deactivate',
   ],
 } as const;
 

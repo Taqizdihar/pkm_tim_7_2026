@@ -14,7 +14,7 @@ Panduan mulai menyimpan saat anggota memilih sebuah bab. Langkah yang berdekatan
 | `start`, `resume` | ID bab, ID langkah, ID sesi belajar baru, dan checkpoint server yang diharapkan. Pakai `expected: null` untuk bab yang belum dimulai. |
 | `checkpoint`, `complete` | ID bab, ID langkah, ID sesi belajar saat ini, dan nomor urut positif |
 
-Semua operasi memakai `contentVersion` saat ini, `9f-v1`. Server memeriksa ID dalam registri bersama. Waktu simpan dan selesai berasal dari server. Pembaruan yang terlambat diabaikan jika ID sesi sudah berganti, nomor urut sudah tersalip, atau bab sudah selesai. Jika dua perangkat mulai dari checkpoint yang sama, permintaan kedua mendapat konflik dan dapat memuat keadaan terbaru. Pilihan ulang dari awal membuat sesi belajar baru setelah pemeriksaan checkpoint dan membawa informasi penyelesaian sebelumnya.
+Klien baru memakai `contentVersion` `9g-v1`. Server menerima `9f-v1` untuk operasi bab yang sudah ada pada Phase 9F. Server memeriksa ID dalam registri bersama. Waktu simpan dan selesai berasal dari server. Pembaruan yang terlambat diabaikan jika ID sesi sudah berganti, nomor urut sudah tersalip, atau bab sudah selesai. Jika dua perangkat mulai dari checkpoint yang sama, permintaan kedua mendapat konflik dan dapat memuat keadaan terbaru. Pilihan ulang dari awal membuat sesi belajar baru setelah pemeriksaan checkpoint dan membawa informasi penyelesaian sebelumnya.
 
 ## Data tersimpan
 

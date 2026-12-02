@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "Dewi Sri — Asisten Virtual",
+  "short_name": "Dewi Sri",
+  "description": "Asisten perawatan tanaman dan ternak KWT Dewi Sri.",
+  "lang": "id",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#006A3E",
+  "background_color": "#FFFAF2",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

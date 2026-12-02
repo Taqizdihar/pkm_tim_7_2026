@@ -5,6 +5,7 @@ import { createCatalogRepository } from './modules/catalog/repository.js';
 import { createAI } from './integrations/ai/router.js';
 import { weatherConfig } from './modules/weather/config.js';
 import { createWeatherService } from './modules/weather/service.js';
+import {loadPushConfig} from './modules/push/config.js';
 
 const env = loadEnv();
 const pool = createDatabase(env);
@@ -16,6 +17,7 @@ const app = createApp({
   ai: createAI(env),
   bulkCareMaxPets:env.BULK_CARE_MAX_PETS,
   weather: createWeatherService(weatherConfig(env)),
+  push:loadPushConfig(),
 });
 
 const server = app.listen(env.PORT, env.HOST, () => {

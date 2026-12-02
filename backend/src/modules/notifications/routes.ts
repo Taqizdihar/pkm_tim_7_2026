@@ -9,7 +9,7 @@ import {id} from '../member-auth/validation.js';
 import {HttpError} from '../../utils/http.js';
 import {notificationSchemaStatus} from './schema.js';
 import {reconcileNotifications,remindersEnabled} from './reconciliation.js';
-import {changeReadState,listNotifications} from './repository.js';
+import {changeReadState,getNotification,listNotifications} from './repository.js';
 import {notificationFilters} from './types.js';
 
 const query=z.object({filter:z.enum(notificationFilters).default('all'),
@@ -44,6 +44,17 @@ export function mountNotificationRoutes(router:Router,pool:Pool,auth:MemberAuth,
       return {...summary,...(summary.status==='ready'?await listNotifications(db,user,summary.remindersEnabled,filter,limit,after):{items:[]})};
     });
     res.json({success:true,data});
+  });
+  router.get('/notifications/:id',async(req,res)=>{
+    res.set('Cache-Control','private, no-store');
+    const key=id.parse(req.params.id);
+    const item=await run(res,async(db,user,now)=>{
+      const summary=await reconcile(db,user,now);
+      if(summary.status!=='ready')return null;
+      return getNotification(db,user,key,summary.remindersEnabled);
+    });
+    if(!item)throw new HttpError(404,'Pengingat ini sudah tidak tersedia.');
+    res.json({success:true,data:item});
   });
   const change=async(res:Response,action:'read'|'read-all'|'dismiss',key?:string)=>{
     const data=await run(res,async(db,user,now)=>{

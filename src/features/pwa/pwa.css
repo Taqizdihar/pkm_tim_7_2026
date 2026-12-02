@@ -1,0 +1,58 @@
+.pwa-notice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px clamp(16px, 4vw, 32px);
+  color: #263d2e;
+  background: #e8f4e9;
+  border-block-end: 1px solid #b5cdb8;
+}
+
+.pwa-notice p { margin: 0; font-size: .9375rem; }
+.pwa-notice > svg { flex: none; }
+.pwa-notice--connection { background: #ffeadb; border-color: #e6c8b3; }
+.pwa-notice--update { flex-wrap: wrap; justify-content: space-between; }
+
+.pwa-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.pwa-actions .app-button { min-height: 44px; white-space: normal; text-align: center; }
+
+.pwa-install-dialog section { display: grid; gap: 14px; }
+.pwa-install-dialog h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 900;
+  line-height: 1.25;
+  color: #234d36;
+}
+.pwa-install-instructions ol { margin: 0 0 10px; padding-inline-start: 1.35rem; list-style: decimal; }
+.pwa-install-instructions li + li { margin-block-start: 5px; }
+.pwa-install-dialog .garden-dialog-content { padding-block-end: max(20px, env(safe-area-inset-bottom)); }
+.pwa-offline { display: grid; justify-items: start; gap: 10px; margin-inline: auto; max-width: 34rem; }
+.pwa-offline > svg { color: #006a3e; }
+
+:root[data-pwa-standalone] #root {
+  padding-block-start: env(safe-area-inset-top);
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+}
+:root[data-pwa-standalone] :is(.consultation-header, .sc-header, .rank-header) {
+  top: env(safe-area-inset-top);
+}
+:root[data-pwa-standalone] .garden-dialog[open] {
+  max-height: calc(100dvh - env(safe-area-inset-top) - 12px);
+}
+@media (max-width: 1023px) {
+  :root[data-pwa-standalone] .app-nav {
+    left: env(safe-area-inset-left);
+    right: env(safe-area-inset-right);
+    width: auto;
+    transform: none;
+  }
+}
+@media (max-width: 767px) {
+  :root[data-pwa-standalone] .consultation-screen .consultation-composer {
+    left: env(safe-area-inset-left);
+    right: env(safe-area-inset-right);
+    width: auto;
+    transform: none;
+  }
+}

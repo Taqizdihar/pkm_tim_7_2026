@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { HttpError } from '../../utils/http.js';
 import type { MemberAuth } from '../member-auth/service.js';
 import { careNotes, rows, type DB } from './shared.js';
-import { TUTORIAL_CHAPTER_STEPS, TUTORIAL_CONTENT_VERSION, type TutorialChapterId } from './tutorial-catalog.js';
+import { TUTORIAL_CHAPTER_STEPS, TUTORIAL_WRITABLE_VERSIONS, type TutorialChapterId } from './tutorial-catalog.js';
 import {
   chapterProgress, emptyTutorialProgress, withChapterProgress,
   type TutorialChapterProgress, type TutorialProgress, type TutorialProgressUpdate,
@@ -14,7 +14,7 @@ const chapterIds = Object.keys(TUTORIAL_CHAPTER_STEPS) as TutorialChapterId[];
 const id = z.string().max(100).regex(/^[a-z0-9]+(?:[.-][a-z0-9]+)*$/);
 const sequence = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
 const checkpoint = z.object({ runId: z.uuid(), sequence }).strict();
-const version = z.literal(TUTORIAL_CONTENT_VERSION);
+const version = z.enum(TUTORIAL_WRITABLE_VERSIONS);
 const step = { contentVersion: version, chapterId: z.enum(chapterIds), stepId: id, runId: z.uuid() };
 const query = z.object({}).strict();
 
@@ -24,6 +24,7 @@ const updateInput = z.discriminatedUnion('operation', [
   z.object({ operation: z.enum(['checkpoint', 'complete']), ...step, sequence: sequence.min(1) }).strict(),
 ]).refine(input => {
   if (input.operation === 'dismiss-invitation') return true;
+  if(input.contentVersion==='9f-v1'&&(input.chapterId==='app-installation'||input.chapterId==='device-notifications'))return false;
   const allowedSteps: readonly string[] = TUTORIAL_CHAPTER_STEPS[input.chapterId];
   return allowedSteps.includes(input.stepId);
 }, 'Langkah panduan tidak tersedia.');

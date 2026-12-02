@@ -1,0 +1,66 @@
+-- Dewi Sri Phase 9G, MySQL 8.0.30. Apply manually after Phases 9B–9D.
+USE `dewi_sri`;
+
+CREATE TABLE IF NOT EXISTS `dewi_sri`.`member_push_subscriptions` (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id BIGINT UNSIGNED NOT NULL,
+  endpoint_hash BINARY(32) NOT NULL,
+  credentials VARBINARY(8192) NULL,
+  credential_version TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  vapid_key_id CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  session_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NULL,
+  installation_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  device_label VARCHAR(80) NOT NULL,
+  platform_hint VARCHAR(32) NULL,
+  browser_hint VARCHAR(32) NULL,
+  expires_at DATETIME(3) NULL,
+  activated_at DATETIME(3) NOT NULL,
+  last_confirmed_at DATETIME(3) NOT NULL,
+  revoked_at DATETIME(3) NULL,
+  revocation_reason VARCHAR(48) NULL,
+  last_test_at DATETIME(3) NULL,
+  active_endpoint_hash BINARY(32)
+    GENERATED ALWAYS AS (IF(revoked_at IS NULL, endpoint_hash, NULL)) STORED,
+  active_installation_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin
+    GENERATED ALWAYS AS (IF(revoked_at IS NULL, installation_id, NULL)) STORED,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_mps_active_endpoint (active_endpoint_hash),
+  UNIQUE KEY uq_mps_active_installation (user_id,active_installation_id),
+  KEY idx_mps_member_active (user_id,revoked_at,id),
+  KEY idx_mps_active_scan (revoked_at,user_id,expires_at),
+  KEY idx_mps_session (user_id,session_hash,revoked_at),
+  CONSTRAINT fk_mps_member FOREIGN KEY (user_id) REFERENCES `dewi_sri`.`users` (id) ON DELETE CASCADE,
+  CONSTRAINT chk_mps_credentials CHECK ((revoked_at IS NULL) = (credentials IS NOT NULL)),
+  CONSTRAINT chk_mps_session CHECK ((revoked_at IS NULL) = (session_hash IS NOT NULL)),
+  CONSTRAINT chk_mps_revocation CHECK ((revoked_at IS NULL) = (revocation_reason IS NULL)),
+  CONSTRAINT chk_mps_confirmation CHECK (last_confirmed_at >= activated_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `dewi_sri`.`member_push_deliveries` (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  notification_id BIGINT UNSIGNED NOT NULL,
+  subscription_id BIGINT UNSIGNED NOT NULL,
+  state ENUM('queued','processing','retry','accepted','skipped','failed') NOT NULL,
+  attempt_count TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  queued_at DATETIME(3) NOT NULL,
+  next_attempt_at DATETIME(3) NOT NULL,
+  expires_at DATETIME(3) NOT NULL,
+  lease_owner CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NULL,
+  lease_expires_at DATETIME(3) NULL,
+  last_attempt_at DATETIME(3) NULL,
+  accepted_at DATETIME(3) NULL,
+  last_http_status SMALLINT UNSIGNED NULL,
+  last_failure_code VARCHAR(48) NULL,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_mpd_delivery (notification_id,subscription_id),
+  KEY idx_mpd_claim (state,next_attempt_at,id),
+  KEY idx_mpd_lease (state,lease_expires_at,id),
+  KEY idx_mpd_expiry (state,expires_at,id),
+  KEY idx_mpd_subscription (subscription_id,state,id),
+  CONSTRAINT fk_mpd_notification FOREIGN KEY (notification_id) REFERENCES `dewi_sri`.`member_notifications` (id) ON DELETE CASCADE,
+  CONSTRAINT fk_mpd_subscription FOREIGN KEY (subscription_id) REFERENCES `dewi_sri`.`member_push_subscriptions` (id) ON DELETE CASCADE,
+  CONSTRAINT chk_mpd_lease_state CHECK ((state='processing') = (lease_owner IS NOT NULL)),
+  CONSTRAINT chk_mpd_lease_metadata CHECK ((lease_owner IS NULL) = (lease_expires_at IS NULL)),
+  CONSTRAINT chk_mpd_acceptance CHECK ((state='accepted') = (accepted_at IS NOT NULL)),
+  CONSTRAINT chk_mpd_expiry CHECK (expires_at > queued_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

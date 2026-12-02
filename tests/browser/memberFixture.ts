@@ -45,6 +45,9 @@ export async function memberFixture(page:Page,authenticated=true,options:{empty?
       return send(data.tutorialProgress);
     }
     if(p==='/member/chat/capabilities')return send({externalEnabled:false,imageAnalysis:false,connectionVerified:false,localFallback:true});
+    if(p==='/member/push/config')return send({enabled:false,ready:false,status:'disabled',remindersEnabled:data.profile.reminderEnabled,
+      workerStatus:'unknown',testNotificationsEnabled:false});
+    if(p==='/member/push/subscriptions'&&req.method()==='GET')return send({items:[]});
     if(p==='/member/weather/location')return send({enabled:false,location:null,skyMode:'device',onboardingDismissed:false});
     if(p==='/member/bootstrap')return send(data);
     if(p==='/member/care-occurrences'){

@@ -119,7 +119,7 @@ test('real agenda and inbox share care events, persist lifecycle, and navigate t
 
   await inbox.getByRole('button',{name:'Tutup notifikasi'}).click();
   await page.getByRole('button',{name:'Buka profil'}).click();
-  const preference=page.getByRole('switch',{name:'Pengingat dalam aplikasi'});
+  const preference=page.getByRole('switch',{name:'Pengingat perawatan'});
   await preference.click();
   await expect(preference).toHaveAttribute('aria-checked','false');
   await page.screenshot({path:`${evidence}/notification-lifecycle/reminder-preference.png`});

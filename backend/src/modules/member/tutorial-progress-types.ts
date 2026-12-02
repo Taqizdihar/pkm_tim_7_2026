@@ -1,4 +1,4 @@
-import { TUTORIAL_CONTENT_VERSION, type TutorialChapterId } from './tutorial-catalog.js';
+import { TUTORIAL_CONTENT_VERSION, type TUTORIAL_WRITABLE_VERSIONS, type TutorialChapterId } from './tutorial-catalog.js';
 
 export const TUTORIAL_PROGRESS_PATH = '/member/tutorial/progress';
 
@@ -26,15 +26,17 @@ export interface TutorialProgress {
 
 export type TutorialSaveOperation = 'start' | 'resume' | 'checkpoint' | 'complete';
 
+type WritableTutorialVersion = (typeof TUTORIAL_WRITABLE_VERSIONS)[number];
+
 interface TutorialUpdateBase {
-  contentVersion: typeof TUTORIAL_CONTENT_VERSION;
+  contentVersion: WritableTutorialVersion;
   chapterId: TutorialChapterId;
   stepId: string;
   runId: string;
 }
 
 export type TutorialProgressUpdate =
-  | { operation: 'dismiss-invitation'; contentVersion: typeof TUTORIAL_CONTENT_VERSION }
+  | { operation: 'dismiss-invitation'; contentVersion: WritableTutorialVersion }
   | (TutorialUpdateBase & { operation: 'start' | 'resume'; expected: TutorialCheckpoint | null })
   | (TutorialUpdateBase & { operation: 'checkpoint' | 'complete'; sequence: number });
 

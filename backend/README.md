@@ -93,6 +93,8 @@ All responses retain `{ success, data }` / `{ success: false, error: { code, mes
 | Profile | `GET/PATCH /api/v1/member/profile`, `POST /profile/avatar` (multipart `image`) |
 | Preferences | `GET/PATCH /api/v1/member/preferences` |
 | Tutorial progress | `GET/PATCH /api/v1/member/tutorial/progress` |
+| Push devices | `GET /api/v1/member/push/config`, `GET/POST /api/v1/member/push/subscriptions`, `DELETE /api/v1/member/push/subscriptions/:id`, `POST /api/v1/member/push/subscriptions/:id/test` |
+| Notification link | `GET /api/v1/member/notifications/:id` |
 | Cultivation | `GET/POST /api/v1/member/cultivations`, `GET/PATCH /cultivations/:id`, `POST /:id/confirm`, `POST /:id/archive`, `POST /:id/restore`, `PUT /cultivations/selection`; payloads below |
 | Care | `POST /api/v1/member/cultivations/:id/care-actions` (`{slot,client_event_id}` UUID) |
 | Bulk Care | `POST /api/v1/member/cultivations/bulk-care` (`{cultivation_ids,care_action_id,client_event_id,confirmed:true}`) |

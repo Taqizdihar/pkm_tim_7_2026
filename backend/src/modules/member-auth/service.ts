@@ -5,6 +5,7 @@ import { csrfFor, digest, hashPassword } from '../auth/service.js';
 import { transaction } from '../admin/provision.js';
 import { HttpError } from '../../utils/http.js';
 import { loginIdentifier } from './validation.js';
+import type { ConsentRevoker } from '../push/subscriptions.js';
 
 // Only accounts with exactly the ordinary member role are eligible.
 export const ordinaryMember = `EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id=ur.role_id WHERE ur.user_id=u.id AND r.code='member')
@@ -23,7 +24,7 @@ export async function lockMember(db: PoolConnection, userId: string) {
   const [rows] = await db.execute<RowDataPacket[]>(`SELECT u.id FROM users u WHERE u.id=? AND ${ordinaryMember} FOR UPDATE`, [userId]);
   if (!rows.length) throw new HttpError(404, 'Anggota tidak ditemukan.');
 }
-export function createMemberAuth(pool: Pool, hours = 24) {
+export function createMemberAuth(pool: Pool, hours = 24, revokeConsent?:ConsentRevoker) {
   const dummy = hashPassword(randomBytes(32).toString('hex'));
   async function issue(db: PoolConnection, userId: string) {
     const token = randomBytes(32).toString('hex');
@@ -55,8 +56,17 @@ export function createMemberAuth(pool: Pool, hours = 24) {
         return session;
       });
     },
-    async logout(token: string) {
-      await pool.execute('UPDATE member_sessions SET revoked_at=UTC_TIMESTAMP(3) WHERE token_hash=?', [digest(token)]);
+    async logout(token:string,userId?:string,installationId?:string) {
+      const sessionHash=digest(token);
+      if (!revokeConsent||!userId) {
+        await pool.execute('UPDATE member_sessions SET revoked_at=UTC_TIMESTAMP(3) WHERE token_hash=?',[sessionHash]);
+        return;
+      }
+      await transaction(pool,async db=>{
+        await lockMember(db,userId);
+        await revokeConsent(db,userId,'logout',{sessionHash,installationId});
+        await db.execute('UPDATE member_sessions SET revoked_at=UTC_TIMESTAMP(3) WHERE token_hash=? AND user_id=?',[sessionHash,userId]);
+      });
     },
     async change(userId: string, token: string, current: string, next: string) {
       const hash = await hashPassword(next);
@@ -66,6 +76,7 @@ export function createMemberAuth(pool: Pool, hours = 24) {
         if (!member) throw new HttpError(401,'Silakan masuk kembali.','AUTH_REQUIRED');
         const [rows] = await db.execute<RowDataPacket[]>('SELECT password_hash FROM users WHERE id=?',[userId]);
         if (!await argon2.verify(rows[0].password_hash,current).catch(() => false)) throw new HttpError(422,'Kata sandi saat ini tidak sesuai.');
+        await revokeConsent?.(db,userId,'password_change');
         await db.execute(`UPDATE users SET password_hash=?,must_change_password=0,temporary_password_expires_at=NULL,password_changed_at=UTC_TIMESTAMP(3) WHERE id=?`,[hash,userId]);
         await db.execute('UPDATE member_sessions SET revoked_at=UTC_TIMESTAMP(3) WHERE user_id=? AND revoked_at IS NULL',[userId]);
         return issue(db,userId);

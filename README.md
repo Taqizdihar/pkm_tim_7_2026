@@ -244,6 +244,9 @@ erDiagram
     CARE_LOGS |o--o| CARE_SCHEDULE_OCCURRENCES : mencatat_perawatan
     USERS ||--o{ MEMBER_NOTIFICATIONS : menerima_pengingat
     CARE_SCHEDULE_OCCURRENCES ||--o{ MEMBER_NOTIFICATIONS : memicu_pengingat
+    USERS ||--o{ MEMBER_PUSH_SUBSCRIPTIONS : mengizinkan_perangkat
+    MEMBER_NOTIFICATIONS ||--o{ MEMBER_PUSH_DELIVERIES : mengantre_pengiriman
+    MEMBER_PUSH_SUBSCRIPTIONS ||--o{ MEMBER_PUSH_DELIVERIES : menerima_permintaan
     USERS ||--o{ POINT_TRANSACTIONS : menerima
     USERS ||--o{ CHAT_CONVERSATIONS : membuat
     CHAT_CONVERSATIONS ||--o{ CHAT_MESSAGES : berisi
@@ -252,7 +255,7 @@ erDiagram
 
 Satu anggota dapat membuat **lebih dari satu `user_cultivations`** per jenis. `care_logs.batch_id` mengelompokkan log Rawat Bersama. Snapshot `pet_name_at_care` dan `quantity_at_care` mengikuti data saat dilakukan. Setelah Phase 9C siap, penyelesaian fisik menautkan maksimal satu kegiatan bertanggal ke tiap log fisik. Hasil pemeriksaan disimpan pada kegiatan. FK revisi menjaga asal jadwal sendiri, template, dan profil. Snapshot JSON menyimpan label, jam, dan pengaturan historisnya. `point_transactions` mencatat hadiah harian terpisah.
 
-### Inventaris 30 tabel aplikasi setelah Phase 9D
+### Inventaris 32 tabel aplikasi setelah Phase 9G
 
 | Kelompok | Tabel |
 | --- | --- |
@@ -265,6 +268,7 @@ Satu anggota dapat membuat **lebih dari satu `user_cultivations`** per jenis. `c
 | Rencana perawatan (5) | `species_care_profiles`, `species_default_schedules`, `cultivation_care_plans`, `cultivation_care_action_preferences`, `care_schedule_rules` |
 | Pelacakan dan kegiatan (3) | `cultivation_condition_tracking`, `care_schedule_revisions`, `care_schedule_occurrences` |
 | Pengingat aplikasi (1) | `member_notifications` |
+| Notifikasi perangkat (2) | `member_push_subscriptions`, `member_push_deliveries` |
 
 [Standar dan penerbitan](docs/care-planning/species-care-profiles.md) · [Rujukan pertanian](docs/care-planning/agricultural-references.md) · [Resolusi jadwal](docs/care-planning/effective-scheduling.md) · [Zona dan pengulangan](docs/care-planning/timezone-and-recurrence.md) · [Kontrak Phase 9C](docs/care-planning/phase-9c-contract.md) · [Penyempurnaan UI](docs/ui-refinement/phase-9b.md)
 
@@ -302,3 +306,11 @@ Backend mengaktifkan Open-Meteo dengan konfigurasi nonkomersial melalui [contoh 
 Buka **Panduan** di Beranda atau **Cara memakai Dewi Sri** di Profil. Anggota dapat mengikuti panduan awal, memilih satu dari sembilan bab fitur, atau membaca panduan tertulis. Sorotan mengikuti layar dan dialog aplikasi yang digunakan sehari-hari. Formulir latihan dan interaksi penjelasan menjaga catatan budidaya tetap utuh.
 
 Progres tersimpan pada akun dalam `user_preferences.preferences_json.guidedTutorial`. Anggota dapat melanjutkan, mengulang, atau menutup panduan kapan saja. Fitur ini menggunakan tabel preferensi yang sudah ada. [Arsitektur](docs/tutorial/architecture.md) · [Bab](docs/tutorial/chapter-registry.md) · [Penyimpanan](docs/database/09f-tutorial-progress.md) · [UI Phase 9F](docs/ui-refinement/phase-9f.md)
+
+## Pemasangan dan notifikasi perangkat Phase 9G
+
+Buka **Profil → Aplikasi di perangkat** untuk melihat petunjuk pemasangan dan mengelola perangkat yang terhubung. **Pengingat perawatan** mengatur pengingat akun. Anggota memberi izin notifikasi melalui browser untuk setiap perangkat. Ketukan pada pengingat meminta rincian terbaru setelah akun diperiksa.
+
+Untuk menguji pemasangan lokal, jalankan `npm run build` lalu `npm run preview:pwa`. Preview berjalan di `http://localhost:3010` dan meneruskan `/api` ke backend lokal. Shell publik menyediakan layar sambungan saat perangkat luring. Data akun dan pencatatan perawatan memerlukan server.
+
+Operator menjalankan migrasi aditif 9G melalui phpMyAdmin. Web Push memakai proses worker yang berjalan terus. Jalankan `npm run worker:push:dev` di folder backend untuk pengembangan, atau `npm run worker:push` setelah build backend. API dan worker memakai konfigurasi database dan kredensial yang sama. [Migrasi](docs/database/09g-migration.md) · [Instalasi](docs/pwa/installation.md) · [Web Push](docs/push/architecture.md) · [Deployment](docs/deployment/production-readiness.md)

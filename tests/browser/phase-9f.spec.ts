@@ -151,7 +151,7 @@ test('first-use invitation, native Add Pet, checkpoint after exit, resume and co
   await shot(page,'introductory-tour/completed');
   await expect.poll(()=>states.a.tutorialProgress?.intro?.status).toBe('completed');
   await page.getByRole('button',{name:'Pelajari fitur lain'}).click();
-  await expect(target(page,'tutorial.chapter-list').locator('li')).toHaveCount(9);
+  await expect(target(page,'tutorial.chapter-list').locator('li')).toHaveCount(11);
   await shot(page,'profile/hub');
   expectOnlyProgress(traffic);
 });

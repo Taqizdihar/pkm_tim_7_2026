@@ -29,7 +29,7 @@ const expected:Record<string,Record<string,string>>={
 };
 const legacyResolution='resolved_at_utcisnullandresolution_reasonisnullorresolved_at_utcisnotnullandresolution_reasonisnotnull';
 
-export async function notificationSchemaStatus(db:DB):Promise<NotificationSchemaStatus>{
+export async function inspectNotificationSchema(db:DB):Promise<{status:NotificationSchemaStatus;issues:string[]}>{
   const structure=await rows(db,`
     SELECT 'column' AS kind,COLUMN_NAME AS field,CONCAT(COLUMN_TYPE,':',IS_NULLABLE) AS details,EXTRA AS extra
       FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=${table}
@@ -47,15 +47,23 @@ export async function notificationSchemaStatus(db:DB):Promise<NotificationSchema
       ON c.CONSTRAINT_SCHEMA=t.CONSTRAINT_SCHEMA AND c.CONSTRAINT_NAME=t.CONSTRAINT_NAME
       WHERE t.TABLE_SCHEMA=DATABASE() AND t.TABLE_NAME=${table} AND t.ENFORCED='YES' AND t.CONSTRAINT_TYPE='CHECK'
   `);
-  if(!structure.length)return 'absent';
+  if(!structure.length)return {status:'absent',issues:['member_notifications missing']};
   const actual=new Map(structure.map(part=>[`${part.kind}:${String(part.field).replace(/^chk_c9d_notice_/,'chk_mn_')}`,
     part.kind==='check'?String(part.details).toLowerCase().replace(/[\s`()]/g,''):part.details]));
+  const issues:string[]=[];
   for(const [kind,fields] of Object.entries(expected)){
     for(const [field,definition] of Object.entries(fields)){
       const value=actual.get(`${kind}:${field}`);
-      if(value!==definition&&!(field==='chk_mn_resolution_metadata'&&value===legacyResolution))return 'incompatible';
+      if(value!==definition&&!(field==='chk_mn_resolution_metadata'&&value===legacyResolution)) {
+        issues.push(`member_notifications ${kind} ${field} expects ${definition}`);
+      }
     }
   }
   const id=structure.find(part=>part.kind==='column'&&part.field==='id');
-  return id?.extra==='auto_increment'?'ready':'incompatible';
+  if(id?.extra!=='auto_increment')issues.push('member_notifications id requires auto_increment');
+  return {status:issues.length?'incompatible':'ready',issues};
+}
+
+export async function notificationSchemaStatus(db:DB) {
+  return (await inspectNotificationSchema(db)).status;
 }

@@ -34,5 +34,7 @@ export function tutorialActionScene(action: TutorialAction, step: TutorialStep, 
     case 'open-history': return {...here,screen:'chat_history'};
     case 'open-photo': return {...here,panel:'chat-photo'};
     case 'open-profile': return {...here,screen:'pengaturan'};
+    case 'open-install-help': return {...here,panel:'install-app'};
+    case 'open-push-devices': return {...here,panel:'push-devices'};
   }
 }

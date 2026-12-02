@@ -10,12 +10,14 @@ export { TUTORIAL_CONTENT_VERSION, type TutorialChapterId, type TutorialStepId }
 
 export type TutorialPanel =
   | 'add' | 'add-group' | 'detail' | 'care' | 'care-confirmation' | 'bulk' | 'plan'
-  | 'notifications' | 'schedule-editor' | 'schedule-options' | 'calendar' | 'weather' | 'location' | 'chat-photo';
+  | 'notifications' | 'schedule-editor' | 'schedule-options' | 'calendar' | 'weather' | 'location' | 'chat-photo'
+  | 'install-app' | 'push-devices';
 
 export type TutorialAction =
   | 'open-pets' | 'open-add' | 'open-detail' | 'open-care' | 'open-bulk' | 'open-plan'
   | 'open-schedule' | 'open-calendar' | 'previous-week' | 'select-calendar-day' | 'open-schedule-editor' | 'open-notifications'
-  | 'open-weather' | 'open-location' | 'open-chat' | 'open-photo' | 'open-history' | 'open-profile' | 'go-home';
+  | 'open-weather' | 'open-location' | 'open-chat' | 'open-photo' | 'open-history' | 'open-profile' | 'go-home'
+  | 'open-install-help' | 'open-push-devices';
 
 export type TutorialPlacement = 'auto' | 'top' | 'bottom' | 'left' | 'right' | 'center';
 
@@ -76,6 +78,8 @@ export const TUTORIAL_CHAPTERS: ReadonlyArray<{id: TutorialChapterId; title: str
   { id: 'weather', title: 'Melihat cuaca kebun', description: 'Temukan pilihan lokasi dan baca prakiraan untuk tempat budidaya.' },
   { id: 'consultation', title: 'Bertanya kepada Tanya Tani', description: 'Temukan kolom pertanyaan, pilihan foto, dan riwayat percakapan.' },
   { id: 'profile', title: 'Mengatur aplikasi', description: 'Temukan ukuran tulisan, suara, zona waktu, dan panduan ini.' },
+  { id: 'app-installation', title: 'Memasang Dewi Sri', description: 'Lihat pilihan untuk membuka aplikasi dari layar utama.' },
+  { id: 'device-notifications', title: 'Mengaktifkan notifikasi perangkat', description: 'Kenali izin dan cara mengelola pengingat pada perangkat.' },
 ];
 
 const missingPet = 'Tambahkan Pet untuk melihat kondisi dan pilihan perawatannya.';
@@ -349,6 +353,34 @@ const content: Record<TutorialStepId, StepContent> = {
     { optional: true }),
   'profile.guide': step('pengaturan', 'profile.tutorial', 'Buka kembali panduan',
     'Cara memakai Dewi Sri membuka panduan awal, panduan per fitur, dan petunjuk tertulis.'),
+  'install.entry': step('pengaturan', 'profile.install-app', 'Pasang Dewi Sri',
+    'Buka petunjuk pemasangan agar Dewi Sri mudah ditemukan di layar utama perangkat.',{action:'open-install-help'}),
+  'install.icon': step('pengaturan', 'pwa.install-icon', 'Ikon Dewi Sri',
+    'Setelah aplikasi dipasang, pilih ikon daun Dewi Sri di layar utama untuk membukanya.',{panel:'install-app'}),
+  'install.instructions': step('pengaturan', 'pwa.install-instructions', 'Langkah di perangkat Anda',
+    'Ikuti petunjuk yang tampil di panel ini. Langkah pemasangan mengikuti browser dan perangkat yang Anda gunakan.',{panel:'install-app'}),
+  'install.action': step('pengaturan', 'pwa.install-action', 'Konfirmasi pemasangan',
+    'Setelah keluar dari panduan, pilih pemasangan jika tombol tersedia, lalu ikuti konfirmasi browser.',
+    {panel:'install-app',optional:true,fallback:'Jika tombol pemasangan belum muncul, gunakan petunjuk perangkat di panel ini.'}),
+  'install.offline': step('pengaturan', 'pwa.install-dialog', 'Saat koneksi terputus',
+    'Anda dapat membuka layar sambungan Dewi Sri setelah aplikasi siap di perangkat. Sambungkan internet untuk masuk, melihat data akun, atau mencatat perawatan.',{panel:'install-app'}),
+  'push.master': step('pengaturan','profile.in-app-reminders','Pengingat perawatan',
+    'Sakelar ini mengatur pengingat untuk akun Anda. Jika dijeda, pengiriman perawatan ikut dijeda.'),
+  'push.status': step('pengaturan','push.status','Status perangkat',
+    'Periksa status di sini. Jika perangkat belum mendukung notifikasi, pengingat tetap dapat dibuka dari lonceng Beranda.'),
+  'push.permission': step('pengaturan','push.permission','Izin notifikasi perangkat',
+    'Setelah keluar dari panduan, pilih Aktifkan notifikasi perangkat jika tersedia. Browser dapat meminta izin. Anda dapat mengubah izin melalui pengaturan perangkat.'),
+  'push.manage': step('pengaturan','profile.push-devices','Kelola perangkat',
+    'Buka daftar untuk melihat perangkat yang terhubung ke akun Anda.',{action:'open-push-devices'}),
+  'push.devices': step('pengaturan','push.device-list','Perangkat terhubung',
+    'Anda dapat menghentikan pengiriman ke perangkat yang sudah tidak dipakai. Izin browser diatur tersendiri pada setiap perangkat.',{panel:'push-devices'}),
+  'push.preview': step('pengaturan','profile.device-notifications','Isi pengingat perangkat',
+    'Notifikasi menampilkan pengingat singkat. Rincian perawatan muncul setelah Anda membuka Dewi Sri dan masuk ke akun.'),
+  'push.open': step('beranda','notifications.bell','Buka rincian pengingat',
+    'Sentuh notifikasi yang muncul di perangkat atau buka lonceng di Beranda. Dewi Sri akan memeriksa keadaan kegiatan terbaru.'),
+  'push.deactivate': step('pengaturan','push.deactivate','Hentikan notifikasi perangkat',
+    'Setelah keluar dari panduan, nonaktifkan perangkat ini melalui Profil. Pengaturan perangkat lain mengikuti pilihan masing-masing.',
+    {optional:true,fallback:'Pilihan nonaktifkan muncul ketika perangkat ini sudah terhubung.'}),
 };
 
 function available(rule: AvailabilityRule | undefined, state: TutorialAvailability) {

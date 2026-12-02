@@ -1,0 +1,15 @@
+.push-setting { align-items: start; }
+.push-setting-copy { min-width: 0; }
+.push-setting-copy p { margin: 5px 0 0; color: #465a4d; font-size: .875rem; overflow-wrap: anywhere; }
+.push-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.push-actions:not(:empty) { margin-top: 8px; }
+.push-device-name summary { min-height: 44px; padding-block: 10px; font-size: .875rem; color: #205739; }
+.push-device-name .field { max-width: 24rem; }
+.push-actions .sc-button, .push-device-list .sc-button { min-height: 44px; }
+.push-device-list { display: grid; gap: 0; padding: 0; margin: 0; list-style: none; }
+.push-device-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; border-bottom: 1px solid #e1e8df; }
+.push-device-list p { margin: 2px 0; color: #465a4d; font-size: .875rem; overflow-wrap: anywhere; }
+.push-device-list div { min-width: 0; }
+.push-revoke { padding: 12px; margin-top: 10px; background: #eef5eb; border-radius: 12px; }
+.push-revoke p { margin: 0; }
+.push-setting p.push-setting-error, .push-setting-error { color: #8c261f; }

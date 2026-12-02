@@ -30,6 +30,9 @@ import {resolveFocusedPet} from './focusedPet.ts';
 import {OccurrenceDialog} from './condition/OccurrenceDialog.tsx';
 import {useConditionRefresh} from './condition/useConditionRefresh.ts';
 import {NotificationInbox} from './notifications/NotificationInbox.tsx';
+import {NotificationLinkDialog} from './notifications/NotificationLinkDialog.tsx';
+import {isAppUpdateBlocked} from '../../pwa/updateSafety.ts';
+import {AppEnvironmentNotices,usePwa} from '../pwa/PwaProvider.tsx';
 import {TutorialGuide} from '../tutorial/TutorialGuide.tsx';
 import {TutorialSceneContext, type TutorialScene} from '../tutorial/tutorialScene.ts';
 import {useWeather} from '../weather/WeatherProvider.tsx';
@@ -45,11 +48,15 @@ type Panel={kind:'add'|'pick'|'bulk'|'notifications'}|{kind:'detail'|'edit'|'arc
   |{kind:'occurrence';id:string;item:CareOccurrence;fromDetail?:boolean}
   |{kind:'care-reaction';reaction:CareReaction}|null;
 
-export function MemberGarden({memberId,onLogout}:{memberId:string;onLogout:()=>void}){
+export function MemberGarden({memberId,onLogout,connectionProblem,notificationIntent,onNotificationOpened}:{
+  memberId:string;onLogout:()=>void;connectionProblem?:string;notificationIntent?:string|null;onNotificationOpened?:(id:string)=>void;
+}){
   const weather=useWeather();
+  const {online}=usePwa();
   const [data,setData]=useState<MemberBootstrap|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[toast,setToast]=useState('');
   const [normalScreen,setActiveScreen]=useState<ActiveScreen>(requestedScreen),[normalPanel,setPanel]=useState<Panel>(null),[schedulePet,setSchedulePet]=useState<string|undefined>(),[journalPet,setJournalPet]=useState<string|undefined>();
   const [tutorial,setTutorial]=useState<{scene:TutorialScene;panel:Panel} | null>(null);
+  const [linkedNotification,setLinkedNotification]=useState<string>();
   const tutorialActive=useRef(false);
   const activeScreen=tutorial?.scene.screen??normalScreen;
   const panel=tutorial?tutorial.panel:normalPanel;
@@ -60,6 +67,12 @@ export function MemberGarden({memberId,onLogout}:{memberId:string;onLogout:()=>v
   const [takeReaction]=useState(createCareReactionTracker);
   const [pausedPets,setPausedPets]=useState<Record<string,boolean>>({});
   const [careFeedback,setCareFeedback]=useState<{id:string;petIds:string[];createdAt:number;outcome:CareOutcome}>();
+  const badgeCount=online&&data?.notificationSummary?.status==='ready'?data.notificationSummary.unreadCount:0;
+  useEffect(()=>{
+    if(badgeCount>0)void navigator.setAppBadge?.(badgeCount).catch(()=>{});
+    else void navigator.clearAppBadge?.().catch(()=>{});
+  },[badgeCount]);
+  useEffect(()=>()=>{void navigator.clearAppBadge?.().catch(()=>{});},[]);
   const lock=useRef(false),alive=useRef(true),dataRevision=useRef(0),scheduleRequests=useRef(new Map<string,string>()),screenRevision=useRef(0),now=useJakartaClock();
   const load=useCallback(async(keepJournal=false)=>{
     const revision=++dataRevision.current;
@@ -71,6 +84,18 @@ export function MemberGarden({memberId,onLogout}:{memberId:string;onLogout:()=>v
   const refreshConditions=useCallback(()=>load(true),[load]);
   const conditionStale=useConditionRefresh(!!data?.conditionEngineReady,data?.evaluatedAt,data?.nextEvaluationAt,refreshConditions,busy);
   useEffect(()=>{alive.current=true;void load().catch(e=>setError(e.message));return()=>{alive.current=false;};},[load]);
+  useEffect(()=>{
+    const reconnect=()=>{void load(true).then(()=>setError('')).catch(problem=>setError(problem.message));};
+    window.addEventListener('online',reconnect);
+    return ()=>window.removeEventListener('online',reconnect);
+  },[load]);
+  const openLinkedNotification=useCallback((id:string)=>{
+    setLinkedNotification(id);
+    onNotificationOpened?.(id);
+  },[onNotificationOpened]);
+  useEffect(()=>{
+    if(data&&notificationIntent&&!normalPanel&&!linkedNotification&&!tutorial&&!isAppUpdateBlocked())openLinkedNotification(notificationIntent);
+  },[data,notificationIntent,normalPanel,linkedNotification,tutorial,openLinkedNotification]);
   const navigate=useCallback((screen:ActiveScreen)=>{if(tutorialActive.current)return;screenRevision.current++;setPanel(null);setCareFeedback(undefined);setNewSchedule(undefined);setScheduleDate(undefined);if(screen==='beranda'){setSchedulePet(undefined);setJournalPet(undefined);}setActiveScreen(screen);history.pushState({},'',`/?screen=${screen}`);},[]);
   useEffect(()=>{const f=()=>{screenRevision.current++;setPanel(null);setCareFeedback(undefined);setActiveScreen(requestedScreen());};window.addEventListener('popstate',f);return()=>window.removeEventListener('popstate',f);},[]);
   useEffect(()=>{document.title=`Dewi Sri · ${activeScreen.replaceAll('_',' ')}`;if(!tutorialActive.current)window.scrollTo({top:0,behavior:'instant'});},[activeScreen]);
@@ -139,7 +164,7 @@ export function MemberGarden({memberId,onLogout}:{memberId:string;onLogout:()=>v
       case 'calendar': localDialog=availability.agendaReady&&data.multiPetReady;break;
       case 'schedule-editor': case 'schedule-options': localDialog=scheduleEditorReady;break;
       case 'location': localDialog=weather.enabled!==false||!!weather.location;break;
-      case 'weather': case 'chat-photo': localDialog=true;break;
+      case 'weather': case 'chat-photo': case 'install-app': case 'push-devices': localDialog=true;break;
     }
     setTutorial({scene:demonstration||localDialog||!scene.panel?scene:{...scene,panel:undefined},panel:demonstration});
     return !!demonstration||localDialog;
@@ -207,7 +232,12 @@ export function MemberGarden({memberId,onLogout}:{memberId:string;onLogout:()=>v
     onScene={setTutorialScene} onHome={()=>{if(normalScreen!=='beranda')navigate('beranda');}}>
     {({open,invitation})=><TutorialSceneContext.Provider value={tutorial?.scene??null}>
     <div className={`garden-app garden-app--${activeScreen}`}><a className="skip-link" href="#page-content">Lewati ke isi halaman</a><div className={`garden-shell garden-shell--${activeScreen} garden-shell--app`} data-screen={activeScreen}>
+    <AppEnvironmentNotices backendUnavailable={!!connectionProblem}
+      backendMessage={connectionProblem?`${connectionProblem} Data yang terlihat mungkin sudah berubah.`:undefined}/>
     {busy&&<p className="member-busy" role="status">Menyimpan…</p>}{error&&<div className="status-note status-note--warning" role="alert">{error}<button type="button" onClick={()=>setError('')}>Tutup</button></div>}
+    {notificationIntent&&!tutorial&&!linkedNotification&&<div className="status-note">
+      <button type="button" className="text-button" onClick={()=>openLinkedNotification(notificationIntent)}>Buka pengingat perangkat</button>
+    </div>}
     <div id="page-content" tabIndex={-1}>
       {activeScreen==='beranda'&&<PetsHome pet={pet} pets={pets} type={type} ready={data.multiPetReady} profile={data.profile} now={now}
         schedules={data.schedules} agenda={data.conditionEngineReady?agenda:undefined} conditionStatus={data.conditionEngineStatus}
@@ -230,7 +260,7 @@ export function MemberGarden({memberId,onLogout}:{memberId:string;onLogout:()=>v
         onBack={()=>navigate('beranda')} onLoadMore={async()=>{const page:JournalPage=await memberApi(`/member/journal?offset=${data.careRecords.length}`);if(alive.current)setData(prev=>prev?{...prev,careRecords:[...prev.careRecords,...page.items.filter(a=>!prev.careRecords.some(p=>p.id===a.id))],journalTotal:page.total,journalHasMore:page.hasMore}:prev);}}/>}
       {activeScreen==='chat_ai'&&<ChatAIScreen key={tutorial?'tutorial':activeConversationId||'new'} conversationId={tutorial?null:activeConversationId} conversation={tutorial?undefined:conversations.find(c=>c.id===activeConversationId)} onConversationChange={onConversationChange} onOpenHistory={()=>{void refreshChats().catch(e=>setError(e.message));navigate('chat_history');}} onNewChat={newChat} openPhotoOnMount={!tutorial&&photoHelpRequested} onPhotoPromptOpened={acknowledgePhotoPrompt} cultivationSpecies={context?.species.slug} cultivationContext={context?`${context.nickname} · ${context.species.name}`:undefined}/>}
       {activeScreen==='chat_history'&&<RiwayatChatScreen conversations={conversations} activeConversationId={activeConversationId} onBackToChat={()=>navigate('chat_ai')} onSelectConversation={c=>{void memberApi(`/member/chat/conversations/${c.id}`).then(value=>{onConversationChange(value);navigate('chat_ai');}).catch(e=>setError(e.message));}} onDeleteConversation={id=>run(()=>mutation(async()=>{await memberApi(`/member/chat/conversations/${id}`,'DELETE');await refreshChats();if(activeConversationId===id)setActiveConversationId(null);},'Percakapan dihapus.'))} onNewChat={newChat} onLoadMore={chatHasMore?()=>{void memberApi(`/member/chat/conversations?offset=${conversations.length}`).then(list=>{if(alive.current){setConversations(prev=>[...prev,...normalizeConversations(list.map((c:any)=>({...c,snippet:c.snippet||''})))]);setChatHasMore(list.length===20);}}).catch(e=>setError(e.message));}:undefined}/>}
-      {activeScreen==='pengaturan'&&<PengaturanScreen userProfile={data.profile} farmerRank={farmerRank} onOpenEditProfile={()=>navigate('edit_profile')} onOpenRankPetani={()=>navigate('rank_petani')} onUpdateProfile={updateProfile} onLogout={onLogout} onTutorial={open}/>}
+      {activeScreen==='pengaturan'&&<PengaturanScreen memberId={memberId} userProfile={data.profile} farmerRank={farmerRank} onOpenEditProfile={()=>navigate('edit_profile')} onOpenRankPetani={()=>navigate('rank_petani')} onUpdateProfile={updateProfile} onLogout={onLogout} onTutorial={open}/>}
       {activeScreen==='rank_petani'&&<RankPetaniScreen farmerRank={farmerRank} onBack={()=>navigate('pengaturan')} onClaimDailyReward={reward} dailyClaimed={dailyClaimed} totalPoints={data.totalPoints}/>}
       {activeScreen==='edit_profile'&&<EditProfileScreen userProfile={data.profile} onSaveProfile={updateProfile} onBack={()=>navigate('pengaturan')}/>}
     </div>
@@ -238,6 +268,7 @@ export function MemberGarden({memberId,onLogout}:{memberId:string;onLogout:()=>v
     {panel?.kind==='notifications'&&<NotificationInbox timezone={data.profile.cultivationTimezone??'Asia/Jakarta'}
       summary={data.notificationSummary} revision={data.evaluatedAt} onSummary={setNotificationSummary} onOpen={showNotificationActivity}
       onPet={showNotificationPet} onSettings={()=>navigate('pengaturan')} onClose={()=>setPanel(null)}/>}
+    {linkedNotification&&<NotificationLinkDialog key={linkedNotification} id={linkedNotification} onOpen={showNotificationActivity} onClose={()=>setLinkedNotification(undefined)}/>}
     {panel?.kind==='pick'&&<PetPicker pets={pets} type={type} selectedId={pet?.id} onPick={select} onAdd={()=>setPanel({kind:'add'})} onManage={()=>navigate('pet_saya')} onClose={()=>setPanel(null)}/>}
     {panel?.kind==='bulk'&&<BulkCare pets={pets} initialSpecies={pet?.species.id} visiblePet={activeScreen==='beranda'?pet:undefined}
       conditionReady={data.conditionEngineReady} timezoneFor={timezoneFor} evaluatedAt={data.evaluatedAt}

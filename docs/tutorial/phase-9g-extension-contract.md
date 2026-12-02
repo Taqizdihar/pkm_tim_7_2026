@@ -1,7 +1,7 @@
 # Perluasan panduan Phase 9G
 
-Tambahkan bab pemasangan aplikasi atau notifikasi perangkat saat fitur tersebut tersedia. Pertahankan ID bab dan langkah lama yang maknanya sama, daftarkan ID baru di katalog bersama, dan tambahkan target semantik pada kontrol yang sudah berfungsi. Gunakan kondisi ketersediaan dari kemampuan browser dan keadaan layanan. Sediakan penjelasan saat fitur tidak tersedia.
+Phase 9G menambah **Memasang Dewi Sri** (`app-installation`) dan **Mengaktifkan notifikasi perangkat** (`device-notifications`). Bab tampil di hub panduan yang sama. Langkah mengikuti keadaan perangkat dan layanan, termasuk browser tanpa prompt pemasangan dan akun tanpa perangkat aktif.
 
-Langkah penjelasan dapat menyorot kontrol pemasangan dan izin. Pembukaan panel informasi internal dapat menjadi interaksi aman setelah adapter dan API diaudit. Pemicu prompt pemasangan, permintaan izin, perubahan preferensi, dan langganan push memerlukan keputusan anggota melalui alur biasa. Tombol **Lanjut** tidak meminta izin.
+Adapter dapat membuka dua dialog informasi internal, yaitu petunjuk pemasangan dan daftar perangkat. Sorotan pada instalasi, izin, aktivasi, pengujian, pencabutan, perubahan pengingat, dan pembaruan service worker bersifat penjelasan. Persetujuan dan perubahan perangkat berlangsung melalui alur biasa setelah keluar dari panduan. Penjaga API mengizinkan pembacaan konfigurasi dan daftar perangkat.
 
-Gunakan kategori progres dan checkpoint per bab yang sama. Versi konten baru dapat memperkenalkan bab tambahan tanpa menghapus riwayat selesai. Simpan pemetaan ID yang berubah atau arahkan melanjutkan ke awal bab dengan penjelasan. Informasi endpoint langganan, izin perangkat, payload, dan kunci tetap berada di luar preferensi panduan.
+Konten baru memakai `9g-v1`. ID lama dan catatan selesai 9F tetap dapat dimuat. Klien lama dapat menyimpan progres 9F untuk bab lama, sedangkan ID kedua bab baru memerlukan versi 9G. Progres disimpan pada preferensi per akun dan berisi metadata belajar.

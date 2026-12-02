@@ -7,8 +7,9 @@ import { hashPassword } from '../auth/service.js';
 import { transaction } from './provision.js';
 import { HttpError } from '../../utils/http.js';
 import {memberPets,petSummary} from './member-pets.js';
+import type {ConsentRevoker} from '../push/subscriptions.js';
 
-export function membersRouter(pool: Pool) {
+export function membersRouter(pool: Pool,revokeConsent?:ConsentRevoker) {
   const router=Router();
   const detail=async (userId:string) => {
     const [rows]=await pool.execute<RowDataPacket[]>(`SELECT ${safeColumns} FROM users u WHERE u.id=? AND ${ordinaryMember}`,[userId]);
@@ -46,8 +47,10 @@ export function membersRouter(pool: Pool) {
       await lockMember(db,userId);
       const [old]=await db.execute<RowDataPacket[]>('SELECT phone_number,username,email,status FROM users WHERE id=?',[userId]);
       await db.execute('UPDATE users SET name=?,phone_number=?,username=?,email=?,status=? WHERE id=?',[b.name,b.phone_number,b.username,b.email,b.status,userId]);
-      if(b.status==='disabled'||['phone_number','username','email'].some(k=>old[0][k]!==b[k as keyof typeof b]))
+      if(b.status==='disabled'||['phone_number','username','email'].some(k=>old[0][k]!==b[k as keyof typeof b])) {
+        await revokeConsent?.(db,userId,b.status==='disabled'?'account_disabled':'identity_changed');
         await db.execute('UPDATE member_sessions SET revoked_at=UTC_TIMESTAMP(3) WHERE user_id=? AND revoked_at IS NULL',[userId]);
+      }
       await db.execute("INSERT INTO admin_audit_logs (admin_user_id,action,entity_type,entity_id) VALUES (?,'edit-member','users',?)",[res.locals.admin.id,userId]);
     });
     res.json({success:true,data:await detail(userId)});
@@ -57,7 +60,10 @@ export function membersRouter(pool: Pool) {
     await transaction(pool,async db=>{
       await lockMember(db,userId);
       await db.execute('UPDATE users SET status=? WHERE id=?',[b.status,userId]);
-      if(b.status==='disabled') await db.execute('UPDATE member_sessions SET revoked_at=UTC_TIMESTAMP(3) WHERE user_id=? AND revoked_at IS NULL',[userId]);
+      if(b.status==='disabled') {
+        await revokeConsent?.(db,userId,'account_disabled');
+        await db.execute('UPDATE member_sessions SET revoked_at=UTC_TIMESTAMP(3) WHERE user_id=? AND revoked_at IS NULL',[userId]);
+      }
       await db.execute("INSERT INTO admin_audit_logs (admin_user_id,action,entity_type,entity_id,after_json) VALUES (?,'member-status','users',?,?)",[res.locals.admin.id,userId,JSON.stringify(b)]);
     }); res.json({success:true,data:await detail(userId)});
   });
@@ -65,6 +71,7 @@ export function membersRouter(pool: Pool) {
     const userId=id.parse(req.params.id),b=credential.parse(req.body),hash=await hashPassword(b.password);
     await transaction(pool,async db=>{
       await lockMember(db,userId);
+      await revokeConsent?.(db,userId,'password_reset');
       await db.execute('UPDATE users SET password_hash=?,must_change_password=?,temporary_password_expires_at=NULL,password_changed_at=UTC_TIMESTAMP(3) WHERE id=?',[hash,b.must_change_password,userId]);
       await db.execute('UPDATE member_sessions SET revoked_at=UTC_TIMESTAMP(3) WHERE user_id=? AND revoked_at IS NULL',[userId]);
       await db.execute("INSERT INTO admin_audit_logs (admin_user_id,action,entity_type,entity_id) VALUES (?,'reset-member-password','users',?)",[res.locals.admin.id,userId]);

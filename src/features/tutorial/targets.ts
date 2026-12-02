@@ -31,6 +31,10 @@ export const TUTORIAL_TARGETS = [
   'schedule.weather-summary', 'schedule.weather-advisory',
   'chat.weather-context', 'chat.question-input', 'chat.photo', 'chat.photo-options', 'chat.send',
   'chat.history', 'chat.history-page', 'chat.new',
+  'profile.install-app', 'profile.device-notifications', 'profile.push-devices',
+  'pwa.install-entry', 'pwa.install-dialog', 'pwa.install-icon', 'pwa.install-action', 'pwa.install-instructions',
+  'pwa.offline-status', 'pwa.update-notice', 'push.permission', 'push.activate', 'push.deactivate',
+  'push.status', 'push.device-list', 'push.test-notification',
   'tutorial.start', 'tutorial.chapter-list', 'tutorial.previous', 'tutorial.next',
   'tutorial.skip', 'tutorial.exit', 'tutorial.progress', 'tutorial.finish',
 ] as const;

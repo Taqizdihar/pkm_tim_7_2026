@@ -66,7 +66,7 @@ const checks: Record<string,string[]> = {
   [occurrences]:['chk_c9c_occurrence_grace','chk_c9c_occurrence_completion','chk_c9c_occurrence_cancel','chk_c9c_occurrence_concern'],
 };
 
-export async function conditionSchemaStatus(db: DB): Promise<ConditionSchemaStatus> {
+export async function inspectConditionSchema(db:DB):Promise<{status:ConditionSchemaStatus;issues:string[]}> {
   const structure = await rows(db,`
     SELECT 'column' AS kind,TABLE_NAME AS table_name,COLUMN_NAME AS field,COLUMN_TYPE AS details,EXTRA AS extra
       FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME IN (${names})
@@ -83,21 +83,28 @@ export async function conditionSchemaStatus(db: DB): Promise<ConditionSchemaStat
       FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME IN (${names})
         AND CONSTRAINT_TYPE='CHECK'
   `);
-  if (!structure.length) return 'absent';
+  if (!structure.length) return {status:'absent',issues:tables.map(table=>`${table} missing`)};
   const actual = new Map(structure.map(part=>[`${part.kind}:${part.table_name}:${part.field}`,part]));
   const expected = [
     ['column',columns],['index',indexes],['reference',foreignKeys],
     ['check',Object.fromEntries(Object.entries(checks).map(([table,keys])=>[table,Object.fromEntries(keys.map(key=>[key,'YES']))]))],
   ] as const;
+  const issues:string[]=[];
   for (const [kind,contract] of expected) {
     for (const [table,fields] of Object.entries(contract)) {
       for (const [field,type] of Object.entries(fields)) {
-        if (actual.get(`${kind}:${table}:${field}`)?.details!==type) return 'incompatible';
+        if (actual.get(`${kind}:${table}:${field}`)?.details!==type) issues.push(`${table} ${kind} ${field} expects ${type}`);
       }
     }
   }
-  return String(actual.get(`column:${revisions}:open_source_key`)?.extra).includes('STORED GENERATED')
-    ? 'ready' : 'incompatible';
+  if (!String(actual.get(`column:${revisions}:open_source_key`)?.extra).includes('STORED GENERATED')) {
+    issues.push(`${revisions} open_source_key requires a stored expression`);
+  }
+  return {status:issues.length?'incompatible':'ready',issues};
+}
+
+export async function conditionSchemaStatus(db:DB) {
+  return (await inspectConditionSchema(db)).status;
 }
 
 export async function requireConditionSchema(db: DB) {
