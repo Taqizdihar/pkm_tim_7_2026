@@ -6,7 +6,7 @@ Audit dimulai dari `b91c86f76b2f4095394e59fb19b99e0823659aee` pada branch `main`
 
 Berkas yang ditinjau meliputi AGENTS.md, README.md, DESIGN.md, package scripts, MemberGarden, PetsHome, PetDialogs, PetLibrary, PetPlayback, PetVisual, PetSchedules, controller/registry renderer, useJakartaClock, dateTime, API/type anggota, backend data/pets/care/scheduling/routes, dan test fixture Playwright. MCP codebase-memory tidak tersedia dalam sesi ini sehingga audit menggunakan pencarian kode.
 
-Identitas hijau-krem, font aplikasi, permukaan terang, dan sudut komponen dipertahankan. ENERGY 2 / RHYTHM 2 / MOTION 1 mengikuti DESIGN.md. Langit memberi konteks waktu, tiga habitat menguatkan kategori, dan ilustrasi Pet tetap menjadi fokus. Permukaan gading di belakang teks kepala halaman menjaga kontras pada malam. Tombol kondisi terpisah memberi akses detail tanpa mengganggu interaksi Pet.
+Identitas hijau-krem, font aplikasi, permukaan terang, dan sudut komponen dipertahankan. ENERGY 2 / RHYTHM 2 / MOTION 1 mengikuti DESIGN.md. Langit memberi konteks waktu, tiga habitat menguatkan kategori, dan ilustrasi Pet tetap menjadi fokus. Revisi kepala Beranda menampilkan nama aplikasi, subtitle, sapaan, dan tanggal langsung di atas langit. Hijau pekat dipakai pada pagi hingga senja, lalu putih gading dengan tepi huruf tipis saat malam untuk area awan atau bulan. Tombol kondisi terpisah memberi akses detail tanpa mengganggu interaksi Pet.
 
 Ponsel mengikuti satu kolom dan navigasi bawah. Urutan DOM menempatkan habitat, pengelolaan Pet, tiga kegiatan utama, agenda, panduan, lalu perjalanan tani. Mulai 768 px, dua tumpukan mandiri menjaga habitat dan kegiatan di kiri serta agenda/panduan/progres di kanan. Sidebar tetap mulai 1024 px. Ukuran teks besar mengubah tiga kegiatan menjadi baris satu kolom di ponsel.
 
@@ -100,7 +100,9 @@ Versi produksi yang diperiksa meliputi Petelur 1.2.0, Sorgum/Kangkung 1.1.0, ser
 | Liveliness | PASS | ENERGY 2 / RHYTHM 2 / MOTION 1, fase langit dan habitat kategori dengan gerak Pet produksi serta ekspresi sesekali |
 | Craftsmanship | PASS | Tata letak sepuluh viewport, ukuran teks besar, keyboard, fokus, target tutorial, fallback, dan reduced motion diperiksa melalui test dan screenshot |
 
-Perhitungan kontras pasangan warna inti menghasilkan 16,30 untuk teks tanah pada krem, 6,71 untuk putih pada hijau utama, dan 5,47 untuk teks pendamping pada gading. Sapaan pada permukaan gading yang dikomposisikan dengan latar malam sekitar 8,17. Peninjauan screenshot memeriksa kepala halaman, label status, pilihan jenis, serta kontras Pet terhadap habitat. Panduan desain digunakan untuk konsistensi, keterbacaan, dan pemeriksaan browser pada alur aplikasi tani.
+Perhitungan kontras pasangan warna inti menghasilkan 16,30 untuk teks tanah pada krem, 6,71 untuk putih pada hijau utama, dan 5,47 untuk teks pendamping pada gading. Kepala Beranda memakai warna fase dan tepi huruf tipis setelah panel latar teks dihapus. Peninjauan screenshot memeriksa kepala halaman, label status, pilihan jenis, serta kontras Pet terhadap habitat. Panduan desain digunakan untuk konsistensi, keterbacaan, dan pemeriksaan browser pada alur aplikasi tani.
+
+Revisi kepala Beranda diperiksa pada 20 kombinasi fase, viewport, dan ukuran teks. Panel merek dan sapaan bertata latar transparan. Sampling piksel latar seluruh area teks menghasilkan kontras hijau minimum 4,60 pada senja. Teks malam putih gading memakai tepi biru gelap dengan kontras 12,01 untuk bagian langit yang lebih terang. Build produksi dan 11 pemeriksaan browser fase/responsif lulus setelah revisi. Bukti lokal berada pada `.artifacts/ui-refinement/home-header/` dan screenshot fase Phase 9A.
 
 ## Batas fase dan pengujian
 

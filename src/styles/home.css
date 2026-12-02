@@ -2,6 +2,8 @@
 .garden-home-v2 {
   --home-sky-height: 560px;
   --home-stack-gap: 20px;
+  --home-header-ink: #082b24;
+  --home-header-shadow: none;
   display: flex;
   flex-direction: column;
   gap: var(--home-stack-gap);
@@ -11,8 +13,17 @@
 }
 .gh-masthead, .gh-columns, .gh-primary, .gh-support { display: grid; align-content: start; gap: var(--home-stack-gap); min-width: 0; }
 .gh-masthead, .gh-columns { position: relative; z-index: 1; }
-.garden-home-v2 .app-brand small, .gh-greeting p { color: #294e46; }
-.gh-header .app-brand, .gh-greeting > div { padding: 7px 10px; border-radius: 12px; background: #fffdf8ed; }
+.garden-home-v2[data-sky-phase="night"] {
+  --home-header-ink: #fff9ed;
+  --home-header-shadow: -1px 0 #173552, 1px 0 #173552, 0 -1px #173552, 0 1px #173552;
+}
+.garden-home-v2 .gh-header .app-brand strong,
+.garden-home-v2 .gh-header .app-brand small,
+.garden-home-v2 .gh-greeting p,
+.garden-home-v2 .gh-greeting h1 {
+  color: var(--home-header-ink);
+  text-shadow: var(--home-header-shadow);
+}
 .gh-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .gh-header-actions { display: flex; align-items: center; gap: 8px; }
 .gh-header .icon-button { width: 44px; min-width: 44px; height: 44px; border-color: #ffffffc9; background: #ffffffb8; }
