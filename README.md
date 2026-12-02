@@ -152,7 +152,7 @@ Arsitektur responsif aplikasi anggota dan CMS, matriks ukuran layar, hasil uji b
 
 ## Rancangan backend dan database MySQL (tahap pengembangan)
 
-> API katalog publik, CMS, autentikasi admin dan anggota, serta persistensi pribadi tersedia. Skrip 03–09B adalah perluasan manual. Untuk database berisi data yang telah menjalankan Phase 06, ikuti [migrasi Phase 9B](docs/database/09b-migration.md).
+> API katalog publik, CMS, autentikasi admin dan anggota, serta persistensi pribadi tersedia. Skrip 03–09C adalah perluasan manual. Untuk database terisi, gunakan [migrasi Phase 9B](docs/database/09b-migration.md) dan [migrasi Phase 9C](docs/database/09c-migration.md) sesuai versi yang sudah diterapkan.
 
 Tujuan desain: anggota KWT Dewi Sri dapat mencatat budidaya dan riwayatnya; admin pengembang dapat menambah kategori/jenis (misalnya **Ayam Jantan**), mengganti gambar sesuai kondisi, mengelola tindakan dan panduan; Tanya Tani memakai adapter backend Gemini dengan batas integrasi RAG untuk tahap berikutnya. API key dan password **tidak** disimpan dalam repository atau pengaturan publik.
 
@@ -170,6 +170,7 @@ Database **`dewi_sri` sudah dibuat secara manual** melalui phpMyAdmin. Karena it
 | 6 | [`docs/database/06_multi_pet_management.sql`](docs/database/06_multi_pet_management.sql) | Identitas individual/kelompok, kepemilikan dan snapshot batch; tetap 21 tabel |
 | 7 | [`docs/database/09b_species_care_profiles_ddl.sql`](docs/database/09b_species_care_profiles_ddl.sql) | Lima tabel standar dan jadwal hibrida; total 26 tabel |
 | 8 | [`docs/database/09b_species_care_profiles_seed.sql`](docs/database/09b_species_care_profiles_seed.sql) | 11 draf, 38 template pemeriksaan untuk ditinjau |
+| 9 | [`docs/database/09c_condition_engine_ddl.sql`](docs/database/09c_condition_engine_ddl.sql) | Pelacakan Pet, revisi jadwal dan kegiatan bertanggal. Total 29 tabel. |
 
 **Cara menjalankan:**
 
@@ -179,7 +180,7 @@ Database **`dewi_sri` sudah dibuat secara manual** melalui phpMyAdmin. Karena it
 4. Buka file **`02_seed.sql`**, salin seluruh isinya, lalu tempel pada tab **SQL** di database yang sama dan tekan **Go/Kirim**.
 5. Hasil awal yang diharapkan: **6 kategori, 11 jenis Pet, 8 tindakan dasar, 33 hubungan jenis–tindakan, 12 referensi media, 12 hubungan jenis–media**. Tabel aktivitas pengguna dan percakapan masih kosong, begitu pula konten panduan hingga dimigrasikan/ditambahkan.
 6. Jika muncul kesalahan, **catat pesan kesalahan dan perintah yang gagal**, kemudian perbaiki perintah tersebut; jangan langsung melakukan reset database.
-7. Jalankan perluasan 03–06 sesuai urutan sebelum DDL dan seed Phase 9B. Gunakan [panduan migrasi](docs/database/09b-migration.md) untuk verifikasi.
+7. Jalankan perluasan 03–06 sesuai urutan sebelum DDL dan seed Phase 9B, lalu DDL Phase 9C. Lihat [migrasi Phase 9B](docs/database/09b-migration.md) dan [migrasi Phase 9C](docs/database/09c-migration.md).
 
 Skrip ditujukan untuk **MySQL 8.0+/8.4, InnoDB, UTF-8 (`utf8mb4`)**. Laragon dapat menggunakan mesin/versi database berbeda (misalnya MariaDB); cek versinya dengan `SELECT VERSION();` dan uji kompatibilitas bila berbeda. SQL disediakan agar **di-copy–paste dari tab SQL**, bukan melalui menu **Import**.
 
@@ -230,15 +231,25 @@ erDiagram
     USER_CULTIVATIONS ||--o{ CARE_LOGS : mencatat
     SPECIES_CARE_ACTIONS ||--o{ CARE_LOGS : direkam
     CARE_SCHEDULES |o--o{ CARE_LOGS : penyelesaian
+    USER_CULTIVATIONS ||--o| CULTIVATION_CONDITION_TRACKING : melacak
+    USER_CULTIVATIONS ||--o{ CARE_SCHEDULE_REVISIONS : memiliki_revisi
+    SPECIES_CARE_ACTIONS ||--o{ CARE_SCHEDULE_REVISIONS : menetapkan_tindakan
+    CARE_SCHEDULES |o--o{ CARE_SCHEDULE_REVISIONS : sumber_sendiri
+    SPECIES_DEFAULT_SCHEDULES |o--o{ CARE_SCHEDULE_REVISIONS : sumber_bawaan
+    SPECIES_CARE_PROFILES |o--o{ CARE_SCHEDULE_REVISIONS : versi_terkonfirmasi
+    CARE_SCHEDULE_REVISIONS ||--o{ CARE_SCHEDULE_OCCURRENCES : membentuk
+    USER_CULTIVATIONS ||--o{ CARE_SCHEDULE_OCCURRENCES : menerima_kegiatan
+    SPECIES_CARE_ACTIONS ||--o{ CARE_SCHEDULE_OCCURRENCES : menghubungkan_tindakan
+    CARE_LOGS |o--o| CARE_SCHEDULE_OCCURRENCES : mencatat_perawatan
     USERS ||--o{ POINT_TRANSACTIONS : menerima
     USERS ||--o{ CHAT_CONVERSATIONS : membuat
     CHAT_CONVERSATIONS ||--o{ CHAT_MESSAGES : berisi
     MEDIA_ASSETS |o--o{ CHAT_MESSAGES : melampirkan
 ```
 
-Satu anggota dapat membuat **lebih dari satu `user_cultivations`** untuk jenis yang sama. Setiap baris memiliki mode, jumlah, nama, lokasi dan konfirmasi kepemilikan sendiri. `care_logs.batch_id` mengelompokkan beberapa log Rawat Bersama sebagai satu kegiatan. Snapshot `pet_name_at_care` dan `quantity_at_care` mengikuti data saat kegiatan dilakukan. Penyelesaian memakai `schedule_id` dan `local_date` sesuai zona jadwal. `point_transactions` mencatat hadiah harian terpisah. Metadata provider AI dan percakapan disimpan di MySQL.
+Satu anggota dapat membuat **lebih dari satu `user_cultivations`** per jenis. `care_logs.batch_id` mengelompokkan log Rawat Bersama. Snapshot `pet_name_at_care` dan `quantity_at_care` mengikuti data saat dilakukan. Setelah Phase 9C siap, penyelesaian fisik menautkan maksimal satu kegiatan bertanggal ke tiap log fisik. Hasil pemeriksaan disimpan pada kegiatan. FK revisi menjaga asal jadwal sendiri, template, dan profil. Snapshot JSON menyimpan label, jam, dan pengaturan historisnya. `point_transactions` mencatat hadiah harian terpisah.
 
-### Inventaris 26 tabel setelah Phase 9B
+### Inventaris 29 tabel setelah Phase 9C
 
 | Kelompok | Tabel |
 | --- | --- |
@@ -249,8 +260,11 @@ Satu anggota dapat membuat **lebih dari satu `user_cultivations`** untuk jenis y
 | Pengaturan dan jejak admin (2) | `app_settings`, `admin_audit_logs` |
 | Sesi terpisah (2) | `admin_sessions`, `member_sessions` |
 | Rencana perawatan (5) | `species_care_profiles`, `species_default_schedules`, `cultivation_care_plans`, `cultivation_care_action_preferences`, `care_schedule_rules` |
+| Pelacakan dan kegiatan (3) | `cultivation_condition_tracking`, `care_schedule_revisions`, `care_schedule_occurrences` |
 
 [Standar dan penerbitan](docs/care-planning/species-care-profiles.md) · [Rujukan pertanian](docs/care-planning/agricultural-references.md) · [Resolusi jadwal](docs/care-planning/effective-scheduling.md) · [Zona dan pengulangan](docs/care-planning/timezone-and-recurrence.md) · [Kontrak Phase 9C](docs/care-planning/phase-9c-contract.md) · [Penyempurnaan UI](docs/ui-refinement/phase-9b.md)
+
+[Mesin kondisi dan keteraturan](docs/care-condition/architecture.md) · [Kontrak agenda Phase 9D](docs/care-condition/phase-9d-contract.md) · [UI Phase 9C](docs/ui-refinement/phase-9c.md)
 
 ### Aturan perubahan struktur selama PKM
 

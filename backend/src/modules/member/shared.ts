@@ -10,6 +10,10 @@ export async function owned(db:DB,table:'user_cultivations'|'chat_conversations'
   const result=await rows(db,`SELECT * FROM ${table} WHERE id=? AND user_id=?`,[key,user]);
   if(!result.length)throw new HttpError(404,'Data tidak ditemukan.');return result[0];
 }
+export function assertCareEligible(pet: Record<string,unknown>) {
+  if(pet.status!=='active')throw new HttpError(409,'Pulihkan Pet yang diarsipkan sebelum merawatnya.','PET_ARCHIVED');
+  if(!pet.ownership_confirmed_at)throw new HttpError(409,'Tinjau dan konfirmasikan Pet sebelum mencatat perawatan atau jadwal.','PET_CONFIRMATION_REQUIRED');
+}
 export async function typeMap(db:DB){
   const categories=await rows(db,'SELECT id,parent_id,habitat_key FROM cultivation_categories');
   const result:Record<string,string>={};

@@ -16,6 +16,7 @@ import { membersRouter } from './modules/admin/members.js';
 import { memberRouter } from './modules/member/routes.js';
 import { createAI, type AIService } from './integrations/ai/router.js';
 import {multiPetReady} from './modules/member/shared.js';
+import {conditionSchemaStatus} from './modules/care-condition/schema.js';
 
 export interface AppDependencies {
   frontendOrigin: string;
@@ -24,6 +25,7 @@ export interface AppDependencies {
   catalog: CatalogRepository;
   ai?: AIService;
   bulkCareMaxPets?: number;
+  clock?:()=>Date;
 }
 
 const slugSchema = z.object({ slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(120) });
@@ -42,8 +44,12 @@ export function createApp(deps: AppDependencies) {
     app.use('/api/v1/admin/members', membersRouter(deps.pool));
     const memberAuth = createMemberAuth(deps.pool,deps.memberSessionHours ?? 24);
     app.use('/api/v1',memberAuthRouter(memberAuth,deps.frontendOrigin,deps.secureCookies ?? false));
-    app.use('/api/v1/member',memberRouter(deps.pool,memberAuth,deps.uploadRoot ?? 'storage/uploads',ai,deps.bulkCareMaxPets??50));
+    app.use('/api/v1/member',memberRouter(deps.pool,memberAuth,deps.uploadRoot ?? 'storage/uploads',ai,deps.bulkCareMaxPets??50,deps.clock));
     app.get('/api/v1/health/multi-pet-schema',async(_req,res)=>res.json({success:true,data:{ready:await multiPetReady(deps.pool!)}}));
+    app.get('/api/v1/health/care-condition-schema',async(_req,res)=>{
+      const status=await conditionSchemaStatus(deps.pool!);
+      res.json({success:true,data:{ready:status==='ready',status}});
+    });
     app.get('/api/v1/health/member-schema', async (_req,res) => {
       await deps.pool!.query('SELECT username,phone_number,must_change_password,temporary_password_expires_at,password_changed_at,created_by FROM users LIMIT 0');
       await deps.pool!.query('SELECT token_hash,user_id,created_at,expires_at,revoked_at FROM member_sessions LIMIT 0');

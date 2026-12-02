@@ -11,6 +11,7 @@ test('member HTTP data boundary rejects foreign records and forged fields',async
   const writes:string[]=[];
   const db={query:async(sql:string,params:any[])=>{
     if(sql.includes('LIMIT 0'))return [[]];
+    if(sql.includes("SELECT 'column' AS kind"))return [[]];
     if(sql.includes('information_schema.TABLE_CONSTRAINTS'))return [[...['uq_uc_create_request','chk_uc_mode_quantity','uq_care_logs_client_event'].map(CONSTRAINT_NAME=>({CONSTRAINT_NAME}))]];
     assert.ok(params.includes('A'),'ownership query must include authenticated member A');
     if(sql.includes('FROM user_cultivations')||sql.includes('FROM chat_conversations')||sql.includes('FROM care_schedules')||sql.includes('FROM care_logs')||sql.includes('FROM media_assets'))return [[]];

@@ -9,6 +9,7 @@ export function petFixture(){
   const ownLogs=(user:string)=>state.logs.filter(l=>state.pets.some(p=>p.id===l.user_cultivation_id&&p.user_id===user));
   const joinLog=(l:any)=>({...l,...{nickname:state.pets.find(p=>p.id===l.user_cultivation_id)?.nickname},...(()=>{const pet=state.pets.find(p=>p.id===l.user_cultivation_id),s=species.find(s=>s.id===pet?.species_id),a=actions.find(a=>a.id===l.species_care_action_id);return {species_name:s?.name,slug:s?.slug,category_id:s?.category_id,action_label:a?.name,slot_key:a?.slot_key,action_code:a?.code};})()});
   const query=async(sql:string,p:any[]=[])=>{
+    if(sql.includes("SELECT 'column' AS kind"))return [[]];
     if(sql.includes('AS planning_tables'))return [[{planning_tables:0}]];
     if(sql.includes('information_schema.TABLE_CONSTRAINTS'))return [[...['uq_uc_create_request','chk_uc_mode_quantity','uq_care_logs_client_event'].map(CONSTRAINT_NAME=>({CONSTRAINT_NAME}))]];
     if(sql.includes('FROM users u JOIN user_preferences'))return [[{name:'Anggota',email:null,username:null,phone_number:'081234567890',avatar_url:null,region:'Bandung',care_focus_json:['tanaman'],text_size:'medium',sound_enabled:0,reminder_enabled:0}]];

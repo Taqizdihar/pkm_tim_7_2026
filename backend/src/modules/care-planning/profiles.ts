@@ -32,10 +32,10 @@ export const profileActions = (db: DB, speciesId: string, lock = false) => rows(
   SELECT CAST(sca.id AS CHAR) AS id, sca.slot_key AS slot, ca.name AS label, ca.code
   FROM species_care_actions sca JOIN care_actions ca ON ca.id=sca.care_action_id
   WHERE sca.species_id=? AND sca.is_active=1 AND ca.is_active=1
-  ORDER BY sca.sort_order, sca.id ${lock ? 'FOR UPDATE' : ''}`, [speciesId]);
+  ORDER BY sca.sort_order, sca.id ${lock ? 'FOR SHARE' : ''}`, [speciesId]);
 
-export async function lockSpecies(db: PoolConnection, speciesId: string) {
-  const [species] = await rows(db, 'SELECT id FROM species WHERE id=? FOR UPDATE', [speciesId]);
+export async function lockSpecies(db: PoolConnection, speciesId: string, shared=false) {
+  const [species] = await rows(db, `SELECT id FROM species WHERE id=? FOR ${shared?'SHARE':'UPDATE'}`, [speciesId]);
   if (!species) throw new HttpError(404, 'Jenis budidaya tidak ditemukan.');
 }
 

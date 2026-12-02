@@ -1,6 +1,7 @@
 import type {PetType} from '../../../types/index.ts';
+import type {PetConditionReason,PetConditionStatus} from '../../../api/careConditionTypes.ts';
 
-export type PetExpressionId = 'normal' | 'needs-care' | 'petting' | 'care-success' | 'resting' | 'unknown';
+export type PetExpressionId = 'normal' | 'needs-care' | 'petting' | 'care-success' | 'inspection-success' | 'inspection-concern' | 'condition-reason' | 'resting' | 'unknown';
 export type PetInteraction = 'petting' | 'care-success';
 
 export interface PetExpressionContext {
@@ -8,6 +9,8 @@ export interface PetExpressionContext {
   category: PetType;
   visualState?: string;
   conditionReasons?: readonly string[];
+  reasons?:readonly PetConditionReason[];
+  authoritativeStatus?:PetConditionStatus;
 }
 
 export const expressionRegistry: Record<PetExpressionId, {
@@ -18,17 +21,38 @@ export const expressionRegistry: Record<PetExpressionId, {
   normal: {priority: 0, durationMs: 2600, emoji: {tunas: '🌱✨', koki: '🐟❤️', kuning: '🐔❤️'}},
   'needs-care': {priority: 1, durationMs: 3600, emoji: {tunas: '🌱❗', koki: '😟❗', kuning: '😟❗'}},
   petting: {priority: 2, durationMs: 2000, emoji: {tunas: '🌿❤️', koki: '😊❤️', kuning: '🥰❤️'}},
-  'care-success': {priority: 3, durationMs: 2800, emoji: {tunas: '🌱✨', koki: '🐟✨', kuning: '😄✨'}},
+  'care-success': {priority: 4, durationMs: 2800, emoji: {tunas: '🌱✨', koki: '🐟✨', kuning: '😄✨'}},
+  'inspection-success': {priority: 3, durationMs: 2600, emoji: {tunas:'✅✨',koki:'✅✨',kuning:'✅✨'}},
+  'inspection-concern': {priority: 3, durationMs: 3000, emoji: {tunas:'🔍❗',koki:'🔍❗',kuning:'🔍❗'}},
+  'condition-reason': {priority: 1, durationMs: 3400, emoji: {tunas:'🌱❔',koki:'🐟❔',kuning:'🐔❔'}},
   resting: {priority: 0, durationMs: 2600, emoji: {tunas: '🌙', koki: '💤', kuning: '😴'}},
   unknown: {priority: 0, durationMs: 2600, emoji: {tunas: '❔', koki: '❔', kuning: '❔'}},
 };
 
 export function resolvePetExpression(context: PetExpressionContext, interaction?: PetInteraction): PetExpressionId {
   if (interaction) return interaction;
+  if (context.authoritativeStatus==='unknown') return 'unknown';
   if (['sick', 'wilted', 'needs-care', 'needsCare'].includes(context.visualState || '')) return 'needs-care';
   if (['resting', 'rest', 'sleeping'].includes(context.visualState || '')) return 'resting';
   if (context.visualState === 'normal') return 'normal';
   return 'unknown';
+}
+
+export function reasonEmoji(reason:PetConditionReason,category:PetType) {
+  if(reason.kind==='concern')return '🔍❗';
+  if(reason.taskKind==='direct'){
+    if(reason.code==='food-needed')return reason.kind==='overdue'?'😟🍽️':'🍽️';
+    return reason.kind==='overdue'?expressionRegistry['needs-care'].emoji[category]:'⏰';
+  }
+  switch(reason.code) {
+    case 'food-needed':return '🍽️❔';
+    case 'water-check':return category==='tunas'?'🌱💧':'💧❔';
+    case 'nutrient-check':return '🌱🔍';
+    case 'light-check':return '☀️❔';
+    case 'water-quality-check':return '💧🔍';
+    case 'cleanliness-check':return '🧹🔍';
+    default:return expressionRegistry['condition-reason'].emoji[category];
+  }
 }
 
 export function petConditionLabel(visualState?: string): string {

@@ -1,0 +1,27 @@
+.condition-details { display: grid; gap: .75rem; min-width: 0; }
+.condition-surface { border: 1px solid #d9e5d7; border-radius: 14px; padding: .85rem; background: #fffdf8; min-width: 0; overflow-wrap: anywhere; }
+.condition-surface h3, .condition-surface p { margin: 0 0 .4rem; }
+.condition-surface small { color: #4c6256; }
+.condition-emphasis { display: block; margin-bottom: .25rem; color: #006a3e; }
+.condition-emphasis--unknown { color: #465e52; }
+.condition-emphasis--due, .condition-emphasis--needs-care, .condition-emphasis--needs-attention { color: #744515; }
+.condition-items { display: grid; gap: .55rem; list-style: none; margin: .25rem 0 .5rem; padding: 0; }
+.condition-items li { padding-block: .4rem; border-top: 1px solid #d9e5d7; }
+.condition-items .text-button { min-height: 44px; }
+.condition-adherence summary { min-height: 44px; padding-block: .55rem; cursor: pointer; font-weight: 750; color: #006a3e; }
+.condition-adherence dl { display: grid; gap: .4rem; }
+.condition-adherence dl > div { display: flex; justify-content: space-between; gap: .5rem; }
+.condition-adherence dd { margin: 0; font-weight: 750; }
+.occurrence-section { margin-block: .75rem; }
+.occurrence-section h2 { margin-block: .3rem; font-size: 1.15rem; }
+.occurrence-section .schedule-filters { margin-block: .75rem; }
+.occurrence-state { display: flex; gap: .3rem; align-items: center; flex-wrap: wrap; }
+.occurrence-row[data-occurrence-status="due"] .occurrence-state,
+.occurrence-row[data-occurrence-status="overdue"] .occurrence-state { color: #744515; font-weight: 750; }
+.care-recording-fields { display: grid; gap: .5rem; margin-block: .4rem; overflow-wrap: anywhere; min-width: 0; }
+.care-recording-date { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap: .45rem; }
+.care-recording-date input { width: 100%; min-width: 0; }
+.inspection-outcomes { margin: 0; min-width: 0; border: 1px solid #d9e5d7; border-radius: 12px; padding: .45rem .55rem; }
+.inspection-outcomes legend { font-weight: 750; }
+.inspection-outcomes .pet-check { min-height: 44px; }
+.condition-note { white-space: pre-wrap; overflow-wrap: anywhere; }

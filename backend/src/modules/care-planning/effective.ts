@@ -30,11 +30,11 @@ export function actionMode(
   return explicit ?? (custom.some(s=>s.enabled) ? 'custom' : custom.length ? 'paused' : 'inherit');
 }
 
-export function resolveEffectiveSchedules(
+export function resolveEffectiveSchedules<T extends EffectiveDefinition>(
   actions: {id: string; mode: CareMode}[],
-  defaults: EffectiveDefinition[],
-  custom: EffectiveDefinition[],
-): EffectiveDefinition[] {
+  defaults: T[],
+  custom: T[],
+): T[] {
   const modes = new Map(actions.map(a=>[a.id,a.mode]));
   const candidates = [
     ...defaults.filter(d=>modes.get(d.speciesCareActionId)==='inherit'),

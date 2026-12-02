@@ -1,7 +1,8 @@
 ﻿import {useEffect, useRef, useState} from 'react';
-import {Bell, Bird, BookOpen, Check, ChevronRight, CircleCheck, CircleHelp, CloudSun, Fish, History, NotebookPen, Plus, Sprout, Trophy, Users, Volume2, VolumeX} from 'lucide-react';
+import {Bell, Bird, BookOpen, Check, ChevronRight, CircleCheck, CircleHelp, Clock3, CloudSun, Fish, History, NotebookPen, Plus, Sprout, Trophy, Users, Volume2, VolumeX} from 'lucide-react';
 import type {ActiveScreen, PetType, UserProfile} from '../../types/index.ts';
 import type {Cultivation, InstanceSchedule} from '../../api/memberTypes.ts';
+import type {CareOccurrence,CareOutcome} from '../../api/careConditionTypes.ts';
 import {primePetAudio} from '../../utils/audioEffects.ts';
 import {Brand} from '../../components/ui/Brand.tsx';
 import {HomeActionIcon} from '../../components/garden/HomeActionIcon.tsx';
@@ -14,17 +15,20 @@ import type {PetAnimationEvent, PetAnimationStatus} from './animation/types.ts';
 import {PetExpressionBubble} from './expressions/PetExpressionBubble.tsx';
 import {petConditionLabel} from './expressions/expressionRegistry.ts';
 import {usePetExpressions} from './expressions/usePetExpressions.ts';
+import {conditionLabels,homeOccurrences,todayOccurrences} from './condition/presentation.ts';
+import {OccurrenceList} from './condition/OccurrenceList.tsx';
 
 const categoryOrder: PetType[] = ['tunas', 'koki', 'kuning'];
 const icons = {tunas: Sprout, koki: Fish, kuning: Bird};
 
-function HabitatPet({pet, category, sound, obscured, animationPaused, careSuccessId}: {
+function HabitatPet({pet, category, sound, obscured, animationPaused, careSuccessId,careOutcome}: {
   pet: Cultivation;
   category: PetType;
   sound: boolean;
   obscured: boolean;
   animationPaused: boolean;
   careSuccessId?: string;
+  careOutcome?:CareOutcome;
 }) {
   const surface = useRef<HTMLDivElement>(null);
   const [event, setEvent] = useState<PetAnimationEvent>();
@@ -33,11 +37,13 @@ function HabitatPet({pet, category, sound, obscured, animationPaused, careSucces
   const [onscreen, setOnscreen] = useState(true);
   const animated = canAnimateOwnedPet(pet);
   const active = !obscured && !animationPaused && visible && onscreen;
-  const {expression, interact} = usePetExpressions({
+  const {expression,emoji,interact} = usePetExpressions({
     speciesSlug: pet.species.slug,
     category,
     visualState: pet.visualState,
-  }, active, careSuccessId);
+    reasons:pet.condition?.reasons,
+    authoritativeStatus:pet.condition?.status,
+  }, active, careSuccessId,careOutcome);
 
   useEffect(() => {
     const updateVisibility = () => setVisible(document.visibilityState !== 'hidden');
@@ -76,7 +82,7 @@ function HabitatPet({pet, category, sound, obscured, animationPaused, careSucces
       aria-label={`Elus ${pet.nickname}`} aria-disabled={!active || !!event} onClick={petDirectly}>
       <PetVisual pet={pet} animated={animated} paused={!active} sound={sound} event={event} onStatus={setStatus}/>
     </button>
-    <PetExpressionBubble expression={expression} category={category} speciesSlug={pet.species.slug}/>
+    <PetExpressionBubble expression={expression} emoji={emoji} category={category} speciesSlug={pet.species.slug}/>
     <span className="gh-pet-feedback" role="status">{event ? `${pet.nickname} dielus.` : ''}</span>
   </div>;
 }
@@ -89,6 +95,10 @@ interface PetsHomeProps {
   profile: UserProfile;
   now: {date: string; time: string};
   schedules: InstanceSchedule[];
+  agenda?:CareOccurrence[];
+  conditionStatus?:'absent'|'incompatible'|'ready';
+  stale?:boolean;
+  onOpenOccurrence:(item:CareOccurrence)=>void;
   totalCareCount: number;
   totalPoints: number;
   streakDays: number;
@@ -96,6 +106,7 @@ interface PetsHomeProps {
   obscured: boolean;
   animationPaused?: boolean;
   careSuccessId?: string;
+  careOutcome?:CareOutcome;
   onSelectCategory: (type: PetType) => void;
   onPick: () => void;
   onAdd: () => void;
@@ -109,21 +120,28 @@ interface PetsHomeProps {
   onReward: () => void;
 }
 
-export function PetsHome({pet, pets, type, ready, profile, now, schedules, totalCareCount, totalPoints, streakDays,
-  dailyClaimed, obscured, animationPaused = false, careSuccessId, onSelectCategory, onPick, onAdd, onDetail,
+export function PetsHome({pet, pets, type, ready, profile, now, schedules,agenda,conditionStatus,stale,onOpenOccurrence,totalCareCount, totalPoints, streakDays,
+  dailyClaimed, obscured, animationPaused = false, careSuccessId,careOutcome,onSelectCategory, onPick, onAdd, onDetail,
   onCare, onBulk, onPhoto, onComplete, onNavigate, onSound, onReward}: PetsHomeProps) {
   const [weather, setWeather] = useState(false);
   const environment = useDeviceEnvironment();
   const entries = schedules.filter(schedule => (schedule.effective??schedule.enabled) && (schedule.eligibleToday??true) && schedule.rule?.taskKind!=='check');
   const pending = entries.filter(schedule => !scheduleDone(schedule,now.date));
-  const due = profile.reminderEnabled ? pending.filter(schedule => schedule.time <= now.time) : [];
+  const dated=todayOccurrences(agenda??[]);
+  const todayComplete=dated.filter(item=>item.state==='completed').length;
+  const upcoming=homeOccurrences((agenda??[]).filter(item=>item.isToday||item.isActionable));
+  const due = profile.reminderEnabled ? agenda?agenda.filter(item=>item.isActionable&&['due','overdue'].includes(item.status)).length:
+    pending.filter(schedule => schedule.time <= now.time).length : 0;
   const activePets = pets.filter(candidate => candidate.status === 'active');
   const categories = categoryOrder.filter(category => activePets.some(candidate => candidate.species.type === category));
   const categoryPets = activePets.filter(candidate => candidate.species.type === type);
   const bulkAvailable = ready && activePets.some(candidate => candidate.ownershipConfirmed && candidate.species.careActions.length);
   const firstName = profile.name?.trim().split(/\s+/)[0];
-  const condition = petConditionLabel(pet?.visualState);
-  const ConditionIcon = condition === 'Terawat' ? CircleCheck : CircleHelp;
+  const authoritative=pet?.condition;
+  const condition=authoritative?conditionLabels[authoritative.status]:conditionStatus==='ready'?conditionLabels.unknown:petConditionLabel(pet?.visualState);
+  const reason=authoritative?.reasons[0]?.message;
+  const otherReasons=(authoritative?.reasons.length??0)-1;
+  const ConditionIcon=condition==='Terawat'?CircleCheck:authoritative?.status==='due'?Clock3:CircleHelp;
 
   return <main className="garden-home-v2 app-content pet-home" data-sky-phase={environment.phase} data-text-size={profile.textSize}>
     <DynamicSky phase={environment.phase}/>
@@ -143,8 +161,8 @@ export function PetsHome({pet, pets, type, ready, profile, now, schedules, total
       <div className="gh-greeting">
         <div><p>{environment.greeting}{firstName ? `, ${firstName}` : ''}.</p><h1>{environment.dateLabel}</h1></div>
         <button type="button" className="gh-schedule-bell" data-tour="home.notifications"
-          aria-label={due.length ? `Buka jadwal, ${due.length} kegiatan sudah waktunya` : 'Buka jadwal perawatan'} onClick={() => onNavigate('jadwal')}>
-          <Bell size={21}/>{due.length > 0 && <span>{due.length}</span>}
+          aria-label={due ? `Buka jadwal, ${due} kegiatan sudah waktunya` : 'Buka jadwal perawatan'} onClick={() => onNavigate('jadwal')}>
+          <Bell size={21}/>{due > 0 && <span>{due}</span>}
         </button>
       </div>
     </header>
@@ -166,10 +184,16 @@ export function PetsHome({pet, pets, type, ready, profile, now, schedules, total
                 {categoryPets.length > 1 && <button type="button" data-tour="home.select-pet" onClick={onPick}>Pilih Pet <ChevronRight size={16}/></button>}
               </div>
               <HabitatPet key={pet.id} pet={pet} category={type} sound={profile.soundEnabled} obscured={obscured || weather}
-                animationPaused={animationPaused} careSuccessId={careSuccessId}/>
+                animationPaused={animationPaused} careSuccessId={careSuccessId} careOutcome={careOutcome}/>
               <button type="button" className="gh-pet-information" data-tour="home.pet-information" aria-label={`Lihat detail ${pet.nickname}`} onClick={onDetail}>
                 <ConditionIcon size={23} aria-hidden="true"/>
-                <span><strong>{condition}</strong><small>{pet.ownershipConfirmed ? 'Informasi Pet' : 'Perlu konfirmasi kepemilikan'}</small></span>
+                <span data-tour={conditionStatus==='ready'?'home.pet-condition':undefined}><strong>{condition}</strong>
+                  <small data-tour={reason?'home.condition-reason':undefined}>
+                    {reason??(pet.ownershipConfirmed?(authoritative?.status==='unknown'?'Atur jadwal perawatan':authoritative?.status==='up-to-date'?'Rutinitas saat ini sudah tercatat':'Informasi Pet'):'Perlu konfirmasi kepemilikan')}
+                    {otherReasons>0&&` · ${otherReasons} lainnya`}
+                  </small>
+                  {stale&&<small>Catatan terakhir · Menunggu sambungan</small>}
+                </span>
                 <ChevronRight size={20} aria-hidden="true"/>
               </button>
             </> : <div className="pet-habitat-empty"><Sprout size={48}/><h2>Belum ada Pet</h2><p>Tambahkan tanaman atau hewan yang Anda rawat.</p><button type="button" className="app-button" data-tour="home.add-pet-empty-state" onClick={onAdd}><Plus size={18}/>Tambah Pet</button></div>}
@@ -187,8 +211,13 @@ export function PetsHome({pet, pets, type, ready, profile, now, schedules, total
       </div>
       <div className="gh-support">
         <section className="gh-today" data-tour="home.today-agenda" aria-labelledby="today-heading">
-          <div className="section-title"><h2 id="today-heading">Jadwal hari ini</h2>{entries.length > 0 && <button type="button" className="text-button" onClick={() => onNavigate('jadwal')}>Lihat semua <ChevronRight size={16}/></button>}</div>
-          {entries.length ? <><p className="gh-today-count">{entries.length - pending.length} dari {entries.length} perawatan langsung selesai</p><InstanceScheduleItems entries={[...pending, ...entries.filter(schedule=>scheduleDone(schedule,now.date))].slice(0, 2)} today={now.date} onComplete={onComplete}/></> : <div className="gh-today-empty"><p>Belum ada perawatan langsung untuk dicatat hari ini.</p><button type="button" className="text-button" onClick={() => onNavigate('jadwal')}>Buka jadwal <ChevronRight size={16}/></button></div>}
+          <div className="section-title"><h2 id="today-heading">Jadwal hari ini</h2>{(agenda?upcoming.length:entries.length)>0&&<button type="button" className="text-button" onClick={() => onNavigate('jadwal')}>Lihat semua <ChevronRight size={16}/></button>}</div>
+          {agenda?upcoming.length>0?<><p className="gh-today-count">{todayComplete} dari {dated.length} kegiatan selesai hari ini</p>
+            <OccurrenceList items={upcoming} onOpen={onOpenOccurrence} compact/></>:<p className="gh-today-empty">Belum ada kegiatan terjadwal hari ini.</p>:
+            entries.length ? <><p className="gh-today-count">{entries.length - pending.length} dari {entries.length} perawatan langsung selesai</p><InstanceScheduleItems entries={[...pending, ...entries.filter(schedule=>scheduleDone(schedule,now.date))].slice(0, 2)} today={now.date}
+              onComplete={conditionStatus==='incompatible'?undefined:onComplete}/></> : <div className="gh-today-empty"><p>Belum ada perawatan langsung untuk dicatat hari ini.</p><button type="button" className="text-button" onClick={() => onNavigate('jadwal')}>Buka jadwal <ChevronRight size={16}/></button></div>}
+          {conditionStatus==='absent'&&<p className="pet-help">Penilaian berbasis jadwal menunggu pembaruan database.</p>}
+          {conditionStatus==='incompatible'&&<p className="status-note status-note--warning">Penjadwalan kegiatan menunggu perbaikan database.</p>}
         </section>
         <section className="gh-more" aria-labelledby="more-heading">
           <h2 id="more-heading">Panduan & catatan</h2>

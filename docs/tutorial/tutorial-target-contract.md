@@ -31,9 +31,14 @@
 | Pengaturan jadwal | schedule.timezone, schedule.grace-period | Panel Pengaturan tambahan di editor Phase 9B setelah dibuka |
 | Simpan jadwal | schedule.submit | Formulir tambah atau ubah jadwal |
 | Zona akun | profile.cultivation-timezone | Profil anggota dengan preferensi zona dari server |
+| Kondisi pet | home.pet-condition, home.condition-reason | Ringkasan Pet fokus setelah Phase 9C siap, alasan mengikuti data server |
+| Rincian kondisi | pet-detail.condition-summary, pet-detail.condition-reasons, pet-detail.next-care, pet-detail.adherence | Detail Pet yang telah dilacak. Alasan dan kegiatan berikutnya hanya muncul bila tersedia. |
+| Pencatatan | care.complete-occurrence, care.inspection-outcome, care.performed-time, care.confirmation | Dialog kegiatan, pemeriksaan, atau perawatan. Pilihan mengikuti jenis tugas dan dukungan Phase 9C. |
+| Agenda | schedule.occurrence-list, schedule.occurrence-complete, schedule.manage-definitions | Jadwal Phase 9C dan kartu kegiatan yang dapat dicatat. Tombol kegiatan juga dapat tampil di Beranda. |
+| Jurnal | journal.inspection-records | Jurnal pemeriksaan setelah Phase 9C siap |
 | Navigasi | navigation.home, navigation.schedule, navigation.tanya-tani, navigation.profile | Navigasi utama anggota, satu elemen yang sama menjadi sidebar desktop |
 
-`pet-list.pet-item` sengaja berulang pada koleksi. Resolver masa depan harus memilih ID budidaya melalui `data-pet-id`. Target tunggal lainnya memiliki paling banyak satu elemen terlihat. Fieldset merupakan target yang mengelompokkan kontrol kategori, jenis, representasi, atau filter. Kontrol input berada di dalamnya.
+`pet-list.pet-item` sengaja berulang pada koleksi dan dapat dibedakan melalui `data-pet-id`. Tombol `schedule.occurrence-complete` dapat berulang menurut kegiatan dan dapat dibedakan melalui `data-occurrence-id` dan section asalnya. Target tunggal lainnya memiliki paling banyak satu elemen terlihat. Fieldset mengelompokkan kontrol kategori, jenis, representasi, atau filter.
 
 ## Kontrak controller Phase 9F
 

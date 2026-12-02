@@ -48,7 +48,7 @@ test('admin publishes a reviewed fixture and member confirms and overrides it th
   await page.getByLabel('Kata sandi',{exact:true}).fill(fixturePassword);
   await page.getByRole('button',{name:'Masuk',exact:true}).click();
   await page.getByRole('button',{name:/^Pet Saya/}).click();
-  await page.getByRole('button',{name:'Tambah Pet',exact:true}).click();
+  await page.locator('[data-tour="pet-list.add-pet"]').click();
   await page.getByRole('radio',{name:/Sorgum/}).check();
   await page.getByLabel(/Saya benar-benar memiliki/).check();
   await page.locator('[data-tour="add-pet.submit"]').click();

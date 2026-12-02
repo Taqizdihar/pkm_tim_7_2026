@@ -1,6 +1,8 @@
 import {useState} from 'react';
 import {ArrowLeft,Plus,Search,Users,MapPin} from 'lucide-react';
 import type {Cultivation} from '../../api/memberTypes.ts';
+import type {CareOccurrence} from '../../api/careConditionTypes.ts';
+import {ConditionDetails} from './condition/ConditionDetails.tsx';
 import {PET_CATEGORIES,PetVisual,petDescription,quantityLabel} from './PetVisual.tsx';
 import {PetPreview} from './PetPlayback.tsx';
 import {PetDialogFrame,archiveLabels,type PetMutation} from './PetDialogs.tsx';
@@ -23,7 +25,12 @@ export function PetLibrary({pets,ready,onBack,onAdd,onDetail,onBulk}:{pets:Culti
     </>}
   </main>;
 }
-export function PetDetail({pet,sound,animationPaused=false,onToggleAnimation,mutate,onClose,onEdit,onArchive,onCare,onSchedule,onPhoto,onJournal,onPlan,planVersion}:{pet:Cultivation;sound:boolean;animationPaused?:boolean;onToggleAnimation?:()=>void;mutate:PetMutation;onClose:()=>void;onEdit:()=>void;onArchive:()=>void;onCare:()=>void;onSchedule:()=>void;onPhoto:()=>void;onJournal:()=>void;onPlan?:()=>void;planVersion?:number}){
+export function PetDetail({pet,sound,animationPaused=false,onToggleAnimation,mutate,onClose,onEdit,onArchive,onCare,onSchedule,onPhoto,onJournal,onPlan,planVersion,
+  conditionStatus,occurrences=[],stale,onOpenOccurrence}:{
+  pet:Cultivation;sound:boolean;animationPaused?:boolean;onToggleAnimation?:()=>void;mutate:PetMutation;onClose:()=>void;onEdit:()=>void;
+  onArchive:()=>void;onCare:()=>void;onSchedule:()=>void;onPhoto:()=>void;onJournal:()=>void;onPlan?:()=>void;planVersion?:number;
+  conditionStatus?:'absent'|'incompatible'|'ready';occurrences?:CareOccurrence[];stale?:boolean;onOpenOccurrence?:(item:CareOccurrence)=>void;
+}){
   const [busy,setBusy]=useState(false),[error,setError]=useState('');
   const [animationStatus,setAnimationStatus]=useState<PetAnimationStatus>('loading');
   const names=pet.species.type==='tunas'?['Nutrisi','Air','Perawatan']:['Pakan',pet.species.type==='koki'?'Air':'Kandang','Perawatan'];
@@ -37,7 +44,14 @@ export function PetDetail({pet,sound,animationPaused=false,onToggleAnimation,mut
       <div><h3>Rencana perawatan</h3>{planVersion&&<p>Jadwal bawaan versi {planVersion} diterima</p>}</div>
       <button type="button" className="app-button app-button--secondary" data-tour="pet-detail.care-plan" onClick={onPlan}>Lihat rencana</button>
     </section>}
-    <section className="pet-metrics" data-tour="pet-detail.condition"><h3>Catatan perawatan virtual</h3><p className="pet-help">Indikator aplikasi, bukan diagnosis kondisi nyata {quantityLabel(pet)}.</p>{(['stat1','stat2','stat3'] as const).map((key,i)=><label key={key}>{names[i]}<progress value={pet.metrics[key]} max={100}/><span>{pet.metrics[key]}/100</span></label>)}</section>
+    <section data-tour="pet-detail.condition">
+      {pet.condition?<ConditionDetails pet={pet} condition={pet.condition} items={occurrences} stale={stale} openOccurrence={onOpenOccurrence} onPhoto={onPhoto}/>:
+        conditionStatus==='ready'?<p className="status-note">{pet.status==='archived'?'Jadwal Pet ini diarsipkan.':'Kondisi tersedia setelah kepemilikan dikonfirmasi.'}</p>:
+          <div className="pet-metrics"><h3>Catatan perawatan virtual</h3>
+            <p className="pet-help">{conditionStatus?'Penilaian berbasis jadwal menunggu pembaruan database.':'Indikator catatan perawatan virtual.'}</p>
+            {(['stat1','stat2','stat3'] as const).map((key,i)=><label key={key}>{names[i]}<progress value={pet.metrics[key]} max={100}/><span>{pet.metrics[key]}/100</span></label>)}
+          </div>}
+    </section>
     <div className="pet-button-row"><button className="app-button" disabled={busy} onClick={onEdit}>{pet.ownershipConfirmed?'Ubah Pet':'Tinjau Pet'}</button>{pet.status==='active'?<><button className="app-button app-button--secondary" data-tour="pet-detail.care" disabled={!pet.ownershipConfirmed||busy} onClick={onCare}>Rawat</button><button className="app-button app-button--secondary" disabled={!pet.ownershipConfirmed||busy} onClick={onSchedule}>Jadwal Pet ini</button><button className="app-button app-button--secondary" disabled={busy} onClick={onArchive}>Arsipkan Pet</button></>:<button className="app-button app-button--secondary" disabled={busy} onClick={async()=>{setBusy(true);try{await mutate(`/cultivations/${pet.id}/restore`,'POST',{},'Pet dipulihkan. Periksa rencana dan jadwal Pet.');onClose();}catch(e){setError((e as Error).message);}finally{setBusy(false);}}}>{busy?'Menyimpan…':'Pulihkan Pet'}</button>}<button className="app-button app-button--secondary" onClick={onPhoto}>Tanya kondisi ke AI</button><button className="app-button app-button--secondary" onClick={onJournal}>Lihat jurnal</button></div>
     {pet.status==='archived'&&<p className="pet-help">Catatan lama tetap tersimpan. Setelah pemulihan, aktifkan kembali jadwal sendiri yang masih diperlukan.</p>}
     <section className="pet-guides"><h3>Panduan {pet.species.name}</h3>{pet.species.guides.length?pet.species.guides.map((g,i)=><details key={`${g.title}-${i}`}><summary>{g.title}</summary><p>{g.bodyText}</p></details>):<p>Belum ada panduan terbit untuk jenis ini.</p>}</section>

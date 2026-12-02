@@ -18,6 +18,7 @@ interface LayeredPetRendererProps {
   pkg: PetAnimationPackage;
   label: string;
   state?: string;
+  authoritative?:boolean;
   event?: PetAnimationEvent;
   paused?: boolean;
   neutral?: boolean;
@@ -237,7 +238,7 @@ function connectRenderer(svg: SVGSVGElement, initial: LayeredPetRendererProps, s
     const stateChanged = next.state !== props.state;
     const priorCare = props.event?.plantState;
     const newEvent = next.event && next.event.id !== lastEventId ? next.event : undefined;
-    const superseded = botanical && stateChanged && priorCare && priorCare.after !== next.state &&
+    const superseded = !next.authoritative && botanical && stateChanged && priorCare && priorCare.after !== next.state &&
       controller.kind === 'event' && !newEvent;
     props = next;
     const neutral = props.neutral || props.reducedMotion || media?.matches;

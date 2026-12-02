@@ -1,8 +1,7 @@
 import {z} from 'zod';
 import type {PoolConnection} from 'mysql2/promise';
 import {id} from '../member-auth/validation.js';
-import {assertCareEligible} from '../member/care.js';
-import {json,owned,rows,type DB} from '../member/shared.js';
+import {assertCareEligible,json,orderedIds,owned,rows,type DB} from '../member/shared.js';
 import {HttpError} from '../../utils/http.js';
 import {loadTemplates,lockSpecies,memberProfile,profileActions} from './profiles.js';
 import {actionMode,resolveEffectiveSchedules,type CareMode,type EffectiveDefinition} from './effective.js';
@@ -45,7 +44,8 @@ async function validateContext(db: DB, speciesId: string, context?: Context) {
 }
 
 const acceptedQuery = `SELECT p.*, cp.timezone, DATE_FORMAT(cp.effective_from,'%Y-%m-%d') AS effective_from,
-  cp.confirmed_at, cp.context_json, cp.user_cultivation_id
+  cp.confirmed_at, DATE_FORMAT(cp.confirmed_at,'%Y-%m-%d %H:%i:%s.%f') AS confirmed_at_utc,
+  cp.context_json, cp.user_cultivation_id
   FROM cultivation_care_plans cp JOIN species_care_profiles p ON p.id=cp.care_profile_id`;
 
 type Template = Awaited<ReturnType<typeof loadTemplates>>[number];
@@ -129,11 +129,76 @@ export async function memberPlanning(db: DB,user: string) {
   }))};
 }
 
+export interface OperationalDefinition extends EffectiveDefinition {
+  source: 'custom'|'default';
+  actionCode: string;
+  slot: string;
+  profileId?: string;
+  confirmedAtUtc?: string;
+  usesActionLabel?: boolean;
+  routineKey?: string;
+}
+
+export async function operationalDefinitions(db: PoolConnection, pets: {id:string;speciesId:string}[]) {
+  if (!pets.length) return [];
+  const petIds=pets.map(p=>p.id), speciesIds=[...new Set(pets.map(p=>p.speciesId))];
+  // Read inactive associations too, so catalog changes and generation share the same lock boundary.
+  const catalog=await rows(db,`SELECT id,species_id,care_action_id,slot_key,is_active
+    FROM species_care_actions WHERE species_id IN (?) ORDER BY id FOR SHARE`,[speciesIds]);
+  const masterIds=orderedIds([...new Set(catalog.map(a=>String(a.care_action_id)))]);
+  const master=masterIds.length?await rows(db,'SELECT id,code,name,is_active FROM care_actions WHERE id IN (?) ORDER BY id FOR SHARE',[masterIds]):[];
+  const masterById=new Map(master.map(a=>[String(a.id),a]));
+  const plans=await rows(db,`${acceptedQuery} JOIN user_cultivations uc ON uc.id=cp.user_cultivation_id
+    WHERE cp.user_cultivation_id IN (?) AND p.species_id=uc.species_id AND p.status IN ('published','retired')`,[petIds]);
+  const [templates, preferences, custom] = await Promise.all([
+    loadTemplates(db,[...new Set(plans.map(p=>String(p.id)))]),
+    rows(db,'SELECT * FROM cultivation_care_action_preferences WHERE user_cultivation_id IN (?)',[petIds]),
+    rows(db,`SELECT cs.*, ${customExtensionFields} FROM care_schedules cs ${ruleJoin}
+      WHERE cs.user_cultivation_id IN (?) ORDER BY cs.id`,[petIds]),
+  ]);
+  const assignments=new Map<string, Map<string,{code:string;name:string;slot:string}>>();
+  for (const a of catalog) {
+    const action=masterById.get(String(a.care_action_id));
+    if (!Number(a.is_active)||!Number(action?.is_active)||!a.slot_key) continue;
+    const key=String(a.species_id), list=assignments.get(key)??new Map();
+    list.set(String(a.id),{code:action!.code,name:action!.name,slot:a.slot_key});assignments.set(key,list);
+  }
+  const plansByPet=new Map(plans.map(p=>[String(p.user_cultivation_id),p]));
+  const templatesById=new Map(templates.map(t=>[t.id,t]));
+  const preferencesByAction=new Map(preferences.map(p=>[`${p.user_cultivation_id}:${p.species_care_action_id}`,p.mode as CareMode]));
+  const customByPet=new Map<string,typeof custom>();
+  for(const s of custom) {
+    const key=String(s.user_cultivation_id), schedules=customByPet.get(key)??[];
+    schedules.push(s);customByPet.set(key,schedules);
+  }
+  return pets.flatMap(p=>{
+    const actions=assignments.get(p.speciesId)??new Map<string,{code:string;name:string;slot:string}>();
+    const customSchedules=customByPet.get(p.id)??[], plan=plansByPet.get(p.id);
+    const modes=[...actions.keys()].map(id=>({id,mode:actionMode(preferencesByAction.get(`${p.id}:${id}`),
+      customSchedules.filter(s=>String(s.species_care_action_id)===id).map(s=>({enabled:Boolean(Number(s.is_enabled))}))) }));
+    const defaults: OperationalDefinition[]=plan ? profileDefinitions(p.id,plan,templates,new Set(actions.keys()),'default',fallbackTimezone(plan.timezone))
+      .map(d=>{
+        const action=actions.get(d.speciesCareActionId)!;
+        const ruleKey=templatesById.get(d.templateId!)!.ruleKey;
+        return {...d,source:'default',profileId:String(plan.id),confirmedAtUtc:plan.confirmed_at_utc,
+          actionCode:action.code,slot:action.slot,routineKey:`default:${d.speciesCareActionId}:${ruleKey}`};
+      }) : [];
+    const own: OperationalDefinition[]=customSchedules.filter(s=>Number(s.is_enabled)&&actions.has(String(s.species_care_action_id))&&readyRule(s))
+      .map(s=>{
+        const action=actions.get(String(s.species_care_action_id))!;
+        return {...readRule({...s,action_label:action.name}),key:`custom:${s.id}`,cultivationId:p.id,speciesCareActionId:String(s.species_care_action_id),
+          source:'custom',scheduleId:String(s.id),timezone:fallbackTimezone(s.timezone),isConfirmed:true,
+          actionCode:action.code,slot:action.slot,usesActionLabel:!s.label};
+      });
+    return resolveEffectiveSchedules(modes,defaults,own);
+  });
+}
+
 export async function acceptPlan(db: PoolConnection,user: string,petId: string,input: z.infer<typeof acceptInput>,now=new Date()) {
   const pet = await owned(db,'user_cultivations',petId,user);
   assertCareEligible(pet);
   const speciesId = String(pet.species_id);
-  await lockSpecies(db,speciesId);
+  await lockSpecies(db,speciesId,true);
   const [published] = await rows(db,'SELECT id FROM species_care_profiles WHERE published_species_id=? FOR UPDATE',[speciesId]);
   if (!published || String(published.id)!==input.profileId) throw new HttpError(409,'Rekomendasi telah berubah. Buka kembali rencana terbaru.','CARE_PROFILE_CHANGED');
   const [previous] = await rows(db,'SELECT * FROM cultivation_care_plans WHERE user_cultivation_id=? FOR UPDATE',[petId]);
@@ -147,9 +212,9 @@ export async function acceptPlan(db: PoolConnection,user: string,petId: string,i
   const timezone = input.timezone ?? (previous ? fallbackTimezone(previous.timezone) : await timezonePreference(db,user));
   const context = input.context ?? json<Context>(previous?.context_json,{});
   await db.execute(`INSERT INTO cultivation_care_plans (user_cultivation_id,care_profile_id,timezone,effective_from,confirmed_at,context_json)
-    VALUES (?,?,?,?,UTC_TIMESTAMP(3),?) AS incoming ON DUPLICATE KEY UPDATE care_profile_id=incoming.care_profile_id,
+    VALUES (?,?,?,?,?,?) AS incoming ON DUPLICATE KEY UPDATE care_profile_id=incoming.care_profile_id,
     timezone=incoming.timezone,effective_from=incoming.effective_from,confirmed_at=incoming.confirmed_at,context_json=incoming.context_json`,
-    [petId,input.profileId,timezone,utcToLocal(now,timezone).date,JSON.stringify(context)]);
+    [petId,input.profileId,timezone,utcToLocal(now,timezone).date,now.toISOString().slice(0,23).replace('T',' '),JSON.stringify(context)]);
 }
 
 export async function updatePlan(db: PoolConnection,user: string,petId: string,input: z.infer<typeof contextPatch>) {

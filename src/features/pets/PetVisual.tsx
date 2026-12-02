@@ -16,6 +16,7 @@ interface PetVisualProps {
     id?: string;
     species: Pick<PetSpecies, 'name' | 'type' | 'images'> & {slug?: string};
     visualState?: string;
+    condition?:Cultivation['condition'];
   };
   compact?: boolean;
   animated?: boolean;
@@ -75,6 +76,7 @@ function PetVisualContent({
         pkg={result.pkg}
         label={species.name}
         state={visualState}
+        authoritative={!!pet.condition}
         event={event}
         paused={paused}
         reducedMotion={reducedMotion}

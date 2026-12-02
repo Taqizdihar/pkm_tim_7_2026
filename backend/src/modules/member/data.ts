@@ -5,6 +5,8 @@ import {journal} from './journal.js';
 import {fallbackTimezone} from '../care-planning/recurrence.js';
 import {planningReady} from '../care-planning/schema.js';
 import {memberPlanning} from '../care-planning/plans.js';
+import {loadMemberConditions,unavailableConditionData} from '../care-condition/reader.js';
+import {resolveClock,type ConditionClock} from '../care-condition/policy.js';
 export * from './shared.js';
 export {performCare} from './care.js';
 export {schedules} from './scheduling.js';
@@ -28,12 +30,24 @@ export async function progress(db:DB,user:string,ready?:boolean){
   const totalCareCount=Number(count[0].total),level=totalCareCount>=20?5:totalCareCount>=10?4:totalCareCount>=6?3:totalCareCount>=3?2:1;
   return {totalCareCount,totalPoints:Number(points[0].total),streakDays:streak,dailyRewardDate:dateSet.has(localDate())?localDate():'',level};
 }
-export async function bootstrap(db:DB,user:string){
+export async function bootstrap(db:DB,user:string,clock?:ConditionClock){
   const ready=await multiPetReady(db),cultivations=ready?await listPets(db,user):[];
   const selection=await selections(db,user,cultivations),history=ready?await journal(db,user):{items:[],total:0,hasMore:false};
-  const carePlanningReady=ready&&await planningReady(db),now=new Date();
-  const [instanceSchedules,planning]=await Promise.all([
-    ready?schedules(db,user,now,carePlanningReady):[],carePlanningReady?memberPlanning(db,user):{defaultSchedules:[],acceptedCarePlans:[]},
+  const carePlanningReady=ready&&await planningReady(db);
+  const [planning,conditions]=await Promise.all([
+    carePlanningReady?memberPlanning(db,user):{defaultSchedules:[],acceptedCarePlans:[]},
+    carePlanningReady?loadMemberConditions(db,user,clock,{categories:new Map(cultivations.map(pet=>[pet.id,pet.species.type]))}):
+      unavailableConditionData('absent'),
   ]);
-  return {profile:await profile(db,user),cultivations,...selection,schedules:instanceSchedules,...planning,carePlanningReady,careRecords:history.items,journalTotal:history.total,journalHasMore:history.hasMore,multiPetReady:ready,...await progress(db,user,ready)};
+  const asOf=conditions.evaluatedAt?new Date(conditions.evaluatedAt):resolveClock(clock);
+  const [instanceSchedules,memberProfile,statistics]=await Promise.all([
+    ready?schedules(db,user,asOf,carePlanningReady):[],profile(db,user),progress(db,user,ready),
+  ]);
+  const evaluatedPets=cultivations.map(pet=>{
+    const condition=conditions.careConditions[pet.id];
+    return {...pet,condition,visualState:condition?.visualState??pet.visualState};
+  });
+  return {profile:memberProfile,cultivations:evaluatedPets,...selection,schedules:instanceSchedules,...planning,
+    ...conditions,carePlanningReady,careRecords:history.items,journalTotal:history.total,journalHasMore:history.hasMore,
+    multiPetReady:ready,...statistics};
 }

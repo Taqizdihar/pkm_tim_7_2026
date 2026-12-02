@@ -24,12 +24,12 @@ const prefs=z.object({region:z.string().trim().max(160).optional(),careFocus:z.a
   .refine(value=>!value.cultivationTimezoneSource||!!value.cultivationTimezone,'Isi zona waktu yang dikonfirmasi.');
 const upload=multer({storage:multer.memoryStorage(),limits:{fileSize:5*1024*1024,files:1,fields:0}}).single('image');
 
-export function memberRouter(pool:Pool,auth:MemberAuth,root:string,ai:AIService=createAI(),bulkLimit=50) {
+export function memberRouter(pool:Pool,auth:MemberAuth,root:string,ai:AIService=createAI(),bulkLimit=50,clock=()=>new Date()) {
   const router=Router();
-  router.use(petRouter(pool,auth,bulkLimit));
+  router.use(petRouter(pool,auth,bulkLimit,clock));
   const user=(res:Response):string=>res.locals.member.id;
   const mutate=<T>(res:Response,action:(db:PoolConnection)=>Promise<T>)=>auth.mutate(user(res),res.locals.memberToken,action);
-  router.get('/bootstrap',async(_req,res)=>res.json({success:true,data:{...await bootstrap(pool,user(res)),bulkCareMaxPets:bulkLimit}}));
+  router.get('/bootstrap',async(_req,res)=>res.json({success:true,data:{...await bootstrap(pool,user(res),clock),bulkCareMaxPets:bulkLimit}}));
   router.get('/profile',async(_req,res)=>res.json({success:true,data:await profile(pool,user(res))}));
   router.patch('/profile',async(req,res)=>{
     const b=z.object({name:z.string().trim().min(1).max(100)}).strict().parse(req.body);
@@ -76,7 +76,7 @@ export function memberRouter(pool:Pool,auth:MemberAuth,root:string,ai:AIService=
     await mutate(res,async db=>{
       await db.execute(`INSERT INTO point_transactions (user_id,source_type,source_reference,points,created_at)
         VALUES (?,'daily_reward',?,5,UTC_TIMESTAMP(3)) ON DUPLICATE KEY UPDATE id=id`,[user(res),localDate()]);
-    });res.json({success:true,data:{...await bootstrap(pool,user(res)),bulkCareMaxPets:bulkLimit}});
+    });res.json({success:true,data:{...await bootstrap(pool,user(res),clock),bulkCareMaxPets:bulkLimit}});
   });
   router.get('/chat/capabilities',(_req,res)=>res.json({success:true,data:ai.capabilities()}));
   const consultationLimit=rateLimit({windowMs:60000,limit:ai.rateLimit,keyGenerator:(_req,res)=>user(res),standardHeaders:'draft-8',legacyHeaders:false,

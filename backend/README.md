@@ -254,6 +254,12 @@ Apply the [manual database migration](../docs/database/09b-migration.md) after M
 
 The backend tests include a MySQL lifecycle case. Set `PHASE9B_TEST_SCHEMA` to an isolated, seeded schema with a name beginning with `dewi_sri_phase9b_` before running `npm test`. For a test instance, replace database selectors in copies of the installation scripts, including fully qualified table references in SQL 06. The test inserts synthetic accounts, a catalog species and activity records. Connection overrides are `PHASE9B_TEST_PORT`, `PHASE9B_TEST_USER` and `PHASE9B_TEST_PASSWORD`. The integration case is skipped when the schema variable is absent.
 
+## Phase 9C condition engine
+
+Apply the [Phase 9C migration](../docs/database/09c-migration.md). Check `GET /api/v1/health/care-condition-schema` before enabling the condition workflow. Member routes serve current conditions and a bounded date-specific agenda, with protected occurrence completion, concern resolution, and inspection history. [Architecture](../docs/care-condition/architecture.md) · [Agenda contract](../docs/care-condition/phase-9d-contract.md)
+
+Set `PHASE9C_TEST_SCHEMA` and `PHASE9C_GENERATION_TEST_SCHEMA` to isolated schemas beginning with `dewi_sri_phase9c_` to include MySQL tests. For the browser acceptance test, set `PHASE9C_BROWSER_SCHEMA` to another isolated schema with all migrations through 09C. From the backend directory run `npx tsx tests/phase9c-browser-fixture.ts`. Set the emitted `PHASE9C_BROWSER_SUFFIX` when running `npx playwright test phase-9c` from the workspace root. The fixture binds to localhost on port 3111 and creates synthetic accounts and a reviewed test profile in the isolated schema. Each full browser run needs a fresh fixture process.
+
 ## Verification
 
 ```powershell

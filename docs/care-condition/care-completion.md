@@ -1,0 +1,11 @@
+# Mencatat kegiatan perawatan
+
+Kegiatan menerima `care-performed`, `checked-ok`, atau `checked-concern`. Perawatan langsung memerlukan konfirmasi tindakan fisik. Pemeriksaan dapat dicatat cukup diperiksa, perlu perhatian, atau dengan penegasan bahwa tindakan fisik terkait sudah dilakukan. Hanya pilihan fisik membuat baris `care_logs`. Hasil pemeriksaan dan catatan anggota tersimpan pada kegiatan. Penyelesaian laporan membutuhkan konfirmasi terpisah dan mempertahankan laporan awal.
+
+Anggota dapat mencatat kegiatan sekarang atau memakai tanggal dan jam setempat dalam 30 hari terakhir. Server memastikan waktu tidak berada di masa depan dan Pet sudah memenuhi syarat. `performed_at` menyimpan waktu pelaksanaan. `created_at` menyimpan waktu pencatatan MySQL. Pada perawatan yang lewat tengah malam, tanggal jadwal kegiatan dan tanggal pelaksanaan log dapat berbeda.
+
+Toleransi awal penautan adalah 30 menit sebelum jatuh tempo. Pilihan perawatan fisik yang terlalu awal bisa dicatat ke jurnal dengan konfirmasi tambahan. Kegiatan terjadwal tetap terbuka. Pencatatan fisik biasa memilih maksimal satu kesempatan langsung yang cocok pada waktu pelaksanaan, mengutamakan waktu jatuh tempo terbaru. Pilihan seri yang ambigu atau tidak lagi relevan menghasilkan log di luar jadwal. Jadwal pemeriksaan hanya dipasangkan dengan tindakan fisik setelah pilihan eksplisit pada kegiatan tersebut.
+
+Penyelesaian memeriksa anggota, Pet, aksi, jenis tugas, zona, waktu, prioritas catatan, dan kesesuaian definisi. Penulisan log dan pengubahan kegiatan berada dalam satu transaksi. UUID permintaan dan sidik jari payload termasuk operasi, ruang lingkup Pet, hasil, waktu eksplisit, serta catatan yang dinormalkan, dengan penanda tetap untuk “barusan”. Pengulangan payload yang sama mengembalikan hasil yang telah tercatat. UUID sama dengan muatan berbeda menghasilkan konflik. Satu `care_log_id` hanya dapat menaut ke satu kegiatan.
+
+Jurnal fisik mempertahankan ID dan snapshot sebelum Phase 9C. `care_logs.schedule_id` dapat tetap terisi untuk jadwal sendiri. Kegiatan bawaan langsung menyimpan relasi ke `care_log_id`. Riwayat pemeriksaan ditampilkan terpisah dengan waktu pelaksanaan, waktu penyimpanan bila berbeda, dan status penanganan.

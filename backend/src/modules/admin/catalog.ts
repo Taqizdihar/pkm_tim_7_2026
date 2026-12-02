@@ -2,6 +2,8 @@ import { z } from 'zod';
 import type { Pool, PoolConnection, RowDataPacket, ResultSetHeader } from 'mysql2/promise';
 import { transaction } from './provision.js';
 import { HttpError } from '../../utils/http.js';
+import {invalidateCatalogRevisions} from '../care-condition/catalog-sync.js';
+import {orderedIds} from '../member/shared.js';
 
 export const idSchema = z.string().regex(/^[1-9][0-9]{0,19}$/);
 const slug = z.string().trim().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(120);
@@ -89,6 +91,14 @@ export function adminCatalog(pool: Pool) {
         if (resource === 'guides') { await required(db,'species',data.species_id as string); data.updated_by = actor; }
         const keys = Object.keys(data);
         const values = keys.map(key => key.endsWith('_json') && data[key] !== null ? JSON.stringify(data[key]) : data[key]) as any[];
+        if(id&&resource==='care-actions'&&Number(before.is_active)){
+          const actionChanged=!data.is_active||before.code!==data.code;
+          const labelChanged=before.name!==data.name;
+          if(actionChanged||labelChanged){
+            const [links]=await db.execute<RowDataPacket[]>('SELECT id FROM species_care_actions WHERE care_action_id=?',[id]);
+            await invalidateCatalogRevisions(db,links.map(link=>String(link.id)),new Date(),!actionChanged);
+          }
+        }
         let entityId = id;
         if (id) await db.execute(`UPDATE ${definition.table} SET ${keys.map(k => `${k}=?`).join(',')} WHERE id=?`, [...values,id]);
         else {
@@ -103,7 +113,11 @@ export function adminCatalog(pool: Pool) {
       const actions = assignmentsSchema.parse(input);
       await transaction(pool, async db => {
         await required(db,'species',id);
-        for (const action of actions) await required(db,'care_actions',action.care_action_id);
+        for (const actionId of orderedIds(actions.map(action=>action.care_action_id))) await required(db,'care_actions',actionId);
+        const [previous]=await db.execute<RowDataPacket[]>('SELECT * FROM species_care_actions WHERE species_id=? AND is_active=1',[id]);
+        const nextSlots=new Map(actions.map(action=>[action.care_action_id,action.slot_key]));
+        const invalid=previous.filter(link=>nextSlots.get(String(link.care_action_id))!==link.slot_key).map(link=>String(link.id));
+        await invalidateCatalogRevisions(db,invalid,new Date());
         // Keep historical IDs referenced by schedules/logs; free slots before reassignment.
         await db.execute('UPDATE species_care_actions SET is_active=0,slot_key=NULL WHERE species_id=?', [id]);
         for (const action of actions) await db.execute(`INSERT INTO species_care_actions

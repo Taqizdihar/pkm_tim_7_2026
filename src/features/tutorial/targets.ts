@@ -13,6 +13,10 @@ export const TUTORIAL_TARGETS = [
   'schedule.add', 'schedule.pet-filter', 'schedule.status-filter', 'schedule.activity-list',
   'schedule.source-filter', 'schedule.recurrence', 'schedule.weekdays', 'schedule.interval',
   'schedule.timezone', 'schedule.grace-period', 'schedule.submit', 'profile.cultivation-timezone',
+  'home.pet-condition', 'home.condition-reason',
+  'pet-detail.condition-summary', 'pet-detail.condition-reasons', 'pet-detail.next-care', 'pet-detail.adherence',
+  'care.complete-occurrence', 'care.inspection-outcome', 'care.performed-time', 'care.confirmation',
+  'schedule.occurrence-list', 'schedule.occurrence-complete', 'schedule.manage-definitions', 'journal.inspection-records',
   'navigation.home', 'navigation.schedule', 'navigation.tanya-tani', 'navigation.profile',
 ] as const;
 

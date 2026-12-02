@@ -1,20 +1,25 @@
-import {createHash} from 'node:crypto';
-import {z} from 'zod';
+import type {PoolConnection} from 'mysql2/promise';
 import {HttpError} from '../../utils/http.js';
-import {id} from '../member-auth/validation.js';
-import {rows,json,careNotes,localDate,orderedIds,typeMap,applyEffects,visualState,type DB} from './shared.js';
+import {assertCareEligible,rows,json,careNotes,localDate,orderedIds,typeMap,applyEffects,visualState,type DB} from './shared.js';
 import {planningReady} from '../care-planning/schema.js';
 import {customExtensionFields,readRule,ruleJoin,scheduleClock} from '../care-planning/custom-data.js';
 import {eligibleOn,validTime} from '../care-planning/recurrence.js';
+import {conditionSchemaStatus} from '../care-condition/schema.js';
+import {conditionWriteUnavailable,recordOperationalCare} from '../care-condition/completion.js';
+import {hasOperationalFields,legacyCareFingerprint,type CareRequest} from '../care-condition/care-request.js';
 
-export const bulkInput=(limit=50)=>z.object({cultivation_ids:z.array(id).min(1).max(limit).refine(ids=>new Set(ids).size===ids.length,'Pilih setiap Pet satu kali.'),care_action_id:id,client_event_id:z.string().uuid(),confirmed:z.literal(true)}).strict();
-interface CareRequest {ids:string[];event:string;operation:'individual'|'bulk'|'schedule';slot?:string;actionId?:string;scheduleId?:string}
-export function assertCareEligible(pet:Record<string,any>){
-  if(pet.status!=='active')throw new HttpError(409,'Pulihkan Pet yang diarsipkan sebelum merawatnya.','PET_ARCHIVED');
-  if(!pet.ownership_confirmed_at)throw new HttpError(409,'Tinjau dan konfirmasikan Pet sebelum mencatat perawatan atau jadwal.','PET_CONFIRMATION_REQUIRED');
-}
+export {bulkInput,individualCareInput} from '../care-condition/care-request.js';
+export {assertCareEligible} from './shared.js';
+
 export async function recordCare(db:DB,user:string,input:CareRequest,now=new Date()){
-  const ids=orderedIds(input.ids),fingerprint=createHash('sha256').update(JSON.stringify({operation:input.operation,ids,slot:input.slot||null,actionId:input.actionId||null,scheduleId:input.scheduleId||null})).digest('hex');
+  const status=await conditionSchemaStatus(db);
+  if(status==='ready')return recordOperationalCare(db as PoolConnection,user,input,now);
+  if(status==='incompatible'||hasOperationalFields(input))throw conditionWriteUnavailable(status);
+  return recordLegacyCare(db,user,input,now);
+}
+
+async function recordLegacyCare(db:DB,user:string,input:CareRequest,now:Date){
+  const ids=orderedIds(input.ids),fingerprint=legacyCareFingerprint(input);
   // The authenticated member row is already locked by auth.mutate, across all server processes.
   const previous=await rows(db,`SELECT cl.*,sca.slot_key,ca.code AS action_code FROM care_logs cl JOIN user_cultivations uc ON uc.id=cl.user_cultivation_id JOIN species_care_actions sca ON sca.id=cl.species_care_action_id JOIN care_actions ca ON ca.id=sca.care_action_id
     WHERE uc.user_id=? AND (cl.client_event_id=? OR cl.batch_id=?) ORDER BY cl.user_cultivation_id`,[user,input.event,input.event]);

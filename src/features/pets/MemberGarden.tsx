@@ -2,6 +2,7 @@ import {useCallback,useEffect,useRef,useState} from 'react';
 import {Check} from 'lucide-react';
 import type {ActiveScreen,ChatConversation,PetType,UserProfile} from '../../types/index.ts';
 import type {Cultivation,InstanceSchedule,JournalPage,MemberBootstrap,MemberCarePlan} from '../../api/memberTypes.ts';
+import type {CareOccurrence,CareOutcome} from '../../api/careConditionTypes.ts';
 import type {CareSlot} from '../../data/care.ts';
 import {memberApi,uploadDataImage} from '../../api/memberApi.ts';
 import {useJakartaClock} from '../../hooks/useJakartaClock.ts';
@@ -25,23 +26,37 @@ import {canAnimateOwnedPet,createCareReactionTracker,type CareReaction} from './
 import {PetPreview} from './PetPlayback.tsx';
 import {petDescription} from './PetVisual.tsx';
 import {resolveFocusedPet} from './focusedPet.ts';
+import {OccurrenceDialog} from './condition/OccurrenceDialog.tsx';
+import {useConditionRefresh} from './condition/useConditionRefresh.ts';
 import '../care-planning/care-planning.css';
+import './condition/condition.css';
 
 const screens:ActiveScreen[]=['beranda','pet_saya','jadwal','jurnal','chat_ai','chat_history','pengaturan','rank_petani','edit_profile'];
 const requestedScreen=():ActiveScreen=>{const s=new URLSearchParams(location.search).get('screen') as ActiveScreen;return screens.includes(s)?s:'beranda';};
 type Panel={kind:'add'|'pick'|'bulk'}|{kind:'detail'|'edit'|'archive'|'care';id:string}
-  |{kind:'plan';id:string;initial?:MemberCarePlan;fromDetail?:boolean}|{kind:'care-reaction';reaction:CareReaction}|null;
+  |{kind:'plan';id:string;initial?:MemberCarePlan;fromDetail?:boolean}
+  |{kind:'occurrence';id:string;item:CareOccurrence;fromDetail?:boolean}
+  |{kind:'care-reaction';reaction:CareReaction}|null;
 
 export function MemberGarden({onLogout}:{onLogout:()=>void}){
   const [data,setData]=useState<MemberBootstrap|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[toast,setToast]=useState('');
   const [activeScreen,setActiveScreen]=useState<ActiveScreen>(requestedScreen),[panel,setPanel]=useState<Panel>(null),[schedulePet,setSchedulePet]=useState<string|undefined>(),[journalPet,setJournalPet]=useState<string|undefined>();
   const [newSchedule,setNewSchedule]=useState<{petId:string;slot?:CareSlot;revision:number}>();
+  const [inspectionRevision,setInspectionRevision]=useState(0);
   const [conversations,setConversations]=useState<ChatConversation[]>([]),[activeConversationId,setActiveConversationId]=useState<string|null>(null),[photoHelpRequested,setPhotoHelpRequested]=useState(false),[chatHasMore,setChatHasMore]=useState(false),[chatContext,setChatContext]=useState<Cultivation|undefined>();
   const [takeReaction]=useState(createCareReactionTracker);
   const [pausedPets,setPausedPets]=useState<Record<string,boolean>>({});
-  const [careFeedback,setCareFeedback]=useState<{id:string;petIds:string[];createdAt:number}>();
-  const lock=useRef(false),alive=useRef(true),scheduleRequests=useRef(new Map<string,string>()),screenRevision=useRef(0),now=useJakartaClock();
-  const load=useCallback(async()=>{const value:MemberBootstrap=await memberApi('/member/bootstrap');if(alive.current)setData(value);},[]);
+  const [careFeedback,setCareFeedback]=useState<{id:string;petIds:string[];createdAt:number;outcome:CareOutcome}>();
+  const lock=useRef(false),alive=useRef(true),dataRevision=useRef(0),scheduleRequests=useRef(new Map<string,string>()),screenRevision=useRef(0),now=useJakartaClock();
+  const load=useCallback(async(keepJournal=false)=>{
+    const revision=++dataRevision.current;
+    const value=await memberApi<MemberBootstrap>('/member/bootstrap');
+    if(alive.current&&revision===dataRevision.current)setData(previous=>keepJournal&&previous?{
+      ...value,careRecords:previous.careRecords,journalTotal:previous.journalTotal,journalHasMore:previous.journalHasMore,
+    }:value);
+  },[]);
+  const refreshConditions=useCallback(()=>load(true),[load]);
+  const conditionStale=useConditionRefresh(!!data?.conditionEngineReady,data?.evaluatedAt,data?.nextEvaluationAt,refreshConditions,busy);
   useEffect(()=>{alive.current=true;void load().catch(e=>setError(e.message));return()=>{alive.current=false;};},[load]);
   const navigate=useCallback((screen:ActiveScreen)=>{screenRevision.current++;setPanel(null);setCareFeedback(undefined);setNewSchedule(undefined);if(screen==='beranda'){setSchedulePet(undefined);setJournalPet(undefined);}setActiveScreen(screen);history.pushState({},'',`/?screen=${screen}`);},[]);
   useEffect(()=>{const f=()=>{screenRevision.current++;setPanel(null);setCareFeedback(undefined);setActiveScreen(requestedScreen());};window.addEventListener('popstate',f);return()=>window.removeEventListener('popstate',f);},[]);
@@ -49,21 +64,26 @@ export function MemberGarden({onLogout}:{onLogout:()=>void}){
   useEffect(()=>{if(!toast)return;const t=setTimeout(()=>setToast(''),3500);return()=>clearTimeout(t);},[toast]);
   useEffect(()=>{if(!data)return;document.documentElement.style.fontSize=data.profile.textSize==='large'?'18px':data.profile.textSize==='small'?'15px':'16px';setAudioEnabled(data.profile.soundEnabled);return()=>{document.documentElement.style.fontSize='16px';setAudioEnabled(false);};},[data?.profile.textSize,data?.profile.soundEnabled]);
   const mutation=async(action:()=>Promise<any>,message='Perubahan tersimpan.')=>{
-    if(lock.current)throw new Error('Tunggu hingga penyimpanan selesai.');lock.current=true;setBusy(true);setError('');
+    if(lock.current)throw new Error('Tunggu hingga penyimpanan selesai.');lock.current=true;dataRevision.current++;setBusy(true);setError('');
     const revision=screenRevision.current;
     try {
       const value=await action();
       if(!alive.current)throw new Error('Sesi berubah.');
-      if(value?.cultivations)setData(value);else await load();
-      if(revision===screenRevision.current&&value?.careResult?.affectedPetCount&&!value.careResult.alreadyCompleted) {
-        setCareFeedback({id:crypto.randomUUID(),petIds:value.careResult.updatedCultivationIds,createdAt:Date.now()});
+      if(value?.cultivations){dataRevision.current++;setData(value);}else await load();
+      if(revision===screenRevision.current&&value?.careResult?.updatedCultivationIds.length&&!value.careResult.alreadyCompleted) {
+        const outcome=value.careResult.results?.[0]?.outcome??'care-performed';
+        setCareFeedback({id:crypto.randomUUID(),petIds:value.careResult.updatedCultivationIds,createdAt:Date.now(),outcome});
       }
       setToast(message);
       return value;
     }
     catch(e){if(alive.current)setError((e as Error).message);throw e;}finally{lock.current=false;if(alive.current)setBusy(false);}
   };
-  const mutate:PetMutation=(path,method,body,message)=>mutation(()=>memberApi(`/member${path}`,method,body),message);
+  const mutate:PetMutation=async(path,method,body,message)=>{
+    const result=await mutation(()=>memberApi(`/member${path}`,method,body),message);
+    if(path.endsWith('/resolve-concern'))setInspectionRevision(revision=>revision+1);
+    return result;
+  };
   const run=(action:()=>Promise<unknown>)=>{void action().catch(()=>{});};
   const refreshChats=useCallback(async()=>{const list=await memberApi('/member/chat/conversations');if(alive.current){setConversations(normalizeConversations(list.map((c:any)=>({...c,snippet:c.snippet||''}))));setChatHasMore(list.length===20);}},[]);
   useEffect(()=>{if(data)void refreshChats().catch(e=>setError(e.message));},[!!data,refreshChats]);
@@ -77,6 +97,9 @@ export function MemberGarden({onLogout}:{onLogout:()=>void}){
   });
   if(!data)return <main className="member-load"><p role={error?'alert':'status'}>{error||'Memuat kebun Anda…'}</p>{error&&<button className="app-button" onClick={()=>{setError('');void load().catch(e=>setError(e.message));}}>Coba lagi</button>}</main>;
   const pets=data.cultivations,{type,pet}=resolveFocusedPet(pets,data.activePetType,data.selectedCultivations),modalPet=panel&&'id'in panel?pets.find(p=>p.id===panel.id):undefined;
+  const agenda=data.careOccurrences??[];
+  const visibleFeedback=pet&&careFeedback?.petIds.includes(pet.id)&&Date.now()-careFeedback.createdAt<15000?careFeedback:undefined;
+  const timezoneFor=(target:Cultivation)=>target.condition?.timezone??data.acceptedCarePlans?.find(plan=>plan.cultivationId===target.id)?.timezone??data.profile.cultivationTimezone??'Asia/Jakarta';
   const sound=data.profile.soundEnabled;
   const rank=getRankInfo(data.totalCareCount),farmerRank={level:rank.level,title:rank.title,subtitle:rank.subtitle,currentCare:rank.current,targetCare:rank.max,description:''},dailyClaimed=data.dailyRewardDate===now.date;
   const select=(target:Cultivation)=>mutate('/cultivations/selection','PUT',{type:target.species.type,cultivation_id:target.id});
@@ -103,6 +126,7 @@ export function MemberGarden({onLogout}:{onLogout:()=>void}){
   const photo=(target?:Cultivation)=>{setActiveConversationId(`draft-${crypto.randomUUID()}`);setChatContext(target||pet);setPhotoHelpRequested(true);navigate('chat_ai');};
   const reward=()=>run(()=>mutate('/rewards/daily','POST',{},'Kunjungan hari ini tercatat.'));
   const detail=(target:Cultivation)=>setPanel({kind:'detail',id:target.id});
+  const openOccurrence=(item:CareOccurrence,fromDetail=false)=>setPanel({kind:'occurrence',id:item.cultivationId,item,fromDetail});
   const reviewNewPet=async(id:string)=>{
     const revision=screenRevision.current;
     setPanel(null);
@@ -120,13 +144,23 @@ export function MemberGarden({onLogout}:{onLogout:()=>void}){
   return <div className={`garden-app garden-app--${activeScreen}`}><a className="skip-link" href="#page-content">Lewati ke isi halaman</a><div className={`garden-shell garden-shell--${activeScreen} garden-shell--app`} data-screen={activeScreen}>
     {busy&&<p className="member-busy" role="status">Menyimpan…</p>}{error&&<div className="status-note status-note--warning" role="alert">{error}<button type="button" onClick={()=>setError('')}>Tutup</button></div>}
     <div id="page-content" tabIndex={-1}>
-      {activeScreen==='beranda'&&<PetsHome pet={pet} pets={pets} type={type} ready={data.multiPetReady} profile={data.profile} now={now} schedules={data.schedules} totalCareCount={data.totalCareCount} totalPoints={data.totalPoints} streakDays={data.streakDays} dailyClaimed={dailyClaimed} obscured={!!panel} animationPaused={!!pet&&!!pausedPets[pet.id]} careSuccessId={pet&&careFeedback?.petIds.includes(pet.id)&&Date.now()-careFeedback.createdAt<15000?careFeedback.id:undefined} onSelectCategory={category} onPick={()=>setPanel({kind:'pick'})} onAdd={()=>setPanel({kind:'add'})} onDetail={()=>pet&&detail(pet)} onCare={()=>pet&&setPanel({kind:'care',id:pet.id})} onBulk={()=>setPanel({kind:'bulk'})} onPhoto={()=>photo()} onComplete={complete} onNavigate={navigate} onSound={()=>run(()=>updateProfile({soundEnabled:!sound}))} onReward={reward}/>}
+      {activeScreen==='beranda'&&<PetsHome pet={pet} pets={pets} type={type} ready={data.multiPetReady} profile={data.profile} now={now}
+        schedules={data.schedules} agenda={data.conditionEngineReady?agenda:undefined} conditionStatus={data.conditionEngineStatus}
+        stale={conditionStale} onOpenOccurrence={openOccurrence} totalCareCount={data.totalCareCount} totalPoints={data.totalPoints}
+        streakDays={data.streakDays} dailyClaimed={dailyClaimed} obscured={!!panel} animationPaused={!!pet&&!!pausedPets[pet.id]}
+        careSuccessId={visibleFeedback?.id} careOutcome={visibleFeedback?.outcome} onSelectCategory={category} onPick={()=>setPanel({kind:'pick'})}
+        onAdd={()=>setPanel({kind:'add'})} onDetail={()=>pet&&detail(pet)} onCare={()=>pet&&setPanel({kind:'care',id:pet.id})}
+        onBulk={()=>setPanel({kind:'bulk'})} onPhoto={()=>photo()} onComplete={complete} onNavigate={navigate}
+        onSound={()=>run(()=>updateProfile({soundEnabled:!sound}))} onReward={reward}/>}
       {activeScreen==='pet_saya'&&<PetLibrary pets={pets} ready={data.multiPetReady} onBack={()=>navigate('beranda')} onAdd={()=>setPanel({kind:'add'})} onDetail={detail} onBulk={()=>setPanel({kind:'bulk'})}/>}
       {activeScreen==='jadwal'&&<PetSchedules key={`${schedulePet||'all'}:${newSchedule?.revision??0}`} initialPetId={schedulePet}
         startEditor={!!newSchedule&&newSchedule.petId===schedulePet} initialSlot={newSchedule?.slot} pets={pets} schedules={data.schedules}
         defaults={data.defaultSchedules} plans={data.acceptedCarePlans} timezone={data.profile.cultivationTimezone} today={now.date} ready={data.multiPetReady}
-        planning={data.carePlanningReady} onManage={()=>navigate('pet_saya')} onPlan={target=>setPanel({kind:'plan',id:target.id})} onComplete={complete} mutate={mutate}/>}
-      {activeScreen==='jurnal'&&<PetJournal key={journalPet||'all'} activities={data.careRecords} total={data.journalTotal} hasMore={data.journalHasMore} initialPetId={journalPet} onBack={()=>navigate('beranda')} onLoadMore={async()=>{const page:JournalPage=await memberApi(`/member/journal?offset=${data.careRecords.length}`);if(alive.current)setData(prev=>prev?{...prev,careRecords:[...prev.careRecords,...page.items.filter(a=>!prev.careRecords.some(p=>p.id===a.id))],journalTotal:page.total,journalHasMore:page.hasMore}:prev);}}/>}
+        planning={data.carePlanningReady} agenda={data.conditionEngineReady?agenda:undefined} conditionStatus={data.conditionEngineStatus}
+        stale={conditionStale} evaluatedAt={data.evaluatedAt} onOpenOccurrence={openOccurrence} onManage={()=>navigate('pet_saya')} onPlan={target=>setPanel({kind:'plan',id:target.id})} onComplete={complete} mutate={mutate}/>}
+      {activeScreen==='jurnal'&&<PetJournal key={journalPet||'all'} activities={data.careRecords} total={data.journalTotal}
+        hasMore={data.journalHasMore} initialPetId={journalPet} inspectionsReady={data.conditionEngineReady} inspectionRevision={inspectionRevision} onOpenOccurrence={openOccurrence}
+        onBack={()=>navigate('beranda')} onLoadMore={async()=>{const page:JournalPage=await memberApi(`/member/journal?offset=${data.careRecords.length}`);if(alive.current)setData(prev=>prev?{...prev,careRecords:[...prev.careRecords,...page.items.filter(a=>!prev.careRecords.some(p=>p.id===a.id))],journalTotal:page.total,journalHasMore:page.hasMore}:prev);}}/>}
       {activeScreen==='chat_ai'&&<ChatAIScreen key={activeConversationId||'new'} conversationId={activeConversationId} conversation={conversations.find(c=>c.id===activeConversationId)} onConversationChange={onConversationChange} onOpenHistory={()=>{void refreshChats().catch(e=>setError(e.message));navigate('chat_history');}} onNewChat={newChat} openPhotoOnMount={photoHelpRequested} onPhotoPromptOpened={acknowledgePhotoPrompt} cultivationSpecies={context?.species.slug} cultivationContext={context?`${context.nickname} · ${context.species.name}`:undefined}/>}
       {activeScreen==='chat_history'&&<RiwayatChatScreen conversations={conversations} activeConversationId={activeConversationId} onBackToChat={()=>navigate('chat_ai')} onSelectConversation={c=>{void memberApi(`/member/chat/conversations/${c.id}`).then(value=>{onConversationChange(value);navigate('chat_ai');}).catch(e=>setError(e.message));}} onDeleteConversation={id=>run(()=>mutation(async()=>{await memberApi(`/member/chat/conversations/${id}`,'DELETE');await refreshChats();if(activeConversationId===id)setActiveConversationId(null);},'Percakapan dihapus.'))} onNewChat={newChat} onLoadMore={chatHasMore?()=>{void memberApi(`/member/chat/conversations?offset=${conversations.length}`).then(list=>{if(alive.current){setConversations(prev=>[...prev,...normalizeConversations(list.map((c:any)=>({...c,snippet:c.snippet||''})))]);setChatHasMore(list.length===20);}}).catch(e=>setError(e.message));}:undefined}/>}
       {activeScreen==='pengaturan'&&<PengaturanScreen userProfile={data.profile} farmerRank={farmerRank} onOpenEditProfile={()=>navigate('edit_profile')} onOpenRankPetani={()=>navigate('rank_petani')} onUpdateProfile={updateProfile} onLogout={onLogout}/>}
@@ -135,12 +169,21 @@ export function MemberGarden({onLogout}:{onLogout:()=>void}){
     </div>
     {panel?.kind==='add'&&<PetForm pets={pets} type={type} mutate={mutate} onCreated={data.carePlanningReady?reviewNewPet:undefined} onClose={()=>setPanel(null)}/>}
     {panel?.kind==='pick'&&<PetPicker pets={pets} type={type} selectedId={pet?.id} onPick={select} onAdd={()=>setPanel({kind:'add'})} onManage={()=>navigate('pet_saya')} onClose={()=>setPanel(null)}/>}
-    {panel?.kind==='bulk'&&<BulkCare pets={pets} initialSpecies={pet?.species.id} visiblePet={activeScreen==='beranda'?pet:undefined} sound={sound} takeReaction={takeReaction} limit={data.bulkCareMaxPets||50} mutate={mutate} onClose={()=>setPanel(null)}/>}
+    {panel?.kind==='bulk'&&<BulkCare pets={pets} initialSpecies={pet?.species.id} visiblePet={activeScreen==='beranda'?pet:undefined}
+      conditionReady={data.conditionEngineReady} timezoneFor={timezoneFor} evaluatedAt={data.evaluatedAt}
+      sound={sound} takeReaction={takeReaction} limit={data.bulkCareMaxPets||50} mutate={mutate} onClose={()=>setPanel(null)}/>}
     {modalPet&&panel?.kind==='edit'&&<PetForm pet={modalPet} pets={pets} mutate={mutate} onClose={()=>detail(modalPet)}/>}
     {modalPet&&panel?.kind==='archive'&&<PetArchive pet={modalPet} mutate={mutate} onClose={()=>setPanel(null)}/>}
-    {modalPet&&panel?.kind==='care'&&<IndividualCare key={modalPet.id} pet={modalPet} sound={sound} takeReaction={takeReaction} mutate={mutate} onClose={()=>setPanel(null)} onReview={()=>setPanel({kind:'edit',id:modalPet.id})}/>}
+    {modalPet&&panel?.kind==='care'&&<IndividualCare key={modalPet.id} pet={modalPet} sound={sound} takeReaction={takeReaction}
+      timezone={data.conditionEngineReady?timezoneFor(modalPet):undefined} evaluatedAt={data.evaluatedAt}
+      mutate={mutate} onClose={()=>setPanel(null)} onReview={()=>setPanel({kind:'edit',id:modalPet.id})}/>}
+    {modalPet&&panel?.kind==='occurrence'&&<OccurrenceDialog key={panel.item.id} item={panel.item} pet={modalPet}
+      sound={sound} mutate={mutate} takeReaction={takeReaction} evaluatedAt={data.evaluatedAt} onPhoto={()=>photo(modalPet)}
+      onClose={()=>panel.fromDetail?detail(modalPet):setPanel(null)}/>}
     {modalPet&&panel?.kind==='detail'&&<PetDetail key={modalPet.id} pet={modalPet} sound={sound} animationPaused={!!pausedPets[modalPet.id]} onToggleAnimation={()=>setPausedPets(previous=>({...previous,[modalPet.id]:!previous[modalPet.id]}))} mutate={mutate} onClose={()=>setPanel(null)} onEdit={()=>setPanel({kind:'edit',id:modalPet.id})} onArchive={()=>setPanel({kind:'archive',id:modalPet.id})} onCare={()=>setPanel({kind:'care',id:modalPet.id})} onSchedule={()=>{setSchedulePet(modalPet.id);navigate('jadwal');}} onPhoto={()=>photo(modalPet)} onJournal={()=>{setJournalPet(modalPet.id);navigate('jurnal');}}
       planVersion={data.acceptedCarePlans?.find(plan=>plan.cultivationId===modalPet.id)?.version}
+      conditionStatus={data.conditionEngineStatus} occurrences={agenda.filter(item=>item.cultivationId===modalPet.id)} stale={conditionStale}
+      onOpenOccurrence={item=>openOccurrence(item,true)}
       onPlan={data.carePlanningReady&&modalPet.ownershipConfirmed?()=>setPanel({kind:'plan',id:modalPet.id,fromDetail:true}):undefined}/>}
     {modalPet&&panel?.kind==='plan'&&<PetCarePlan key={modalPet.id} pet={modalPet} initial={panel.initial} mutate={mutate}
       onClose={()=>panel.fromDetail?detail(modalPet):setPanel(null)} onCustom={slot=>openCustom(modalPet,slot)}/>}

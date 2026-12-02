@@ -1,5 +1,6 @@
 import type {PetType,UserProfile} from '../types/index.ts';
 import type {CareSlot} from '../data/care.ts';
+import type {CareOccurrence,CareResult,PetCareCondition} from './careConditionTypes.ts';
 export interface MemberSession {id:string;name:string;must_change_password:number;csrfToken:string}
 export interface PetSpecies {
   id:string;slug:string;name:string;type:PetType|null;categoryName:string;status:string;images:Record<string,string>;
@@ -10,6 +11,7 @@ export interface Cultivation {
   id:string;species:PetSpecies;nickname:string;petMode:'individual'|'group';quantity:number;locationLabel:string;
   visualState:string;metrics:{stat1:number;stat2:number;stat3:number};status:'active'|'archived';ownershipConfirmed:boolean;
   startedAt:string;archivedAt:string|null;archiveReason:string|null;
+  condition?:PetCareCondition;
 }
 export interface InstanceSchedule {
   id:string;cultivationId:string;nickname:string;speciesName:string;quantity:number;petStatus:string;ownershipConfirmed:boolean;
@@ -41,6 +43,7 @@ export interface MemberCarePlan {
 export interface JournalEntry {
   id:string;cultivationId:string;petName:string;quantity:number|null;petMode:string|null;speciesName:string;speciesSlug:string;
   type:PetType|null;actionLabel:string;slot:CareSlot;createdAt:string;scheduleId:string|null;
+  performedAt?:string;recordedAt?:string;note?:string;
 }
 export interface JournalActivity {id:string;batchId:string|null;createdAt:string;actionLabel:string;representedQuantity:number|null;entries:JournalEntry[]}
 export interface JournalPage {items:JournalActivity[];total:number;hasMore:boolean}
@@ -50,5 +53,10 @@ export interface MemberBootstrap {
   carePlanningReady?:boolean;defaultSchedules?:CareDefinition[];
   acceptedCarePlans?:{cultivationId:string;version:number;timezone:string}[];
   totalCareCount:number;totalPoints:number;streakDays:number;dailyRewardDate:string;createdCultivationId?:string;
-  careResult?:{batchId:string|null;affectedPetCount:number;representedQuantity:number|null;updatedCultivationIds:string[];alreadyCompleted?:boolean;actionCode?:string};
+  careResult?:CareResult;
+  conditionEngineReady?:boolean;
+  conditionEngineStatus?:'absent'|'incompatible'|'ready';
+  careOccurrences?:CareOccurrence[];
+  evaluatedAt?:string;
+  nextEvaluationAt?:string;
 }

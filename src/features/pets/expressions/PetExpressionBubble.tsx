@@ -10,8 +10,9 @@ const anchors: Record<string, [number, number]> = {
   melon: [78, 17], semangka: [74, 16], cabai: [80, 17],
 };
 
-export function PetExpressionBubble({expression, category, speciesSlug}: {
+export function PetExpressionBubble({expression, emoji, category, speciesSlug}: {
   expression?: PetExpressionId;
+  emoji?:string;
   category: PetType;
   speciesSlug: string;
 }) {
@@ -19,6 +20,6 @@ export function PetExpressionBubble({expression, category, speciesSlug}: {
   return <span className={`pet-expression${expression ? ' is-visible' : ''}`}
     style={{'--expression-left': `${left}%`, '--expression-top': `${top}%`} as CSSProperties}
     data-expression={expression || undefined} aria-hidden="true">
-    {expression && expressionRegistry[expression].emoji[category]}
+    {expression && (emoji??expressionRegistry[expression].emoji[category])}
   </span>;
 }
