@@ -13,6 +13,7 @@ import {createAI} from '../src/integrations/ai/router.js';
 import {GeminiProvider} from '../src/integrations/ai/gemini.js';
 import {loadEnv} from '../src/config/env.js';
 import {HttpError} from '../src/utils/http.js';
+import type {ConsultationWeatherContext} from '../src/modules/weather/types.js';
 
 const env=(extra:Record<string,string>={})=>loadEnv({DB_HOST:'fixture',DB_PORT:'3306',DB_USER:'fixture',DB_PASSWORD:'',DB_NAME:'fixture',FRONTEND_ORIGIN:'http://localhost:3000',GEMINI_API_KEY:'fixture',...extra});
 const member={id:'7',name:'Anggota Rahasia',email:'rahasia@example.test',phone_number:'081234567890',must_change_password:0};
@@ -105,6 +106,45 @@ test('global disable uses local guidance and foreign media remain inaccessible',
   await generateTurn(db.pool,db.auth,ai,'unused',member,'token','1',b);assert.equal(calls,0);
   const saved=await conversation(db.pool,'7','1');assert.equal(saved.messages[1].providerMetadata?.provider,'local');
   await assert.rejects(generateTurn(db.pool,db.auth,ai,'unused',member,'token','2',{...b,client_request_id:randomUUID(),media_id:'999'}),{status:404});
+});
+
+test('weather is opt-in, scoped to the requesting member and turn, and omitted during outages',async()=>{
+  const db=store();
+  const seen:string[]=[];
+  let lookups=0;
+  const ai=createAI(env(),new GeminiProvider(env(),()=>({models:{generateContent:async request=>{
+    db.assertOutside();
+    seen.push(JSON.stringify(request.contents));
+    return {text:seen.length===2?'Perkiraan hujan 70%.':'Periksa media tanam.'} as any;
+  }}})));
+  const facts:ConsultationWeatherContext={
+    source:'open-meteo',dataKind:'model-estimate-and-forecast',validAt:'2026-12-02T05:00:00.000Z',
+    temperatureC:28,humidityPercent:76,rainProbabilityNextHours:70,condition:'partly-cloudy',
+  };
+  const weather={consultation:async(pool:Pool,userId:string)=>{
+    db.assertOutside();
+    assert.equal(pool,db.pool);
+    assert.equal(userId,member.id);
+    if(++lookups===2)throw Error('Synthetic weather service outage');
+    return {...facts,latitude:-6.9,longitude:107.6,label:'Private location'};
+  }};
+  const send=async(include_weather?:boolean)=>{
+    const b=messageInput.parse({content:'Apa yang perlu diperiksa?',client_request_id:randomUUID(),include_weather});
+    await generateTurn(db.pool,db.auth,ai,'unused',member,'token','1',b,weather);
+  };
+  await send();
+  await send(true);
+  await send(false);
+  await send(true);
+  assert.equal(lookups,2);
+  assert.match(seen[1],/rainProbabilityNextHours/);
+  assert.doesNotMatch(seen[1],/-6\.9|107\.6|latitude|longitude|Private location|userId/);
+  for(const index of [0,2,3])assert.doesNotMatch(seen[index],/open-meteo|Perkiraan hujan 70%/);
+  const saved=await conversation(db.pool,member.id,'1');
+  assert.equal(saved.messages[2].request?.include_weather,true);
+  assert.equal(saved.messages[3].providerMetadata?.weatherContextUsed,true);
+  assert.equal(saved.messages[7].providerMetadata?.weatherContextUsed,false);
+  assert.equal(messageInput.safeParse({content:'Sorgum',client_request_id:randomUUID(),weatherContext:facts}).success,false);
 });
 
 test('legacy pending turns retain their request hashes and retry through AI regardless of the retired consent value',async()=>{

@@ -28,6 +28,7 @@ export async function memberFixture(page:Page,authenticated=true,options:{empty?
     if(restricted)return send(null,403);
     const data=get();
     if(p==='/member/chat/capabilities')return send({externalEnabled:false,imageAnalysis:false,connectionVerified:false,localFallback:true});
+    if(p==='/member/weather/location')return send({enabled:false,location:null,skyMode:'device',onboardingDismissed:false});
     if(p==='/member/bootstrap')return send(data);
     if(p==='/member/care-occurrences'){
       const params=new URL(req.url()).searchParams;

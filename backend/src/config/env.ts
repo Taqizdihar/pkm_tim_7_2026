@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { z } from 'zod';
+import { weatherEnvFields } from '../modules/weather/config.js';
 
 const boolean = z.enum(['true', 'false']).transform(value => value === 'true');
 const schema = z.object({
@@ -33,6 +34,9 @@ const schema = z.object({
   RAG_ENABLED: boolean.default(false),
   RAG_API_URL: z.union([z.literal(''), z.string().url()]).default(''),
   RAG_API_KEY: z.string().default(''),
+  ...weatherEnvFields,
+}).refine(value => value.WEATHER_STALE_MAX_AGE_SECONDS >= value.WEATHER_CACHE_TTL_SECONDS, {
+  path: ['WEATHER_STALE_MAX_AGE_SECONDS'],
 });
 
 export type Env = z.infer<typeof schema>;

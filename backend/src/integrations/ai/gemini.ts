@@ -30,7 +30,13 @@ export class GeminiProvider implements ConsultationProvider {
     for (const slot of this.slots) {
       if (slot.blockedUntil > Date.now()) continue;
       try {
+        const weather = request.weatherContext;
         const parts = [{ text: `Tujuan: ${request.intent}. Jenis yang disebut pengguna: ${request.species || 'belum diketahui'}.\n${request.question}` },
+          ...(weather ? [{ text: 'Fakta cuaca kebun yang disetujui untuk pertanyaan ini: ' + JSON.stringify({
+            source: weather.source, dataKind: weather.dataKind, validAt: weather.validAt, condition: weather.condition,
+            temperatureC: weather.temperatureC, humidityPercent: weather.humidityPercent,
+            rainProbabilityNextHours: weather.rainProbabilityNextHours,
+          }) }] : []),
           ...(request.image ? [{ inlineData: { mimeType: request.image.mimeType, data: request.image.data.toString('base64') } }] : [])];
         const response = await bounded(abortSignal => slot.client.models.generateContent({
           model: this.config.GEMINI_MODEL,

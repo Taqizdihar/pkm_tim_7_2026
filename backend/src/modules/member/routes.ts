@@ -16,6 +16,7 @@ import { createAI, type AIService } from '../../integrations/ai/router.js';
 import {timezoneInput} from '../care-planning/validation.js';
 import {careNotes} from './shared.js';
 import {mountNotificationRoutes} from '../notifications/routes.js';
+import type { WeatherService } from '../weather/service.js';
 
 const page=z.object({offset:z.coerce.number().int().min(0).max(1000000).default(0)}).strict();
 const prefs=z.object({region:z.string().trim().max(160).optional(),careFocus:z.array(z.enum(['tanaman','ikan','ayam'])).min(1).max(3).optional(),
@@ -25,7 +26,7 @@ const prefs=z.object({region:z.string().trim().max(160).optional(),careFocus:z.a
   .refine(value=>!value.cultivationTimezoneSource||!!value.cultivationTimezone,'Isi zona waktu yang dikonfirmasi.');
 const upload=multer({storage:multer.memoryStorage(),limits:{fileSize:5*1024*1024,files:1,fields:0}}).single('image');
 
-export function memberRouter(pool:Pool,auth:MemberAuth,root:string,ai:AIService=createAI(),bulkLimit=50,clock=()=>new Date()) {
+export function memberRouter(pool:Pool,auth:MemberAuth,root:string,ai:AIService=createAI(),bulkLimit=50,clock=()=>new Date(),weather?:WeatherService) {
   const router=Router();
   router.use(petRouter(pool,auth,bulkLimit,clock));
   mountNotificationRoutes(router,pool,auth,clock);
@@ -104,7 +105,7 @@ export function memberRouter(pool:Pool,auth:MemberAuth,root:string,ai:AIService=
   });
   router.post('/chat/conversations/:id/messages',consultationLimit,async(req,res)=>{
     const key=id.parse(req.params.id),b=messageInput.parse(req.body);
-    await generateTurn(pool,auth,ai,root,res.locals.member,res.locals.memberToken,key,b);
+    await generateTurn(pool,auth,ai,root,res.locals.member,res.locals.memberToken,key,b,weather);
     res.json({success:true,data:await conversation(pool,user(res),key)});
   });
   router.post('/chat/media',consultationLimit,upload,async(req,res)=>{

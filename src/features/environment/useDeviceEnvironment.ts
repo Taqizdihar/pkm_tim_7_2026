@@ -1,17 +1,26 @@
 import { useEffect, useState } from 'react';
+import type { WeatherSnapshot } from '../weather/types.ts';
 import { getDeviceEnvironment, nextEnvironmentRefresh } from './deviceEnvironment.ts';
+import { resolveGardenSky } from './gardenSky.ts';
 
-export function useDeviceEnvironment() {
-  const [environment, setEnvironment] = useState(getDeviceEnvironment);
+function readEnvironment(date: Date, weather?: WeatherSnapshot) {
+  const device = getDeviceEnvironment(date);
+  const sky = resolveGardenSky(date, device.phase, weather);
+  return { ...device, sky, visible: !document.hidden };
+}
+
+export function useDeviceEnvironment(weather?: WeatherSnapshot) {
+  const [environment, setEnvironment] = useState(() => readEnvironment(new Date(), weather));
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const refresh = () => {
       clearTimeout(timer);
       const date = new Date();
-      const next = getDeviceEnvironment(date);
-      setEnvironment(previous => previous.timezone === next.timezone && previous.phase === next.phase && previous.dateLabel === next.dateLabel ? previous : next);
-      if (!document.hidden) timer = setTimeout(refresh, nextEnvironmentRefresh(date, next.timezone));
+      const next = readEnvironment(date, weather);
+      setEnvironment(previous => previous.timezone === next.timezone && previous.phase === next.phase && previous.dateLabel === next.dateLabel
+        && previous.visible === next.visible && previous.sky.phase === next.sky.phase && previous.sky.weather === next.sky.weather ? previous : next);
+      if (next.visible) timer = setTimeout(refresh, Math.min(nextEnvironmentRefresh(date, next.timezone), next.sky.refreshIn));
     };
     refresh();
     document.addEventListener('visibilitychange', refresh);
@@ -23,7 +32,7 @@ export function useDeviceEnvironment() {
       window.removeEventListener('focus', refresh);
       window.removeEventListener('pageshow', refresh);
     };
-  }, []);
+  }, [weather]);
 
   return environment;
 }

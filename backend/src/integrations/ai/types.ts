@@ -1,3 +1,5 @@
+import type { ConsultationWeatherContext } from '../../modules/weather/types.js';
+
 export type ProviderId = 'gemini' | 'rag' | 'local';
 export type Intent = 'identify' | 'condition' | 'cause' | 'grow' | 'care';
 export interface ConsultationRequest {
@@ -6,6 +8,7 @@ export interface ConsultationRequest {
   species?: string;
   intent: Intent;
   image?: { data: Buffer; mimeType: 'image/webp' };
+  weatherContext?: ConsultationWeatherContext;
 }
 export interface ProviderResponse {
   text: string;
@@ -24,6 +27,7 @@ export interface ConsultationResponse extends ProviderResponse {
   fallbackUsed: boolean;
   fallbackReason?: string;
   correlationId: string;
+  weatherContextUsed?: boolean;
 }
 export interface ConsultationProvider {
   id: ProviderId;

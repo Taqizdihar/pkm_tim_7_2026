@@ -18,6 +18,8 @@ import { createAI, type AIService } from './integrations/ai/router.js';
 import {multiPetReady} from './modules/member/shared.js';
 import {conditionSchemaStatus} from './modules/care-condition/schema.js';
 import {notificationSchemaStatus} from './modules/notifications/schema.js';
+import { createWeatherService, type WeatherService } from './modules/weather/service.js';
+import { weatherRouter } from './modules/weather/routes.js';
 
 export interface AppDependencies {
   frontendOrigin: string;
@@ -27,12 +29,14 @@ export interface AppDependencies {
   ai?: AIService;
   bulkCareMaxPets?: number;
   clock?:()=>Date;
+  weather?: WeatherService;
 }
 
 const slugSchema = z.object({ slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(120) });
 
 export function createApp(deps: AppDependencies) {
   const ai=deps.ai??createAI();
+  const weather = deps.weather ?? createWeatherService();
   const app = express();
   app.disable('x-powered-by');
   app.use(helmet());
@@ -45,7 +49,8 @@ export function createApp(deps: AppDependencies) {
     app.use('/api/v1/admin/members', membersRouter(deps.pool));
     const memberAuth = createMemberAuth(deps.pool,deps.memberSessionHours ?? 24);
     app.use('/api/v1',memberAuthRouter(memberAuth,deps.frontendOrigin,deps.secureCookies ?? false));
-    app.use('/api/v1/member',memberRouter(deps.pool,memberAuth,deps.uploadRoot ?? 'storage/uploads',ai,deps.bulkCareMaxPets??50,deps.clock));
+    app.use('/api/v1/member/weather', weatherRouter(deps.pool, memberAuth, weather));
+    app.use('/api/v1/member',memberRouter(deps.pool,memberAuth,deps.uploadRoot ?? 'storage/uploads',ai,deps.bulkCareMaxPets??50,deps.clock,weather));
     app.get('/api/v1/health/multi-pet-schema',async(_req,res)=>res.json({success:true,data:{ready:await multiPetReady(deps.pool!)}}));
     app.get('/api/v1/health/care-condition-schema',async(_req,res)=>{
       const status=await conditionSchemaStatus(deps.pool!);
@@ -80,6 +85,9 @@ export function createApp(deps: AppDependencies) {
 
   app.get('/api/v1/health', (_req, res) => {
     res.json({ success: true, message: 'Dewi Sri API is running' });
+  });
+  app.get('/api/v1/health/weather', (_req, res) => {
+    res.json({ success: true, data: weather.health() });
   });
   app.get('/api/v1/health/database', async (_req, res) => {
     try {

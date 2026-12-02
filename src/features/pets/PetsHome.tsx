@@ -1,5 +1,5 @@
 ﻿import {useEffect, useRef, useState} from 'react';
-import {Bell, Bird, BookOpen, Check, ChevronRight, CircleCheck, CircleHelp, Clock3, CloudSun, Fish, History, NotebookPen, Plus, Sprout, Trophy, Users, Volume2, VolumeX} from 'lucide-react';
+import {Bell, Bird, BookOpen, Check, ChevronRight, CircleCheck, CircleHelp, Clock3, Fish, History, NotebookPen, Plus, Sprout, Trophy, Users, Volume2, VolumeX} from 'lucide-react';
 import type {ActiveScreen, PetType, UserProfile} from '../../types/index.ts';
 import type {Cultivation, InstanceSchedule} from '../../api/memberTypes.ts';
 import type {CareOccurrence,CareOutcome} from '../../api/careConditionTypes.ts';
@@ -7,9 +7,11 @@ import {primePetAudio} from '../../utils/audioEffects.ts';
 import {Brand} from '../../components/ui/Brand.tsx';
 import {HomeActionIcon} from '../../components/garden/HomeActionIcon.tsx';
 import {DynamicSky, HabitatBackground, useDeviceEnvironment} from '../environment/index.ts';
+import {useWeather} from '../weather/WeatherProvider.tsx';
 import {PET_CATEGORIES, PetVisual} from './PetVisual.tsx';
 import {InstanceScheduleItems,scheduleDone} from './PetSchedules.tsx';
-import {PetDialogFrame} from './PetDialogs.tsx';
+import {WeatherDialog} from '../weather/WeatherDialog.tsx';
+import {WeatherSummary} from '../weather/WeatherSummary.tsx';
 import {canAnimateOwnedPet} from './careAnimation.ts';
 import type {PetAnimationEvent, PetAnimationStatus} from './animation/types.ts';
 import {PetExpressionBubble} from './expressions/PetExpressionBubble.tsx';
@@ -126,7 +128,8 @@ export function PetsHome({pet, pets, type, ready, profile, now, schedules,agenda
   dailyClaimed, obscured, animationPaused = false, careSuccessId,careOutcome,onSelectCategory, onPick, onAdd, onDetail,
   onCare, onBulk, onPhoto, onComplete, onNavigate, onSound, onReward}: PetsHomeProps) {
   const [weather, setWeather] = useState(false);
-  const environment = useDeviceEnvironment();
+  const {snapshot, skyMode, result} = useWeather();
+  const environment = useDeviceEnvironment(skyMode === 'garden' && result?.status === 'ready' ? snapshot : undefined);
   const entries = schedules.filter(schedule => (schedule.effective??schedule.enabled) && (schedule.eligibleToday??true) && schedule.rule?.taskKind!=='check');
   const pending = entries.filter(schedule => !scheduleDone(schedule,now.date));
   const dated=todayOccurrences(agenda??[]);
@@ -143,8 +146,8 @@ export function PetsHome({pet, pets, type, ready, profile, now, schedules,agenda
   const otherReasons=(authoritative?.reasons.length??0)-1;
   const ConditionIcon=condition==='Terawat'?CircleCheck:authoritative?.status==='due'?Clock3:CircleHelp;
 
-  return <main className="garden-home-v2 app-content pet-home" data-sky-phase={environment.phase} data-text-size={profile.textSize}>
-    <DynamicSky phase={environment.phase}/>
+  return <main className="garden-home-v2 app-content pet-home" data-sky-phase={environment.sky.phase} data-text-size={profile.textSize}>
+    <DynamicSky phase={environment.sky.phase} weather={environment.sky.weather} paused={obscured || weather || !environment.visible}/>
     <header className="gh-masthead" data-tour="home.header">
       <div className="gh-header">
         <Brand/>
@@ -228,7 +231,7 @@ export function PetsHome({pet, pets, type, ready, profile, now, schedules,agenda
             <button type="button" data-tour="home.cultivation-guide" disabled={!pet} onClick={onDetail}><BookOpen size={23}/><span>Panduan budidaya</span><ChevronRight size={17}/></button>
             <button type="button" data-tour="home.care-journal" onClick={() => onNavigate('jurnal')}><NotebookPen size={23}/><span>Jurnal perawatan</span><ChevronRight size={17}/></button>
             <button type="button" data-tour="home.consultation-history" onClick={() => onNavigate('chat_history')}><History size={23}/><span>Riwayat konsultasi</span><ChevronRight size={17}/></button>
-            <button type="button" data-tour="home.weather" onClick={() => setWeather(true)}><CloudSun size={23}/><span>Cuaca tani</span><ChevronRight size={17}/></button>
+            <WeatherSummary onOpen={() => setWeather(true)}/>
           </div>
         </section>
         <section className="gh-journey" aria-label="Perjalanan tani">
@@ -237,6 +240,6 @@ export function PetsHome({pet, pets, type, ready, profile, now, schedules,agenda
         </section>
       </div>
     </div>
-    {weather && <PetDialogFrame title="Cuaca tani" onClose={() => setWeather(false)}><div className="weather-placeholder"><CloudSun size={57}/><strong>Prakiraan belum terhubung</strong><p>Cek prakiraan resmi sebelum menyiram atau memupuk.</p></div><p>{profile.region || 'Lokasi belum diatur'}</p><button type="button" className="app-button app-button--secondary" onClick={() => onNavigate('edit_profile')}>Atur lokasi kebun</button></PetDialogFrame>}
+    {weather && <WeatherDialog petType={pet?.species.type ?? undefined} textSize={profile.textSize} onClose={() => setWeather(false)}/>}
   </main>;
 }

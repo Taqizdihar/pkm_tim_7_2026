@@ -8,6 +8,7 @@ import { SPECIES } from '../data/species.ts';
 import { Dialog } from './ui/Dialog.tsx';
 import {memberApi,uploadDataImage} from '../api/memberApi.ts';
 import {AnswerText} from './consultation/AnswerText.tsx';
+import {useWeather} from '../features/weather/WeatherProvider.tsx';
 import '../styles/consultation.css';
 
 interface ChatAIScreenProps {
@@ -42,7 +43,7 @@ const TOPICS = [
   { label: 'Kolam ikan', prompt: 'Bagaimana menjaga kualitas air kolam ikan?' },
   { label: 'Ayam petelur', prompt: 'Bagaimana merawat ayam petelur dan kandangnya?' },
 ];
-type TurnPayload = {content:string;client_request_id:string;intent: 'identify'|'condition'|'cause'|'grow'|'care';species?:string;media_id?:string;external_consent?:boolean};
+type TurnPayload = Omit<NonNullable<ChatMessage['request']>, 'state'> & {content:string};
 interface Capabilities {externalEnabled:boolean;imageAnalysis:boolean;connectionVerified:boolean;localFallback:boolean}
 const INTENTS=[{value:'identify',label:'Identifikasi tanaman atau hewan'},{value:'condition',label:'Periksa kondisi budidaya'},{value:'cause',label:'Cari penyebab masalah'},{value:'grow',label:'Pelajari cara budidaya'},{value:'care',label:'Perawatan harian'}] as const;
 
@@ -120,6 +121,7 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
   const [requestError, setRequestError] = useState('');
   const [keyboardOffset, setKeyboardOffset] = useState(0);
   const [capabilities,setCapabilities]=useState<Capabilities|null>(null);
+  const [includeWeather,setIncludeWeather]=useState(false);
   const [stage,setStage]=useState('');
   const [preview,setPreview]=useState<string|null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -140,6 +142,10 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
   const mountedRef = useRef(true);
   const feedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hasUserMessages = thread.messages.some((message) => message.sender === 'user');
+  const {result,snapshot,offline}=useWeather();
+  const weatherAvailable=Boolean(capabilities?.externalEnabled && result?.status==='ready' && snapshot?.freshness==='fresh' && !offline);
+  const shareWeather=weatherAvailable&&includeWeather;
+  useEffect(()=>{if(!weatherAvailable)setIncludeWeather(false);},[weatherAvailable]);
   useEffect(()=>{
     let active=true;
     void memberApi<Capabilities>('/member/chat/capabilities').then(value=>{if(active)setCapabilities(value);}).catch(()=>{});
@@ -221,6 +227,7 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
     setPhotoError('');
     setRequestError('');
     setShowAttachDialog(false);
+    setIncludeWeather(false);
   }, [conversationId, conversation]);
 
 
@@ -261,7 +268,8 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
   async function sendMessage(question = input) {
     const text = question.trim();
     if (!text || isSending || sendingRef.current || pending.current) return;
-    const payload:TurnPayload={content:text,client_request_id:crypto.randomUUID(),intent:'condition'};
+    const payload:TurnPayload={content:text,client_request_id:crypto.randomUUID(),intent:'condition',
+      ...(shareWeather ? {include_weather:true} : {})};
     await submitTurn(payload);
   }
 
@@ -282,7 +290,7 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
       if (!mountedRef.current || version !== requestVersion.current || activeThreadId !== threadIdRef.current) return;
       setThread({id:saved.id,messages:saved.messages,hasChanges:false});
       setMoreMessages(saved.messages.length>=100);
-      pending.current=null;setInput('');setPhotoDraft(null);setPhotoError('');
+      pending.current=null;setInput('');setPhotoDraft(null);setPhotoError('');setIncludeWeather(false);
       onConversationChange(saved);
     } catch(error) {
       if (mountedRef.current && version === requestVersion.current) {
@@ -353,7 +361,7 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
     if (!photoDraft || sendingRef.current || pending.current)return;
     const label=INTENTS.find(i=>i.value===photoIntent)!.label;
     await submitTurn({content:photoDescription.trim()||label,client_request_id:crypto.randomUUID(),intent:photoIntent,
-      ...(photoSpecies?{species:photoSpecies}:{})},photoDraft);
+      ...(photoSpecies?{species:photoSpecies}:{}),...(shareWeather ? {include_weather:true} : {})},photoDraft);
   }
 
   async function copyMessage(text: string) {
@@ -366,6 +374,17 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
     if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
     feedbackTimer.current = setTimeout(() => setFeedback(''), 2200);
   }
+
+  const sharedOnPending=Boolean(pending.current?.include_weather);
+  const weatherControl=(weatherAvailable||sharedOnPending) && <div className="consultation-weather">
+    <label data-tour="chat.weather-context">
+      <input type="checkbox" checked={pending.current ? sharedOnPending : shareWeather}
+        disabled={Boolean(pending.current)||isSending} onChange={event=>setIncludeWeather(event.target.checked)}
+        aria-describedby={shareWeather||sharedOnPending ? 'chat-weather-sharing' : undefined}/>
+      Sertakan informasi cuaca kebun
+    </label>
+    {(shareWeather||sharedOnPending) && <p id="chat-weather-sharing">Prakiraan dibagikan ke layanan AI untuk pertanyaan ini. Lokasi kebun tetap privat.</p>}
+  </div>;
 
   return (
     <section ref={screenRef} className="consultation-screen" aria-label="Tanya Tani">
@@ -402,7 +421,9 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
             <div className="consultation-bubble">
               {message.photoUrl && <button type="button" className="consultation-photo-preview" onClick={()=>setPreview(message.photoUrl!)} aria-label="Perbesar foto konsultasi"><img className="consultation-message-photo" src={message.photoUrl} alt={message.photoName || 'Foto yang dilampirkan'} width="320" height="240" /></button>}
               {message.sender==='assistant'?<AnswerText text={message.text}/>:<p>{message.text}</p>}
-              {message.sender==='assistant'&&<div className="consultation-attribution"><span>{message.providerMetadata?.provider==='local'?'Panduan lokal':message.providerMetadata?.imageAnalyzed?'Dianalisis menggunakan AI':message.providerMetadata?'Jawaban AI':'Jawaban tersimpan'}</span>{message.providerMetadata?.fallbackUsed&&message.providerMetadata.provider==='local'&&<p>Jawaban menggunakan panduan lokal karena layanan AI sedang tidak tersedia.</p>}{message.providerMetadata?.model&&<details><summary>Info jawaban</summary><p>{message.providerMetadata.provider} · {message.providerMetadata.model}</p></details>}</div>}
+              {message.sender==='assistant'&&<div className="consultation-attribution"><span>{message.providerMetadata?.provider==='local'?'Panduan lokal':message.providerMetadata?.imageAnalyzed?'Dianalisis menggunakan AI':message.providerMetadata?'Jawaban AI':'Jawaban tersimpan'}</span>{message.providerMetadata?.fallbackUsed&&message.providerMetadata.provider==='local'&&<p>Jawaban menggunakan panduan lokal karena layanan AI sedang tidak tersedia.</p>}
+                {typeof message.providerMetadata?.weatherContextUsed==='boolean' && <p>{message.providerMetadata.weatherContextUsed?'Jawaban memakai konteks prakiraan cuaca kebun.':'Jawaban disiapkan tanpa konteks cuaca.'}</p>}
+                {message.providerMetadata?.model&&<details><summary>Info jawaban</summary><p>{message.providerMetadata.provider} · {message.providerMetadata.model}</p></details>}</div>}
               {message.sender === 'assistant' && <button type="button" className="consultation-copy" onClick={() => void copyMessage(message.text)}><Copy size={16} /> Salin jawaban</button>}
             </div>
           </article>)}
@@ -427,6 +448,7 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
           <label htmlFor="photo-description">Ceritakan kondisinya <span>(opsional)</span></label>
           <textarea id="photo-description" value={photoDescription} disabled={isSending||Boolean(pending.current)} onChange={(event) => setPhotoDescription(event.target.value)} maxLength={700} rows={3} placeholder="Misalnya: daun mulai kuning sejak kemarin." />
           {capabilities&&!capabilities.imageAnalysis&&<p className="consultation-photo-note"><Info size={16}/>Analisis foto AI sedang tidak tersedia. Panduan lokal memakai keterangan Anda, bukan isi gambar.</p>}
+          {weatherControl}
           <button className="consultation-photo-submit" type="submit" disabled={isSending||Boolean(pending.current)}><Leaf size={19} aria-hidden="true" />{capabilities?.imageAnalysis?'Analisis foto':'Kirim foto'}</button>
         </form>}
 
@@ -436,6 +458,7 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
       </main>
 
       {!photoDraft && <form ref={composerRef} className="consultation-composer" onSubmit={submitQuestion} style={keyboardOffset ? { bottom: `${keyboardOffset + 12}px` } : undefined}>
+        {weatherControl}
         <label htmlFor="consultation-question">Tulis pertanyaan</label>
         <div className="consultation-composer-row">
           <button type="button" className="consultation-composer-photo" disabled={isProcessingPhoto||isSending||Boolean(pending.current)} onClick={() => setShowAttachDialog(true)} aria-label="Lampirkan foto" title="Lampirkan foto"><Camera size={22} /><span>Foto</span></button>

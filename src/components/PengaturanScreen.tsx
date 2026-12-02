@@ -4,6 +4,7 @@ import type { FarmerRank, UserProfile } from '../types/index.ts';
 import { playPop, playSparkle } from '../utils/audioEffects.ts';
 import { Dialog } from './ui/Dialog.tsx';
 import {TimezoneField,timezoneName} from '../features/care-planning/rules.tsx';
+import {WeatherSettings} from '../features/weather/WeatherSettings.tsx';
 import '../styles/secondary.css';
 
 interface PengaturanScreenProps {
@@ -97,8 +98,10 @@ export function PengaturanScreen({ userProfile, farmerRank, onOpenEditProfile, o
               <p className="sc-field-help">Pengingat tersedia saat Anda membuka Dewi Sri. Notifikasi perangkat belum tersedia.</p>
             </section>
 
-            {userProfile.cultivationTimezone&&<TimezoneSettings key={`${userProfile.cultivationTimezone}:${userProfile.cultivationTimezoneConfirmed}`}
-              profile={userProfile} save={onUpdateProfile}/>}
+            <WeatherSettings textSize={userProfile.textSize}>
+              {userProfile.cultivationTimezone&&<TimezoneSettings key={`${userProfile.cultivationTimezone}:${userProfile.cultivationTimezoneConfirmed}`}
+                profile={userProfile} save={onUpdateProfile}/>}
+            </WeatherSettings>
 
             <section className="sc-section" aria-labelledby="sc-help-title">
               <h2 id="sc-help-title">Profil dan bantuan</h2>
@@ -118,7 +121,7 @@ export function PengaturanScreen({ userProfile, farmerRank, onOpenEditProfile, o
 
       {dialog && <Dialog onClose={() => setDialog(null)} labelledBy="sc-settings-dialog-title" className="sc-dialog">
         <div className="sc-dialog-heading"><h2 id="sc-settings-dialog-title">{dialog === 'about' ? 'Tentang Dewi Sri' : dialog === 'language' ? 'Bahasa aplikasi' : dialog === 'logout' ? 'Keluar ke layar awal?' : 'Cara memakai Dewi Sri'}</h2><button type="button" className="sc-icon-button" aria-label="Tutup informasi" onClick={() => setDialog(null)}><X size={21} /></button></div>
-        {dialog === 'about' && <><span className="sc-dialog-illustration" aria-hidden="true"><Leaf size={34} /></span><p>Dewi Sri membantu anggota KWT mencatat perawatan tanaman, ikan, dan ayam. Tanya Tani dapat menganalisis foto saat layanan AI terhubung. Prakiraan cuaca langsung belum tersedia.</p><button type="button" className="sc-button sc-button-primary" onClick={() => setDialog(null)}>Mengerti</button></>}
+        {dialog === 'about' && <><span className="sc-dialog-illustration" aria-hidden="true"><Leaf size={34} /></span><p>Dewi Sri membantu anggota KWT mencatat perawatan tanaman, ikan, dan ayam. Tanya Tani dapat menganalisis foto saat layanan AI terhubung. Cuaca Tani menampilkan prakiraan untuk lokasi kebun yang Anda pilih.</p><button type="button" className="sc-button sc-button-primary" onClick={() => setDialog(null)}>Mengerti</button></>}
         {dialog === 'language' && <><p>Saat ini aplikasi tersedia dalam Bahasa Indonesia.</p><div className="sc-language-choice"><Check size={20} aria-hidden="true" />Bahasa Indonesia<span>Dipilih</span></div><button type="button" className="sc-button sc-button-primary" onClick={() => setDialog(null)}>Mengerti</button></>}
         {dialog === 'guide' && <><ol className="sc-guide-list"><li><strong>Tambahkan Pet Anda.</strong><span>Buka Pet Saya, pilih jenis dan beri nama. Satu Pet dapat mewakili satu tanaman / hewan atau satu kelompok yang benar-benar Anda rawat.</span></li><li><strong>Catat perawatan.</strong><span>Catat setelah perawatan dilakukan. Gunakan Rawat Bersama untuk beberapa Pet sejenis, atau atur jadwal masing-masing Pet.</span></li><li><strong>Gunakan foto.</strong><span>Ambil atau pilih foto, lalu pilih jenis dan kebutuhan. AI dapat menganalisis foto saat layanan terhubung.</span></li><li><strong>Baca lagi jawabannya.</strong><span>Percakapan tersimpan di Riwayat konsultasi.</span></li></ol><p className="sc-dialog-note">Periksa asal jawaban pada setiap pesan: AI atau panduan lokal. Indikator Pet adalah catatan virtual, bukan diagnosis kondisi nyata.</p><button type="button" className="sc-button sc-button-primary" onClick={() => setDialog(null)}>Sudah mengerti</button></>}
         {dialog === 'logout' && <><span className="sc-dialog-illustration sc-dialog-illustration-danger" aria-hidden="true"><LogOut size={32} /></span><p>Catatan tetap tersimpan pada akun Anda. Masuk kembali untuk membukanya.</p><div className="sc-dialog-actions"><button type="button" className="sc-button sc-button-light" onClick={() => setDialog(null)}>Batal</button><button type="button" className="sc-button sc-button-danger" onClick={() => { setDialog(null); onLogout(); }}>Ya, keluar</button></div></>}
@@ -132,9 +135,7 @@ function TimezoneSettings({profile,save}:{profile:UserProfile;save:PengaturanScr
   const [source,setSource]=useState<'manual'|'device'>('manual');
   const [busy,setBusy]=useState(false),[error,setError]=useState('');
   const device=Intl.DateTimeFormat().resolvedOptions().timeZone;
-  return <section className="sc-section" aria-labelledby="sc-timezone-title">
-    <h2 id="sc-timezone-title">Jadwal perawatan</h2>
-    <form className="sc-card sc-care-timezone" onSubmit={async e=>{
+  return <form className="sc-card sc-care-timezone" onSubmit={async e=>{
       e.preventDefault();setBusy(true);setError('');
       try{await save({cultivationTimezone:zone,cultivationTimezoneSource:source});}
       catch(e){setError((e as Error).message);}finally{setBusy(false);}
@@ -148,6 +149,5 @@ function TimezoneSettings({profile,save}:{profile:UserProfile;save:PengaturanScr
         <button className="sc-button sc-button-primary" type="submit" disabled={busy||!zone.trim()}>Simpan zona waktu</button>
       </div>
       {error&&<p role="alert" className="status-note status-note--warning">{error}</p>}
-    </form>
-  </section>;
+    </form>;
 }

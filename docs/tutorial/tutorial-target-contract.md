@@ -41,6 +41,12 @@
 | Linimasa | schedule.activity-filter, schedule.timeline, schedule.occurrence | Filter status serta kegiatan bertanggal yang tersedia |
 | Kotak masuk | notifications.bell, notifications.inbox, notifications.filter, notifications.unread, notifications.mark-all-read | Bel Beranda dan kontrol kotak masuk anggota |
 | Pengingat | notifications.item, notifications.open-activity, profile.in-app-reminders | Kartu yang tersedia dan kontrol preferensi di Profil |
+| Cuaca di Beranda | home.weather, home.weather-summary | Tombol di Panduan & catatan dan isi ringkasnya, termasuk keadaan kosong |
+| Cuaca Tani | weather.page, weather.location, weather.change-location, weather.current, weather.advisory, weather.hourly, weather.daily, weather.refresh, weather.source | Isi Cuaca Tani. Nilai prakiraan, saran, dan aksi tersedia sesuai lokasi, koneksi, serta kesegaran data. |
+| Pemilih lokasi | location.device, location.search, location.results, location.confirm, location.remove | Aksi perangkat, pencarian, hasil, konfirmasi, dan penghapusan mengikuti langkah pemilih |
+| Lokasi dan langit | profile.weather-location, profile.weather-sky-mode | Profil, setelah sesi anggota dimuat |
+| Cuaca agenda | schedule.weather-summary, schedule.weather-advisory | Tanggal agenda tercakup oleh prakiraan, saran memerlukan data segar dan kategori yang relevan |
+| Konsultasi | chat.weather-context | Komposer atau formulir foto ketika AI dan prakiraan segar tersedia |
 | Navigasi | navigation.home, navigation.schedule, navigation.tanya-tani, navigation.profile | Navigasi utama anggota, satu elemen yang sama menjadi sidebar desktop |
 
 `pet-list.pet-item` sengaja berulang pada koleksi dan dapat dibedakan melalui `data-pet-id`. Tombol `schedule.occurrence-complete` dapat berulang menurut kegiatan dan dapat dibedakan melalui `data-occurrence-id` dan section asalnya. Target tunggal lainnya memiliki paling banyak satu elemen terlihat. Fieldset mengelompokkan kontrol kategori, jenis, representasi, atau filter.

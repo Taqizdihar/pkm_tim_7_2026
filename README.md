@@ -272,6 +272,14 @@ Satu anggota dapat membuat **lebih dari satu `user_cultivations`** per jenis. `c
 
 [Agenda kalender](docs/schedule/calendar-agenda.md) · [Arsitektur notifikasi](docs/notifications/architecture.md) · [UI Phase 9D](docs/ui-refinement/phase-9d.md)
 
+## Cuaca Tani dan lokasi kebun
+
+Buka **Cuaca Tani** di Beranda atau **Lokasi dan cuaca** di Profil. Setelah lokasi kebun dikonfirmasi, server mengambil perkiraan saat ini, prakiraan per jam, dan prakiraan hingga tujuh hari dari Open-Meteo. Anggota dapat memilih kota atau kecamatan, atau mengizinkan pengambilan perkiraan lokasi perangkat pada HTTPS atau `localhost`. Lokasi yang disimpan berlaku untuk semua Pet pada akun.
+
+Phase 9E memakai `user_preferences.preferences_json` melalui kunci `weatherLocation`, `weatherOnboardingDismissed`, dan `weatherSkyMode`. ERD dan jumlah tabel aplikasi tetap sama. Kolom zona perawatan dan waktu jadwal menggunakan pengaturan yang sudah ada. Saran cuaca membantu pemeriksaan budidaya. Berbagi fakta cuaca di Tanya Tani memerlukan pilihan untuk setiap pertanyaan.
+
+Backend mengaktifkan Open-Meteo dengan konfigurasi nonkomersial melalui [contoh lingkungan](backend/.env.example). Gunakan `WEATHER_ENABLED=false` untuk menonaktifkan permintaan. [Arsitektur](docs/weather/architecture.md) · [Ketentuan penyedia](docs/weather/provider-integration.md) · [Pengaturan lokasi](docs/weather/location-management.md) · [Privasi](docs/weather/privacy-and-permissions.md) · [UI Phase 9E](docs/ui-refinement/phase-9e.md)
+
 ### Aturan perubahan struktur selama PKM
 
 - **Perubahan data** (mis. nama Pet, status panduan, gambar) dilakukan memakai `INSERT`, `UPDATE`, atau CMS setelah terbangun. Menjalankan ulang seed **bukan** cara memperbarui baris lama.

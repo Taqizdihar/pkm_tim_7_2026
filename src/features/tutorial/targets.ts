@@ -23,6 +23,11 @@ export const TUTORIAL_TARGETS = [
   'notifications.bell', 'notifications.inbox', 'notifications.filter', 'notifications.unread',
   'notifications.mark-all-read', 'notifications.item', 'notifications.open-activity', 'profile.in-app-reminders',
   'navigation.home', 'navigation.schedule', 'navigation.tanya-tani', 'navigation.profile',
+  'home.weather-summary', 'weather.page', 'weather.location', 'weather.change-location',
+  'weather.current', 'weather.advisory', 'weather.hourly', 'weather.daily', 'weather.refresh', 'weather.source',
+  'location.device', 'location.search', 'location.results', 'location.confirm', 'location.remove',
+  'profile.weather-location', 'profile.weather-sky-mode',
+  'schedule.weather-summary', 'schedule.weather-advisory', 'chat.weather-context',
 ] as const;
 
 export type TutorialTarget = typeof TUTORIAL_TARGETS[number];

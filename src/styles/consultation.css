@@ -620,6 +620,35 @@
   font-weight: 850;
 }
 
+.consultation-weather {
+  color: #334c37;
+  font-size: .875rem;
+}
+
+.consultation-weather label {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  padding-inline: .25rem;
+  cursor: pointer;
+}
+
+.consultation-weather label:has(input:disabled) {
+  cursor: default;
+}
+
+.consultation-weather input {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: #006a3e;
+}
+
+.consultation-weather p {
+  margin: 0 .25rem .5rem;
+}
+
 .consultation-composer-row {
   display: grid;
   grid-template-columns: 48px minmax(0, 1fr) 48px;

@@ -1,0 +1,205 @@
+import { useEffect, useRef, useState } from 'react';
+import { ChevronRight, LocateFixed, MapPin, Search, Trash2 } from 'lucide-react';
+import { MemberApiError } from '../../api/memberApi.ts';
+import { useWeather } from './WeatherProvider.tsx';
+import { searchWeatherLocation } from './weatherApi.ts';
+import { getDeviceLocation, type ApproximatePosition } from './useDeviceLocation.ts';
+import type { LocationResult, WeatherLocationInput } from './types.ts';
+
+type Candidate = { source: 'manual'; result: LocationResult } | { source: 'device'; position: ApproximatePosition };
+
+export function LocationPicker({ onDone, onCancel, onBusy }: {
+  onDone: () => void;
+  onCancel: () => void;
+  onBusy: (busy: boolean) => void;
+}) {
+  const { location, enabled, offline, onboardingDismissed, saveLocation, removeLocation, changeSettings } = useWeather();
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [candidate, setCandidate] = useState<Candidate>();
+  const [remove, setRemove] = useState(false);
+  const [label, setLabel] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [locating, setLocating] = useState(false);
+  const active = useRef(true);
+  const locationRequest = useRef(0);
+  const stepHeading = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    active.current = true;
+    return () => { active.current = false; };
+  }, []);
+  useEffect(() => {
+    if (candidate || remove) stepHeading.current?.focus();
+  }, [candidate, remove]);
+
+  async function mutate(operation: () => Promise<void>) {
+    setBusy(true);
+    onBusy(true);
+    setError('');
+    try {
+      await operation();
+      if (active.current) onDone();
+    } catch (problem) {
+      if (!active.current) return;
+      if (problem instanceof MemberApiError && problem.status === 409 && candidate?.source === 'manual') {
+        setCandidate(undefined);
+        setSearchOpen(true);
+      }
+      setError((problem as Error).message);
+    } finally {
+      if (active.current) setBusy(false);
+      onBusy(false);
+    }
+  }
+
+  async function locate() {
+    if (locating || busy) return;
+    setError('');
+    setLocating(true);
+    const request = ++locationRequest.current;
+    const current = () => active.current && request === locationRequest.current;
+    try {
+      const position = await getDeviceLocation();
+      if (current()) {
+        setLabel('');
+        setCandidate({ source: 'device', position });
+      }
+    } catch (problem) {
+      if (current()) setError((problem as Error).message);
+    } finally {
+      if (current()) setLocating(false);
+    }
+  }
+
+  function interruptLocationRequest() {
+    locationRequest.current++;
+    setLocating(false);
+  }
+
+  function confirm() {
+    if (!candidate) return;
+    const input: WeatherLocationInput = candidate.source === 'manual'
+      ? { source: 'manual', locationId: candidate.result.locationId }
+      : { source: 'device', ...candidate.position, label: label.trim() || undefined, confirmed: true };
+    void mutate(() => saveLocation(input));
+  }
+
+  if (remove) return <section className="weather-location-picker">
+    <h3 ref={stepHeading} tabIndex={-1}>Hapus lokasi cuaca?</h3>
+    <p>Prakiraan akan tersedia lagi setelah Anda memilih lokasi. Jadwal dan data Pet tetap tersimpan. Izin lokasi perangkat dikelola di pengaturan peramban.</p>
+    {offline && <p className="status-note status-note--warning" role="status">Sambungkan internet untuk menghapus lokasi.</p>}
+    {error && <p className="status-note status-note--warning" role="alert">{error}</p>}
+    <div className="weather-actions">
+      <button className="app-button app-button--warning" type="button" disabled={busy || offline} data-tour="location.remove"
+        onClick={() => void mutate(removeLocation)}>{busy ? 'Menghapus lokasi…' : 'Hapus lokasi'}</button>
+      <button className="app-button app-button--plain" type="button" disabled={busy} onClick={() => { setRemove(false); setError(''); }}>Batal</button>
+    </div>
+  </section>;
+
+  if (candidate) return <form className="weather-location-picker" onSubmit={event => { event.preventDefault(); confirm(); }}>
+    <h3 ref={stepHeading} tabIndex={-1}>Gunakan lokasi ini?</h3>
+    <p className="weather-place-name"><MapPin size={19} aria-hidden="true" />{candidate.source === 'manual' ? candidate.result.label : 'Area lokasi perangkat'}</p>
+    <p>Pastikan area ini adalah tempat Anda merawat tanaman, ikan, atau ayam. Dewi Sri menyimpan posisi perkiraan dan mengirimkannya ke penyedia prakiraan cuaca.</p>
+    {candidate.source === 'device' && <label className="field"><span>Nama lokasi (opsional)</span>
+      <input value={label} onChange={event => setLabel(event.target.value)} placeholder="Contoh: Kebun rumah" maxLength={120} disabled={busy} />
+    </label>}
+    {offline && <p className="status-note status-note--warning" role="status">Sambungkan internet untuk menyimpan lokasi.</p>}
+    {error && <p className="status-note status-note--warning" role="alert">{error}</p>}
+    <div className="weather-actions">
+      <button className="app-button" type="submit" disabled={busy || offline} data-tour="location.confirm">{busy ? 'Menyimpan lokasi…' : 'Gunakan lokasi ini'}</button>
+      <button className="app-button app-button--secondary" type="button" disabled={busy} onClick={() => {
+        setCandidate(undefined); setError(''); setSearchOpen(true);
+      }}>Cari lokasi lain</button>
+      <button className="app-button app-button--plain" type="button" disabled={busy} onClick={onCancel}>Batal</button>
+    </div>
+  </form>;
+
+  return <section className="weather-location-picker" aria-label="Pilih lokasi kebun">
+    {location && <p className="weather-place-name"><MapPin size={19} aria-hidden="true" />{location.label}</p>}
+    <p>Prakiraan mengikuti satu lokasi utama untuk semua Pet. Untuk Pet di tempat lain, gunakan saran cuaca sebagai panduan umum.</p>
+    {enabled !== false && <>
+      <p>Jika memakai lokasi perangkat, Anda akan meninjau area yang terdeteksi sebelum menyimpannya.</p>
+      <div className="weather-actions">
+        <button className="app-button app-button--secondary" type="button" data-tour="location.device" disabled={locating || busy || offline} onClick={() => void locate()}>
+          <LocateFixed size={18} aria-hidden="true" />{locating ? 'Mencari lokasi perangkat…' : 'Gunakan lokasi saya'}
+        </button>
+        {!searchOpen && <button className="app-button" type="button" data-tour="location.search" onClick={() => { interruptLocationRequest(); setSearchOpen(true); }}>
+          <Search size={18} aria-hidden="true" />Cari lokasi kebun
+        </button>}
+      </div>
+      {searchOpen && <LocationSearch offline={offline} onSelect={result => {
+        interruptLocationRequest(); setError(''); setCandidate({ source: 'manual', result });
+      }} />}
+    </>}
+    {offline && <p className="status-note status-note--warning" role="status">Sambungkan internet untuk mengubah lokasi kebun.</p>}
+    {error && <p className="status-note status-note--warning" role="alert">{error}</p>}
+    <div className="weather-actions">
+      {location && <button className="app-button app-button--warning" type="button" disabled={busy || offline}
+        data-tour="location.remove" onClick={() => {
+          interruptLocationRequest(); setError(''); setRemove(true);
+        }}><Trash2 size={17} aria-hidden="true" />Hapus lokasi</button>}
+      {!location && !onboardingDismissed && enabled !== false &&
+        <button className="text-button" type="button" disabled={busy || offline} onClick={() => void mutate(() => changeSettings({ onboardingDismissed: true }))}>Nanti saja</button>}
+      <button className="text-button" type="button" disabled={busy} onClick={onCancel}>Kembali</button>
+    </div>
+  </section>;
+}
+
+function LocationSearch({ offline, onSelect }: { offline: boolean; onSelect: (result: LocationResult) => void }) {
+  const [value, setValue] = useState('');
+  const [attempt, setAttempt] = useState(0);
+  const [search, setSearch] = useState<{ query: string; results?: LocationResult[]; error?: string }>();
+  const query = value.trim();
+  const eligible = query.length >= 2 && !offline;
+  const matching = eligible && search?.query === query ? search : undefined;
+  const input = useRef<HTMLInputElement>(null);
+
+  useEffect(() => input.current?.focus(), []);
+  useEffect(() => {
+    if (!eligible) return;
+    let active = true;
+    const timer = window.setTimeout(async () => {
+      try {
+        const { results } = await searchWeatherLocation(query);
+        if (active) setSearch({ query, results });
+      } catch (error) {
+        if (active && (error as Error).name !== 'AbortError') setSearch({ query, error: (error as Error).message });
+      }
+    }, 400);
+    return () => { active = false; window.clearTimeout(timer); };
+  }, [query, eligible, attempt]);
+
+  return <div className="weather-search">
+    <label className="field"><span>Nama kota atau kecamatan</span>
+      <input ref={input} type="search" data-tour="location.search" maxLength={100} value={value}
+        onChange={event => {
+          const next = event.target.value;
+          setValue(next);
+          if (next.trim() !== query) setSearch(undefined);
+        }} autoComplete="off" placeholder="Contoh: Bandung" />
+    </label>
+    <div role="status" className="weather-muted">
+      {query.length < 2 && 'Ketik minimal 2 karakter.'}
+      {eligible && !matching && 'Mencari lokasi…'}
+      {matching?.results?.length === 0 && 'Lokasi belum ditemukan. Coba nama kota atau kecamatan terdekat.'}
+      {matching?.results && matching.results.length > 0 && `${matching.results.length} lokasi ditemukan.`}
+    </div>
+    {matching?.error && <div className="weather-search-error">
+      <p className="status-note status-note--warning" role="alert">{matching.error}</p>
+      <button type="button" className="text-button" onClick={() => { setSearch(undefined); setAttempt(previous => previous + 1); }}>Coba cari lagi</button>
+    </div>}
+    {matching?.results && matching.results.length > 0 && <>
+      <ul className="weather-search-results" data-tour="location.results" aria-label="Hasil pencarian lokasi">
+        {matching.results.map(result => <li key={result.locationId}>
+          <button type="button" onClick={() => onSelect(result)}>
+            <MapPin size={19} aria-hidden="true" />
+            <span><strong>{result.name}</strong><small>{result.administrativeArea || result.label}</small></span>
+            <ChevronRight size={17} aria-hidden="true" />
+          </button>
+        </li>)}
+      </ul>
+      <p className="weather-muted">Data lokasi dari <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">GeoNames</a> melalui <a href="https://open-meteo.com/en/docs/geocoding-api" target="_blank" rel="noreferrer">Open-Meteo</a>.</p>
+    </>}
+  </div>;
+}

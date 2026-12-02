@@ -11,6 +11,23 @@
   min-inline-size: 0;
 }
 .agenda-calendar { padding: .65rem .65rem .8rem; }
+.agenda-weather {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: .7rem;
+  padding: .8rem 1rem;
+  border: 1px solid #cddcd0;
+  border-radius: 1rem;
+  color: #214b38;
+  background: #edf5ec;
+}
+.agenda-weather > svg { margin-block-start: .15rem; }
+.agenda-weather-copy { min-width: 0; overflow-wrap: anywhere; }
+.agenda-weather h3 { margin: 0; font-size: 1.05rem; }
+.agenda-weather p { margin: .3rem 0 0; }
+.agenda-weather-advisory { margin-block-start: .6rem; padding-inline-start: .65rem; border-inline-start: 2px solid #6c9b79; }
+.agenda-weather-advisory h4 { margin: 0; font-size: 1rem; }
 .agenda-period, .agenda-week-navigation {
   display: flex;
   align-items: center;

@@ -8,6 +8,7 @@ import {OccurrenceList} from '../condition/OccurrenceList.tsx';
 import {activityByDate,activityFilters,addDays,calendarDate,calendarMonth,filterActivity,firstOfMonth,
   monthDates,moveMonth,weekDates,weekday,type ActivityFilter} from './calendar.ts';
 import {useAgendaRange} from './useAgendaRange.ts';
+import {AgendaWeather} from './AgendaWeather.tsx';
 
 function NavButton({direction,label,onClick,disabled,target}:{direction:'previous'|'next';label:string;
   onClick:()=>void;disabled?:boolean;target?:string}){
@@ -126,6 +127,7 @@ export function CalendarAgenda({version,pets,petId,timezone,evaluatedAt,initialD
       </div>
       <Days dates={dates} selected={selected} today={today} maxDate={maxDate} counts={counts} month={selected.slice(0,7)} onSelect={choose}/>
     </section>
+    <AgendaWeather selected={selected} today={today} petId={petId} pets={pets} activities={daysActivities}/>
     <section className="agenda-progress" data-tour="schedule.progress" aria-labelledby="agenda-date">
       <h2 id="agenda-date">{calendarDate(selected)} <small>{mixedZones?'Zona tiap Pet':timezoneLabel(timezone)}</small></h2>
       {range.pending?<p role="status">Memuat kegiatan…</p>:

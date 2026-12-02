@@ -42,6 +42,54 @@
   background: #fff5d9;
   box-shadow: 0 0 28px #fff5d970;
 }
+.environment-sky__weather, .environment-sky__veil, .environment-sky__rain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.environment-sky__weather {
+  overflow: hidden;
+  mask-image: linear-gradient(#000 55%, transparent 90%);
+}
+.environment-sky[data-weather-visual="partly-cloudy"] .environment-sky__veil {
+  background: radial-gradient(ellipse 71% 21% at 86% 22%, #fff9, transparent);
+  animation: environment-cloud-arrive 4s ease-out;
+}
+.environment-sky:is([data-weather-visual="overcast"], [data-weather-visual="rain"], [data-weather-visual="thunderstorm"]) .environment-sky__veil {
+  background: linear-gradient(175deg, #bdcdd8a8, #869aa859 38%, transparent 76%);
+}
+.environment-sky[data-weather-visual="thunderstorm"] .environment-sky__veil {
+  background: linear-gradient(175deg, #939fafc9, #72899d73 47%, transparent 80%);
+}
+.environment-sky[data-weather-visual="fog"] .environment-sky__veil {
+  background: linear-gradient(0deg, transparent 13%, #e6edeac9 45%, #e5ecea54 61%, transparent 82%);
+}
+.environment-sky--night .environment-sky__weather {
+  background: linear-gradient(#29394d8a, #29394d33 44%, transparent 75%);
+}
+.environment-sky--night .environment-sky__veil { opacity: .45; }
+.environment-sky__rain { block-size: 58%; }
+.environment-sky__rain i {
+  position: absolute;
+  inline-size: 1.5px;
+  block-size: 21px;
+  border-radius: 8px;
+  background: linear-gradient(transparent, #eaf7ffdd 90%);
+  transform: rotate(12deg);
+  opacity: .52;
+  animation: environment-rain-arrive 1.45s linear 2;
+}
+.environment-sky[data-weather-visual="drizzle"] .environment-sky__rain i { block-size: 13px; opacity: .32; }
+.environment-sky[data-weather-paused] :is(.environment-sky__veil, .environment-sky__rain i) { animation-play-state: paused; }
+@keyframes environment-cloud-arrive {
+  from { transform: translateX(2%); opacity: .55; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes environment-rain-arrive {
+  from { transform: translate(7px, -32px) rotate(12deg); opacity: 0; }
+  55% { opacity: .5; }
+  to { transform: translate(-7px, 32px) rotate(12deg); opacity: 0; }
+}
 .environment-habitat {
   position: absolute;
   inset: 0;
@@ -66,4 +114,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .environment-sky__image { transition: none; }
+  .environment-sky[data-weather-visual] .environment-sky__veil, .environment-sky__rain i { animation: none; }
 }

@@ -142,9 +142,6 @@
 .garden-guide-steps { display: grid; gap: 16px; padding: 0; margin: 22px 0; list-style: none; }
 .garden-guide-steps li { display: flex; align-items: flex-start; gap: 11px; font-size: .94rem; }
 .garden-guide-steps li > span { display: grid; place-items: center; width: 29px; height: 29px; flex: none; border-radius: 50%; color: var(--forest); background: #e6eedb; font-size: .85rem; font-weight: 900; }
-.weather-placeholder { display: flex; align-items: center; flex-direction: column; gap: 13px; padding: 27px 19px; border-radius: 19px; background: #edf3e8; color: var(--forest); text-align: center; }
-.weather-placeholder strong { font-size: 1.1rem; }
-.weather-placeholder p { color: var(--muted); font-size: .9rem; }
 .weather-location { display: flex; align-items: center; gap: 7px; margin: 20px 0; color: #587051; font-size: .9rem; }
 .schedule-cards { display: grid; gap: 10px; }
 .schedule-card { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 13px 12px; border: 1px solid var(--line); border-radius: 18px; background: white; }
