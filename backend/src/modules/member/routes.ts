@@ -106,9 +106,11 @@ export function memberRouter(pool:Pool,auth:MemberAuth,root:string,ai:AIService=
     await mutate(res,async db=>{await owned(db,'chat_conversations',key,user(res));await db.execute('DELETE FROM chat_conversations WHERE id=? AND user_id=?',[key,user(res)]);});res.json({success:true});
   });
   router.post('/chat/conversations/:id/messages',consultationLimit,async(req,res)=>{
+    const started = performance.now();
     const key=id.parse(req.params.id),b=messageInput.parse(req.body);
     await generateTurn(pool,auth,ai,root,res.locals.member,res.locals.memberToken,key,b,weather);
-    res.json({success:true,data:await conversation(pool,user(res),key)});
+    const data = await conversation(pool,user(res),key);
+    res.set('Server-Timing', `turn;dur=${Math.round(performance.now() - started)}`).json({success:true,data});
   });
   router.post('/chat/media',consultationLimit,upload,async(req,res)=>{
     if(!req.file) throw new HttpError(422,'Pilih gambar.');let target='';

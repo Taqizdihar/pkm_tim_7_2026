@@ -1,0 +1,28 @@
+.consultation-source-status,
+.consultation-sources {
+  overflow-wrap: anywhere;
+}
+
+.consultation-source-status {
+  color: #45423a;
+}
+
+.consultation-source-status[data-tone="success"] {
+  color: #21583a;
+}
+
+.consultation-source-status[data-tone="warning"] {
+  color: #78481b;
+}
+
+.consultation-attribution .consultation-sources summary {
+  display: list-item;
+  align-content: center;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.consultation-sources ul {
+  margin: 4px 0;
+  padding-inline-start: 1.4em;
+}

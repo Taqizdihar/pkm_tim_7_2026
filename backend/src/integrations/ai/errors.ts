@@ -1,4 +1,10 @@
-export type FailureCode = 'not_configured' | 'timeout' | 'network' | 'unavailable' | 'rate_limited' | 'quota_exhausted' | 'invalid_credentials' | 'invalid_model' | 'invalid_response' | 'unsupported_modality' | 'privacy' | 'busy' | 'disabled' | 'safety_refusal';
+export const failureCodes = [
+  'not_configured', 'timeout', 'network', 'unavailable', 'rate_limited', 'quota_exhausted',
+  'invalid_credentials', 'invalid_model', 'invalid_response', 'unsupported_modality', 'privacy',
+  'busy', 'disabled', 'safety_refusal', 'unauthorized', 'forbidden', 'upstream_error',
+  'no_relevant_results', 'circuit_open',
+] as const;
+export type FailureCode = typeof failureCodes[number];
 export class ProviderError extends Error {
   constructor(public code: FailureCode, public retryAfterMs = 0) { super(code); }
 }

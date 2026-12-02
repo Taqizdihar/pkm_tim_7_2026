@@ -57,6 +57,26 @@ export interface DiagnosisDetails {
   disclaimer: string;
 }
 
+export interface ConsultationDisplay { status: boolean; latency: boolean; sources: boolean }
+
+export interface ConsultationMetadata {
+  provider: 'gemini' | 'rag' | 'local';
+  model?: string;
+  imageAnalyzed: boolean;
+  fallbackUsed: boolean;
+  fallbackReason?: string;
+  refused?: boolean;
+  latencyMs?: number;
+  weatherContextUsed?: boolean;
+  generationMode?: 'aiones_full' | 'hybrid_rag' | 'gemini_only' | 'local';
+  ragStatus?: 'active' | 'disabled' | 'not_selected';
+  fullRag?: { status: string };
+  retrieval?: { status: string };
+  sources?: string[];
+  sourceAttribution?: 'provider_reported' | 'supplied_context' | 'model_referenced_context';
+  performance?: { totalMs: number };
+}
+
 export interface ChatMessage {
   id: string;
   sender: 'user' | 'assistant';
@@ -65,7 +85,7 @@ export interface ChatMessage {
   photoUrl?: string;
   photoName?: string;
   diagnosis?: DiagnosisDetails;
-  providerMetadata?: { provider: 'gemini' | 'rag' | 'local'; model?: string; imageAnalyzed: boolean; fallbackUsed: boolean; fallbackReason?: string; refused?: boolean; latencyMs?: number; weatherContextUsed?: boolean };
+  providerMetadata?: ConsultationMetadata;
   request?: { client_request_id: string; state: 'pending' | 'failed' | 'completed'; media_id?: string; species?: string; intent: 'identify' | 'condition' | 'cause' | 'grow' | 'care'; external_consent?: boolean; include_weather?: boolean };
 }
 

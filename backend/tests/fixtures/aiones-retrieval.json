@@ -1,0 +1,48 @@
+{
+  "success": true,
+  "data": {
+    "results": [
+      {
+        "document_id": "doc-seed-info-fixture",
+        "chunk_id": "chunk_0001",
+        "document_name": "Info Project - Dewi Sri.txt",
+        "content": "Dewi Sri adalah aplikasi pendamping kelompok wanita tani. Panduan budidaya kangkung adalah contoh materi.",
+        "score": 0.559799
+      },
+      {
+        "document_id": "doc-kangkung",
+        "chunk_id": "chunk_0001",
+        "document_name": "KB-T02_Kangkung_v0.1.txt",
+        "content": "KB-T02, versi 0.1-pilot. Media tanam kangkung dapat memakai tanah, pupuk kandang matang, dan sekam (1:1:1).",
+        "score": 0.392505,
+        "page": 1,
+        "section": "Media tanam",
+        "source_url": "",
+        "dense_score": 0.4489,
+        "sparse_score": 1.0,
+        "rerank_score": 0.3925
+      },
+      {
+        "document_id": "doc-kangkung",
+        "chunk_id": "chunk_0002",
+        "document_name": "KB-T02_Kangkung_v0.1.txt",
+        "content": "Periksa apakah daun kangkung mulai menguning. Amati kelembapan dan drainase media.",
+        "score": 0.32273
+      },
+      {
+        "document_id": "doc-lele",
+        "chunk_id": "chunk_0001",
+        "document_name": "KB-I01_Lele_v0.1.txt",
+        "content": "Periksa suhu air, oksigen terlarut, dan pH kolam lele.",
+        "score": 0.26493
+      }
+    ],
+    "route": { "capability": "knowledge_query", "source": "fallback", "confidence": 0.4 },
+    "hybrid": true,
+    "reranker": "lexical",
+    "retrieval_ms": 1098.24,
+    "best_score": 0.559799,
+    "relevant": true,
+    "relevance_gate": "semantic"
+  }
+}

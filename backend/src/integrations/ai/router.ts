@@ -1,69 +1,261 @@
 import { randomUUID } from 'node:crypto';
 import type { Env } from '../../config/env.js';
-import { bounded, normalizeError, ProviderError } from './errors.js';
+import { AionesClient, attemptStatus, elapsed } from './aiones/client.js';
+import { isConsultationTopic, knowledgeQuery, selectContext } from './aiones/context.js';
+import { bounded, normalizeError, ProviderError, type FailureCode } from './errors.js';
 import { GeminiProvider } from './gemini.js';
-import type { ConsultationProvider, ConsultationRequest, ConsultationResponse } from './types.js';
+import type {
+  AIResponsePerformance, ConsultationProvider, ConsultationRequest, ConsultationResponse,
+  GenerationMode, KnowledgeExcerpt, ProviderResponse, RetrievalMetadata,
+} from './types.js';
 
-export function createAI(config?: Env, geminiOverride?: GeminiProvider, rag?: ConsultationProvider) {
+export const diagnosticTargets = ['gemini', 'full', 'retrieval', 'hybrid'] as const;
+type DiagnosticTarget = typeof diagnosticTargets[number];
+type DiagnosticResult = {
+  state: 'verified' | FailureCode; at: string; latencyMs: number; model?: string;
+  performance?: Partial<AIResponsePerformance>; serverRetrievalMs?: number; chunksSelected?: number;
+};
+const testQuestion: ConsultationRequest = {
+  question: 'Bagaimana komposisi media tanam kangkung darat dalam pot menurut panduan Dewi Sri?',
+  species: 'Kangkung', intent: 'care', context: [],
+};
+
+export function createAI(config?: Env, geminiOverride?: GeminiProvider, ragOverride?: ConsultationProvider) {
   const gemini = geminiOverride ?? (config ? new GeminiProvider(config) : undefined);
-  let concurrent = 0;
-  let lastTest: { state: string; at: string; latencyMs?: number; model?: string } | null = null;
+  const aiones = config ? (ragOverride instanceof AionesClient ? ragOverride : new AionesClient(config)) : undefined;
+  const fullProvider = ragOverride ?? aiones;
+  const maxConcurrent = config?.AI_MAX_CONCURRENT_REQUESTS ?? 2;
+  const totalTimeout = config?.AI_TOTAL_TIMEOUT_MS ?? 30000;
+  const localEnabled = config?.AI_LOCAL_FALLBACK_ENABLED !== false;
+  const primary = config?.AI_PRIMARY_PROVIDER ?? 'gemini';
+  const fallback = config?.AI_FALLBACK_PROVIDER ?? 'local';
+  const ragActive = Boolean(config?.RAG_ENABLED && config.RAG_MODE !== 'gemini_only' && primary === 'rag');
+  const ragStatus = ragActive ? 'active' : config?.RAG_ENABLED && config.RAG_MODE !== 'gemini_only' ? 'not_selected' : 'disabled';
+  const primaryStandalone = primary === 'rag' ? 'gemini' : primary;
   const externalEnabled = () => Boolean(config?.AI_ENABLED && config.AI_EXTERNAL_MODE === 'demo');
-  const providerOrder = () => [...new Set([config?.AI_PRIMARY_PROVIDER || 'gemini', config?.AI_FALLBACK_PROVIDER || 'local', ...(config?.AI_LOCAL_FALLBACK_ENABLED !== false ? ['local' as const] : [])])];
+  const lastTests: Partial<Record<DiagnosticTarget, DiagnosticResult>> = {};
+  let lastHybridSuccess: string | undefined;
+  let concurrent = 0;
+
   async function generate(request: ConsultationRequest, local: ConsultationProvider): Promise<ConsultationResponse> {
-    const start = Date.now(), total = config?.AI_TOTAL_TIMEOUT_MS ?? 30000;
-    let reason: string | undefined;
-    for (const id of providerOrder()) {
-      const provider = id === 'gemini' ? gemini : id === 'rag' ? (config?.RAG_ENABLED ? rag : undefined) : local;
-      if (id !== 'local' && !externalEnabled()) { reason = 'disabled'; continue; }
-      if (id === 'local' && config?.AI_LOCAL_FALLBACK_ENABLED === false) continue;
-      if (!provider?.configured) { reason = 'not_configured'; continue; }
-      if (id !== 'local' && request.image && !provider.capabilities.imageUnderstanding) { reason = 'unsupported_modality'; continue; }
-      if (id !== 'local' && concurrent >= (config?.AI_MAX_CONCURRENT_REQUESTS ?? 2)) { reason = 'busy'; continue; }
-      if (id !== 'local' && Date.now()-start>=total) { reason='timeout';continue; }
-      try {
-        if (id !== 'local') concurrent++;
-        const response = await bounded(signal => provider.generate(request, signal), new AbortController().signal, id === 'local' ? 5000 : Math.max(1, total - (Date.now() - start)));
-        if (!response.text.trim()) throw new ProviderError('invalid_response');
-        return { ...response, mode: request.image&&response.imageAnalyzed ? 'image_understanding' : 'text', fallbackUsed: Boolean(reason)||response.keySlot==='fallback', fallbackReason: reason||response.fallbackReason, correlationId: randomUUID() };
-      } catch (error) {
-        const failure = normalizeError(error);
-        if (failure.code === 'safety_refusal') throw failure;
-        reason = failure.code;
-      } finally { if (id !== 'local') concurrent--; }
+    const start = performance.now();
+    const deadline = start + totalTimeout;
+    const signal = new AbortController().signal;
+    const timings: Omit<AIResponsePerformance, 'totalMs' | 'hasImage'> = {};
+    let reason: FailureCode | undefined;
+    let firstFallback: FailureCode | undefined;
+    let fullRag: ConsultationResponse['fullRag'] = { status: ragActive ? 'not_attempted' : 'disabled' };
+    const retrieval: RetrievalMetadata = {
+      provider: 'aiones', status: ragActive ? 'not_attempted' : 'disabled', knowledgeBaseId: ragActive ? config?.RAG_KNOWLEDGE_BASE_ID : undefined,
+      chunksRetrieved: 0, chunksSelected: 0, chunksUsed: 0, cacheHit: false,
+    };
+    const budget = (reserve = 0) => Math.floor(deadline - performance.now() - reserve);
+    const localReserve = localEnabled ? Math.min(250, totalTimeout / 8) : 0;
+    const geminiReserve = Math.min(1500, totalTimeout / 3);
+
+    function noteFailure(error: unknown) {
+      const failure = normalizeError(error);
+      if (failure.code === 'safety_refusal') throw failure;
+      reason = failure.code;
+      firstFallback ??= reason;
     }
-    throw new ProviderError((reason as ProviderError['code']) || 'unavailable');
-  }
-  function capabilities() {
-    const status = gemini?.status();
-    const order=providerOrder();
-    const geminiUsable=order.includes('gemini')&&Boolean(status?.configured)&&['verified','not_tested'].includes(String(status?.state));
-    const ragUsable=order.includes('rag')&&Boolean(config?.RAG_ENABLED&&rag?.configured);
-    const available = externalEnabled() && (geminiUsable||ragUsable);
-    return { text: available || config?.AI_LOCAL_FALLBACK_ENABLED !== false, imageAnalysis: available && (geminiUsable || ragUsable&&Boolean(rag?.capabilities.imageUnderstanding)),
-      externalEnabled: available, mode: available ? 'external_demo' : 'local', localFallback: config?.AI_LOCAL_FALLBACK_ENABLED !== false,
-      connectionVerified: Boolean(status?.lastSuccess) };
-  }
-  return {
-    generate, capabilities, externalEnabled,
-    maxContext: config?.AI_MAX_CONTEXT_MESSAGES ?? 12, rateLimit: config?.AI_MAX_REQUESTS_PER_MINUTE ?? 5, totalTimeout: config?.AI_TOTAL_TIMEOUT_MS ?? 30000,
-    diagnostics: () => ({ enabled: config?.AI_ENABLED ?? false, primary: config?.AI_PRIMARY_PROVIDER ?? 'gemini', fallback: config?.AI_FALLBACK_PROVIDER ?? 'local',
-      localFallback: config?.AI_LOCAL_FALLBACK_ENABLED !== false, externalMode: config?.AI_EXTERNAL_MODE ?? 'off', memberAccess: 'authenticated_members',
-      gemini: gemini?.status() ?? { configured: false, state: 'not_configured', model: config?.GEMINI_MODEL ?? 'gemini-3.5-flash-lite', keys: [], lastSuccess: null },
-      rag: { configured: Boolean(config?.RAG_ENABLED && rag?.configured), state: rag?.configured ? 'configured' : 'awaiting_contract' }, lastTest }),
-    async testConnection() {
-      const start = Date.now();
+
+    async function timed<T>(field: keyof typeof timings, maxMs: number, action: (signal: AbortSignal) => Promise<T>) {
+      const started = performance.now();
       try {
-        if (!config?.AI_ENABLED || config.AI_EXTERNAL_MODE !== 'demo' || !gemini) throw new ProviderError('disabled');
-        if (concurrent >= config.AI_MAX_CONCURRENT_REQUESTS) throw new ProviderError('busy');
+        if (maxMs < 1) throw new ProviderError('timeout');
+        return await bounded(action, signal, maxMs);
+      } finally { timings[field] = elapsed(started); }
+    }
+
+    function finish(response: ProviderResponse, generationMode: GenerationMode): ConsultationResponse {
+      if (generationMode === 'hybrid_rag') {
+        retrieval.status = 'success';
+        retrieval.chunksUsed = retrieval.chunksSelected;
+        lastHybridSuccess = new Date().toISOString();
+      }
+      return {
+        ...response, generationMode, ragStatus: externalEnabled() ? ragStatus : 'disabled',
+        mode: response.imageAnalyzed ? 'image_understanding' : 'text',
+        fallbackUsed: Boolean(firstFallback) || response.keySlot === 'fallback',
+        fallbackReason: (generationMode === 'local' ? reason : firstFallback) ?? response.fallbackReason,
+        correlationId: randomUUID(), fullRag, retrieval,
+        performance: { ...timings, totalMs: elapsed(start), hasImage: Boolean(request.image) },
+      };
+    }
+
+    async function useLocal() {
+      if (!localEnabled || !local.configured) return undefined;
+      try {
+        const response = await timed('localFallbackMs', Math.min(5000, budget()), stage => local.generate(request, stage));
+        if (!response.text.trim()) throw new ProviderError('invalid_response');
+        return finish(response, 'local');
+      } catch (error) { noteFailure(error); }
+      return undefined;
+    }
+
+    async function useGemini(knowledge: KnowledgeExcerpt[] = [], knowledgeUnavailable = false) {
+      if (!gemini?.configured) { noteFailure(new ProviderError('not_configured')); return undefined; }
+      try {
+        const response = await timed('geminiGenerationMs', budget(localReserve),
+          stage => gemini.generate({ ...request, knowledge, knowledgeUnavailable }, stage));
+        return finish(response, knowledge.length && !response.refused ? 'hybrid_rag' : 'gemini_only');
+      } catch (error) { noteFailure(error); }
+      return undefined;
+    }
+
+    async function orchestrateRag(settings: Env) {
+      const query = knowledgeQuery(request, settings.RAG_SPECIES_AWARE_RETRIEVAL);
+      const aionesApplicable = query && isConsultationTopic(query);
+      const allowRetrieval = settings.RAG_MODE === 'hybrid_first' || Boolean(request.image) || settings.RAG_FALLBACK_TO_HYBRID;
+      if (settings.RAG_MODE === 'full_first' && !request.image && aionesApplicable) {
+        try {
+          if (!fullProvider?.configured) throw new ProviderError('not_configured');
+          const reserve = localReserve + ((allowRetrieval || settings.RAG_FALLBACK_TO_GEMINI) ? geminiReserve : 0) +
+            (allowRetrieval ? Math.min(400, totalTimeout / 8) : 0);
+          const fullBudget = fullProvider instanceof AionesClient ? budget(reserve) : Math.min(settings.RAG_QUERY_TIMEOUT_MS, budget(reserve));
+          const response = await timed('fullRagAttemptMs', fullBudget,
+            stage => fullProvider.generate(request, stage));
+          if (!response.text.trim()) throw new ProviderError('invalid_response');
+          fullRag = { status: response.refused ? 'safety_refusal' : 'success' };
+          return finish({ ...response, sourceAttribution: response.sources.length ? 'provider_reported' : undefined }, 'aiones_full');
+        } catch (error) {
+          fullRag = attemptStatus(error);
+          noteFailure(error);
+        }
+      }
+
+      let knowledge: KnowledgeExcerpt[] = [];
+      if (allowRetrieval && aionesApplicable && aiones) {
+        try {
+          if (!aiones.configured) throw new ProviderError('not_configured');
+          const result = await timed('retrievalMs', budget(localReserve + geminiReserve),
+            stage => aiones.retrieve(query, request, stage));
+          Object.assign(retrieval, {
+            chunksRetrieved: result.resultsCount, cacheHit: result.cacheHit, latencyMs: result.latencyMs,
+            serverRetrievalMs: result.serverRetrievalMs, bestScore: result.bestScore,
+          });
+          const selectionStart = performance.now();
+          knowledge = selectContext(result.chunks, result.relevant, query, settings);
+          timings.contextSelectionMs = elapsed(selectionStart);
+          retrieval.chunksSelected = knowledge.length;
+          if (!knowledge.length) throw new ProviderError('no_relevant_results');
+          retrieval.status = 'not_used';
+          result.remember?.();
+        } catch (error) {
+          Object.assign(retrieval, attemptStatus(error));
+          retrieval.latencyMs ??= timings.retrievalMs;
+          noteFailure(error);
+        }
+      }
+      if (knowledge.length) return useGemini(knowledge);
+      // With no applicable text for an image or no farming topic, Gemini is the sole eligible external route.
+      if (settings.RAG_FALLBACK_TO_GEMINI || !aionesApplicable) return useGemini([], Boolean(aionesApplicable));
+      return undefined;
+    }
+
+    let triedLocal = false;
+    if (!ragActive && primaryStandalone === 'local' && localEnabled) {
+      triedLocal = true;
+      const response = await useLocal();
+      if (response) return response;
+    }
+    const externalRoute = ragActive || primaryStandalone === 'gemini' || fallback === 'gemini';
+    if (externalRoute) {
+      if (!externalEnabled()) noteFailure(new ProviderError('disabled'));
+      else if (concurrent >= maxConcurrent) noteFailure(new ProviderError('busy'));
+      else {
         concurrent++;
         try {
-          const result = await bounded(signal => gemini.generate({ question: 'Sebutkan satu langkah aman menjaga drainase media tanam sorgum.', intent: 'care', context: [] }, signal), new AbortController().signal, config.AI_TOTAL_TIMEOUT_MS);
-          lastTest = { state: result.refused ? 'safety_refusal' : 'verified', at: new Date().toISOString(), latencyMs: Date.now() - start, model: result.model };
+          const response = ragActive && config ? await orchestrateRag(config) : await useGemini();
+          if (response) return response;
         } finally { concurrent--; }
-      } catch (error) { lastTest = { state: normalizeError(error).code, at: new Date().toISOString(), latencyMs: Date.now() - start }; }
-      return lastTest;
-    },
+      }
+    }
+    const response = triedLocal ? undefined : await useLocal();
+    if (response) return response;
+    throw new ProviderError(reason ?? 'unavailable');
+  }
+
+  function capabilities() {
+    const geminiPossible = ragActive
+      ? config?.RAG_FALLBACK_TO_GEMINI || config?.RAG_FALLBACK_TO_HYBRID || config?.RAG_MODE === 'hybrid_first' || aiones?.configured
+      : primaryStandalone === 'gemini' || fallback === 'gemini';
+    const geminiStatus = gemini?.status();
+    const geminiUsable = geminiPossible && ['verified', 'not_tested'].includes(String(geminiStatus?.state));
+    const fullUsable = ragActive && config?.RAG_MODE === 'full_first' && fullProvider?.configured;
+    const available = externalEnabled() && Boolean(geminiUsable || fullUsable);
+    return {
+      text: available || localEnabled, imageAnalysis: externalEnabled() && Boolean(geminiUsable),
+      externalEnabled: available, mode: available ? 'external_demo' : 'local', localFallback: localEnabled,
+      connectionVerified: Boolean(geminiStatus?.lastSuccess || aiones?.status().full.lastSuccess),
+      ragDisplay: { status: config?.RAG_SHOW_STATUS ?? true, latency: config?.RAG_SHOW_LATENCY ?? true, sources: config?.RAG_SHOW_SOURCES ?? true },
+    };
+  }
+
+  async function testConnection(target: DiagnosticTarget = 'gemini') {
+    const start = performance.now();
+    const performanceFields: DiagnosticResult['performance'] = {};
+    const details: Partial<DiagnosticResult> = {};
+    let state: DiagnosticResult['state'] = 'verified';
+    let acquired = false;
+    try {
+      if (!externalEnabled()) throw new ProviderError('disabled');
+      if (target !== 'gemini' && (!config?.RAG_ENABLED || config.RAG_MODE === 'gemini_only')) throw new ProviderError('disabled');
+      if (concurrent >= maxConcurrent) throw new ProviderError('busy');
+      concurrent++;
+      acquired = true;
+      await bounded(async signal => {
+        if (target === 'full') {
+          if (!fullProvider?.configured) throw new ProviderError('not_configured');
+          const at = performance.now();
+          try {
+            const response = await fullProvider.generate(testQuestion, signal);
+            if (response.refused) throw new ProviderError('safety_refusal');
+          } finally { performanceFields.fullRagAttemptMs = elapsed(at); }
+          return;
+        }
+        let knowledge: KnowledgeExcerpt[] = [];
+        if (target !== 'gemini' && config && aiones) {
+          const query = knowledgeQuery(testQuestion, config.RAG_SPECIES_AWARE_RETRIEVAL)!;
+          const at = performance.now();
+          const result = await aiones.retrieve(query, testQuestion, signal, false)
+            .finally(() => { performanceFields.retrievalMs = elapsed(at); });
+          details.serverRetrievalMs = result.serverRetrievalMs;
+          const selectionStart = performance.now();
+          knowledge = selectContext(result.chunks, result.relevant, query, config);
+          performanceFields.contextSelectionMs = elapsed(selectionStart);
+          details.chunksSelected = knowledge.length;
+          if (!knowledge.length) throw new ProviderError('no_relevant_results');
+          if (target === 'retrieval') return;
+        }
+        if (!gemini?.configured) throw new ProviderError('not_configured');
+        const at = performance.now();
+        const response = await gemini.generate({ ...testQuestion, knowledge }, signal)
+          .finally(() => { performanceFields.geminiGenerationMs = elapsed(at); });
+        if (response.refused) throw new ProviderError('safety_refusal');
+        details.model = response.model;
+      }, new AbortController().signal, totalTimeout);
+    } catch (error) { state = normalizeError(error).code; }
+    finally { if (acquired) concurrent--; }
+    const latencyMs = elapsed(start);
+    if (target === 'hybrid' && state === 'verified') lastHybridSuccess = new Date().toISOString();
+    lastTests[target] = { ...details, state, at: new Date().toISOString(), latencyMs, performance: { ...performanceFields, totalMs: latencyMs } };
+    return lastTests[target];
+  }
+
+  return {
+    generate, capabilities, externalEnabled, testConnection,
+    maxContext: config?.AI_MAX_CONTEXT_MESSAGES ?? 12, rateLimit: config?.AI_MAX_REQUESTS_PER_MINUTE ?? 5, totalTimeout,
+    diagnostics: () => ({
+      enabled: config?.AI_ENABLED ?? false, primary, fallback, effectiveMode: !externalEnabled() ? 'local' :
+        ragActive ? config?.RAG_MODE : primaryStandalone === 'local' && localEnabled ? 'local' : 'gemini_only',
+      localFallback: localEnabled, externalMode: config?.AI_EXTERNAL_MODE ?? 'off', memberAccess: 'authenticated_members',
+      gemini: gemini?.status() ?? { configured: false, state: 'not_configured', model: config?.GEMINI_MODEL ?? 'gemini-3.5-flash-lite', keys: [], lastSuccess: null },
+      rag: { ...(aiones?.status() ?? { configured: false, enabled: false, mode: 'full_first', knowledgeBaseId: 'kb_dewi_sri' }),
+        hybrid: { lastSuccess: lastHybridSuccess } },
+      lastTest: lastTests.gemini ?? null, lastTests: { ...lastTests },
+    }),
   };
 }
 export type AIService = ReturnType<typeof createAI>;

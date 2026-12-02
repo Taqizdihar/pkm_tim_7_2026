@@ -33,16 +33,16 @@ Pengelola mengisi identitas dan kata sandi awal sedikitnya 6 karakter, lalu meny
 
 Profil, preferensi, pilihan jenis dan progres Pet, jadwal, jurnal, hadiah harian, serta percakapan disimpan di MySQL. React menyimpan salinan di memori setelah pemeriksaan sesi. Server menentukan efek perawatan, tanggal Asia/Jakarta, poin, dan kepemilikan setiap rekaman. Foto pribadi disimpan di direktori privat server dan hanya tersedia lewat endpoint anggota yang memeriksa pemiliknya. Tanya Tani mendukung Gemini untuk teks, konteks percakapan, dan foto, dengan panduan lokal sebagai fallback. Semua anggota yang masuk dapat langsung mengirim pertanyaan dan foto saat AI diaktifkan; label AI dan asal jawaban menjelaskan layanan yang dipakai.
 
-### Mengaktifkan Gemini untuk demonstrasi
+### Menjalankan Tanya Tani dengan Gemini dan Aiones
 
 1. Terapkan **sekali secara manual** [`05_ai_consultation.sql`](docs/database/05_ai_consultation.sql) melalui phpMyAdmin pada database yang sudah memiliki skrip 04. Skrip 05 hanya menambah kolom/index deduplikasi; jumlah tabel tetap 21. Tidak dijalankan otomatis dan belum diterapkan oleh perubahan kode ini.
 2. Simpan kedua kunci hanya di **`backend/.env`**: `GEMINI_API_KEY` untuk utama dan `GEMINI_API_KEY_FALLBACK` untuk cadangan. Contoh aman ada di [`backend/.env.example`](backend/.env.example). Pertahankan konfigurasi database lokal Anda.
-3. Isi `GEMINI_MODEL=gemini-3.5-flash-lite`, `AI_ENABLED=true`, dan `AI_EXTERNAL_MODE=demo`. Pembatasan ID akun demo telah dinonaktifkan atas permintaan pemilik; `AI_DEMO_MEMBER_IDS` tidak lagi dipakai. Kunci/model belum membuktikan koneksi berhasil.
-4. Mulai ulang backend, buka CMS **Pengaturan → Integrasi AI → Uji Koneksi AI** untuk uji teks nyata yang mengonsumsi kuota, lalu masuk sebagai anggota dan kirim pertanyaan atau foto contoh. Tidak ada checkbox persetujuan atau pembatasan ID anggota. Kunci tidak pernah memakai awalan `VITE_`, masuk browser, atau disimpan di pengaturan CMS.
+3. Pertahankan `GEMINI_MODEL` yang sudah dikonfigurasi serta gunakan `AI_ENABLED=true` dan `AI_EXTERNAL_MODE=demo`.
+4. Untuk mengaktifkan Aiones, simpan `RAG_API_KEY` di `backend/.env`, set `AI_PRIMARY_PROVIDER=rag`, `AI_FALLBACK_PROVIDER=gemini`, `AI_LOCAL_FALLBACK_ENABLED=true`, `RAG_ENABLED=true`, dan `RAG_MODE=full_first`. Mulai ulang backend. CMS **Pengaturan → Integrasi AI & RAG** punya uji manual Full RAG, pencarian Aiones, Hybrid RAG, dan Gemini.
 
-Routing saat ini: Gemini utama → kunci Gemini cadangan untuk kegagalan teknis yang sesuai → panduan lokal. Kunci dalam satu proyek berbagi kuota; aplikasi tidak merotasi kunci untuk mengulang kuota habis atau penolakan keamanan. Batas adapter memungkinkan RAG → Gemini → lokal setelah kontrak RAG tersedia; URL RAG saja tidak mengaktifkan layanan. Foto tervalidasi dikirim sebagai byte WebP inline, tidak sebagai URL privat. Metadata provider/model dan riwayat tetap di MySQL.
+Pertanyaan teks mencoba Full RAG, lalu pencarian Aiones dengan Gemini (Hybrid RAG), Gemini tanpa referensi, dan panduan lokal ketika jalur sebelumnya tidak tersedia. Konsultasi foto hanya mengirim keterangan teks ke Aiones. Gemini menerima WebP dan cuplikan referensi terpilih. Pilih `RAG_MODE=hybrid_first` untuk melewati Full RAG. Untuk kembali ke konfigurasi awal, gunakan `AI_PRIMARY_PROVIDER=gemini`, `AI_FALLBACK_PROVIDER=local`, dan `RAG_ENABLED=false`. Perubahan mode berlaku setelah backend dimulai ulang.
 
-Panduan lengkap konfigurasi, batas privasi free tier, retry/lease transaksi, dan hasil pengujian tersedia di [`backend/README.md`](backend/README.md) dan [`docs/ai-consultation-verification.md`](docs/ai-consultation-verification.md). Integrasi SDK diuji dengan mock; koneksi Gemini hidup dan alur MySQL/Gemini lokal belum diverifikasi tanpa kunci dan migrasi manual.
+Full RAG dan pencarian memakai batas waktu serta pemutus sirkuit yang terpisah. Cache pencarian tersimpan sementara per akun untuk pertanyaan budidaya umum yang memenuhi syarat. Status, waktu pemrosesan, dan referensi tampil per jawaban sesuai konfigurasi. Basis pengetahuan pilot mencakup kangkung, lele, dan ayam petelur. Uji live Phase 10D menemukan keterbatasan waktu tunggu pada Full RAG dan berhasil melalui Hybrid RAG. [Konfigurasi, privasi, dan pengukuran Phase 10D](docs/phase-10d-aiones-hybrid-rag.md) · [Panduan backend](backend/README.md)
 
 **Skema:** pelengkap [`04_member_auth.sql`](docs/database/04_member_auth.sql) memperluas `users` dan menambah `member_sessions`, sehingga total menjadi **21 tabel**. Pada pemeriksaan 26 November 2026, MySQL lokal sudah memiliki perluasan tersebut. Bila belum tersedia di lingkungan lain: **phpMyAdmin → dewi_sri → SQL → Paste SQL → Go**. Bagian `ALTER TABLE` hanya dijalankan sekali. Jangan menjalankan ulang schema/seed atau skrip 04 pada database yang sudah diperluas. Aplikasi tidak menjalankan DDL otomatis.
 
@@ -154,7 +154,7 @@ Arsitektur responsif aplikasi anggota dan CMS, matriks ukuran layar, hasil uji b
 
 > API katalog publik, CMS, autentikasi admin dan anggota, serta persistensi pribadi tersedia. Skrip 03–09D adalah perluasan manual. Untuk database terisi, periksa [migrasi Phase 9B](docs/database/09b-migration.md), [migrasi Phase 9C](docs/database/09c-migration.md), dan [verifikasi kompatibilitas serta migrasi Phase 9D](docs/database/09d-migration.md).
 
-Tujuan desain: anggota KWT Dewi Sri dapat mencatat budidaya dan riwayatnya; admin pengembang dapat menambah kategori/jenis (misalnya **Ayam Jantan**), mengganti gambar sesuai kondisi, mengelola tindakan dan panduan; Tanya Tani memakai adapter backend Gemini dengan batas integrasi RAG untuk tahap berikutnya. API key dan password **tidak** disimpan dalam repository atau pengaturan publik.
+Anggota KWT Dewi Sri dapat mencatat budidaya dan membuka riwayatnya. Admin dapat menambah kategori atau jenis, mengganti gambar sesuai kondisi, dan mengelola tindakan serta panduan. Tanya Tani mengakses Aiones dan Gemini melalui backend. Kunci API dan kata sandi dikelola di luar repository dan pengaturan publik.
 
 ### Skrip SQL untuk phpMyAdmin (tanpa fitur Import)
 

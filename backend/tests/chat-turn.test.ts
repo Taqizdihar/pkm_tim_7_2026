@@ -11,6 +11,7 @@ import {generateTurn,conversation,messageInput,publicMetadata,newConversation} f
 import {consultationImage} from '../src/modules/member/media.js';
 import {createAI} from '../src/integrations/ai/router.js';
 import {GeminiProvider} from '../src/integrations/ai/gemini.js';
+import {AionesClient} from '../src/integrations/ai/aiones/client.js';
 import {loadEnv} from '../src/config/env.js';
 import {HttpError} from '../src/utils/http.js';
 import type {ConsultationWeatherContext} from '../src/modules/weather/types.js';
@@ -87,6 +88,41 @@ test('simultaneous sends do not overlap; failed and stale turns recover with the
   Object.assign(recovery.messages[0],{request_state:'pending',expired:true});
   const restarted=createAI();await generateTurn(recovery.pool,recovery.auth,restarted,'unused',member,'token','1',b);
   assert.equal(recovery.messages.length,2);assert.equal(recovery.messages[0].request_state,'completed');assert.equal(JSON.parse(recovery.messages[1].rag_metadata_json).provider,'local');
+});
+
+test('Full RAG fallback persists one sanitized Hybrid answer that reopens with its provenance', async () => {
+  const db = store();
+  const settings = env({ AI_PRIMARY_PROVIDER: 'rag', RAG_ENABLED: 'true', RAG_API_KEY: 'fixture-retrieval-key' });
+  const calls: string[] = [];
+  const aiones = new AionesClient(settings, async url => {
+    db.assertOutside();
+    const route = new URL(String(url)).pathname;
+    calls.push(route);
+    if (route.endsWith('/query')) return Response.json({}, { status: 502 });
+    return Response.json({ data: { relevant: true, results: [{
+      document_id: 'private-document-id', chunk_id: 'private-chunk-id', document_name: 'Panduan Kangkung.txt',
+      content: 'Kangkung perlu diperiksa setiap hari. Konten rujukan internal.',
+    }] } });
+  });
+  const gemini = new GeminiProvider(settings, () => ({ models: { async generateContent() {
+    db.assertOutside(); calls.push('gemini');
+    return { text: 'Periksa kondisi kangkung setiap hari.' } as any;
+  } } }));
+  const ai = createAI(settings, gemini, aiones);
+  const body = messageInput.parse({ content: 'Bagaimana merawat kangkung?', client_request_id: randomUUID() });
+  for (let count = 0; count < 2; count++) await generateTurn(db.pool, db.auth, ai, 'unused', member, 'token', '1', body);
+  assert.deepEqual(calls, ['/api/v1/query', '/api/v1/search', 'gemini']);
+  assert.equal(db.messages.filter(message => message.role === 'assistant').length, 1);
+  const reopened = await conversation(db.pool, '7', '1');
+  const metadata = reopened.messages[1].providerMetadata;
+  assert.equal(metadata?.generationMode, 'hybrid_rag');
+  assert.equal(metadata?.fullRag?.reason, 'upstream_error');
+  assert.equal(metadata?.retrieval?.chunksUsed, 1);
+  assert.deepEqual(metadata?.sources, ['Panduan Kangkung.txt']);
+  assert.equal(metadata?.sourceAttribution, 'supplied_context');
+  assert.doesNotMatch(JSON.stringify(db.messages[1].rag_metadata_json), /Konten rujukan|private-(?:document|chunk)|fixture-retrieval-key|usage|keySlot|correlationId/);
+  assert.deepEqual(publicMetadata({ provider: 'local', diagnostic: 'secret-key' })?.generationMode, undefined);
+  assert.equal(publicMetadata('old legacy note'), undefined);
 });
 
 for(const interruption of ['delete','revoke'])test(`a conversation ${interruption} during generation cannot save or return a private answer`,async()=>{

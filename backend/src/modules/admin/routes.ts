@@ -4,7 +4,7 @@ import { z } from 'zod';
 import type { Pool } from 'mysql2/promise';
 import { adminCatalog, resources, idSchema } from './catalog.js';
 import { saveMedia } from './media.js';
-import { createAI, type AIService } from '../../integrations/ai/router.js';
+import { createAI, diagnosticTargets, type AIService } from '../../integrations/ai/router.js';
 import rateLimit from 'express-rate-limit';
 import {petSummary} from './member-pets.js';
 import {careProfileRouter} from '../care-planning/admin-routes.js';
@@ -16,8 +16,8 @@ export function adminRouter(pool: Pool, uploadRoot: string,ai:AIService=createAI
   router.get('/ai/status',(_req,res)=>res.json({success:true,data:ai.diagnostics()}));
   router.post('/ai/test',rateLimit({windowMs:60000,limit:2,keyGenerator:(_req,res)=>String(res.locals.admin.id),standardHeaders:'draft-8',legacyHeaders:false,
     message:{success:false,error:{code:'RATE_LIMIT',message:'Uji koneksi maksimal dua kali per menit.'}}}),async(req,res)=>{
-    z.object({}).strict().parse(req.body);
-    res.json({success:true,data:await ai.testConnection()});
+    const { target } = z.object({ target: z.enum(diagnosticTargets).default('gemini') }).strict().parse(req.body);
+    res.json({success:true,data:await ai.testConnection(target)});
   });
   router.get('/dashboard', async (_req,res) => res.json({ success: true, data: {...await catalog.dashboard(),memberPets:await petSummary(pool)} }));
   for (const resource of resources) {

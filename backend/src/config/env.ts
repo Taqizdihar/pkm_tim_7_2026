@@ -3,6 +3,17 @@ import { z } from 'zod';
 import { weatherEnvFields } from '../modules/weather/config.js';
 
 const boolean = z.enum(['true', 'false']).transform(value => value === 'true');
+const localRagPath = (path: string) => path.replace(/^\/api\/v1\//, '/');
+const ragPath = z.string().regex(/^\/[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*$/)
+  .refine(path => !/\/api\/v1(?:\/|$)/.test(localRagPath(path)));
+const ragUrl = z.string().url().refine(value => {
+  try {
+    const url = new URL(value);
+    return url.origin === 'https://rag.aiones.app' && !url.username && !url.password &&
+      !url.search && !url.hash && ['/', '/api/v1', '/api/v1/'].includes(url.pathname) &&
+      /^https:\/\/rag\.aiones\.app(?:\/api\/v1)?\/?$/i.test(value);
+  } catch { return false; }
+});
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   HOST: z.string().min(1).default('127.0.0.1'),
@@ -32,11 +43,35 @@ const schema = z.object({
   AI_MAX_REQUESTS_PER_MINUTE: z.coerce.number().int().min(1).max(30).default(5),
   AI_MAX_CONCURRENT_REQUESTS: z.coerce.number().int().min(1).max(10).default(2),
   RAG_ENABLED: boolean.default(false),
-  RAG_API_URL: z.union([z.literal(''), z.string().url()]).default(''),
-  RAG_API_KEY: z.string().default(''),
+  RAG_MODE: z.enum(['full_first', 'hybrid_first', 'gemini_only']).default('full_first'),
+  RAG_API_URL: z.union([z.literal(''), ragUrl]).default('https://rag.aiones.app/api/v1'),
+  RAG_API_KEY: z.string().trim().regex(/^[!-~]*$/).default(''),
+  RAG_KNOWLEDGE_BASE_ID: z.literal('kb_dewi_sri').default('kb_dewi_sri'),
+  RAG_QUERY_ENDPOINT: ragPath.default('/query'),
+  RAG_RETRIEVAL_ENDPOINT: ragPath.default('/search'),
+  RAG_QUERY_TIMEOUT_MS: z.coerce.number().int().min(100).max(15000).default(2000),
+  RAG_RETRIEVAL_TIMEOUT_MS: z.coerce.number().int().min(100).max(15000).default(2200),
+  RAG_TOP_K: z.coerce.number().int().min(1).max(30).default(10),
+  RAG_MAX_CONTEXT_CHUNKS: z.coerce.number().int().min(1).max(10).default(4),
+  RAG_MAX_CONTEXT_CHARS: z.coerce.number().int().min(256).max(24000).default(6000),
+  RAG_EXCLUDE_PROJECT_METADATA: boolean.default(true),
+  RAG_SPECIES_AWARE_RETRIEVAL: boolean.default(true),
+  RAG_CACHE_ENABLED: boolean.default(true),
+  RAG_CACHE_TTL_SECONDS: z.coerce.number().int().min(1).max(3600).default(300),
+  RAG_CACHE_MAX_ENTRIES: z.coerce.number().int().min(1).max(2000).default(200),
+  RAG_FALLBACK_TO_HYBRID: boolean.default(true),
+  RAG_FALLBACK_TO_GEMINI: boolean.default(true),
+  RAG_CIRCUIT_BREAKER_ENABLED: boolean.default(true),
+  RAG_CIRCUIT_BREAKER_FAILURE_THRESHOLD: z.coerce.number().int().min(1).max(20).default(2),
+  RAG_CIRCUIT_BREAKER_COOLDOWN_MS: z.coerce.number().int().min(1000).max(3600000).default(60000),
+  RAG_SHOW_STATUS: boolean.default(true),
+  RAG_SHOW_LATENCY: boolean.default(true),
+  RAG_SHOW_SOURCES: boolean.default(true),
   ...weatherEnvFields,
 }).refine(value => value.WEATHER_STALE_MAX_AGE_SECONDS >= value.WEATHER_CACHE_TTL_SECONDS, {
   path: ['WEATHER_STALE_MAX_AGE_SECONDS'],
+}).refine(value => localRagPath(value.RAG_QUERY_ENDPOINT) !== localRagPath(value.RAG_RETRIEVAL_ENDPOINT), {
+  path: ['RAG_RETRIEVAL_ENDPOINT'],
 });
 
 export type Env = z.infer<typeof schema>;

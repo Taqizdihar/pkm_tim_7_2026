@@ -8,7 +8,7 @@ import type { Member, MemberAuth } from '../member-auth/service.js';
 import type { AIService } from '../../integrations/ai/router.js';
 import { localProvider } from '../../integrations/ai/local.js';
 import { redact } from '../../integrations/ai/prompts.js';
-import type { ConsultationResponse } from '../../integrations/ai/types.js';
+import { failureCodes, ProviderError } from '../../integrations/ai/errors.js';
 import { HttpError } from '../../utils/http.js';
 import { json } from './data.js';
 import { consultationImage } from './media.js';
@@ -26,13 +26,41 @@ export async function conversation(db:DB,user:string,key:string,offset=0) {
       ...(m.storage_path?{photoUrl:m.storage_path,photoName:'Foto konsultasi'}:{})}))};
 }
 export function publicMetadata(value: unknown) {
-  const m=json<Record<string,any>>(value,{});
-  if(!['gemini','rag','local'].includes(m.provider))return undefined;
-  return {provider:m.provider,model:typeof m.model==='string'?m.model:undefined,imageAnalyzed:m.imageAnalyzed===true,
-    fallbackUsed:m.fallbackUsed===true,fallbackReason:typeof m.fallbackReason==='string'?m.fallbackReason:undefined,refused:m.refused===true,
-    latencyMs:typeof m.latencyMs==='number'?m.latencyMs:undefined,
-    weatherContextUsed:typeof m.weatherContextUsed==='boolean'?m.weatherContextUsed:undefined};
+  try { return messageMetadata.safeParse(json<unknown>(value, {})).data; }
+  catch { return undefined; }
 }
+const duration = z.number().finite().nonnegative().max(180000).optional().catch(undefined);
+const count = z.number().int().min(0).max(100);
+const status = z.enum(['not_attempted','not_used','disabled','success','no_relevant_results','timeout','failed','circuit_open','safety_refusal']);
+const reason = z.enum([...failureCodes, 'primary_unavailable']).optional().catch(undefined);
+const messageMetadata = z.object({
+  provider: z.enum(['gemini','rag','local']),
+  model: z.string().regex(/^[a-zA-Z0-9._-]{1,100}$/).optional().catch(undefined),
+  imageAnalyzed: z.boolean().catch(false).default(false),
+  fallbackUsed: z.boolean().catch(false).default(false),
+  fallbackReason: reason,
+  refused: z.boolean().catch(false).default(false),
+  latencyMs: duration,
+  weatherContextUsed: z.boolean().optional().catch(undefined),
+  generationMode: z.enum(['aiones_full','hybrid_rag','gemini_only','local']).optional().catch(undefined),
+  ragStatus: z.enum(['active','disabled','not_selected']).optional().catch(undefined),
+  fullRag: z.object({ status, reason }).optional().catch(undefined),
+  retrieval: z.object({
+    provider: z.literal('aiones'), status, reason, chunksRetrieved: count, chunksSelected: count,
+    chunksUsed: count, cacheHit: z.boolean(), latencyMs: duration, serverRetrievalMs: duration,
+    knowledgeBaseId: z.literal('kb_dewi_sri').optional().catch(undefined),
+  }).optional().catch(undefined),
+  sourceAttribution: z.enum(['provider_reported','supplied_context','model_referenced_context']).optional().catch(undefined),
+  sources: z.array(z.unknown()).optional().transform(values => values?.slice(0, 10).flatMap(value =>
+    typeof value === 'string' && value.trim().length > 0 && value.length <= 200 &&
+      !/[\p{C}<>]/u.test(value) && !/^(?:https?:\/\/|doc[-_]|chunk[-_]|[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-)/i.test(value)
+      ? [redact(value.trim())] : [])).catch(undefined),
+  performance: z.object({
+    fullRagAttemptMs: duration, retrievalMs: duration, contextSelectionMs: duration,
+    geminiGenerationMs: duration, localFallbackMs: duration,
+    totalMs: z.number().finite().nonnegative().max(180000), hasImage: z.boolean(),
+  }).optional().catch(undefined),
+});
 export async function localReply(db:DB,question:string,speciesSlug?:string) {
   const text=question.toLowerCase().replace(/\bcabe\b/g,'cabai');
   const species=await rows(db,"SELECT s.slug,s.name FROM species s WHERE s.status='published' AND (s.slug=? OR LOCATE(LOWER(s.name),?)>0) ORDER BY s.sort_order LIMIT 1",[speciesSlug||'',text]);
@@ -117,15 +145,15 @@ export async function generateTurn(pool:Pool,auth:MemberAuth,ai:AIService,root:s
     const weatherContext=input.include_weather&&ai.capabilities().externalEnabled
       ? await weather?.consultation(pool,user).catch(()=>null) : undefined;
     const response=await ai.generate({question:redact(content,personal),context,species,intent:input.intent,image,
+      imageOnly:Boolean(image&&!input.content),retrievalScope:user,
       ...(weatherContext ? {weatherContext} : {})},localProvider(()=>localReply(pool,content,input.species)));
     await auth.mutate(user,token,async db=>{
       const c=await rows(db,'SELECT id FROM chat_conversations WHERE id=? AND user_id=? FOR UPDATE',[key,user]);
       if(!c.length)throw new HttpError(404,'Percakapan telah dihapus.');
       const current=(await rows(db,"SELECT id,lease_token,request_state FROM chat_messages WHERE conversation_id=? AND role='user' AND client_request_id=?",[key,input.client_request_id]))[0];
       if(!current||current.lease_token!==lease||current.request_state!=='pending')throw new HttpError(409,'Permintaan sedang dipulihkan. Muat ulang percakapan.','LEASE_CHANGED');
-      const metadata:ConsultationResponse=input.include_weather
-        ? {...response,weatherContextUsed:Boolean(weatherContext)&&response.provider!=='local'&&!response.refused}
-        : response;
+      const metadata=messageMetadata.parse({...response,weatherContextUsed:input.include_weather
+        ? Boolean(weatherContext)&&response.provider==='gemini'&&!response.refused : undefined});
       await db.execute(`INSERT INTO chat_messages (conversation_id,role,content,client_request_id,rag_metadata_json,created_at) VALUES (?,'assistant',?,?,?,UTC_TIMESTAMP(3))`,[key,response.text,input.client_request_id,JSON.stringify(metadata)]);
       await db.execute("UPDATE chat_messages SET request_state='completed',lease_token=NULL,lease_expires_at=NULL WHERE id=?",[current.id]);
       await db.execute('UPDATE chat_conversations SET updated_at=UTC_TIMESTAMP(3) WHERE id=? AND user_id=?',[key,user]);
@@ -136,6 +164,9 @@ export async function generateTurn(pool:Pool,auth:MemberAuth,ai:AIService,root:s
       await db.execute("UPDATE chat_messages SET request_state='failed',lease_token=NULL,lease_expires_at=NULL WHERE conversation_id=? AND role='user' AND client_request_id=? AND lease_token=?",[key,input.client_request_id,lease]);
     }).catch(()=>{});
     if(error instanceof HttpError)throw error;
+    if(error instanceof ProviderError&&error.code==='safety_refusal') {
+      throw new HttpError(422,'Permintaan ini belum dapat dijawab. Ajukan pertanyaan budidaya yang aman.','CONSULTATION_REFUSED');
+    }
     throw new HttpError(503,'Jawaban belum berhasil disiapkan. Pertanyaan tersimpan; coba lagi.','CONSULTATION_UNAVAILABLE');
   }
 }

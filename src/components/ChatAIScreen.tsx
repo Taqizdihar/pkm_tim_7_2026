@@ -1,13 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent, KeyboardEvent } from 'react';
 import { Camera, Check, ChevronRight, Copy, History, ImagePlus, Info, Leaf, LoaderCircle, Plus, Send, Trash2, X } from 'lucide-react';
-import type { ChatConversation, ChatMessage, PetVariety } from '../types/index.ts';
+import type { ChatConversation, ChatMessage, ConsultationDisplay, PetVariety } from '../types/index.ts';
 import { createChatId } from '../utils/chatStorage.ts';
 import { playPop } from '../utils/audioEffects.ts';
 import { SPECIES } from '../data/species.ts';
 import { Dialog } from './ui/Dialog.tsx';
 import {memberApi,uploadDataImage} from '../api/memberApi.ts';
 import {AnswerText} from './consultation/AnswerText.tsx';
+import {AnswerAttribution} from './consultation/AnswerAttribution.tsx';
 import {useWeather} from '../features/weather/WeatherProvider.tsx';
 import {useTutorialScene} from '../features/tutorial/tutorialScene.ts';
 import '../styles/consultation.css';
@@ -45,7 +46,7 @@ const TOPICS = [
   { label: 'Ayam petelur', prompt: 'Bagaimana merawat ayam petelur dan kandangnya?' },
 ];
 type TurnPayload = Omit<NonNullable<ChatMessage['request']>, 'state'> & {content:string};
-interface Capabilities {externalEnabled:boolean;imageAnalysis:boolean;connectionVerified:boolean;localFallback:boolean}
+interface Capabilities {externalEnabled:boolean;imageAnalysis:boolean;connectionVerified:boolean;localFallback:boolean;ragDisplay?:ConsultationDisplay}
 const INTENTS=[{value:'identify',label:'Identifikasi tanaman atau hewan'},{value:'condition',label:'Periksa kondisi budidaya'},{value:'cause',label:'Cari penyebab masalah'},{value:'grow',label:'Pelajari cara budidaya'},{value:'care',label:'Perawatan harian'}] as const;
 
 function compressPhoto(file: File): Promise<string> {
@@ -287,7 +288,7 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
     try {
       if(photo&&!payload.media_id){setStage('Mengunggah foto...');const media=await uploadDataImage(photo.url,'/member/chat/media');payload.media_id=media.id;}
       if(!savedKey.current)savedKey.current=(await memberApi('/member/chat/conversations','POST',{title:(payload.content||'Konsultasi foto').slice(0,160),client_request_id:payload.client_request_id})).id;
-      setStage(payload.media_id&&capabilities?.imageAnalysis?'Meminta analisis foto AI...':'Tanya Tani sedang menyiapkan jawaban...');
+      setStage('Tanya Tani sedang menyiapkan jawaban...');
       const saved = await memberApi(`/member/chat/conversations/${savedKey.current}/messages`,'POST',payload);
       if (!mountedRef.current || version !== requestVersion.current || activeThreadId !== threadIdRef.current) return;
       setThread({id:saved.id,messages:saved.messages,hasChanges:false});
@@ -409,7 +410,7 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
         {cultivationContext&&<p className="pet-help">Pet yang dibuka: {cultivationContext}. Nama Pet hanya ditampilkan di aplikasi.</p>}
 
         {!hasUserMessages && !photoDraft && !isProcessingPhoto && <div className="consultation-start">
-          <div className="consultation-intro"><div><h2>Ada yang bisa dibantu?</h2><p>Tanyakan cara merawat tanaman atau ternak Anda.</p></div><img src="/assets/generated/kangkung.webp" alt="" width="94" height="108" /></div>
+          <div className="consultation-intro"><div><h2>Ada yang bisa dibantu?</h2><p>Tanyakan cara merawat tanaman atau ternak Anda.{capabilities?.externalEnabled && ' Pertanyaan dapat diproses layanan AI eksternal.'}</p></div><img src="/assets/generated/kangkung.webp" alt="" width="94" height="108" /></div>
           <div className="consultation-entry-actions">
             <button type="button" onClick={() => setShowAttachDialog(true)}><span><Camera size={25} /></span><div><strong>Foto kondisi</strong><small>Kamera atau galeri</small></div><ChevronRight size={20} /></button>
           </div>
@@ -423,9 +424,7 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
             <div className="consultation-bubble">
               {message.photoUrl && <button type="button" className="consultation-photo-preview" onClick={()=>setPreview(message.photoUrl!)} aria-label="Perbesar foto konsultasi"><img className="consultation-message-photo" src={message.photoUrl} alt={message.photoName || 'Foto yang dilampirkan'} width="320" height="240" /></button>}
               {message.sender==='assistant'?<AnswerText text={message.text}/>:<p>{message.text}</p>}
-              {message.sender==='assistant'&&<div className="consultation-attribution"><span>{message.providerMetadata?.provider==='local'?'Panduan lokal':message.providerMetadata?.imageAnalyzed?'Dianalisis menggunakan AI':message.providerMetadata?'Jawaban AI':'Jawaban tersimpan'}</span>{message.providerMetadata?.fallbackUsed&&message.providerMetadata.provider==='local'&&<p>Jawaban menggunakan panduan lokal karena layanan AI sedang tidak tersedia.</p>}
-                {typeof message.providerMetadata?.weatherContextUsed==='boolean' && <p>{message.providerMetadata.weatherContextUsed?'Jawaban memakai konteks prakiraan cuaca kebun.':'Jawaban disiapkan tanpa konteks cuaca.'}</p>}
-                {message.providerMetadata?.model&&<details><summary>Info jawaban</summary><p>{message.providerMetadata.provider} · {message.providerMetadata.model}</p></details>}</div>}
+              {message.sender==='assistant'&&<AnswerAttribution metadata={message.providerMetadata} display={capabilities?.ragDisplay}/>}
               {message.sender === 'assistant' && <button type="button" className="consultation-copy" onClick={() => void copyMessage(message.text)}><Copy size={16} /> Salin jawaban</button>}
             </div>
           </article>)}
@@ -476,7 +475,7 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
         <div className="consultation-dialog-heading"><div><span className="consultation-step-label">FOTO KONDISI</span><h2 id="consultation-photo-title">Tambahkan foto</h2></div><button type="button" onClick={() => setShowAttachDialog(false)} aria-label="Tutup pilihan foto"><X size={22} /></button></div>
         <p>Pilih foto tanaman, ikan, atau ayam yang ingin dirawat.</p>
         <div className="consultation-photo-options" data-tour="chat.photo-options"><button type="button" onClick={() => openPhotoPicker('camera')}><Camera size={26} /><span><strong>Ambil foto</strong><small>Buka kamera ponsel</small></span><ChevronRight size={20} /></button><button type="button" onClick={() => openPhotoPicker('gallery')}><ImagePlus size={26} /><span><strong>Pilih dari galeri</strong><small>Gunakan foto yang sudah ada</small></span><ChevronRight size={20} /></button></div>
-        <p className="consultation-dialog-note">Maksimal 12 MB. Foto diproses di perangkat ini.</p>
+        <p className="consultation-dialog-note">Maksimal 12 MB. Foto disiapkan di perangkat ini.{capabilities?.imageAnalysis && ' Foto yang dikirim dapat dianalisis oleh Gemini.'}</p>
       </Dialog>}
       {feedback && <div className="consultation-feedback" role="status"><Check size={18} />{feedback}</div>}
       {preview&&<Dialog onClose={()=>setPreview(null)} labelledBy="consultation-preview-title" className="consultation-dialog"><div className="consultation-dialog-heading"><h2 id="consultation-preview-title">Foto konsultasi</h2><button type="button" onClick={()=>setPreview(null)} aria-label="Tutup foto"><X size={22}/></button></div><img className="consultation-expanded-photo" src={preview} alt="Foto konsultasi yang diperbesar"/></Dialog>}
