@@ -99,6 +99,8 @@ interface PetsHomeProps {
   conditionStatus?:'absent'|'incompatible'|'ready';
   stale?:boolean;
   onOpenOccurrence:(item:CareOccurrence)=>void;
+  unreadCount:number;
+  onNotifications:()=>void;
   totalCareCount: number;
   totalPoints: number;
   streakDays: number;
@@ -120,7 +122,7 @@ interface PetsHomeProps {
   onReward: () => void;
 }
 
-export function PetsHome({pet, pets, type, ready, profile, now, schedules,agenda,conditionStatus,stale,onOpenOccurrence,totalCareCount, totalPoints, streakDays,
+export function PetsHome({pet, pets, type, ready, profile, now, schedules,agenda,conditionStatus,stale,onOpenOccurrence,unreadCount,onNotifications,totalCareCount, totalPoints, streakDays,
   dailyClaimed, obscured, animationPaused = false, careSuccessId,careOutcome,onSelectCategory, onPick, onAdd, onDetail,
   onCare, onBulk, onPhoto, onComplete, onNavigate, onSound, onReward}: PetsHomeProps) {
   const [weather, setWeather] = useState(false);
@@ -129,9 +131,7 @@ export function PetsHome({pet, pets, type, ready, profile, now, schedules,agenda
   const pending = entries.filter(schedule => !scheduleDone(schedule,now.date));
   const dated=todayOccurrences(agenda??[]);
   const todayComplete=dated.filter(item=>item.state==='completed').length;
-  const upcoming=homeOccurrences((agenda??[]).filter(item=>item.isToday||item.isActionable));
-  const due = profile.reminderEnabled ? agenda?agenda.filter(item=>item.isActionable&&['due','overdue'].includes(item.status)).length:
-    pending.filter(schedule => schedule.time <= now.time).length : 0;
+  const upcoming=homeOccurrences(dated);
   const activePets = pets.filter(candidate => candidate.status === 'active');
   const categories = categoryOrder.filter(category => activePets.some(candidate => candidate.species.type === category));
   const categoryPets = activePets.filter(candidate => candidate.species.type === type);
@@ -160,10 +160,12 @@ export function PetsHome({pet, pets, type, ready, profile, now, schedules,agenda
       </div>
       <div className="gh-greeting">
         <div><p>{environment.greeting}{firstName ? `, ${firstName}` : ''}.</p><h1>{environment.dateLabel}</h1></div>
-        <button type="button" className="gh-schedule-bell" data-tour="home.notifications"
-          aria-label={due ? `Buka jadwal, ${due} kegiatan sudah waktunya` : 'Buka jadwal perawatan'} onClick={() => onNavigate('jadwal')}>
-          <Bell size={21}/>{due > 0 && <span>{due}</span>}
-        </button>
+        <div data-tour="home.notifications">
+          <button type="button" className="gh-schedule-bell" data-tour="notifications.bell"
+            aria-label={unreadCount?`Buka notifikasi, ${unreadCount} pengingat aktif belum dibaca`:'Buka notifikasi'} onClick={onNotifications}>
+            <Bell size={21} aria-hidden="true"/>{unreadCount>0&&<span>{unreadCount>99?'99+':unreadCount}</span>}
+          </button>
+        </div>
       </div>
     </header>
     <div className="gh-columns">
@@ -212,8 +214,9 @@ export function PetsHome({pet, pets, type, ready, profile, now, schedules,agenda
       <div className="gh-support">
         <section className="gh-today" data-tour="home.today-agenda" aria-labelledby="today-heading">
           <div className="section-title"><h2 id="today-heading">Jadwal hari ini</h2>{(agenda?upcoming.length:entries.length)>0&&<button type="button" className="text-button" onClick={() => onNavigate('jadwal')}>Lihat semua <ChevronRight size={16}/></button>}</div>
-          {agenda?upcoming.length>0?<><p className="gh-today-count">{todayComplete} dari {dated.length} kegiatan selesai hari ini</p>
-            <OccurrenceList items={upcoming} onOpen={onOpenOccurrence} compact/></>:<p className="gh-today-empty">Belum ada kegiatan terjadwal hari ini.</p>:
+          {agenda?<><p className={dated.length?'gh-today-count':'gh-today-empty'}>{dated.length?
+            `${todayComplete} dari ${dated.length} kegiatan selesai hari ini`:'Belum ada kegiatan terjadwal hari ini.'}</p>
+            {upcoming.length>0&&<OccurrenceList items={upcoming} onOpen={onOpenOccurrence} compact/>}</>:
             entries.length ? <><p className="gh-today-count">{entries.length - pending.length} dari {entries.length} perawatan langsung selesai</p><InstanceScheduleItems entries={[...pending, ...entries.filter(schedule=>scheduleDone(schedule,now.date))].slice(0, 2)} today={now.date}
               onComplete={conditionStatus==='incompatible'?undefined:onComplete}/></> : <div className="gh-today-empty"><p>Belum ada perawatan langsung untuk dicatat hari ini.</p><button type="button" className="text-button" onClick={() => onNavigate('jadwal')}>Buka jadwal <ChevronRight size={16}/></button></div>}
           {conditionStatus==='absent'&&<p className="pet-help">Penilaian berbasis jadwal menunggu pembaruan database.</p>}

@@ -1,0 +1,60 @@
+import type {Response,Router} from 'express';
+import type {Pool,PoolConnection} from 'mysql2/promise';
+import {z} from 'zod';
+import {loadMemberConditions} from '../care-condition/reader.js';
+import {conditionSchemaStatus} from '../care-condition/schema.js';
+import {planningReady} from '../care-planning/schema.js';
+import type {MemberAuth} from '../member-auth/service.js';
+import {id} from '../member-auth/validation.js';
+import {HttpError} from '../../utils/http.js';
+import {notificationSchemaStatus} from './schema.js';
+import {reconcileNotifications,remindersEnabled} from './reconciliation.js';
+import {changeReadState,listNotifications} from './repository.js';
+import {notificationFilters} from './types.js';
+
+const query=z.object({filter:z.enum(notificationFilters).default('all'),
+  limit:z.coerce.number().int().min(1).max(50).default(20),
+  cursor:z.string().max(200).regex(/^[A-Za-z0-9_-]+$/).optional()}).strict();
+const cursorInput=z.object({at:z.string().datetime(),id,rank:z.number().int().min(0).max(4)}).strict();
+function decodeCursor(value?:string){
+  if(!value)return undefined;
+  try{return cursorInput.parse(JSON.parse(Buffer.from(value,'base64url').toString('utf8')));}
+  catch{throw new HttpError(422,'Posisi daftar notifikasi tidak valid.');}
+}
+
+export function mountNotificationRoutes(router:Router,pool:Pool,auth:MemberAuth,clock:()=>Date){
+  const actor=(res:Response):string=>res.locals.member.id;
+  const run=<T>(res:Response,action:(db:PoolConnection,user:string,now:Date)=>Promise<T>)=>
+    auth.mutate(actor(res),res.locals.memberToken,db=>action(db,actor(res),clock()));
+  const reconcile=async(db:PoolConnection,user:string,now:Date)=>{
+    const schema=await notificationSchemaStatus(db);
+    const status=schema==='ready'?await conditionSchemaStatus(db):schema;
+    if(status!=='ready'||!await planningReady(db))return {
+      status:status==='ready'?'incompatible' as const:status,unreadCount:0,remindersEnabled:await remindersEnabled(db,user),
+    };
+    return reconcileNotifications(db,user,await loadMemberConditions(db,user,now,{schemaStatus:'ready'}));
+  };
+  router.get('/notifications/unread-count',async(_req,res)=>{
+    res.json({success:true,data:await run(res,reconcile)});
+  });
+  router.get('/notifications',async(req,res)=>{
+    const {filter,limit,cursor}=query.parse(req.query),after=decodeCursor(cursor);
+    const data=await run(res,async(db,user,now)=>{
+      const summary=await reconcile(db,user,now);
+      return {...summary,...(summary.status==='ready'?await listNotifications(db,user,summary.remindersEnabled,filter,limit,after):{items:[]})};
+    });
+    res.json({success:true,data});
+  });
+  const change=async(res:Response,action:'read'|'read-all'|'dismiss',key?:string)=>{
+    const data=await run(res,async(db,user,now)=>{
+      if(await notificationSchemaStatus(db)!=='ready'||await conditionSchemaStatus(db)!=='ready')
+        throw new HttpError(503,'Notifikasi sedang disiapkan.','NOTIFICATION_SCHEMA_NOT_READY');
+      await changeReadState(db,user,action,now,key);
+      return reconcileNotifications(db,user,await loadMemberConditions(db,user,now,{schemaStatus:'ready'}));
+    });
+    res.json({success:true,data});
+  };
+  router.patch('/notifications/:id/read',async(req,res)=>change(res,'read',id.parse(req.params.id)));
+  router.post('/notifications/read-all',async(_req,res)=>change(res,'read-all'));
+  router.patch('/notifications/:id/dismiss',async(req,res)=>change(res,'dismiss',id.parse(req.params.id)));
+}

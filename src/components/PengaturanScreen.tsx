@@ -92,9 +92,9 @@ export function PengaturanScreen({ userProfile, farmerRank, onOpenEditProfile, o
               <h2 id="sc-comfort-title">Suara dan pengingat</h2>
               <div className="sc-card sc-preferences">
                 <div className="sc-preference-row"><span className="sc-row-icon" aria-hidden="true"><Volume2 size={21} /></span><span className="sc-preference-copy"><strong>Suara aplikasi</strong><small>Bunyi saat memilih dan merawat</small></span><button className={`sc-switch ${userProfile.soundEnabled ? 'is-on' : ''}`} type="button" role="switch" aria-label="Suara aplikasi" aria-checked={userProfile.soundEnabled} onClick={setSound}><span /></button></div>
-                <div className="sc-preference-row"><span className="sc-row-icon" aria-hidden="true"><Bell size={21} /></span><span className="sc-preference-copy"><strong>Tanda pengingat</strong><small>Tampil di beranda saat jadwal tiba</small></span><button className={`sc-switch ${userProfile.reminderEnabled ? 'is-on' : ''}`} type="button" role="switch" aria-label="Tanda pengingat" aria-checked={userProfile.reminderEnabled} onClick={setReminder}><span /></button></div>
+                <div className="sc-preference-row" data-tour="profile.in-app-reminders"><span className="sc-row-icon" aria-hidden="true"><Bell size={21} /></span><span className="sc-preference-copy"><strong>Pengingat dalam aplikasi</strong><small>Tampilkan pengingat saat jadwal tiba atau belum tercatat</small></span><button className={`sc-switch ${userProfile.reminderEnabled ? 'is-on' : ''}`} type="button" role="switch" aria-label="Pengingat dalam aplikasi" aria-checked={userProfile.reminderEnabled} onClick={setReminder}><span /></button></div>
               </div>
-              <p className="sc-field-help">Pengingat muncul saat aplikasi dibuka. Notifikasi perangkat belum tersedia.</p>
+              <p className="sc-field-help">Pengingat tersedia saat Anda membuka Dewi Sri. Notifikasi perangkat belum tersedia.</p>
             </section>
 
             {userProfile.cultivationTimezone&&<TimezoneSettings key={`${userProfile.cultivationTimezone}:${userProfile.cultivationTimezoneConfirmed}`}

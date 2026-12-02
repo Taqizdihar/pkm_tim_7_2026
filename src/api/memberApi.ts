@@ -1,3 +1,6 @@
+import type {CareOccurrence} from './careConditionTypes.ts';
+import type {NotificationFilter,NotificationPage,NotificationSummary} from './notificationTypes.ts';
+
 let csrf = '';
 let generation = 0;
 let controller = new AbortController();
@@ -26,4 +29,22 @@ export async function memberApi<T = any>(path: string,method='GET',body?: unknow
 export async function uploadDataImage(url:string,endpoint:string) {
   const blob=await (await fetch(url)).blob(),form=new FormData();form.set('image',blob,'foto.jpg');
   return memberApi(endpoint,'POST',form);
+}
+
+export function getCareOccurrences({from,to,cultivationId}:{from:string;to:string;cultivationId?:string}){
+  const query=new URLSearchParams({from,to});
+  if(cultivationId)query.set('cultivationId',cultivationId);
+  return memberApi<{items:CareOccurrence[];evaluatedAt:string;nextEvaluationAt?:string;historyIncomplete:boolean;
+    earliestTrackingDate?:string}>(`/member/care-occurrences?${query}`);
+}
+
+export function getNotifications(filter:NotificationFilter,cursor?:string){
+  const query=new URLSearchParams({filter});
+  if(cursor)query.set('cursor',cursor);
+  return memberApi<NotificationPage>(`/member/notifications?${query}`);
+}
+
+export function updateNotification(action:'read'|'dismiss'|'read-all',id?:string){
+  return action==='read-all'?memberApi<NotificationSummary>('/member/notifications/read-all','POST'):
+    memberApi<NotificationSummary>(`/member/notifications/${encodeURIComponent(id!)}/${action}`,'PATCH');
 }

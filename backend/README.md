@@ -262,6 +262,10 @@ Set `PHASE9C_TEST_SCHEMA` and `PHASE9C_GENERATION_TEST_SCHEMA` to isolated schem
 
 ## Verification
 
+Phase 9D uses the additive [notification migration](../docs/database/09d-migration.md). Verify `GET /api/v1/health/notification-schema` for the inbox and its 9C dependency. Notification reads and mutations are scoped to the authenticated member and verified through the linked occurrence. [API and reconciliation](../docs/notifications/architecture.md)
+
+Set `PHASE9D_TEST_SCHEMA` to an isolated `dewi_sri_phase9d_*` schema with migrations through 9D to run the notification integration tests. For the browser workflow, run the existing browser fixture with `PHASE9D_BROWSER_SCHEMA` and pass its emitted `PHASE9D_BROWSER_SUFFIX` to `npx playwright test phase-9d`. This mode listens on loopback port 3112 and creates synthetic accounts.
+
 ```powershell
 # backend/
 npm run typecheck

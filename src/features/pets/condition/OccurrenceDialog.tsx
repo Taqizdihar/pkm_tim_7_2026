@@ -8,7 +8,7 @@ import {PetDialogFrame,useRequestId,type PetMutation} from '../PetDialogs.tsx';
 import {PetPreview} from '../PetPlayback.tsx';
 import {canAnimateOwnedPet,type CareReaction,type TakeCareReaction} from '../careAnimation.ts';
 import {CareRecordingFields,newRecording,recordingPayload} from './CareRecordingFields.tsx';
-import {actualTime} from './presentation.ts';
+import {actualTime,occurrenceLabels} from './presentation.ts';
 
 const inspectionCopy:Record<string,{prompt:string;ok:string}>={
   siram:{prompt:'Bagaimana kondisi media tanam?',ok:'Masih cukup lembap'},
@@ -23,7 +23,9 @@ export function OccurrenceDialog({item,pet,sound,mutate,takeReaction,onClose,onP
 }) {
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[saved,setSaved]=useState('');
   const [outcome,setOutcome]=useState<CareOutcome|''>(item.taskKind==='direct'?'care-performed':'');
-  const [confirmed,setConfirmed]=useState(false),[recording,setRecording]=useState(newRecording),[allowUnscheduled,setAllowUnscheduled]=useState(false);
+  const [confirmed,setConfirmed]=useState(false),[recording,setRecording]=useState(()=>
+    item.isToday?newRecording():{...newRecording(),mode:'past' as const,date:item.localDate});
+  const [allowUnscheduled,setAllowUnscheduled]=useState(false);
   const [reaction,setReaction]=useState<CareReaction>();
   const requestId=useRequestId();
   const inspection=item.taskKind==='check',concern=item.outcome==='checked-concern'&&!item.concernResolvedAt;
@@ -57,7 +59,14 @@ export function OccurrenceDialog({item,pet,sound,mutate,takeReaction,onClose,onP
       {item.canResolveConcern&&<><label className="pet-check" data-tour="care.confirmation"><input type="checkbox" checked={confirmed} disabled={busy} onChange={e=>setConfirmed(e.target.checked)}/>Saya sudah menangani hal yang dilaporkan.</label>
         <button type="submit" className="app-button" disabled={!confirmed||busy}>Tandai sudah ditangani</button></>}
       <button type="button" className="app-button app-button--secondary" disabled={busy} onClick={onPhoto}>Tanya Tani</button>
-    </form>:<form className="pet-form" data-tour="care.complete-occurrence" onSubmit={e=>{
+    </form>:!item.canComplete?<div className="pet-form">
+      <p>{occurrenceLabels[item.status]}</p>
+      {item.performedAt&&<p>Dicatat sebagai dilakukan {actualTime(item.performedAt,item.timezone,true)}.</p>}
+      {item.concernResolvedAt&&<p>Laporan sudah ditangani.</p>}
+      {item.status==='cancelled'&&<p>Jadwal berubah atau kegiatan ini dibatalkan.</p>}
+      {pet.status==='archived'&&<p>Pet ini sudah diarsipkan.</p>}
+      <button type="button" className="app-button app-button--secondary" onClick={onClose}>Tutup</button>
+    </div>:<form className="pet-form" data-tour="care.complete-occurrence" onSubmit={e=>{
       e.preventDefault();if(!outcome||!confirmed)return;
       void send({outcome,confirmed:true,...recordingPayload(recording),...(allowUnscheduled&&{allow_unscheduled:true})});
     }}>

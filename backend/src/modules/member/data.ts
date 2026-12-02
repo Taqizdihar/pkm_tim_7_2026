@@ -6,6 +6,9 @@ import {fallbackTimezone} from '../care-planning/recurrence.js';
 import {planningReady} from '../care-planning/schema.js';
 import {memberPlanning} from '../care-planning/plans.js';
 import {loadMemberConditions,unavailableConditionData} from '../care-condition/reader.js';
+import {notificationSchemaStatus} from '../notifications/schema.js';
+import {reconcileNotifications} from '../notifications/reconciliation.js';
+import type {NotificationSummary} from '../notifications/types.js';
 import {resolveClock,type ConditionClock} from '../care-condition/policy.js';
 export * from './shared.js';
 export {performCare} from './care.js';
@@ -34,9 +37,21 @@ export async function bootstrap(db:DB,user:string,clock?:ConditionClock){
   const ready=await multiPetReady(db),cultivations=ready?await listPets(db,user):[];
   const selection=await selections(db,user,cultivations),history=ready?await journal(db,user):{items:[],total:0,hasMore:false};
   const carePlanningReady=ready&&await planningReady(db);
+  const notificationStatus=carePlanningReady?await notificationSchemaStatus(db):'absent';
+  let notificationSummary:NotificationSummary|undefined;
   const [planning,conditions]=await Promise.all([
     carePlanningReady?memberPlanning(db,user):{defaultSchedules:[],acceptedCarePlans:[]},
-    carePlanningReady?loadMemberConditions(db,user,clock,{categories:new Map(cultivations.map(pet=>[pet.id,pet.species.type]))}):
+    carePlanningReady?loadMemberConditions(db,user,clock,{
+      categories:new Map(cultivations.map(pet=>[pet.id,pet.species.type])),
+      onFullEvaluation:notificationStatus==='ready'?async(connection,condition)=>{
+        await connection.query('SAVEPOINT notification_refresh');
+        try {notificationSummary=await reconcileNotifications(connection,user,condition);}
+        catch {
+          await connection.query('ROLLBACK TO SAVEPOINT notification_refresh');
+          notificationSummary={status:'incompatible',unreadCount:0,remindersEnabled:false};
+        }
+      }:undefined,
+    }):
       unavailableConditionData('absent'),
   ]);
   const asOf=conditions.evaluatedAt?new Date(conditions.evaluatedAt):resolveClock(clock);
@@ -48,6 +63,9 @@ export async function bootstrap(db:DB,user:string,clock?:ConditionClock){
     return {...pet,condition,visualState:condition?.visualState??pet.visualState};
   });
   return {profile:memberProfile,cultivations:evaluatedPets,...selection,schedules:instanceSchedules,...planning,
-    ...conditions,carePlanningReady,careRecords:history.items,journalTotal:history.total,journalHasMore:history.hasMore,
+    ...conditions,notificationSummary:notificationSummary??{
+      status:conditions.conditionEngineReady?notificationStatus:conditions.conditionEngineStatus,
+      unreadCount:0,remindersEnabled:memberProfile.reminderEnabled,
+    },carePlanningReady,careRecords:history.items,journalTotal:history.total,journalHasMore:history.hasMore,
     multiPetReady:ready,...statistics};
 }

@@ -57,6 +57,8 @@ export interface MemberBootstrap {
   conditionEngineReady?:boolean;
   conditionEngineStatus?:'absent'|'incompatible'|'ready';
   careOccurrences?:CareOccurrence[];
+  notificationSummary?:NotificationSummary;
   evaluatedAt?:string;
   nextEvaluationAt?:string;
 }
+import type {NotificationSummary} from './notificationTypes.ts';

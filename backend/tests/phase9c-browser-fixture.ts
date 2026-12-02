@@ -7,8 +7,9 @@ import {hashPassword} from '../src/modules/auth/service.js';
 import {createDraft,changeProfile,profileInput} from '../src/modules/care-planning/profiles.js';
 import {rows} from '../src/modules/member/shared.js';
 
-const schema=process.env.PHASE9C_BROWSER_SCHEMA;
-if(!schema||!/^dewi_sri_phase9c_[a-z0-9_]+$/.test(schema))throw Error('A disposable Phase 9C schema is required.');
+const phase9d=Boolean(process.env.PHASE9D_BROWSER_SCHEMA);
+const schema=process.env.PHASE9D_BROWSER_SCHEMA??process.env.PHASE9C_BROWSER_SCHEMA;
+if(!schema||!/^dewi_sri_phase9[cd]_[a-z0-9_]+$/.test(schema))throw Error('A disposable Phase 9C or 9D schema is required.');
 const pool=mysql.createPool({host:'127.0.0.1',user:process.env.PHASE9C_TEST_USER??'root',
   password:process.env.PHASE9C_TEST_PASSWORD??'',database:schema,port:Number(process.env.PHASE9C_TEST_PORT??3306),
   supportBigNumbers:true,bigNumberStrings:true});
@@ -23,7 +24,7 @@ for(const role of ['admin','member'] as const){
   const [person]=await pool.execute<ResultSetHeader>('INSERT INTO users (name,email,password_hash,status) VALUES (?,?,?,?)',
     ['Penguji Phase 9C',email,password,'active']);
   await pool.execute('INSERT INTO user_roles (user_id,role_id) SELECT ?,id FROM roles WHERE code=?',[person.insertId,role]);
-  await pool.execute('INSERT INTO user_preferences (user_id) VALUES (?)',[person.insertId]);
+  await pool.execute('INSERT INTO user_preferences (user_id,reminder_enabled) VALUES (?,?)',[person.insertId,phase9d]);
   if(role==='admin'){
     const profile=profileInput.parse({
       title:'Standar perawatan fixture ayam',applicability:'Data sintetis untuk uji alur.',
@@ -58,4 +59,4 @@ harness.post('/fixture-clock',express.json(),(req,res)=>{
 });
 harness.use(createApp({frontendOrigin:'http://localhost:3000',catalog:createCatalogRepository(pool),checkDatabase:async()=>{},
   pool,clock:()=>new Date(clock)}));
-harness.listen(3111,'127.0.0.1',()=>process.stdout.write(`PHASE9C_BROWSER_SUFFIX=${suffix}\n`));
+harness.listen(phase9d?3112:3111,'127.0.0.1',()=>process.stdout.write(`PHASE9${phase9d?'D':'C'}_BROWSER_SUFFIX=${suffix}\n`));

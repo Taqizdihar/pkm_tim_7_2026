@@ -36,8 +36,8 @@ export function mountConditionReads(router:Router,pool:Pool,auth:MemberAuth,cloc
   router.get('/care-occurrences',async(req,res)=>{
     const options=agendaQuery.parse(req.query);
     await requireReady();
-    const {careOccurrences,evaluatedAt,nextEvaluationAt,historyIncomplete}=await read(res,options);
-    res.json({success:true,data:{items:careOccurrences,evaluatedAt,nextEvaluationAt,historyIncomplete}});
+    const {careOccurrences,evaluatedAt,nextEvaluationAt,historyIncomplete,earliestTrackingDate}=await read(res,options);
+    res.json({success:true,data:{items:careOccurrences,evaluatedAt,nextEvaluationAt,historyIncomplete,earliestTrackingDate}});
   });
   router.get('/care-inspections',async(req,res)=>{
     const {cultivationId,offset}=inspectionQuery.parse(req.query);

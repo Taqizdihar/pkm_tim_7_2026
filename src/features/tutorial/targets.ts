@@ -17,6 +17,11 @@ export const TUTORIAL_TARGETS = [
   'pet-detail.condition-summary', 'pet-detail.condition-reasons', 'pet-detail.next-care', 'pet-detail.adherence',
   'care.complete-occurrence', 'care.inspection-outcome', 'care.performed-time', 'care.confirmation',
   'schedule.occurrence-list', 'schedule.occurrence-complete', 'schedule.manage-definitions', 'journal.inspection-records',
+  'schedule.month-navigation', 'schedule.previous-week', 'schedule.next-week', 'schedule.week-strip',
+  'schedule.today', 'schedule.month-calendar', 'schedule.selected-date', 'schedule.progress',
+  'schedule.activity-filter', 'schedule.timeline', 'schedule.occurrence',
+  'notifications.bell', 'notifications.inbox', 'notifications.filter', 'notifications.unread',
+  'notifications.mark-all-read', 'notifications.item', 'notifications.open-activity', 'profile.in-app-reminders',
   'navigation.home', 'navigation.schedule', 'navigation.tanya-tani', 'navigation.profile',
 ] as const;
 

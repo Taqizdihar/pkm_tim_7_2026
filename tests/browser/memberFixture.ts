@@ -29,6 +29,12 @@ export async function memberFixture(page:Page,authenticated=true,options:{empty?
     const data=get();
     if(p==='/member/chat/capabilities')return send({externalEnabled:false,imageAnalysis:false,connectionVerified:false,localFallback:true});
     if(p==='/member/bootstrap')return send(data);
+    if(p==='/member/care-occurrences'){
+      const params=new URL(req.url()).searchParams;
+      const from=params.get('from'),to=params.get('to'),pet=params.get('cultivationId');
+      const items=(data.careOccurrences??[]).filter((item:any)=>(!from||item.localDate>=from)&&(!to||item.localDate<=to)&&(!pet||item.cultivationId===pet));
+      return send({items,evaluatedAt:data.evaluatedAt,earliestTrackingDate:data.earliestTrackingDate,historyIncomplete:!!data.historyIncomplete});
+    }
     if(p==='/member/preferences'){Object.assign(data.profile,b);return send(data.profile);}
     if(p==='/member/profile'){Object.assign(data.profile,b);return send(data.profile);}
     if(p==='/member/cultivations'&&req.method()==='POST'){

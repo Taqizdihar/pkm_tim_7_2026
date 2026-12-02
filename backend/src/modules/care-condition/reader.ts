@@ -18,6 +18,7 @@ interface ConditionOptions {
   from?: string;
   to?: string;
   categories?: ReadonlyMap<string,string|null>;
+  onFullEvaluation?: (db:PoolConnection,data:MemberConditionData)=>Promise<void>;
 }
 
 export interface MemberConditionData {
@@ -28,6 +29,7 @@ export interface MemberConditionData {
   historyIncomplete: boolean;
   careConditions: Record<string,PetCareCondition>;
   careOccurrences: CareOccurrence[];
+  earliestTrackingDate?: string;
 }
 
 const fromUtc = (value: string|null) => value ? parseUtc(value).toISOString() : undefined;
@@ -133,9 +135,13 @@ async function readWithin(db:PoolConnection,user:string,now:Date,options:Conditi
   const items=options.from&&options.to?presented:presented.filter((item,index)=>
     agenda[index].petEligible&&(item.isToday||item.isActionable));
   items.sort((a,b)=>a.dueAt.localeCompare(b.dueAt)||a.id.localeCompare(b.id,undefined,{numeric:true}));
-  return {conditionEngineReady:true,conditionEngineStatus:'ready',evaluatedAt:now.toISOString(),
+  const earliestTrackingDate=tracking.map(row=>utcToLocal(new Date(fromUtc(row.tracking_utc)!),
+    fallbackTimezone(row.cultivation_timezone)).date).sort()[0];
+  const data={conditionEngineReady:true,conditionEngineStatus:'ready' as const,evaluatedAt:now.toISOString(),
     nextEvaluationAt:Number.isFinite(nextEvaluation)?new Date(nextEvaluation).toISOString():undefined,
-    careConditions:conditions,careOccurrences:items,historyIncomplete};
+    careConditions:conditions,careOccurrences:items,historyIncomplete,earliestTrackingDate};
+  if(!options.from&&!options.to&&!options.cultivationId)await options.onFullEvaluation?.(db,data);
+  return data;
 }
 
 export function unavailableConditionData(status: Exclude<SchemaStatus,'ready'>):MemberConditionData {

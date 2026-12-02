@@ -36,9 +36,16 @@
 | Pencatatan | care.complete-occurrence, care.inspection-outcome, care.performed-time, care.confirmation | Dialog kegiatan, pemeriksaan, atau perawatan. Pilihan mengikuti jenis tugas dan dukungan Phase 9C. |
 | Agenda | schedule.occurrence-list, schedule.occurrence-complete, schedule.manage-definitions | Jadwal Phase 9C dan kartu kegiatan yang dapat dicatat. Tombol kegiatan juga dapat tampil di Beranda. |
 | Jurnal | journal.inspection-records | Jurnal pemeriksaan setelah Phase 9C siap |
+| Minggu | schedule.month-navigation, schedule.previous-week, schedule.next-week, schedule.week-strip, schedule.today | Kalender agenda Phase 9D |
+| Tanggal | schedule.month-calendar, schedule.selected-date, schedule.progress | Dialog kalender, tanggal aktif, dan ringkasan progres |
+| Linimasa | schedule.activity-filter, schedule.timeline, schedule.occurrence | Filter status serta kegiatan bertanggal yang tersedia |
+| Kotak masuk | notifications.bell, notifications.inbox, notifications.filter, notifications.unread, notifications.mark-all-read | Bel Beranda dan kontrol kotak masuk anggota |
+| Pengingat | notifications.item, notifications.open-activity, profile.in-app-reminders | Kartu yang tersedia dan kontrol preferensi di Profil |
 | Navigasi | navigation.home, navigation.schedule, navigation.tanya-tani, navigation.profile | Navigasi utama anggota, satu elemen yang sama menjadi sidebar desktop |
 
 `pet-list.pet-item` sengaja berulang pada koleksi dan dapat dibedakan melalui `data-pet-id`. Tombol `schedule.occurrence-complete` dapat berulang menurut kegiatan dan dapat dibedakan melalui `data-occurrence-id` dan section asalnya. Target tunggal lainnya memiliki paling banyak satu elemen terlihat. Fieldset mengelompokkan kontrol kategori, jenis, representasi, atau filter.
+
+`schedule.occurrence` memakai `data-occurrence-id`, dan `notifications.item` memakai `data-notification-id`. Di kotak masuk, `notifications.unread` muncul hanya pada item yang belum dibaca. Tutorial dapat memakai akun latihan untuk mencoba baca dan tutup pengingat serta navigasi menuju kegiatan. Konfirmasi tindakan fisik memakai alur anggota yang sama.
 
 ## Kontrak controller Phase 9F
 

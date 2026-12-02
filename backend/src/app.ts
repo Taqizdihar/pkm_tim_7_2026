@@ -17,6 +17,7 @@ import { memberRouter } from './modules/member/routes.js';
 import { createAI, type AIService } from './integrations/ai/router.js';
 import {multiPetReady} from './modules/member/shared.js';
 import {conditionSchemaStatus} from './modules/care-condition/schema.js';
+import {notificationSchemaStatus} from './modules/notifications/schema.js';
 
 export interface AppDependencies {
   frontendOrigin: string;
@@ -49,6 +50,13 @@ export function createApp(deps: AppDependencies) {
     app.get('/api/v1/health/care-condition-schema',async(_req,res)=>{
       const status=await conditionSchemaStatus(deps.pool!);
       res.json({success:true,data:{ready:status==='ready',status}});
+    });
+    app.get('/api/v1/health/notification-schema',async(_req,res)=>{
+      const [notificationTableStatus,conditionStatus]=await Promise.all([
+        notificationSchemaStatus(deps.pool!),conditionSchemaStatus(deps.pool!),
+      ]);
+      const status=notificationTableStatus==='ready'?conditionStatus:notificationTableStatus;
+      res.json({success:true,data:{ready:status==='ready',status,notificationTableStatus,conditionStatus}});
     });
     app.get('/api/v1/health/member-schema', async (_req,res) => {
       await deps.pool!.query('SELECT username,phone_number,must_change_password,temporary_password_expires_at,password_changed_at,created_by FROM users LIMIT 0');
