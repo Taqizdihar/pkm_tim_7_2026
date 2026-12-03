@@ -1,6 +1,7 @@
 import type { Env } from '../../../config/env.js';
 import { bounded, normalizeError, ProviderError } from '../errors.js';
 import { FULL_RAG_INSTRUCTION } from '../prompts.js';
+import { replyStyle } from '../style.js';
 import type { ConsultationProvider, ConsultationRequest, ProviderResponse } from '../types.js';
 import { RetrievalCache } from './cache.js';
 import { CircuitBreaker } from '../circuit.js';
@@ -104,7 +105,7 @@ export class AionesClient implements ConsultationProvider {
     if (!query) throw new ProviderError('no_relevant_results');
     return this.fullCircuit.run(async () => {
       const start = performance.now();
-      const body = await this.post(this.queryUrl, { query: `${query.text}\n\n${FULL_RAG_INSTRUCTION}` }, signal, this.config.RAG_QUERY_TIMEOUT_MS);
+      const body = await this.post(this.queryUrl, { query: `${query.text}\n\n${FULL_RAG_INSTRUCTION}\n${replyStyle}` }, signal, this.config.RAG_QUERY_TIMEOUT_MS);
       const { answer, sources } = parseFullRag(body);
       this.fullSuccess = new Date().toISOString();
       return { provider: this.id, text: this.sanitize(answer), sources: sources.map(name => this.sanitize(name)),

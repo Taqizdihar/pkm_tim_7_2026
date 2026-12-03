@@ -94,9 +94,9 @@ export function memberRouter(pool:Pool,auth:MemberAuth,root:string,ai:AIService=
   });
   router.post('/chat/conversations',async(req,res)=>{
     const b=z.object({title:z.string().trim().min(1).max(200).default('Percakapan baru'),client_request_id:z.string().uuid().optional()}).strict().parse(req.body);
-    const key=await mutate(res,db=>newConversation(db,user(res),b.title,b.client_request_id));res.status(201).json({success:true,data:await conversation(pool,user(res),key)});
+    const key=await mutate(res,db=>newConversation(db,user(res),b.title,b.client_request_id));res.status(201).json({success:true,data:await conversation(pool,user(res),key,0,ai.memberDisplay)});
   });
-  router.get('/chat/conversations/:id',async(req,res)=>res.json({success:true,data:await conversation(pool,user(res),id.parse(req.params.id),page.parse(req.query).offset)}));
+  router.get('/chat/conversations/:id',async(req,res)=>res.json({success:true,data:await conversation(pool,user(res),id.parse(req.params.id),page.parse(req.query).offset,ai.memberDisplay)}));
   router.patch('/chat/conversations/:id',async(req,res)=>{
     const key=id.parse(req.params.id),b=z.object({title:z.string().trim().min(1).max(200)}).strict().parse(req.body);
     await mutate(res,async db=>{await owned(db,'chat_conversations',key,user(res));await db.execute('UPDATE chat_conversations SET title=? WHERE id=? AND user_id=?',[b.title,key,user(res)]);});res.json({success:true});
@@ -109,8 +109,9 @@ export function memberRouter(pool:Pool,auth:MemberAuth,root:string,ai:AIService=
     const started = performance.now();
     const key=id.parse(req.params.id),b=messageInput.parse(req.body);
     await generateTurn(pool,auth,ai,root,res.locals.member,res.locals.memberToken,key,b,weather);
-    const data = await conversation(pool,user(res),key);
-    res.set('Server-Timing', `turn;dur=${Math.round(performance.now() - started)}`).json({success:true,data});
+    const data = await conversation(pool,user(res),key,0,ai.memberDisplay);
+    if (ai.memberDisplay.latency) res.set('Server-Timing', `turn;dur=${Math.round(performance.now() - started)}`);
+    res.json({success:true,data});
   });
   router.post('/chat/media',consultationLimit,upload,async(req,res)=>{
     if(!req.file) throw new HttpError(422,'Pilih gambar.');let target='';

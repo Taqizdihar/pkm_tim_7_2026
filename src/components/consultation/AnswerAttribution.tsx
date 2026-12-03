@@ -36,29 +36,27 @@ const referenceLabels = {
 
 export function AnswerAttribution({ metadata, display }: { metadata?: ConsultationMetadata; display?: ConsultationDisplay }) {
   const status = display?.status && metadata ? answerStatus(metadata) : undefined;
-  const legacyLabel = metadata?.provider === 'local' ? 'Panduan lokal' :
-    metadata?.imageAnalyzed ? 'Dianalisis menggunakan AI' : metadata ? 'Jawaban AI' : 'Jawaban tersimpan';
+  const local = metadata?.guidance === 'local' || metadata?.provider === 'local';
+  const basicLabel = local ? 'Panduan umum dari aplikasi' : metadata?.imageAnalyzed ? 'Dianalisis menggunakan AI' : undefined;
   const total = metadata?.performance?.totalMs;
   const attribution = metadata?.sourceAttribution;
   const sources = metadata?.sources ?? [];
+  const showLatency = display?.latency && typeof total === 'number' && Number.isFinite(total) && total >= 0;
+  const showSources = display?.sources && attribution && sources.length > 0;
+  if (!status && !basicLabel && !showLatency && !showSources && typeof metadata?.weatherContextUsed !== 'boolean') return null;
   return <footer className="consultation-attribution">
     {status ? <div className="consultation-source-status" data-tone={status.tone}>
       <strong>{status.label}</strong>
       {status.detail && <p>{status.detail}</p>}
-    </div> : <span>{legacyLabel}</span>}
+    </div> : basicLabel && <span>{basicLabel}</span>}
     {status && metadata?.imageAnalyzed && <p>Dianalisis menggunakan AI</p>}
-    {!metadata?.generationMode && metadata?.provider === 'local' && metadata.fallbackUsed &&
-      <p>Jawaban menggunakan panduan lokal karena layanan AI sedang tidak tersedia.</p>}
-    {display?.latency && typeof total === 'number' && Number.isFinite(total) && total >= 0 &&
-      <p>Waktu pemrosesan AI {seconds.format(total / 1000)} detik</p>}
+    {showLatency && <p>Waktu pemrosesan AI {seconds.format(total / 1000)} detik</p>}
     {typeof metadata?.weatherContextUsed === 'boolean' &&
       <p>{metadata.weatherContextUsed ? 'Jawaban memakai konteks prakiraan cuaca kebun.' : 'Jawaban disiapkan tanpa konteks cuaca.'}</p>}
-    {display?.sources && attribution && sources.length > 0 && <details className="consultation-sources">
+    {showSources && <details className="consultation-sources">
       <summary>Referensi pengetahuan</summary>
       <p>{referenceLabels[attribution]}</p>
       <ul>{sources.map(source => <li key={source}>{source}</li>)}</ul>
     </details>}
-    {!metadata?.generationMode && metadata?.model &&
-      <details><summary>Info jawaban</summary><p>{metadata.provider} · {metadata.model}</p></details>}
   </footer>;
 }

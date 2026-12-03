@@ -60,10 +60,11 @@ export interface DiagnosisDetails {
 export interface ConsultationDisplay { status: boolean; latency: boolean; sources: boolean }
 
 export interface ConsultationMetadata {
-  provider: 'gemini' | 'rag' | 'local';
+  provider?: 'gemini' | 'rag' | 'local';
+  guidance?: 'local';
   model?: string;
   imageAnalyzed: boolean;
-  fallbackUsed: boolean;
+  fallbackUsed?: boolean;
   fallbackReason?: string;
   refused?: boolean;
   latencyMs?: number;
@@ -84,6 +85,7 @@ export interface ChatMessage {
   timestamp: string;
   photoUrl?: string;
   photoName?: string;
+  delivery?: 'sending' | 'unsent';
   diagnosis?: DiagnosisDetails;
   providerMetadata?: ConsultationMetadata;
   request?: { client_request_id: string; state: 'pending' | 'failed' | 'completed'; media_id?: string; species?: string; intent: 'identify' | 'condition' | 'cause' | 'grow' | 'care'; external_consent?: boolean; include_weather?: boolean };

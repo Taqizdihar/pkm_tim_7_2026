@@ -67,6 +67,12 @@ const schema = z.object({
   RAG_SHOW_STATUS: boolean.default(true),
   RAG_SHOW_LATENCY: boolean.default(true),
   RAG_SHOW_SOURCES: boolean.default(true),
+  RAG_MEMBER_SHOW_STATUS: boolean.default(false),
+  RAG_MEMBER_SHOW_LATENCY: boolean.default(false),
+  RAG_MEMBER_SHOW_SOURCES: boolean.default(false),
+  RAG_ADMIN_SHOW_STATUS: boolean.optional(),
+  RAG_ADMIN_SHOW_LATENCY: boolean.optional(),
+  RAG_ADMIN_SHOW_SOURCES: boolean.optional(),
   ...weatherEnvFields,
 }).refine(value => value.WEATHER_STALE_MAX_AGE_SECONDS >= value.WEATHER_CACHE_TTL_SECONDS, {
   path: ['WEATHER_STALE_MAX_AGE_SECONDS'],

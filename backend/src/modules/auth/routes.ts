@@ -5,7 +5,7 @@ import { timingSafeEqual } from 'node:crypto';
 import { HttpError } from '../../utils/http.js';
 import { csrfFor, type AuthService } from './service.js';
 
-export function authRouter(auth: AuthService, origin: string, secure: boolean) {
+export function authRouter(auth: AuthService, origin: string, secure: boolean, clearPlayground?: (token: string) => void) {
   const router = Router();
   const cookie = 'dewi_admin';
   const cookieOptions = { httpOnly: true, sameSite: 'lax' as const, secure, path: '/api/v1/admin' };
@@ -38,6 +38,7 @@ export function authRouter(auth: AuthService, origin: string, secure: boolean) {
   router.get('/auth/me', (_req, res) => res.json({ success: true, data: { ...res.locals.admin, csrfToken: csrfFor(res.locals.token) } }));
   router.post('/auth/logout', async (_req, res) => {
     await auth.logout(res.locals.token);
+    clearPlayground?.(res.locals.token);
     res.clearCookie(cookie, cookieOptions);
     res.json({ success: true });
   });

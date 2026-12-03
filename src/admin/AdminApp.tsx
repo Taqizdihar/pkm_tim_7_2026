@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { Leaf, LogOut, Plus, ArrowLeft, LayoutDashboard, Sprout, ListChecks, BookOpen, Settings2, Menu, X, Layers3, CheckCircle2, FilePenLine, Users, Film, Eye, EyeOff } from 'lucide-react';
+import { Leaf, LogOut, Plus, ArrowLeft, LayoutDashboard, Sprout, ListChecks, BookOpen, Settings2, Menu, X, Layers3, CheckCircle2, FilePenLine, Users, Film, Eye, EyeOff, MessageCircle } from 'lucide-react';
 import {AIDiagnostics} from './AIDiagnostics.tsx';
+import {ScheduleReadiness} from './ScheduleReadiness.tsx';
 import {Members} from './Members.tsx';
 import {PetAnimationMetadata, PetAnimationPreview, petAnimationPreviewPath} from './PetAnimationPreview.tsx';
 import { api, ApiError } from './api.ts';
@@ -9,6 +10,7 @@ import './admin-refined.css';
 
 type Row = Record<string, any>;
 const CareProfiles = lazy(()=>import('./CareProfiles.tsx').then(module=>({default:module.CareProfiles})));
+const AIPlayground = lazy(()=>import('./AIPlayground.tsx').then(module=>({default:module.AIPlayground})));
 const navigation = [
   { url: '/admin', label: 'Dashboard', icon: LayoutDashboard },
   { url: '/admin/pets', label: 'Katalog Pet & Kategori', icon: Sprout },
@@ -17,6 +19,7 @@ const navigation = [
   { url: '/admin/guides', label: 'Panduan Budidaya', icon: BookOpen },
   { url: '/admin/members', label: 'Kelola Anggota KWT', icon: Users },
   { url: petAnimationPreviewPath, label: 'Pratinjau Animasi Pet', icon: Film },
+  { url: '/admin/ai-playground', label: 'Uji Tanya Tani', icon: MessageCircle },
   { url: '/admin/settings', label: 'Pengaturan', icon: Settings2 },
 ];
 const statusOptions = [['draft','Draf'],['published','Terbit'],['archived','Arsip']];
@@ -70,7 +73,7 @@ export default function AdminApp() {
     {menuOpen && <button type="button" className="admin-nav-backdrop" aria-label="Tutup menu administrasi" onClick={() => { setMenuOpen(false); menuButtonRef.current?.focus(); }} />}
     <div className="admin-layout"><nav id="admin-navigation" className={menuOpen ? 'is-open' : ''} aria-label="Administrasi" role={menuOpen ? 'dialog' : undefined} aria-modal={menuOpen ? true : undefined}><a href="/admin" className="admin-brand admin-sidebar-brand"><span className="admin-brand-mark"><Leaf aria-hidden="true" /></span><span>Dewi Sri<small>Ruang administrator</small></span></a><p className="admin-nav-caption">Katalog budidaya</p><div className="admin-nav-links">{navigation.map(({url,label,icon:Icon}) => <a key={url} href={url} aria-current={(path===url || (url==='/admin/pets' && path==='/admin/categories')) ? 'page' : undefined}><Icon size={19} aria-hidden="true" /><span>{label}</span></a>)}</div><div className="admin-nav-account"><span className="admin-account-avatar" aria-hidden="true">{String(user.name || 'A').slice(0, 1).toUpperCase()}</span><span><strong>{user.name}</strong><small>Administrator</small></span></div><button type="button" className="admin-logout" onClick={logout}><LogOut size={18} />Keluar</button></nav>
       <main id="admin-main"><p className="admin-eyebrow">Ruang kerja internal · {user.name}</p><ErrorNote text={error} />
-        {!known ? <><h1>Halaman tidak ditemukan</h1><a href="/admin">Kembali ke dashboard</a></> : path==='/admin' ? <Dashboard /> : path==='/admin/members' ? <Members /> : path==='/admin/care-profiles' ? <Suspense fallback={<p role="status">Memuat standar perawatan…</p>}><CareProfiles/></Suspense> : path===petAnimationPreviewPath ? <PetAnimationPreview suspended={menuOpen} /> : path==='/admin/settings' ? <Settings /> : <Manager key={path} resource={path==='/admin/pets' ? 'species' : path.split('/').pop()!} />}
+        {!known ? <><h1>Halaman tidak ditemukan</h1><a href="/admin">Kembali ke dashboard</a></> : path==='/admin' ? <Dashboard /> : path==='/admin/members' ? <Members /> : path==='/admin/care-profiles' ? <Suspense fallback={<p role="status">Memuat standar perawatan…</p>}><CareProfiles/></Suspense> : path===petAnimationPreviewPath ? <PetAnimationPreview suspended={menuOpen} /> : path==='/admin/settings' ? <Settings /> : path==='/admin/ai-playground' ? <Suspense fallback={<p role="status">Memuat percakapan uji…</p>}><AIPlayground/></Suspense> : <Manager key={path} resource={path==='/admin/pets' ? 'species' : path.split('/').pop()!} />}
       </main></div>
   </div>;
 }
@@ -199,5 +202,5 @@ function Settings() {
   useEffect(()=>{api('/settings').then(value=>setData(previous=>({...previous,...value}))).catch(err=>setError(err.message));},[]);
   return <><h1>Pengaturan aplikasi</h1><p>Pengaturan tampilan publik dan status integrasi Tanya Tani.</p><form onSubmit={async event=>{event.preventDefault();setBusy(true);try{await api('/settings','PATCH',data);setMessage('Pengaturan tersimpan.');setError('');}catch(err){setError((err as Error).message);}finally{setBusy(false);}}}>
     <label>Nama aplikasi<input value={data.app_name} required maxLength={100} onChange={e=>setData({...data,app_name:e.target.value})}/></label><label>Pesan sambutan<textarea value={data.welcome_message} maxLength={500} onChange={e=>setData({...data,welcome_message:e.target.value})}/></label><button className="primary" disabled={busy}>Simpan pengaturan</button><ErrorNote text={error}/>{message&&<p className="admin-success" role="status">{message}</p>}
-  </form><AIDiagnostics/></>;
+  </form><AIDiagnostics/><ScheduleReadiness/></>;
 }

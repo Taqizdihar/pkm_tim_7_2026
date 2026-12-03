@@ -297,8 +297,9 @@ test('cache honors member scope, eligibility, TTL, capacity and disabled mode', 
 
 test('diagnostics probe each route explicitly and do not report a different provider as a successful test', async () => {
   const { ai, requests, geminiRequests } = setup(path => path.endsWith('/query') ? response({}, 502) : response(),
-    { RAG_SHOW_STATUS: 'false', RAG_SHOW_LATENCY: 'false', RAG_SHOW_SOURCES: 'false' });
+    { RAG_SHOW_STATUS: 'false', RAG_ADMIN_SHOW_STATUS: 'true', RAG_SHOW_LATENCY: 'false', RAG_SHOW_SOURCES: 'false' });
   assert.deepEqual(ai.capabilities().ragDisplay, { status: false, latency: false, sources: false });
+  assert.deepEqual(ai.adminDisplay, { status: true, latency: false, sources: false });
   assert.deepEqual(ai.diagnostics().lastTests, {});
   assert.equal(requests.length, 0);
   assert.equal((await ai.testConnection('full')).state, 'upstream_error');

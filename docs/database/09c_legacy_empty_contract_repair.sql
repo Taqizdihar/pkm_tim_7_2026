@@ -1,4 +1,5 @@
 -- Manual compatibility procedure for the inspected legacy layout only.
+-- If Phase 9G tables exist, see 10e-schedule-repair.md for the six-table procedure.
 -- Stop application writes, back up the database and verify the four tables are empty.
 -- Run this entire file without a continue-on-error flag. Then run canonical 09C and 09D DDL.
 USE `dewi_sri`;

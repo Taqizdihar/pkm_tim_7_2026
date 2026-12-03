@@ -12,6 +12,8 @@ Audit pada 2 Desember 2026 mengonfirmasi `incompatible`. Instalasi aktif memakai
 
 ### Perbaikan manual untuk instalasi lama yang kosong
 
+Jika tabel Web Push Phase 9G sudah ada, gunakan [prosedur enam tabel Phase 10E](10e-schedule-repair.md). Langkah berikut berlaku untuk instalasi lama tanpa dependensi Web Push.
+
 1. Hentikan penulisan aplikasi dan cadangkan database. Periksa lagi jumlah baris tabel `cultivation_condition_tracking`, `care_schedule_revisions`, `care_schedule_occurrences`, dan `member_notifications`.
 2. Jika keempat tabel masih kosong dan cocok dengan hasil audit, impor [skrip pengarsipan struktur lama](09c_legacy_empty_contract_repair.sql) sebagai satu berkas. Skrip memeriksa kolom penanda, memblokir tabel yang sudah terisi atau FK dari tabel lain, lalu memindah keempat nama dalam satu `RENAME TABLE`. Nama `legacy_09*` mempertahankan struktur lama serta rantai FK-nya. Jika phpMyAdmin berhenti pada preflight, simpan pesan kesalahan dan tinjau penyebabnya. Prosedur sementara `dewi_sri_09c_archive_empty_legacy` dapat dihapus sebelum percobaan ulang.
 3. Jalankan [DDL Phase 9C](09c_condition_engine_ddl.sql), kemudian [DDL Phase 9D](09d_member_notifications_ddl.sql). Jangan jalankan ulang skrip pengarsipan setelah keempat nama lama sudah dipindah. MySQL menjalankan commit implisit untuk DDL. Bila pemasangan terhenti sesudah pengarsipan, lanjutkan dari DDL kanonis yang belum selesai.

@@ -6,9 +6,11 @@ import { createChatId } from '../utils/chatStorage.ts';
 import { playPop } from '../utils/audioEffects.ts';
 import { SPECIES } from '../data/species.ts';
 import { Dialog } from './ui/Dialog.tsx';
-import {memberApi,uploadDataImage} from '../api/memberApi.ts';
+import {memberApi,MemberApiError,memberSessionGeneration,uploadDataImage} from '../api/memberApi.ts';
 import {AnswerText} from './consultation/AnswerText.tsx';
 import {AnswerAttribution} from './consultation/AnswerAttribution.tsx';
+import {AssistantTypingIndicator} from './consultation/AssistantTypingIndicator.tsx';
+import {reconcileTurn} from '../features/consultation/reconcileTurn.ts';
 import {useWeather} from '../features/weather/WeatherProvider.tsx';
 import {useTutorialScene} from '../features/tutorial/tutorialScene.ts';
 import '../styles/consultation.css';
@@ -122,6 +124,7 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
   const [photoError, setPhotoError] = useState('');
   const [feedback, setFeedback] = useState('');
   const [requestError, setRequestError] = useState('');
+  const [acknowledged, setAcknowledged] = useState(false);
   const [keyboardOffset, setKeyboardOffset] = useState(0);
   const [capabilities,setCapabilities]=useState<Capabilities|null>(null);
   const [includeWeather,setIncludeWeather]=useState(false);
@@ -141,6 +144,7 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
   const savedKey=useRef(/^\d+$/.test(thread.id)?thread.id:'');
   const contextSpecies=useRef(openPhotoOnMount?cultivationSpecies:undefined);
   const pending=useRef<TurnPayload|null>(null);
+  const pendingPhoto=useRef<PhotoDraft|undefined>(undefined);
   const sendingRef = useRef(false);
   const mountedRef = useRef(true);
   const feedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -153,7 +157,7 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
     let active=true;
     void memberApi<Capabilities>('/member/chat/capabilities').then(value=>{if(active)setCapabilities(value);}).catch(()=>{});
     const unfinished=thread.messages.find(m=>m.request&&m.request.state!=='completed');
-    if(unfinished?.request){const {state:_state,...request}=unfinished.request;pending.current={...request,content:unfinished.text};setRequestError('Pertanyaan tersimpan, tetapi jawaban belum selesai. Coba lagi untuk melanjutkan.');}
+    if(unfinished?.request){const {state:_state,...request}=unfinished.request;pending.current={...request,content:unfinished.text};setAcknowledged(true);setRequestError('Pertanyaan tersimpan, tetapi jawaban belum selesai.');}
     return()=>{active=false;};
   },[]);
 
@@ -202,7 +206,7 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
     };
   }, [input, Boolean(photoDraft)]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
@@ -212,7 +216,7 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
     };
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const incomingId = conversationId || conversation?.id;
     if (!incomingId || incomingId === threadIdRef.current) return;
     threadIdRef.current = incomingId;
@@ -222,6 +226,8 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
     setThread({ id: incomingId, messages: conversation?.id === incomingId ? [...conversation.messages] : [], hasChanges: false });
     savedKey.current=/^\d+$/.test(incomingId)?incomingId:'';
     pending.current=null;
+    pendingPhoto.current=undefined;
+    contextSpecies.current=openPhotoOnMount?cultivationSpecies:undefined;
     setMoreMessages((conversation?.messages.length||0)>=100);
     setInput('');
     setIsSending(false);
@@ -229,9 +235,10 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
     setPhotoDraft(null);
     setPhotoError('');
     setRequestError('');
+    setAcknowledged(false);
     setShowAttachDialog(false);
     setIncludeWeather(false);
-  }, [conversationId, conversation]);
+  }, [conversationId, conversation, cultivationSpecies, openPhotoOnMount]);
 
 
   useEffect(() => {
@@ -244,7 +251,7 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
     if (!thread.messages.length && !photoDraft && !isProcessingPhoto) return;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     messagesEndRef.current?.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth', block: 'end' });
-  }, [thread.messages.length, photoDraft, isProcessingPhoto, keyboardOffset]);
+  }, [thread.messages.length, photoDraft, isProcessingPhoto, keyboardOffset, isSending]);
 
   useEffect(() => {
     if (photoDraft) speciesRef.current?.focus({ preventScroll: true });
@@ -276,36 +283,89 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
     await submitTurn(payload);
   }
 
-  async function submitTurn(payload:TurnPayload,photo?:PhotoDraft) {
+  async function submitTurn(payload:Readonly<TurnPayload>,photo?:PhotoDraft) {
     if(isSending||sendingRef.current)return;
     const activeThreadId = threadIdRef.current;
     const version = requestVersion.current;
+    const session = memberSessionGeneration();
+    const sameSession = () => session===memberSessionGeneration();
+    const active = () => sameSession() && mountedRef.current && version===requestVersion.current && activeThreadId===threadIdRef.current;
+    let conversationKey = savedKey.current;
+    const retry = pending.current?.client_request_id===payload.client_request_id;
     sendingRef.current = true;
     pending.current=payload;
+    pendingPhoto.current=photo;
     setRequestError('');
     setIsSending(true);
+    setStage(photo&&!payload.media_id?'Mengunggah foto…':'Sedang menyiapkan jawaban…');
+    if (!acknowledged) {
+      const optimistic: ChatMessage = {
+        id:`pending-${payload.client_request_id}`,sender:'user',text:payload.content||(photo?'Foto kondisi':''),delivery:'sending',
+        timestamp:new Intl.DateTimeFormat('id-ID',{hour:'2-digit',minute:'2-digit'}).format(new Date()),
+        ...(photo?{photoUrl:photo.url,photoName:photo.name}:{}),
+      };
+      setThread(previous=>({...previous,messages:[...previous.messages.filter(message=>message.id!==optimistic.id),optimistic]}));
+    }
+    if (!retry&&!photo) setInput(previous=>previous.trim()===payload.content?'':previous);
+    if (photo) setPhotoDraft(null);
     playPop();
-    try {
-      if(photo&&!payload.media_id){setStage('Mengunggah foto...');const media=await uploadDataImage(photo.url,'/member/chat/media');payload.media_id=media.id;}
-      if(!savedKey.current)savedKey.current=(await memberApi('/member/chat/conversations','POST',{title:(payload.content||'Konsultasi foto').slice(0,160),client_request_id:payload.client_request_id})).id;
-      setStage('Tanya Tani sedang menyiapkan jawaban...');
-      const saved = await memberApi(`/member/chat/conversations/${savedKey.current}/messages`,'POST',payload);
-      if (!mountedRef.current || version !== requestVersion.current || activeThreadId !== threadIdRef.current) return;
-      setThread({id:saved.id,messages:saved.messages,hasChanges:false});
-      setMoreMessages(saved.messages.length>=100);
-      pending.current=null;setInput('');setPhotoDraft(null);setPhotoError('');setIncludeWeather(false);
-      onConversationChange(saved);
-    } catch(error) {
-      if (mountedRef.current && version === requestVersion.current) {
-        setRequestError((error as Error).message||'Koneksi sedang bermasalah. Silakan coba lagi.');
-        if(savedKey.current)void memberApi<ChatConversation>(`/member/chat/conversations/${savedKey.current}`).then(saved=>{
-          if(mountedRef.current&&version===requestVersion.current)setThread({id:saved.id,messages:saved.messages,hasChanges:false});
-        }).catch(()=>{});
+    const reconcile = (saved: ChatConversation, completed: boolean) => {
+      if (completed) {
+        threadIdRef.current=saved.id;
+        pending.current=null;
+        pendingPhoto.current=undefined;
+        setAcknowledged(false);
+        setRequestError('');
+        setPhotoError('');
+        setIncludeWeather(false);
+        onConversationChange(saved);
       }
+      setThread(previous=>({id:saved.id,messages:reconcileTurn(previous.messages,saved.messages,payload.client_request_id),hasChanges:false}));
+      setMoreMessages(saved.messages.length>=100);
+    };
+    try {
+      if(photo&&!payload.media_id) {
+        const media=await uploadDataImage(photo.url,'/member/chat/media');
+        if (!sameSession()) return;
+        payload={...payload,media_id:media.id};
+        if (active()) pending.current=payload;
+      }
+      if(!conversationKey) {
+        const photoTitle=INTENTS.find(intent=>intent.value===payload.intent)?.label||'Konsultasi foto';
+        const created=await memberApi('/member/chat/conversations','POST',{title:(payload.content||photoTitle).slice(0,160),client_request_id:payload.client_request_id});
+        if (!sameSession()) return;
+        conversationKey=created.id;
+        if (active()) savedKey.current=conversationKey;
+      }
+      if (active()) setStage('Sedang menyiapkan jawaban…');
+      const saved = await memberApi<ChatConversation>(`/member/chat/conversations/${conversationKey}/messages`,'POST',payload);
+      if (active()) reconcile(saved,true);
+    } catch(error) {
+      if (!active()) return;
+      const polling = error instanceof MemberApiError && error.code === 'CHAT_PENDING';
+      let persisted = acknowledged || polling;
+      if(conversationKey) {
+        for (let check=0; check<(polling?3:1); check++) {
+          if (check) await new Promise(resolve=>setTimeout(resolve,check*700));
+          if (!active()) return;
+          const saved = await memberApi<ChatConversation>(`/member/chat/conversations/${conversationKey}`).catch(()=>undefined);
+          if (!active()) return;
+          const savedTurn = saved?.messages.find(message=>message.request?.client_request_id===payload.client_request_id);
+          if (!saved || !savedTurn) break;
+          if (savedTurn.request?.state==='completed') { reconcile(saved,true); return; }
+          persisted = true;
+          reconcile(saved,false);
+          if (savedTurn.request?.state==='failed') break;
+        }
+      }
+      setAcknowledged(persisted);
+      setThread(previous=>({...previous,messages:previous.messages.map(message=>message.delivery==='sending'?{...message,delivery:'unsent'}:message)}));
+      setRequestError(persisted?'Pertanyaan tersimpan, tetapi jawaban belum selesai.':'Pesan belum terkirim.');
     } finally {
       if (mountedRef.current && version === requestVersion.current) {
         sendingRef.current = false;
         setIsSending(false);
+        setStage('');
       }
     }
   }
@@ -362,8 +422,7 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
   async function submitPhotoGuide(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!photoDraft || sendingRef.current || pending.current)return;
-    const label=INTENTS.find(i=>i.value===photoIntent)!.label;
-    await submitTurn({content:photoDescription.trim()||label,client_request_id:crypto.randomUUID(),intent:photoIntent,
+    await submitTurn({content:photoDescription.trim(),client_request_id:crypto.randomUUID(),intent:photoIntent,
       ...(photoSpecies?{species:photoSpecies}:{}),...(shareWeather ? {include_weather:true} : {})},photoDraft);
   }
 
@@ -406,7 +465,7 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
       </header>
 
       <main className="consultation-main">
-        <aside className="consultation-mode-note"><Info size={16} /><p>{capabilities?.externalEnabled?'Asisten AI pertanian · demo':capabilities?.localFallback===false?'Konsultasi sedang tidak tersedia':'Panduan lokal'}{capabilities?.externalEnabled&&!capabilities.connectionVerified?' · koneksi belum diuji':''}</p></aside>
+        {capabilities&&!capabilities.externalEnabled&&<aside className="consultation-mode-note"><Info size={16} /><p>{capabilities.localFallback===false?'Konsultasi sedang tidak tersedia':'Panduan lokal'}</p></aside>}
         {cultivationContext&&<p className="pet-help">Pet yang dibuka: {cultivationContext}. Nama Pet hanya ditampilkan di aplikasi.</p>}
 
         {!hasUserMessages && !photoDraft && !isProcessingPhoto && <div className="consultation-start">
@@ -424,6 +483,7 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
             <div className="consultation-bubble">
               {message.photoUrl && <button type="button" className="consultation-photo-preview" onClick={()=>setPreview(message.photoUrl!)} aria-label="Perbesar foto konsultasi"><img className="consultation-message-photo" src={message.photoUrl} alt={message.photoName || 'Foto yang dilampirkan'} width="320" height="240" /></button>}
               {message.sender==='assistant'?<AnswerText text={message.text}/>:<p>{message.text}</p>}
+              {message.delivery==='sending' && <small>Menunggu konfirmasi</small>}
               {message.sender==='assistant'&&<AnswerAttribution metadata={message.providerMetadata} display={capabilities?.ragDisplay}/>}
               {message.sender === 'assistant' && <button type="button" className="consultation-copy" onClick={() => void copyMessage(message.text)}><Copy size={16} /> Salin jawaban</button>}
             </div>
@@ -432,7 +492,7 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
 
         {isProcessingPhoto && <div className="consultation-processing" role="status"><LoaderCircle size={23} /><span>Menyiapkan foto di perangkat ini...</span></div>}
         {photoError && <p className="consultation-error" role="alert">{photoError}</p>}
-        {requestError && <div className="consultation-error" role="alert"><p>{requestError}</p><button type="button" disabled={isSending} onClick={() => {if(pending.current)void submitTurn(pending.current,photoDraft||undefined);}}>Coba lagi</button></div>}
+        {requestError && <div className="consultation-error" role="alert"><p>{requestError}</p>{pending.current && <button type="button" disabled={isSending} onClick={() => {if(pending.current)void submitTurn(pending.current,pendingPhoto.current);}}>{acknowledged?'Lanjutkan':'Coba lagi'}</button>}</div>}
 
         {photoDraft && <form className="consultation-photo-form" onSubmit={submitPhotoGuide}>
           <div className="consultation-photo-form-heading"><div><span className="consultation-step-label">FOTO KONDISI</span><h2>Lengkapi keterangan foto</h2></div><button type="button" className="consultation-photo-remove" disabled={isSending||Boolean(pending.current)} onClick={() => { setPhotoDraft(null); setPhotoError(''); }} aria-label="Hapus foto"><Trash2 size={20} /></button></div>
@@ -453,7 +513,7 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
           <button className="consultation-photo-submit" type="submit" disabled={isSending||Boolean(pending.current)}><Leaf size={19} aria-hidden="true" />{capabilities?.imageAnalysis?'Analisis foto':'Kirim foto'}</button>
         </form>}
 
-        {isSending && <div className="consultation-processing" role="status"><LoaderCircle size={21} /><span>{stage||'Menyiapkan jawaban...'}</span></div>}
+        {isSending && stage && <AssistantTypingIndicator stage={stage}/>}
         {hasUserMessages && !photoDraft && <p className="consultation-storage-note">Percakapan dan foto tersimpan privat pada akun Anda.</p>}
         <div ref={messagesEndRef} className="consultation-scroll-end" />
       </main>
@@ -463,7 +523,7 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
         <label htmlFor="consultation-question">Tulis pertanyaan</label>
         <div className="consultation-composer-row">
           <button type="button" className="consultation-composer-photo" data-tour="chat.photo" disabled={isProcessingPhoto||isSending||Boolean(pending.current)} onClick={() => setShowAttachDialog(true)} aria-label="Lampirkan foto" title="Lampirkan foto"><Camera size={22} /><span>Foto</span></button>
-          <textarea id="consultation-question" data-tour="chat.question-input" ref={inputRef} value={input} readOnly={isSending||Boolean(pending.current)} onChange={(event) => setInput(event.target.value)} onKeyDown={handleInputKey} maxLength={4000} rows={1} placeholder="Tanyakan sesuatu..." />
+          <textarea id="consultation-question" data-tour="chat.question-input" ref={inputRef} value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={handleInputKey} maxLength={4000} rows={1} placeholder="Tanyakan sesuatu..." />
           <button type="submit" className="consultation-send" data-tour="chat.send" disabled={!input.trim() || isSending||Boolean(pending.current)} aria-label="Kirim pertanyaan" title="Kirim pertanyaan"><Send size={21} /><span>Kirim</span></button>
         </div>
       </form>}
@@ -475,7 +535,7 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
         <div className="consultation-dialog-heading"><div><span className="consultation-step-label">FOTO KONDISI</span><h2 id="consultation-photo-title">Tambahkan foto</h2></div><button type="button" onClick={() => setShowAttachDialog(false)} aria-label="Tutup pilihan foto"><X size={22} /></button></div>
         <p>Pilih foto tanaman, ikan, atau ayam yang ingin dirawat.</p>
         <div className="consultation-photo-options" data-tour="chat.photo-options"><button type="button" onClick={() => openPhotoPicker('camera')}><Camera size={26} /><span><strong>Ambil foto</strong><small>Buka kamera ponsel</small></span><ChevronRight size={20} /></button><button type="button" onClick={() => openPhotoPicker('gallery')}><ImagePlus size={26} /><span><strong>Pilih dari galeri</strong><small>Gunakan foto yang sudah ada</small></span><ChevronRight size={20} /></button></div>
-        <p className="consultation-dialog-note">Maksimal 12 MB. Foto disiapkan di perangkat ini.{capabilities?.imageAnalysis && ' Foto yang dikirim dapat dianalisis oleh Gemini.'}</p>
+        <p className="consultation-dialog-note">Maksimal 12 MB. Foto disiapkan di perangkat ini.{capabilities?.imageAnalysis && ' Foto yang dikirim dapat diproses layanan AI.'}</p>
       </Dialog>}
       {feedback && <div className="consultation-feedback" role="status"><Check size={18} />{feedback}</div>}
       {preview&&<Dialog onClose={()=>setPreview(null)} labelledBy="consultation-preview-title" className="consultation-dialog"><div className="consultation-dialog-heading"><h2 id="consultation-preview-title">Foto konsultasi</h2><button type="button" onClick={()=>setPreview(null)} aria-label="Tutup foto"><X size={22}/></button></div><img className="consultation-expanded-photo" src={preview} alt="Foto konsultasi yang diperbesar"/></Dialog>}

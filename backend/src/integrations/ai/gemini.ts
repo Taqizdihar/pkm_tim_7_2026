@@ -4,6 +4,7 @@ import type { ConsultationProvider, ConsultationRequest, ProviderResponse } from
 import { bounded, normalizeError, ProviderError, type FailureCode } from './errors.js';
 import { KNOWLEDGE_INSTRUCTION, KNOWLEDGE_UNAVAILABLE_INSTRUCTION, redact, SYSTEM_INSTRUCTION } from './prompts.js';
 import { CircuitBreaker } from './circuit.js';
+import { replyStyle } from './style.js';
 
 export type GeminiClient = { models: { generateContent(input: GenerateContentParameters): Promise<GenerateContentResponse> } };
 export class GeminiProvider implements ConsultationProvider {
@@ -69,7 +70,7 @@ export class GeminiProvider implements ConsultationProvider {
         const response = await bounded(abortSignal => slot.client.models.generateContent({
           model: this.config.GEMINI_MODEL,
           contents: [...request.context.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.text }] })), { role: 'user', parts }],
-          config: { systemInstruction: [SYSTEM_INSTRUCTION, references.length ? KNOWLEDGE_INSTRUCTION :
+          config: { systemInstruction: [SYSTEM_INSTRUCTION, replyStyle, references.length ? KNOWLEDGE_INSTRUCTION :
             request.knowledgeUnavailable ? KNOWLEDGE_UNAVAILABLE_INSTRUCTION : ''].filter(Boolean).join('\n'),
             maxOutputTokens: this.config.AI_MAX_OUTPUT_TOKENS, abortSignal,
             httpOptions: { timeout: this.config.AI_REQUEST_TIMEOUT_MS, retryOptions: { attempts: 1 } } },
@@ -102,6 +103,7 @@ export class GeminiProvider implements ConsultationProvider {
         const result: ProviderResponse = { provider: 'gemini', model, text, imageAnalyzed: Boolean(request.image) && !refused,
           latencyMs: Date.now() - start, sources, keySlot: slot.slot, refused,
           sourceAttribution: sources.length ? (cited.size ? 'model_referenced_context' : 'supplied_context') : undefined,
+          citedReferenceIds: cited.size ? [...cited] : undefined,
           fallbackReason: slot.slot==='fallback'?(this.slots.find(s=>s.slot==='primary')?.error||'primary_unavailable'):undefined,
           usage: { inputTokens: response.usageMetadata?.promptTokenCount, outputTokens: response.usageMetadata?.candidatesTokenCount } };
         this.failure = undefined;

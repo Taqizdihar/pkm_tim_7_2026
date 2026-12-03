@@ -8,11 +8,23 @@ import { createAI, diagnosticTargets, type AIService } from '../../integrations/
 import rateLimit from 'express-rate-limit';
 import {petSummary} from './member-pets.js';
 import {careProfileRouter} from '../care-planning/admin-routes.js';
+import {createPlayground} from './ai-playground.js';
+import {inspectPushSchema} from '../push/schema.js';
+import {inspectConditionSchema} from '../care-condition/schema.js';
+import {inspectNotificationSchema} from '../notifications/schema.js';
+import {planningReady} from '../care-planning/schema.js';
 
-export function adminRouter(pool: Pool, uploadRoot: string,ai:AIService=createAI()) {
+export function adminRouter(pool: Pool, uploadRoot: string,ai:AIService=createAI(),playground=createPlayground(pool,ai)) {
   const router = Router();
   const catalog = adminCatalog(pool);
   router.use('/care-profiles',careProfileRouter(pool));
+  router.use('/ai/playground',playground.router);
+  router.get('/database/readiness', async (_req,res) => {
+    const [planning, condition, notifications, push]=await Promise.all([
+      planningReady(pool),inspectConditionSchema(pool),inspectNotificationSchema(pool),inspectPushSchema(pool),
+    ]);
+    res.json({success:true,data:{planning,condition,notifications,push}});
+  });
   router.get('/ai/status',(_req,res)=>res.json({success:true,data:ai.diagnostics()}));
   router.post('/ai/test',rateLimit({windowMs:60000,limit:2,keyGenerator:(_req,res)=>String(res.locals.admin.id),standardHeaders:'draft-8',legacyHeaders:false,
     message:{success:false,error:{code:'RATE_LIMIT',message:'Uji koneksi maksimal dua kali per menit.'}}}),async(req,res)=>{

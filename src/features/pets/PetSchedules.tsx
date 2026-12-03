@@ -108,7 +108,7 @@ export function PetSchedules({pets,schedules,defaults=[],plans=[],timezone=JAKAR
     </header>
     {!agenda&&directToday.length>0&&<p className="pet-schedule-summary"><strong>{directToday.filter(s=>scheduleDone(s,today)).length} dari {directToday.length} perawatan langsung selesai hari ini</strong></p>}
     {conditionStatus==='absent'&&<p className="pet-help">Kegiatan berbasis tanggal menunggu pembaruan database.</p>}
-    {conditionStatus==='incompatible'&&<p className="status-note status-note--warning">Pencatatan jadwal menunggu perbaikan database.</p>}
+    {conditionStatus==='incompatible'&&<p className="status-note status-note--warning">Kegiatan terjadwal belum bisa dicatat saat ini.</p>}
     {!ready?<p className="status-note status-note--warning">Pengelolaan Pet sedang disiapkan. Hubungi pengelola.</p>:<>
       {!eligible.length&&<div className="status-note"><p>{pets.length?'Konfirmasikan Pet aktif sebelum membuat jadwal.':'Tambahkan Pet untuk mulai mengatur jadwal perawatan.'}</p><button type="button" className="text-button" onClick={pets.length?onManage:onAddPet}>{pets.length?'Buka Pet Saya':'Tambah Pet'}</button></div>}
       <div className="schedule-plan-filters">

@@ -105,7 +105,7 @@ export async function memberFixture(page:Page,authenticated=true,options:{empty?
     if(p.startsWith('/member/chat/conversations/')){
       const id=p.split('/')[4],chat=data.chats.find((c:any)=>c.id===id);
       if(req.method()==='DELETE'){data.chats=data.chats.filter((c:any)=>c.id!==id);return send({});}
-      if(p.endsWith('/messages')){chat.messages.push({id:String(chat.messages.length+1),sender:'user',text:b.content,timestamp:'07.00'},{id:String(chat.messages.length+2),sender:'assistant',text:'Panduan umum: periksa kelembapan tanah.',timestamp:'07.00'});chat.snippet='Panduan umum';}
+      if(p.endsWith('/messages')){chat.messages.push({id:String(chat.messages.length+1),sender:'user',text:b.content||'Apa yang terlihat pada foto ini dan apa yang perlu diperiksa?',timestamp:'07.00',...(b.media_id?{photoUrl:'/assets/generated/kangkung.webp'}:{})},{id:String(chat.messages.length+2),sender:'assistant',text:'Panduan umum: periksa kelembapan tanah.',timestamp:'07.00'});chat.snippet='Panduan umum';}
       return send(chat);
     }
     throw Error(`Unhandled member browser fixture ${req.method()} ${p}`);

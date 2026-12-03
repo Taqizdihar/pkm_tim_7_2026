@@ -27,7 +27,7 @@ for(const [width,height] of sizes)test(`AI consultation reflows safely at ${widt
   await expect(page.getByRole('checkbox')).toHaveCount(0);
   await page.getByLabel('Tulis pertanyaan',{exact:true}).fill('Mengapa daun sorgum saya menguning?\nDaun bawah mulai berubah sejak kemarin.');
   await page.getByRole('button',{name:'Kirim pertanyaan',exact:true}).click();
-  await expect(page.getByText('Jawaban AI',{exact:true})).toBeVisible();
+  await expect(page.getByRole('article',{name:'Jawaban Dewi Sri'})).toBeVisible();
   expect(f.payloads[0]).not.toHaveProperty('external_consent');
   await expect(page.locator('.consultation-answer h3')).toHaveText('Yang perlu diperiksa');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
@@ -41,9 +41,10 @@ for(const [width,height] of sizes)test(`AI consultation reflows safely at ${widt
 test('a failed turn retries the same saved question and request ID',async({page})=>{
   const f=await fixture(page,true,false);await page.goto('/?screen=chat_ai');
   await page.getByLabel('Tulis pertanyaan',{exact:true}).fill('Bagaimana merawat sorgum?');await page.getByRole('button',{name:'Kirim pertanyaan',exact:true}).click();
-  await expect(page.getByRole('button',{name:'Coba lagi',exact:true})).toBeVisible();
-  await expect(page.getByLabel('Tulis pertanyaan',{exact:true})).toHaveValue('Bagaimana merawat sorgum?');
-  await page.getByRole('button',{name:'Coba lagi',exact:true}).click();await expect(page.locator('.consultation-attribution').getByText('Panduan lokal',{exact:true})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Lanjutkan',exact:true})).toBeVisible();
+  await expect(page.getByRole('article',{name:'Pesan Anda'})).toContainText('Bagaimana merawat sorgum?');
+  await expect(page.getByLabel('Tulis pertanyaan',{exact:true})).toHaveValue('');
+  await page.getByRole('button',{name:'Lanjutkan',exact:true}).click();await expect(page.locator('.consultation-attribution').getByText('Panduan umum dari aplikasi',{exact:true})).toBeVisible();
   expect(f.ids).toHaveLength(2);expect(f.ids[0]).toBe(f.ids[1]);expect(f.state.states.a.chats).toHaveLength(1);expect(f.state.states.a.chats[0].messages).toHaveLength(2);
 });
 

@@ -234,7 +234,7 @@ export function PetsHome({pet, pets, type, ready, profile, now, schedules,agenda
             entries.length ? <><p className="gh-today-count">{entries.length - pending.length} dari {entries.length} perawatan langsung selesai</p><InstanceScheduleItems entries={[...pending, ...entries.filter(schedule=>scheduleDone(schedule,now.date))].slice(0, 2)} today={now.date}
               onComplete={conditionStatus==='incompatible'?undefined:onComplete}/></> : <div className="gh-today-empty"><p>Belum ada perawatan langsung untuk dicatat hari ini.</p><button type="button" className="text-button" onClick={() => onNavigate('jadwal')}>Buka jadwal <ChevronRight size={16}/></button></div>}
           {conditionStatus==='absent'&&<p className="pet-help">Penilaian berbasis jadwal menunggu pembaruan database.</p>}
-          {conditionStatus==='incompatible'&&<p className="status-note status-note--warning">Penjadwalan kegiatan menunggu perbaikan database.</p>}
+          {conditionStatus==='incompatible'&&<p className="status-note status-note--warning">Jadwal kegiatan belum tersedia.</p>}
         </section>
         <section className="gh-more" aria-labelledby="more-heading">
           <h2 id="more-heading">Panduan & catatan</h2>

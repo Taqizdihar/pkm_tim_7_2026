@@ -32,3 +32,5 @@ ORDER BY TABLE_NAME, CONSTRAINT_NAME;
 ```
 
 Pemeriksaan awal pada `dewi_sri` MySQL 8.0.30 menemukan ketiga tabel Phase 9C belum tersedia. Pemasangan, pengulangan DDL, dan skenario penulisan dilakukan pada skema fixture. Saat tabel belum tersedia, aplikasi menampilkan status persiapan Phase 9C dan alur Phase 9B tetap tersedia. Skema Phase 9C yang tidak lengkap menolak penulisan yang berpotensi membuat log ganda. Untuk pengujian, gunakan salinan skrip yang mengganti semua pemilih dan nama skema berkualifikasi dengan skema terisolasi.
+
+Jika kontrak lama juga memiliki tabel Web Push, ikuti [perbaikan kompatibilitas Phase 10E](10e-schedule-repair.md). Prosedur tersebut memeriksa dan mengarsipkan enam tabel terkait menurut dependensinya.

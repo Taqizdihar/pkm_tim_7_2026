@@ -8,6 +8,7 @@ import type { Pool, RowDataPacket } from 'mysql2/promise';
 import { authRouter } from './modules/auth/routes.js';
 import { createAuthService } from './modules/auth/service.js';
 import { adminRouter } from './modules/admin/routes.js';
+import { createPlayground } from './modules/admin/ai-playground.js';
 import { HttpError } from './utils/http.js';
 import type { CatalogRepository } from './modules/catalog/repository.js';
 import { createMemberAuth } from './modules/member-auth/service.js';
@@ -54,7 +55,8 @@ export function createApp(deps: AppDependencies) {
   app.use(cookieParser());
   if (deps.pool) {
     const auth = createAuthService(deps.pool, deps.sessionHours ?? 8);
-    app.use('/api/v1/admin', authRouter(auth, deps.frontendOrigin, deps.secureCookies ?? false), adminRouter(deps.pool, deps.uploadRoot ?? 'storage/uploads',ai));
+    const playground = createPlayground(deps.pool,ai);
+    app.use('/api/v1/admin', authRouter(auth, deps.frontendOrigin, deps.secureCookies ?? false, playground.clear), adminRouter(deps.pool, deps.uploadRoot ?? 'storage/uploads',ai,playground));
     app.use('/api/v1/admin/members', membersRouter(deps.pool,revokeConsent));
     const memberAuth = createMemberAuth(deps.pool,deps.memberSessionHours ?? 24,revokeConsent);
     app.use('/api/v1',memberAuthRouter(memberAuth,deps.frontendOrigin,deps.secureCookies ?? false));

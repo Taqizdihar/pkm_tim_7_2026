@@ -9,21 +9,40 @@ import type { AIService } from '../../integrations/ai/router.js';
 import { localProvider } from '../../integrations/ai/local.js';
 import { redact } from '../../integrations/ai/prompts.js';
 import { failureCodes, ProviderError } from '../../integrations/ai/errors.js';
+import { photoQuestion } from '../../integrations/ai/style.js';
+import type { DiagnosticDisplay } from '../../integrations/ai/types.js';
+import { timezonePreference } from '../care-planning/custom-data.js';
 import { HttpError } from '../../utils/http.js';
 import { json } from './data.js';
 import { consultationImage } from './media.js';
 import type { WeatherService } from '../weather/service.js';
 
-export async function conversation(db:DB,user:string,key:string,offset=0) {
+export async function conversation(db:DB,user:string,key:string,offset=0,display?:DiagnosticDisplay) {
   const c=await owned(db,'chat_conversations',key,user);
   const messages=await rows(db,`SELECT m.*,a.storage_path FROM chat_messages m LEFT JOIN media_assets a ON a.id=m.media_asset_id
     AND a.uploaded_by=? AND a.visibility='private' WHERE m.conversation_id=? ORDER BY m.id DESC LIMIT 100 OFFSET ?`,[user,key,offset]);
   messages.reverse();
   return {id:String(c.id),title:c.title,snippet:messages.at(-1)?.content||'',updatedAt:iso(c.updated_at),timestamp:'',dateCategory:'hari_ini',dateLabel:'',
     messages:messages.map(m=>({id:String(m.id),sender:m.role,text:m.content,timestamp:new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit'}).format(new Date(iso(m.created_at))),
-      ...(m.role==='assistant'?{providerMetadata:publicMetadata(m.rag_metadata_json)}:{}),
+      ...(m.role==='assistant'?{providerMetadata:display ? memberMetadata(m.rag_metadata_json,display) : publicMetadata(m.rag_metadata_json)}:{}),
       ...(m.role==='user'&&m.client_request_id?{request:{...json<Record<string,unknown>>(m.rag_metadata_json,{}),client_request_id:m.client_request_id,state:m.request_state,media_id:m.media_asset_id?String(m.media_asset_id):undefined}}:{}),
       ...(m.storage_path?{photoUrl:m.storage_path,photoName:'Foto konsultasi'}:{})}))};
+}
+export function memberMetadata(value: unknown, display: DiagnosticDisplay) {
+  const metadata = publicMetadata(value);
+  if (!metadata) return undefined;
+  return {
+    guidance: metadata.provider === 'local' ? 'local' : undefined,
+    imageAnalyzed: metadata.imageAnalyzed,
+    weatherContextUsed: metadata.weatherContextUsed,
+    ...(display.status && {
+      provider: metadata.provider, generationMode: metadata.generationMode, fallbackUsed: metadata.fallbackUsed, refused: metadata.refused,
+      fullRag: metadata.fullRag && { status: metadata.fullRag.status },
+      retrieval: metadata.retrieval && { status: metadata.retrieval.status },
+    }),
+    ...(display.latency && metadata.performance && { performance: { totalMs: metadata.performance.totalMs } }),
+    ...(display.sources && { sources: metadata.sources, sourceAttribution: metadata.sourceAttribution }),
+  };
 }
 export function publicMetadata(value: unknown) {
   try { return messageMetadata.safeParse(json<unknown>(value, {})).data; }
@@ -79,7 +98,9 @@ export async function localReply(db:DB,question:string,speciesSlug?:string) {
       WHERE g.status='published' AND s.status='published' AND (s.slug=? OR LOCATE(LOWER(s.name),?)>0) ORDER BY g.sort_order LIMIT 1`,[speciesSlug||'',text]);
     if(guides.length) reply=`${guides[0].title}\n\n${guides[0].body_text}`;
   }
-  return `${reply}\n\nPanduan umum dari aplikasi, bukan analisis gambar AI. Jika gejala memburuk atau meluas, hubungi penyuluh atau petugas setempat.`;
+  return /gejala|layu|kuning|lesu|mati|penyakit|hama|bercak/.test(text)
+    ? `${reply}\n\nJika gejala memburuk atau meluas, hubungi penyuluh atau petugas setempat.`
+    : reply;
 }
 export async function newConversation(db:PoolConnection,user:string,title:string,clientId?:string) {
   if(clientId) {
@@ -100,10 +121,14 @@ export const messageInput=z.object({
   include_weather:z.boolean().optional(),
 }).strict().refine(value=>value.content.length>0||Boolean(value.media_id),'Tulis pertanyaan atau lampirkan foto.');
 export type MessageInput=z.infer<typeof messageInput>;
+export async function consultationSpecies(db: DB, slug?: string): Promise<string | undefined> {
+  if (!slug) return undefined;
+  return (await rows(db, "SELECT name FROM species WHERE slug=? AND status='published'", [slug]))[0]?.name;
+}
 
 export async function generateTurn(pool:Pool,auth:MemberAuth,ai:AIService,root:string,member:Member,token:string,key:string,input:MessageInput,weather?:Pick<WeatherService,'consultation'>) {
   const user=member.id,lease=randomUUID();
-  const content=input.content||'Apa yang terlihat pada foto ini dan apa yang perlu diperiksa?';
+  const content=input.content||photoQuestion;
   const hash=createHash('sha256').update(JSON.stringify({...input,content})).digest('hex');
   const leaseSeconds=Math.ceil(ai.totalTimeout/1000)+30;
   const reserved=await auth.mutate(user,token,async db=>{
@@ -125,7 +150,9 @@ export async function generateTurn(pool:Pool,auth:MemberAuth,ai:AIService,root:s
         ...(input.external_consent ? {external_consent:true} : {}),
       })]);
     await db.execute('UPDATE chat_conversations SET updated_at=UTC_TIMESTAMP(3) WHERE id=? AND user_id=?',[key,user]);
-    return {completed:false};
+    const prior = await rows(db,`SELECT 1 AS has_answer FROM chat_messages WHERE conversation_id=? AND role='assistant'
+      AND COALESCE(JSON_UNQUOTE(JSON_EXTRACT(rag_metadata_json, '$.refused')), 'false') <> 'true' LIMIT 1`,[key]);
+    return {completed:false,firstAssistantTurn:prior.length===0};
   });
   if(reserved.completed)return;
   try {
@@ -139,13 +166,14 @@ export async function generateTurn(pool:Pool,auth:MemberAuth,ai:AIService,root:s
       return ['user','assistant'].includes(m.role)&&metadata.refused!==true&&metadata.weatherContextUsed!==true;
     })
       .map(m=>({role:m.role as 'user'|'assistant',text:redact(String(m.content).slice(0,4000),personal)}));
-    let species:string|undefined;
-    if(input.species)species=(await rows(pool,"SELECT name FROM species WHERE slug=? AND status='published'",[input.species]))[0]?.name;
+    const [species, timezone] = await Promise.all([consultationSpecies(pool,input.species),
+      reserved.firstAssistantTurn ? timezonePreference(pool,user) : undefined]);
     const image=input.media_id ? await consultationImage(pool,root,user,input.media_id,key,true) : undefined;
     const weatherContext=input.include_weather&&ai.capabilities().externalEnabled
       ? await weather?.consultation(pool,user).catch(()=>null) : undefined;
     const response=await ai.generate({question:redact(content,personal),context,species,intent:input.intent,image,
-      imageOnly:Boolean(image&&!input.content),retrievalScope:user,
+      imageOnly:Boolean(image&&content===photoQuestion),retrievalScope:user,
+      style:{isFirstAssistantTurn:reserved.firstAssistantTurn===true,timezone},
       ...(weatherContext ? {weatherContext} : {})},localProvider(()=>localReply(pool,content,input.species)));
     await auth.mutate(user,token,async db=>{
       const c=await rows(db,'SELECT id FROM chat_conversations WHERE id=? AND user_id=? FOR UPDATE',[key,user]);

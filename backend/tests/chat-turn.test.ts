@@ -26,7 +26,9 @@ function store(){
     if(sql.includes('FROM media_assets'))return [[]];
     if(sql.includes('FROM species'))return [[]];
     if(sql.includes('FROM cultivation_guides'))return [[]];
+    if(sql.includes('FROM user_preferences'))return [[{timezone:'Asia/Makassar'}]];
     if(sql.includes('FROM chat_messages')){
+      if(sql.includes('AS has_answer'))return [messages.filter(m=>m.role==='assistant'&&!JSON.parse(m.rag_metadata_json||'{}').refused).slice(0,1)];
       if(sql.includes('lease_live'))return [[...messages.filter(m=>m.role==='user'&&m.client_request_id===p[1])].map(m=>({...m,lease_live:m.expired?'0':'1'}))];
       if(sql.includes("IN ('pending','failed')"))return [messages.filter(m=>m.role==='user'&&['pending','failed'].includes(m.request_state)&&m.client_request_id!==p[1])];
       if(sql.includes('SELECT id,lease_token'))return [messages.filter(m=>m.role==='user'&&m.client_request_id===p[1])];
@@ -63,8 +65,12 @@ test('turn persistence is ordered, metadata is actual, duplicate IDs deduplicate
   assert.equal('external_consent' in JSON.parse(db.messages[0].rag_metadata_json),false);
   assert.equal('external_consent' in JSON.parse(db.messages[1].rag_metadata_json),false);
   const saved=await conversation(db.pool,'7','1');assert.equal(saved.messages[1].providerMetadata?.model,'fixture-model');
+  assert.match(saved.messages[1].text,/^Selamat (?:pagi|siang|sore|malam)!\n\nPeriksa tanah\./);
+  const memberView=await conversation(db.pool,'7','1',0,ai.memberDisplay);
+  assert.deepEqual(JSON.parse(JSON.stringify(memberView.messages[1].providerMetadata)),{imageAnalyzed:false});
   await assert.rejects(turn({...b,content:'Different'}),{code:'REQUEST_CONFLICT'});
   await turn({...b,content:'Daun bawah, baru dua hari.',client_request_id:randomUUID()});
+  assert.equal(db.messages[3].content,'Periksa tanah.');
   assert.equal(seen[1].contents.length,3);assert.equal(seen[1].contents[0].parts[0].text,b.content);
   assert.equal(db.messages.map(m=>m.role).join(','),'user,assistant,user,assistant');
   assert.equal(publicMetadata(null),undefined);assert.equal(publicMetadata({provider:'local',secret:'never'} as any)?.provider,'local');
@@ -123,6 +129,21 @@ test('Full RAG fallback persists one sanitized Hybrid answer that reopens with i
   assert.doesNotMatch(JSON.stringify(db.messages[1].rag_metadata_json), /Konten rujukan|private-(?:document|chunk)|fixture-retrieval-key|usage|keySlot|correlationId/);
   assert.deepEqual(publicMetadata({ provider: 'local', diagnostic: 'secret-key' })?.generationMode, undefined);
   assert.equal(publicMetadata('old legacy note'), undefined);
+});
+
+test('an empty context window does not turn a follow-up into the first successful answer',async()=>{
+  const db=store();
+  const settings=env({AI_MAX_CONTEXT_MESSAGES:'0'});
+  const provider=new GeminiProvider(settings,()=>({models:{generateContent:async request=>{
+    assert.equal((request.contents as unknown[]).length,1);
+    return {text:'Periksa tanah.'} as any;
+  }}}));
+  const ai=createAI(settings,provider);
+  for(const content of ['Bagaimana menyiram kangkung?','Perlu diperiksa setiap hari?']){
+    await generateTurn(db.pool,db.auth,ai,'unused',member,'token','1',messageInput.parse({content,client_request_id:randomUUID()}));
+  }
+  assert.match(db.messages[1].content,/^Selamat/);
+  assert.equal(db.messages[3].content,'Periksa tanah.');
 });
 
 for(const interruption of ['delete','revoke'])test(`a conversation ${interruption} during generation cannot save or return a private answer`,async()=>{

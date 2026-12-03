@@ -1,5 +1,7 @@
 # Phase 10D · Integrasi Aiones dan Gemini
 
+Untuk konfigurasi visibilitas anggota dan admin saat ini, lihat [Phase 10E](phase-10e-ai-playground-and-consultation-refinement.md).
+
 Setiap konsultasi menyimpan satu jawaban akhir. Tanya Tani menampilkan jalur yang menghasilkan jawaban, waktu pemrosesan, dan sumber yang tersedia. Basis pengetahuan pilot `kb_dewi_sri` memuat panduan kangkung, lele, dan ayam petelur serta satu dokumen informasi proyek. Panduan pilot masih menunggu validasi pertanian akhir.
 
 ## Aktivasi

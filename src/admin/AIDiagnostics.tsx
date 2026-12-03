@@ -73,6 +73,7 @@ export function AIDiagnostics() {
   return <section className="admin-panel admin-ai" aria-labelledby="admin-ai-title">
     <h2 id="admin-ai-title">Integrasi AI &amp; RAG</h2>
     <p>Uji koneksi mengirim pertanyaan contoh dan memakai kuota penyedia.</p>
+    <a href="/admin/ai-playground">Buka Uji Tanya Tani</a>
     {error && <p className="admin-error" role="alert">{error}</p>}
     {!status && !error && <p role="status">Memuat konfigurasi AI...</p>}
     {status && <>
