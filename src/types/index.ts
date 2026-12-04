@@ -110,6 +110,7 @@ export type ActiveScreen =
   | 'forgot_password'
   | 'beranda'
   | 'pet_saya'
+  | 'tutorial_budidaya'
   | 'jadwal'
   | 'jurnal'
   | 'chat_ai'

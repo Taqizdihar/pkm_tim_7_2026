@@ -24,6 +24,11 @@ function logoutOnServer() {
   return memberApi('/auth/logout','POST',{installationId:installationId()});
 }
 
+function cultivationDestination() {
+  return location.pathname === '/' && new URLSearchParams(location.search).get('screen') === 'tutorial_budidaya'
+    ? `/${location.search}` : undefined;
+}
+
 async function sessionFailure(problem:unknown) {
   if(!navigator.onLine)return 'Tidak ada koneksi internet.';
   try{
@@ -44,6 +49,7 @@ export default function App() {
   const [notification,setNotification]=useState(notificationFromLocation);
   const memberRef=useRef(member);
   const localLogout=useRef(pendingLocalLogout());
+  const pendingCultivation=useRef(cultivationDestination());
   const signingOut=useRef(false);
   const inspection=useRef(0);
   memberRef.current=member;
@@ -158,7 +164,10 @@ export default function App() {
   useEffect(()=>{
     if(checking||error)return;
     if(!member){
-      if(path!=='/login'&&(path!=='/'||location.search))route('/login',notification);
+      if(path!=='/login'&&(path!=='/'||location.search)){
+        pendingCultivation.current=cultivationDestination()??pendingCultivation.current;
+        route('/login',notification);
+      }
     }else if(member.must_change_password&&path!=='/change-password')route('/change-password',notification);
     else if(['/login','/register','/forgot-password'].includes(path))route('/?screen=beranda',notification);
   },[member,checking,error,path,notification]);
@@ -172,13 +181,16 @@ export default function App() {
     setError('');
     setMember(session);
     checkPendingDevice(session);
-    route(session.must_change_password?'/change-password':'/?screen=beranda',notification);
+    const destination=pendingCultivation.current??'/?screen=beranda';
+    if(!session.must_change_password)pendingCultivation.current=undefined;
+    route(session.must_change_password?'/change-password':destination,notification);
   };
 
   const logout=async()=>{
     const session=memberRef.current;
     if(!session||signingOut.current)return;
     signingOut.current=true;
+    pendingCultivation.current=undefined;
     inspection.current++;
     try {
       if(!navigator.onLine)throw new Error('offline');

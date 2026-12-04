@@ -25,6 +25,7 @@ interface ChatAIScreenProps {
   onPhotoPromptOpened?: () => void;
   cultivationSpecies?: PetVariety;
   cultivationContext?: string;
+  initialQuestion?: string;
 }
 
 interface ThreadState {
@@ -106,13 +107,13 @@ function compressPhoto(file: File): Promise<string> {
   });
 }
 
-export function ChatAIScreen({ conversationId, conversation, onConversationChange, onOpenHistory, onNewChat, openPhotoOnMount = false, onPhotoPromptOpened,cultivationSpecies,cultivationContext }: ChatAIScreenProps) {
+export function ChatAIScreen({ conversationId, conversation, onConversationChange, onOpenHistory, onNewChat, openPhotoOnMount = false, onPhotoPromptOpened,cultivationSpecies,cultivationContext,initialQuestion }: ChatAIScreenProps) {
   const [thread, setThread] = useState<ThreadState>(() => ({
     id: conversationId || conversation?.id || createChatId(),
     messages: conversation?.messages?.length ? [...conversation.messages] : [],
     hasChanges: false,
   }));
-  const [input, setInput] = useState('');
+  const [input, setInput] = useState(initialQuestion ?? '');
   const [showAttachDialog, setShowAttachDialog] = useState(false);
   const tutorial = useTutorialScene();
   const [isSending, setIsSending] = useState(false);
@@ -142,7 +143,7 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
   const requestVersion = useRef(0);
   const photoVersion = useRef(0);
   const savedKey=useRef(/^\d+$/.test(thread.id)?thread.id:'');
-  const contextSpecies=useRef(openPhotoOnMount?cultivationSpecies:undefined);
+  const contextSpecies=useRef(openPhotoOnMount||initialQuestion?cultivationSpecies:undefined);
   const pending=useRef<TurnPayload|null>(null);
   const pendingPhoto=useRef<PhotoDraft|undefined>(undefined);
   const sendingRef = useRef(false);
@@ -227,9 +228,9 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
     savedKey.current=/^\d+$/.test(incomingId)?incomingId:'';
     pending.current=null;
     pendingPhoto.current=undefined;
-    contextSpecies.current=openPhotoOnMount?cultivationSpecies:undefined;
+    contextSpecies.current=openPhotoOnMount||initialQuestion?cultivationSpecies:undefined;
     setMoreMessages((conversation?.messages.length||0)>=100);
-    setInput('');
+    setInput(initialQuestion??'');
     setIsSending(false);
     setIsProcessingPhoto(false);
     setPhotoDraft(null);
@@ -238,7 +239,7 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
     setAcknowledged(false);
     setShowAttachDialog(false);
     setIncludeWeather(false);
-  }, [conversationId, conversation, cultivationSpecies, openPhotoOnMount]);
+  }, [conversationId, conversation, cultivationSpecies, openPhotoOnMount, initialQuestion]);
 
 
   useEffect(() => {
@@ -278,7 +279,9 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
   async function sendMessage(question = input) {
     const text = question.trim();
     if (!text || isSending || sendingRef.current || pending.current) return;
-    const payload:TurnPayload={content:text,client_request_id:crypto.randomUUID(),intent:'condition',
+    const lessonSpecies = text === initialQuestion ? contextSpecies.current : undefined;
+    const payload:TurnPayload={content:text,client_request_id:crypto.randomUUID(),intent:lessonSpecies?'grow':'condition',
+      ...(lessonSpecies ? {species:lessonSpecies} : {}),
       ...(shareWeather ? {include_weather:true} : {})};
     await submitTurn(payload);
   }

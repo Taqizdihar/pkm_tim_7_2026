@@ -18,6 +18,7 @@ import {careNotes} from './shared.js';
 import {mountNotificationRoutes} from '../notifications/routes.js';
 import type { WeatherService } from '../weather/service.js';
 import { mountTutorialProgressRoutes } from './tutorial-progress.js';
+import { mountCultivationProgressRoutes } from './cultivation-progress.js';
 
 const page=z.object({offset:z.coerce.number().int().min(0).max(1000000).default(0)}).strict();
 const prefs=z.object({region:z.string().trim().max(160).optional(),careFocus:z.array(z.enum(['tanaman','ikan','ayam'])).min(1).max(3).optional(),
@@ -32,6 +33,7 @@ export function memberRouter(pool:Pool,auth:MemberAuth,root:string,ai:AIService=
   router.use(petRouter(pool,auth,bulkLimit,clock));
   mountNotificationRoutes(router,pool,auth,clock);
   mountTutorialProgressRoutes(router,pool,auth,clock);
+  mountCultivationProgressRoutes(router,pool,auth,clock);
   const user=(res:Response):string=>res.locals.member.id;
   const mutate=<T>(res:Response,action:(db:PoolConnection)=>Promise<T>)=>auth.mutate(user(res),res.locals.memberToken,action);
   router.get('/bootstrap',async(_req,res)=>res.json({success:true,data:{...await bootstrap(pool,user(res),clock),bulkCareMaxPets:bulkLimit}}));

@@ -1,6 +1,14 @@
 {
   "mode": "Built-in image_gen",
   "reference": "User-provided Dewi Sri mobile design reference",
+  "proceduralAssets": [
+    {
+      "directory": "../cultivation-tutorials/v1",
+      "method": "Procedural SVG rasterized to WebP with Sharp",
+      "script": "scripts/generate-cultivation-scenes.ts",
+      "brief": "Create readable, layered cultivation illustrations for Sorgum, Kangkung, Sawi, Selada, Melon, Semangka, and Cabai. Use a soft field backdrop, warm soil and container colors, species-specific botanical silhouettes, connected stems and roots, aligned hand tools, and enough space for each action. Show trellised melon with a fruit sling and ground-grown watermelon. Keep plants free of anthropomorphic features."
+    }
+  ],
   "assets": [
     {
       "file": "garden.png",

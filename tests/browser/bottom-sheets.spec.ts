@@ -54,7 +54,7 @@ for (const width of [320, 390]) test(`all member bottom sheets slide in and drag
   await page.setViewportSize({ width, height: 844 });
   const cases: [string, string | RegExp][] = [
     ['beranda', 'Pilih Pet'], ['pet_saya', 'Tambah Pet'], ['pet_saya', 'Rawat Bersama'],
-    ['beranda', 'Rawat'], ['beranda', 'Panduan budidaya'], ['beranda', /^Cuaca tani/],
+    ['beranda', 'Rawat'], ['beranda', 'Lihat detail Sorgum'], ['beranda', /^Cuaca tani/],
     ['jadwal', 'Tambah jadwal'], ['chat_ai', 'Lampirkan foto'],
     ['pengaturan', 'Bahasa Bahasa Indonesia'], ['pengaturan', 'Cara memakai Dewi Sri Panduan awal dan panduan per fitur'],
     ['pengaturan', 'Tentang Dewi Sri Teman merawat kebun dan ternak'], ['pengaturan', 'Keluar ke layar awal'],
@@ -146,7 +146,7 @@ test('long content scrolls normally and the handle can dismiss a scrolled sheet'
   await memberFixture(page);
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/?screen=beranda');
-  await page.getByRole('button', { name: 'Panduan budidaya', exact: true }).click();
+  await page.getByRole('button', { name: 'Lihat detail Sorgum', exact: true }).click();
   const sheet = page.getByRole('dialog');
   await rest(sheet);
   const bounds = (await sheet.boundingBox())!;

@@ -111,11 +111,18 @@ export function petAnimationAssetUrl(entry: PetAnimationEntry, path: string) {
   return path.startsWith('/') ? path : entry.manifestUrl.slice(0, entry.manifestUrl.lastIndexOf('/') + 1) + path;
 }
 
-async function loadTexture(url: string) {
+export async function loadPetAnimationTexture(url: string, signal?: AbortSignal) {
   const image = new Image();
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let cancel: (() => void) | undefined;
   try {
     await new Promise<void>((resolve, reject) => {
+      cancel = () => {
+        image.removeAttribute('src');
+        reject(signal?.reason);
+      };
+      if (signal?.aborted) return cancel();
+      signal?.addEventListener('abort', cancel, {once: true});
       timer = setTimeout(() => reject(new Error('Pet animation texture timed out')), 10000);
       image.onload = () => {
         if (typeof image.decode === 'function') image.decode().then(resolve, reject);
@@ -125,6 +132,7 @@ async function loadTexture(url: string) {
       image.src = url;
     });
   } finally {
+    if (cancel) signal?.removeEventListener('abort', cancel);
     clearTimeout(timer);
     image.onload = null;
     image.onerror = null;
@@ -155,7 +163,7 @@ export function loadPetAnimationPackage(entry: PetAnimationEntry) {
       if (layer.asset) textures.add(layer.asset);
       for (const variant of Object.values(layer.variants ?? {})) textures.add(variant);
     }
-    await Promise.all([...textures].map(path => loadTexture(petAnimationAssetUrl(entry, path))));
+    await Promise.all([...textures].map(path => loadPetAnimationTexture(petAnimationAssetUrl(entry, path))));
     const pkg = Object.freeze({entry: freeze(entry), manifest: freeze(manifest)});
     loaded.set(entry, pkg);
     return pkg;

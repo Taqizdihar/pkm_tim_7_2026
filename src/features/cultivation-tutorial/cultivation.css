@@ -1,0 +1,251 @@
+.cultivation {
+  --lesson-ink: #2b251b;
+  --lesson-muted: #506255;
+  --lesson-leaf: #006a3e;
+  --lesson-line: #d9decb;
+  --lesson-paper: #fffcf6;
+  color: var(--lesson-ink);
+  max-width: 69rem;
+  margin-inline: auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+html:has(.garden-app--tutorial_budidaya) {
+  scroll-padding-block-end: calc(var(--app-nav-height) + env(safe-area-inset-bottom) + 12px);
+}
+
+.cultivation h1, .cultivation h2, .cultivation p { margin: 0; }
+.cultivation button, .cultivation input, .cultivation summary { font: inherit; }
+.cultivation button, .cultivation summary { min-height: 44px; scroll-margin-block-end: .5rem; }
+.cultivation :is(button, input, summary, a):focus-visible {
+  outline: 3px solid #006a3e;
+  outline-offset: 3px;
+}
+.cultivation .cultivation-back {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .45rem .65rem;
+  margin-inline-start: -.65rem;
+  border: 0;
+  border-radius: .55rem;
+  background: transparent;
+  color: var(--lesson-leaf);
+  font-weight: 750;
+  cursor: pointer;
+}
+.cultivation .cultivation-back:hover { background: #e6f0df; }
+.cultivation-page-heading { margin-block: .6rem 1.35rem; }
+.cultivation-page-heading h1 {
+  color: var(--lesson-ink);
+  font-size: clamp(1.65rem, 4.5vw, 2.65rem);
+  letter-spacing: -.045em;
+  line-height: 1.12;
+}
+.cultivation-page-heading h1:focus { outline: none; }
+.cultivation-page-heading p { margin-top: .4rem; color: var(--lesson-muted); }
+.cultivation-list-section { margin-top: 1.45rem; }
+.cultivation-list-section h2, .cultivation-written > h2 { font-size: 1.2rem; margin-bottom: .65rem; }
+.cultivation-search { display: grid; gap: .4rem; margin-top: 1.5rem; max-width: 33rem; font-weight: 700; }
+.cultivation-search > span:last-child {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  padding-inline: .85rem;
+  border: 1px solid var(--lesson-line);
+  border-radius: .75rem;
+  color: var(--lesson-leaf);
+  background: var(--lesson-paper);
+}
+.cultivation-search input {
+  min-width: 0;
+  width: 100%;
+  min-height: 46px;
+  border: 0;
+  color: var(--lesson-ink);
+  background: transparent;
+  font-weight: 500;
+}
+.cultivation-search input:focus-visible { outline-offset: -3px; }
+.cultivation-search svg, .cultivation-item > svg, .cultivation-tip > svg { flex: none; }
+.cultivation-list { display: grid; gap: .65rem; }
+.cultivation .cultivation-item {
+  display: grid;
+  grid-template-columns: clamp(3.5rem, 17vw, 5.2rem) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .75rem;
+  padding: .55rem .75rem .55rem .55rem;
+  width: 100%;
+  border: 1px solid var(--lesson-line);
+  border-radius: .9rem;
+  background: var(--lesson-paper);
+  color: var(--lesson-leaf);
+  text-align: left;
+  cursor: pointer;
+}
+.cultivation .cultivation-item:hover, .cultivation .cultivation-step-link:hover { background: #edf3e6; }
+.cultivation-thumb {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 1.06;
+  place-items: center;
+  border-radius: .58rem;
+  color: var(--lesson-leaf);
+  background: #e8eedc;
+}
+.cultivation-thumb img { width: 100%; height: 100%; object-fit: contain; padding: .22rem; }
+.cultivation-item__copy { display: grid; gap: .12rem; color: var(--lesson-muted); font-size: .9rem; line-height: 1.34; }
+.cultivation-item__copy strong { font-size: 1.08rem; color: var(--lesson-ink); }
+.cultivation-item__status { margin-top: .15rem; font-size: .82rem; }
+.cultivation-item__status[data-started="true"] { color: var(--lesson-leaf); font-weight: 750; }
+.cultivation-continuation {
+  display: grid;
+  grid-template-columns: minmax(3rem, 5rem) minmax(0, 1fr);
+  align-items: start;
+  gap: .9rem;
+  padding: 1rem;
+  border-radius: 1rem;
+  background: #e7efdf;
+}
+.cultivation-continuation h2 { font-size: 1.2rem; }
+.cultivation-continuation p { margin-block: .15rem .65rem; color: var(--lesson-muted); }
+.cultivation-continuation .cultivation-thumb { background: #dbe7d2; }
+.cultivation-owned, .cultivation-actions, .cultivation-playback { display: flex; flex-wrap: wrap; gap: .5rem; }
+.cultivation .cultivation-owned button, .cultivation .cultivation-playback button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  padding: .45rem .7rem;
+  border-radius: .58rem;
+  border: 1px solid var(--lesson-line);
+  background: var(--lesson-paper);
+  color: var(--lesson-ink);
+  cursor: pointer;
+}
+.cultivation .cultivation-owned button:hover, .cultivation .cultivation-playback button:hover:not(:disabled) { background: #e7efdf; }
+.cultivation .cultivation-playback button:disabled { color: #59665c; cursor: default; opacity: .75; }
+.cultivation-progress { margin-block: 0 .9rem; }
+.cultivation-progress p { font-size: .9rem; color: var(--lesson-muted); }
+.cultivation-progress progress {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.cultivation-progress__segments { display: flex; gap: 5px; margin-top: .4rem; }
+.cultivation-progress__segments span { flex: 1; height: .34rem; border-radius: .18rem; background: #dedfcb; }
+.cultivation-progress__segments [data-visited] { background: #7c9e76; }
+.cultivation-progress__segments [data-current] { background: var(--lesson-leaf); }
+.cultivation-lesson { display: grid; gap: 1.15rem; min-width: 0; }
+.cultivation-demonstration, .cultivation-instructions { min-width: 0; }
+.cultivation-scene {
+  width: 100%;
+  aspect-ratio: 640 / 420;
+  overflow: hidden;
+  border: 1px solid #d8ddc5;
+  border-radius: .95rem;
+  background: #ebf3d9;
+}
+.cultivation-scene__still, .cultivation-scene__species, .cultivation-scene__missing {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.cultivation-scene__species { padding: 1.1rem; }
+.cultivation-playback { margin-top: .6rem; font-size: .87rem; }
+.cultivation-playback p, .cultivation-scene-note { color: var(--lesson-muted); font-size: .87rem; }
+.cultivation p.cultivation-scene-note { margin-top: .4rem; }
+.cultivation-instructions h2 { font-size: clamp(1.25rem, 3.5vw, 1.78rem); line-height: 1.2; }
+.cultivation-instructions > p { margin-top: .55rem; line-height: 1.56; }
+.cultivation-tip {
+  display: flex;
+  align-items: start;
+  gap: .65rem;
+  margin: .85rem 0 1rem;
+  padding: .8rem;
+  border-radius: .65rem;
+  background: #f8ebcc;
+}
+.cultivation-tip strong { color: #5e431f; }
+.cultivation-tip p { margin-top: .23rem; }
+.cultivation-actions .app-button { min-height: 44px; font-weight: 750; white-space: normal; text-align: center; }
+.cultivation-actions--steps { justify-content: space-between; }
+.cultivation-fold {
+  margin-top: .65rem;
+  padding-inline: .75rem;
+  border: 1px solid var(--lesson-line);
+  border-radius: .65rem;
+  background: var(--lesson-paper);
+}
+.cultivation-fold:first-of-type { margin-top: 1rem; }
+.cultivation-fold summary { padding-block: .65rem; font-weight: 750; cursor: pointer; }
+.cultivation-fold :is(ol, ul) { padding-inline-start: 1.25rem; margin-block: .2rem .7rem; }
+.cultivation-fold ol { list-style: none; padding-inline-start: 0; }
+.cultivation-fold a { color: var(--lesson-leaf); text-decoration: underline; }
+.cultivation-fold a:hover { text-decoration-thickness: 2px; }
+.cultivation-fold p { margin-block: .2rem .7rem; color: var(--lesson-muted); }
+.cultivation-step-link {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .6rem;
+  width: 100%;
+  padding: .4rem .5rem;
+  border: 0;
+  border-radius: .45rem;
+  background: transparent;
+  text-align: start;
+  cursor: pointer;
+}
+.cultivation-step-link[aria-current] { color: #005633; background: #e8f1e1; font-weight: 750; }
+.cultivation-written { margin-top: 1.35rem; }
+.cultivation-written article { margin-top: 1rem; max-width: 48rem; }
+.cultivation-written article h2 { font-size: 1.15rem; margin-bottom: .3rem; }
+.cultivation-guide-text { white-space: pre-line; }
+.cultivation-complete, .cultivation-notice, .cultivation-empty {
+  padding: 1rem;
+  border-radius: .9rem;
+  background: #e7efdf;
+}
+.cultivation-complete__mark {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: .65rem;
+  border-radius: 50%;
+  background: #d4e6c9;
+  color: var(--lesson-leaf);
+}
+.cultivation-complete .cultivation-actions { margin-top: 1rem; }
+.cultivation-notice { margin-bottom: .8rem; background: #f8ebcc; }
+.cultivation-empty { margin-top: 1rem !important; }
+.cultivation-preview-tools { margin-top: 1rem; }
+.cultivation-preview { container-type: inline-size; margin-top: 1rem; }
+.cultivation-preview--phone { max-width: 390px; }
+.cultivation-inspection { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; font-size: .83rem; }
+.cultivation-inspection div { padding: .45rem; border: 1px solid var(--lesson-line); border-radius: .4rem; }
+.cultivation-inspection dt { color: var(--lesson-muted); }
+.cultivation-inspection dd { margin: 0; font-weight: 700; }
+
+@media (min-width: 680px) {
+  .cultivation-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@container (min-width: 670px) {
+  .cultivation-lesson { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 1.6rem; }
+}
+
+@media (min-width: 790px) {
+  .garden-app .cultivation-lesson { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 1.6rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cultivation *, .cultivation *::before, .cultivation *::after { scroll-behavior: auto; transition: none; }
+}

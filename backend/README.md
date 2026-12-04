@@ -93,6 +93,7 @@ All responses retain `{ success, data }` / `{ success: false, error: { code, mes
 | Profile | `GET/PATCH /api/v1/member/profile`, `POST /profile/avatar` (multipart `image`) |
 | Preferences | `GET/PATCH /api/v1/member/preferences` |
 | Tutorial progress | `GET/PATCH /api/v1/member/tutorial/progress` |
+| Cultivation learning progress | `GET/PATCH /api/v1/member/cultivation-tutorial/progress` |
 | Push devices | `GET /api/v1/member/push/config`, `GET/POST /api/v1/member/push/subscriptions`, `DELETE /api/v1/member/push/subscriptions/:id`, `POST /api/v1/member/push/subscriptions/:id/test` |
 | Notification link | `GET /api/v1/member/notifications/:id` |
 | Cultivation | `GET/POST /api/v1/member/cultivations`, `GET/PATCH /cultivations/:id`, `POST /:id/confirm`, `POST /:id/archive`, `POST /:id/restore`, `PUT /cultivations/selection`; payloads below |
@@ -103,6 +104,8 @@ All responses retain `{ success, data }` / `{ success: false, error: { code, mes
 | Journal/progress/reward | `GET /api/v1/member/journal`, `GET /progress`, `POST /rewards/daily` (empty object) |
 | Conversations | `GET/POST /api/v1/member/chat/conversations`, `GET/PATCH/DELETE /chat/conversations/:id`, `POST /chat/conversations/:id/messages` (`{content,media_id?,species?,intent?,client_request_id}`) |
 | Private media | `POST /api/v1/member/chat/media` (multipart `image`), `GET /api/v1/member/media/:filename` |
+
+Cultivation learning uses the existing member session, CSRF protection, and `user_preferences.preferences_json.cultivationTutorialProgress`. The server validates steps against the bundled registry and the published catalog. No Phase 11A SQL migration is required. [Progress contract and local content](../docs/phase-11a-cultivation-tutorials.md#api-dan-data)
 
 Admin member lists accept `search`, `status` and `page` (20 per page). Conversation lists are 20 per page, messages are 100 per page, and journal pages contain 20 whole logical activities; those endpoints accept a bounded `offset`. Bootstrap excludes chat messages and photo bytes. CMS list rows never contain private consultation data or password hashes. Restricted sessions only allow `/auth/me`, `/auth/change-password` and `/auth/logout`.
 

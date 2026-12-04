@@ -231,6 +231,7 @@ function WrittenGuide() {
     <ol>
       <li><strong>Tambahkan Pet Anda.</strong> Buka Pet Saya, pilih jenis dan beri nama. Satu Pet dapat mewakili satu tanaman, satu hewan, atau satu kelompok yang Anda rawat.</li>
       <li><strong>Catat setelah merawat.</strong> Gunakan Rawat Bersama untuk beberapa Pet sejenis. Atur jadwal untuk mengingat perawatan berikutnya.</li>
+      <li><strong>Pelajari budidaya.</strong> Buka Tutorial Budidaya dari Beranda untuk melihat contoh cara menanam dan memanen. Progres belajar tersimpan terpisah dari catatan perawatan.</li>
       <li><strong>Gunakan foto.</strong> Ambil atau pilih foto, lalu beri keterangan. AI dapat menganalisis foto saat layanannya terhubung.</li>
       <li><strong>Baca lagi jawabannya.</strong> Buka Riwayat konsultasi dan periksa keterangan pada setiap jawaban, seperti panduan lokal atau jawaban AI.</li>
     </ol>

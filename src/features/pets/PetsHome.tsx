@@ -125,12 +125,13 @@ interface PetsHomeProps {
   onSound: () => void;
   onReward: () => void;
   onTutorial: (element: HTMLElement) => void;
+  onCultivationTutorial: () => void;
   tutorialInvitation?: ReactNode;
 }
 
 export function PetsHome({pet, pets, type, ready, profile, now, schedules,agenda,conditionStatus,stale,onOpenOccurrence,unreadCount,onNotifications,totalCareCount, totalPoints, streakDays,
   dailyClaimed, obscured, animationPaused = false, careSuccessId,careOutcome,onSelectCategory, onPick, onAdd, onDetail,
-  onCare, onBulk, onPhoto, onComplete, onNavigate, onSound, onReward,onTutorial,tutorialInvitation}: PetsHomeProps) {
+  onCare, onBulk, onPhoto, onComplete, onNavigate, onSound, onReward,onTutorial,onCultivationTutorial,tutorialInvitation}: PetsHomeProps) {
   const [weather, setWeather] = useState(false);
   const scene = useTutorialScene();
   const weatherOpen = weather || scene?.panel === 'weather' || scene?.panel === 'location';
@@ -170,7 +171,7 @@ export function PetsHome({pet, pets, type, ready, profile, now, schedules,agenda
       <div className="gh-greeting">
         <div><p>{environment.greeting}{firstName ? `, ${firstName}` : ''}.</p><h1>{environment.dateLabel}</h1></div>
         <div className="gh-greeting-actions">
-          <button type="button" className="tutorial-launcher" data-tour="home.tutorial" onClick={event=>onTutorial(event.currentTarget)}>
+          <button type="button" className="tutorial-launcher" data-tour="home.tutorial" aria-label="Panduan Aplikasi" onClick={event=>onTutorial(event.currentTarget)}>
             <CircleHelp size={18} aria-hidden="true"/>Panduan
           </button>
           <div data-tour="home.notifications">
@@ -239,7 +240,7 @@ export function PetsHome({pet, pets, type, ready, profile, now, schedules,agenda
         <section className="gh-more" aria-labelledby="more-heading">
           <h2 id="more-heading">Panduan & catatan</h2>
           <div className="gh-feature-grid">
-            <button type="button" data-tour="home.cultivation-guide" disabled={!pet} onClick={onDetail}><BookOpen size={23}/><span>Panduan budidaya</span><ChevronRight size={17}/></button>
+            <button type="button" data-tour="home.cultivation-guide" onClick={onCultivationTutorial}><BookOpen size={23}/><span>Tutorial Budidaya</span><ChevronRight size={17}/></button>
             <button type="button" data-tour="home.care-journal" onClick={() => onNavigate('jurnal')}><NotebookPen size={23}/><span>Jurnal perawatan</span><ChevronRight size={17}/></button>
             <button type="button" data-tour="home.consultation-history" onClick={() => onNavigate('chat_history')}><History size={23}/><span>Riwayat konsultasi</span><ChevronRight size={17}/></button>
             <WeatherSummary onOpen={() => setWeather(true)}/>

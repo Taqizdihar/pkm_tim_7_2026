@@ -6,7 +6,7 @@ import { useLayoutEffect, useRef } from 'react';
 const navigationTargets = {beranda: 'navigation.home', jadwal: 'navigation.schedule', chat_ai: 'navigation.tanya-tani', pengaturan: 'navigation.profile'} as const;
 
 const items = [
-  { screen: 'beranda' as const, label: 'Beranda', icon: House, screens: ['beranda', 'pet_saya', 'jurnal'] },
+  { screen: 'beranda' as const, label: 'Beranda', icon: House, screens: ['beranda', 'pet_saya', 'jurnal', 'tutorial_budidaya'] },
   { screen: 'jadwal' as const, label: 'Jadwal', icon: CalendarDays, screens: ['jadwal'] },
   { screen: 'chat_ai' as const, label: 'Tanya Tani', icon: MessageCircle, screens: ['chat_ai', 'chat_history'] },
   { screen: 'pengaturan' as const, label: 'Profil', icon: UserRound, screens: ['pengaturan', 'edit_profile', 'rank_petani'] },

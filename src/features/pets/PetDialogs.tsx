@@ -24,12 +24,12 @@ function catalogChoices(value:{categories:{id:string;parentId:string|null;habita
 }
 const categoryIcons = {tunas: Sprout, koki: Fish, kuning: Bird};
 
-export function PetForm({pet,pets,type='tunas',mutate,onClose,onCreated}:{pet?:Cultivation;pets:Cultivation[];type?:PetType;mutate:PetMutation;onClose:()=>void;onCreated?:(id:string)=>void}) {
+export function PetForm({pet,pets,type='tunas',initialSpecies,mutate,onClose,onCreated}:{pet?:Cultivation;pets:Cultivation[];type?:PetType;initialSpecies?:string;mutate:PetMutation;onClose:()=>void;onCreated?:(id:string)=>void}) {
   const tutorial = useTutorialScene();
   const confirming = !!pet && !pet.ownershipConfirmed;
   const [category,setCategory] = useState(type);
   const [choices,setChoices] = useState<Choice[]>([]);
-  const [species,setSpecies] = useState('');
+  const [species,setSpecies] = useState(initialSpecies ?? '');
   const [loaded,setLoaded] = useState(!!pet);
   const [nickname,setNickname] = useState(pet?.nickname || '');
   const [nameEdited,setNameEdited] = useState(!!pet);

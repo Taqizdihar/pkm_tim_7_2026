@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useEffect,useState} from 'react';
 import {ArrowLeft,Plus,Search,Users,MapPin} from 'lucide-react';
 import type {Cultivation} from '../../api/memberTypes.ts';
 import type {CareOccurrence} from '../../api/careConditionTypes.ts';
@@ -26,17 +26,29 @@ export function PetLibrary({pets,ready,onBack,onAdd,onDetail,onBulk}:{pets:Culti
   </main>;
 }
 export function PetDetail({pet,sound,animationPaused=false,onToggleAnimation,mutate,onClose,onEdit,onArchive,onCare,onSchedule,onPhoto,onJournal,onPlan,planVersion,
-  conditionStatus,occurrences=[],stale,onOpenOccurrence}:{
+  conditionStatus,occurrences=[],stale,onOpenOccurrence,onCultivationTutorial}:{
   pet:Cultivation;sound:boolean;animationPaused?:boolean;onToggleAnimation?:()=>void;mutate:PetMutation;onClose:()=>void;onEdit:()=>void;
   onArchive:()=>void;onCare:()=>void;onSchedule:()=>void;onPhoto:()=>void;onJournal:()=>void;onPlan?:()=>void;planVersion?:number;
   conditionStatus?:'absent'|'incompatible'|'ready';occurrences?:CareOccurrence[];stale?:boolean;onOpenOccurrence?:(item:CareOccurrence)=>void;
+  onCultivationTutorial?:()=>void;
 }){
   const [busy,setBusy]=useState(false),[error,setError]=useState('');
   const [animationStatus,setAnimationStatus]=useState<PetAnimationStatus>('loading');
+  const [bundledGuide,setBundledGuide]=useState(false);
+  const canOpenTutorial=!!onCultivationTutorial;
+  useEffect(()=>{
+    if(!canOpenTutorial||pet.species.guides.length)return;
+    let active=true;
+    void import('../../../backend/src/content/cultivation.ts').then(({findCultivationTutorial,findWrittenCultivationGuide})=>{
+      if(active)setBundledGuide(!!(findCultivationTutorial(pet.species.slug)||findWrittenCultivationGuide(pet.species.slug)));
+    }).catch(()=>{});
+    return ()=>{active=false;};
+  },[canOpenTutorial,pet.species.slug,pet.species.guides.length]);
   const names=pet.species.type==='tunas'?['Nutrisi','Air','Perawatan']:['Pakan',pet.species.type==='koki'?'Air':'Kandang','Perawatan'];
   return <PetDialogFrame title={pet.nickname} busy={busy} onClose={onClose}><PetPreview pet={pet} sound={sound} paused={animationPaused} onStatus={setAnimationStatus}/>
     {animationStatus==='ready'&&canAnimateOwnedPet(pet)&&onToggleAnimation&&<button type="button" className="text-button" data-tour="pet-detail.animation-control" aria-pressed={animationPaused} onClick={onToggleAnimation}>{animationPaused?'Lanjutkan animasi':'Jeda animasi'}</button>}
     <p><strong>{pet.species.name} · {pet.petMode==='group'?'Kelompok budidaya':pet.species.type==='tunas'?'Satu tanaman':'Satu ekor'} · {quantityLabel(pet)}</strong></p>
+    {onCultivationTutorial && (bundledGuide||pet.species.guides.length>0) && <button type="button" className="app-button app-button--secondary" onClick={onCultivationTutorial}>Pelajari cara budidaya</button>}
     <dl className="pet-detail-facts"><div><dt>Lokasi</dt><dd>{pet.locationLabel||'Belum diisi'}</dd></div><div><dt>Status</dt><dd>{pet.status==='archived'?'Arsip':pet.ownershipConfirmed?'Aktif':'Perlu konfirmasi'}</dd></div><div><dt>Mulai dicatat</dt><dd>{new Date(pet.startedAt).toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta'})}</dd></div>{pet.archivedAt&&<div><dt>Alasan arsip</dt><dd>{archiveLabels[pet.archiveReason||'']||'Tidak dicatat'}</dd></div>}</dl>
     {pet.species.status!=='published'&&<p className="status-note">Jenis ini sudah tidak tersedia untuk Pet baru. Pet Anda dan riwayatnya tetap disimpan.</p>}
     {!pet.ownershipConfirmed&&<p className="status-note">Tinjau catatan lama ini sebelum menambah perawatan atau jadwal.</p>}

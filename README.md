@@ -309,6 +309,12 @@ Buka **Panduan** di Beranda atau **Cara memakai Dewi Sri** di Profil. Anggota da
 
 Progres tersimpan pada akun dalam `user_preferences.preferences_json.guidedTutorial`. Anggota dapat melanjutkan, mengulang, atau menutup panduan kapan saja. Fitur ini menggunakan tabel preferensi yang sudah ada. [Arsitektur](docs/tutorial/architecture.md) · [Bab](docs/tutorial/chapter-registry.md) · [Penyimpanan](docs/database/09f-tutorial-progress.md) · [UI Phase 9F](docs/ui-refinement/phase-9f.md)
 
+### Tutorial Budidaya
+
+Buka **Beranda → Panduan & catatan → Tutorial Budidaya**, atau **Pelajari cara budidaya** dari Informasi Pet. Ada 42 demonstrasi dalam tujuh tutorial tanaman. Lele, Nila, Ikan Mas, dan Ayam Petelur tersedia sebagai panduan tertulis. Anggota dapat mulai belajar sebelum menambahkan Pet.
+
+Kemajuan belajar mengikuti akun. Simulasi berjalan dengan aset lokal dan tidak mencatat kegiatan kebun. CMS menyediakan **Panduan Budidaya → Tutorial animasi** untuk memeriksa adegan yang sama dengan anggota. Phase 11A memakai skema yang sudah ada. [Arsitektur, cakupan, sumber, dan verifikasi](docs/phase-11a-cultivation-tutorials.md)
+
 ## Pemasangan dan notifikasi perangkat Phase 9G
 
 Buka **Profil → Aplikasi di perangkat** untuk melihat petunjuk pemasangan dan mengelola perangkat yang terhubung. **Pengingat perawatan** mengatur pengingat akun. Anggota memberi izin notifikasi melalui browser untuk setiap perangkat. Ketukan pada pengingat meminta rincian terbaru setelah akun diperiksa.

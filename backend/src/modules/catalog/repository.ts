@@ -1,4 +1,4 @@
-import type { Pool, RowDataPacket } from 'mysql2/promise';
+import type { Pool, PoolConnection, RowDataPacket } from 'mysql2/promise';
 
 export interface Category extends RowDataPacket {
   id: string; parentId: string | null; name: string; slug: string;
@@ -40,11 +40,7 @@ export function createCatalogRepository(pool: Pool) {
         ORDER BY s.sort_order, s.id`);
       return rows;
     },
-    async speciesBySlug(slug: string): Promise<Species | null> {
-      const [rows] = await pool.execute<Species[]>(`${activeTree} ${speciesSelect}
-        WHERE s.slug = ? AND s.status = 'published' AND c.id IN (SELECT id FROM active_categories) LIMIT 1`, [slug]);
-      return rows[0] ?? null;
-    },
+    speciesBySlug: (slug: string) => publishedSpeciesBySlug(pool, slug),
     async media(speciesId: string): Promise<Media[]> {
       const [rows] = await pool.execute<Media[]>(`SELECT ma.id, sm.state_key AS stateKey,
         ma.storage_path AS storagePath, ma.mime_type AS mimeType,
@@ -81,6 +77,12 @@ const speciesSelect = `SELECT s.id, s.name, s.slug, s.scientific_name AS scienti
   LEFT JOIN cultivation_categories p ON p.id = c.parent_id`;
 
 export type CatalogRepository = ReturnType<typeof createCatalogRepository>;
+
+export async function publishedSpeciesBySlug(db: Pool | PoolConnection, slug: string): Promise<Species | null> {
+  const [rows] = await db.execute<Species[]>(`${activeTree} ${speciesSelect}
+    WHERE s.slug = ? AND s.status = 'published' AND c.id IN (SELECT id FROM active_categories) LIMIT 1`, [slug]);
+  return rows[0] ?? null;
+}
 
 const activeTree = `WITH RECURSIVE active_categories AS (
   SELECT id FROM cultivation_categories WHERE parent_id IS NULL AND is_active=1
