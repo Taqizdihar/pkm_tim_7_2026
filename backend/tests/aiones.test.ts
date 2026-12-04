@@ -19,6 +19,7 @@ const config = (extra: Record<string, string> = {}) => loadEnv({
   DB_HOST: 'fixture', DB_PORT: '3306', DB_USER: 'fixture', DB_PASSWORD: '', DB_NAME: 'fixture',
   FRONTEND_ORIGIN: 'http://localhost:3000', RAG_ENABLED: 'true', AI_PRIMARY_PROVIDER: 'rag',
   AI_FALLBACK_PROVIDER: 'gemini', RAG_API_KEY: 'aiones-test-credential', GEMINI_API_KEY: 'gemini-test-credential',
+  LOCAL_KB_ENABLED: 'false',
   ...extra,
 });
 const question: ConsultationRequest = {

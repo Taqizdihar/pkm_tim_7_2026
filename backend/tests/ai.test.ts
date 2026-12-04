@@ -56,9 +56,9 @@ test('quota cooldown respects RetryInfo, never rotates keys on shared quota exha
   assert.equal(normalizeError({status:429,message:JSON.stringify({error:{details:[{retryDelay:'123s'}]}})}).retryAfterMs,123000);
 });
 
-test('missing keys, unsupported RAG image input, invalid model and empty answer have honest local fallback',async()=>{
+test('without the knowledge index, unavailable Gemini still explains photo limits',async()=>{
   for(const error of [undefined,{status:404,message:'invalid model'},new ProviderError('invalid_response')]){
-    const env=config(error?{}:{GEMINI_API_KEY:'',GEMINI_API_KEY_FALLBACK:''});
+    const env=config({LOCAL_KB_ENABLED:'false',...(error?{}:{GEMINI_API_KEY:'',GEMINI_API_KEY_FALLBACK:''})});
     const provider=new GeminiProvider(env,factory(async()=>{if(error)throw error;return {text:''};}));
     const result=await createAI(env,provider).generate({...input,image:{data:Buffer.from('image'),mimeType:'image/webp'}},local);
     assert.equal(result.provider,'local');assert.equal(result.imageAnalyzed,false);

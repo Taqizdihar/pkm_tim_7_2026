@@ -60,6 +60,7 @@ Cabai diukur pada Edge headless Windows dengan viewport desktop 390 × 844, sela
 ## Verifikasi
 
 - Dua instalasi `npm ci` bersih, lint frontend, typecheck backend, dan kedua build lulus. Uji frontend mencatat 139 lulus dan nol gagal atau dilewati. Suite backend tanpa skema fixture mencatat 162 lulus, nol gagal, dan 12 integrasi MySQL dilewati untuk dijalankan terpisah.
+- Fixture yang menguji fallback tanpa indeks menyetel `LOCAL_KB_ENABLED=false` secara eksplisit. Uji Local RAG terpisah memuat korpus dan menunggu indeks siap sebelum memeriksa jalur provider. Pemisahan konfigurasi menjaga hasil tetap konsisten di Windows dan Linux.
 - MySQL 8.0.30 terisolasi. Sebelas skenario integrasi historis dan satu pemasangan baru lulus. Pemasangan baru menguji provisioning, login, dua Pet, agenda, pencatatan perawatan, riwayat chat dan kemajuan kedua tutorial. Uji terpisah memastikan jadwal paralel tetap konsisten.
 - Enam smoke test produksi lokal lulus pada nginx 1.22.0, HTTPS lokal, Express hasil kompilasi, dan schema baru. Cakupan mencakup routing dan cache, sembilan endpoint kesehatan, autentikasi, CMS dan korpus, media privat setelah restart, deep link dan service worker, dan pengukuran Cabai. Penyedia AI serta pengiriman push eksternal dinonaktifkan selama smoke test.
 - Suite browser artefak produksi lokal mencatat 34 lulus, nol gagal, dan nol dilewati, termasuk dashboard, privasi, CMS, kedua alur konsultasi, seluruh tutorial budidaya, dan PWA.
