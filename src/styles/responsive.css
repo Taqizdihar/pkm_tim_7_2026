@@ -53,7 +53,6 @@
   .gh-header { grid-column: 2; grid-row: 1; }
   .gh-greeting { grid-column: 1; grid-row: 1; }
   .garden-home-v2 .gh-header .app-brand { display: none; }
-  .garden-home-v2 .gh-header-actions { margin-left: auto; }
   .gh-greeting h1 { font-size: clamp(2rem, 2.4vw, 2.65rem); }
   .garden-app--jadwal .schedule-page { grid-template-columns: minmax(0, 1fr) minmax(280px, .52fr); align-items: start; }
   .garden-app--jadwal .schedule-page > .page-heading { grid-column: 1 / -1; }

@@ -159,6 +159,12 @@ export function PetsHome({pet, pets, type, ready, profile, now, schedules,agenda
       <div className="gh-header">
         <Brand/>
         <div className="gh-header-actions">
+          <div data-tour="home.notifications">
+            <button type="button" className="gh-schedule-bell" data-tour="notifications.bell"
+              aria-label={unreadCount?`Buka notifikasi, ${unreadCount} pengingat aktif belum dibaca`:'Buka notifikasi'} onClick={onNotifications}>
+              <Bell size={21} aria-hidden="true"/>{unreadCount>0&&<span>{unreadCount>99?'99+':unreadCount}</span>}
+            </button>
+          </div>
           <button type="button" className="icon-button gh-sound" data-tour="home.sound"
             aria-label={profile.soundEnabled ? 'Matikan suara' : 'Aktifkan suara'} aria-pressed={profile.soundEnabled} onClick={onSound}>
             {profile.soundEnabled ? <Volume2 size={19}/> : <VolumeX size={19}/>}
@@ -170,16 +176,9 @@ export function PetsHome({pet, pets, type, ready, profile, now, schedules,agenda
       </div>
       <div className="gh-greeting">
         <div><p>{environment.greeting}{firstName ? `, ${firstName}` : ''}.</p><h1>{environment.dateLabel}</h1></div>
-        <div className="gh-greeting-actions">
-          <button type="button" className="tutorial-launcher" data-tour="home.tutorial" aria-label="Panduan Aplikasi" onClick={event=>onTutorial(event.currentTarget)}>
-            <CircleHelp size={18} aria-hidden="true"/>Panduan
-          </button>
-          <div data-tour="home.notifications">
-          <button type="button" className="gh-schedule-bell" data-tour="notifications.bell"
-            aria-label={unreadCount?`Buka notifikasi, ${unreadCount} pengingat aktif belum dibaca`:'Buka notifikasi'} onClick={onNotifications}>
-            <Bell size={21} aria-hidden="true"/>{unreadCount>0&&<span>{unreadCount>99?'99+':unreadCount}</span>}
-          </button></div>
-        </div>
+        <button type="button" className="tutorial-launcher" data-tour="home.tutorial" aria-label="Panduan Aplikasi" onClick={event=>onTutorial(event.currentTarget)}>
+          <CircleHelp size={18} aria-hidden="true"/>Panduan
+        </button>
       </div>
     </header>
     {tutorialInvitation}

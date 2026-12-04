@@ -3,7 +3,8 @@ import { memberApi } from '../api/memberApi.ts';
 import type { MemberSession } from '../api/memberTypes.ts';
 import { MemberAuthFrame, MemberAuthLink, MemberPasswordInput, type PublicAuthPath } from './MemberAuthForm.tsx';
 
-export function LoginScreen({onLoginSuccess, onNavigate}: {
+export function LoginScreen({notice, onLoginSuccess, onNavigate}: {
+  notice?: string;
   onLoginSuccess: (member: MemberSession) => void;
   onNavigate: (path: PublicAuthPath) => void;
 }) {
@@ -34,6 +35,7 @@ export function LoginScreen({onLoginSuccess, onNavigate}: {
   }
 
   return <MemberAuthFrame heading="Selamat datang kembali" description="Masuk untuk merawat dan mencatat kegiatan bersama KWT Dewi Sri.">
+    {notice && <p className="status-note" role="status">{notice}</p>}
     <form className="ob-auth-form" onSubmit={submit}>
       <div className="field">
         <label htmlFor="member-identifier">Nomor HP, email, atau username</label>

@@ -149,6 +149,68 @@ test('one submission starts an empty account and allows logout and phone login',
   expect(submissions).toBe(1);
 });
 
+for (const [width,height] of [[320,568],[768,1024],[1440,900]]) {
+  test(`registration toast and home actions adapt at ${width}px`, async ({page}) => {
+    await page.setViewportSize({width,height});
+    const reducedMotion=width===768;
+    await page.emulateMedia({reducedMotion:reducedMotion?'reduce':'no-preference'});
+    let releaseBootstrap: (()=>void)|undefined;
+    if(width===320){
+      const bootstrapPending=new Promise<void>(resolve=>{releaseBootstrap=resolve;});
+      await page.route('**/api/v1/member/bootstrap',async route=>{
+        await bootstrapPending;
+        await route.fallback();
+      },{times:1});
+    }
+    await page.route('**/api/v1/member/notifications?*',route=>route.fulfill({json:{success:true,data:{
+      status:'ready',remindersEnabled:true,unreadCount:0,items:[],nextCursor:null,
+    }}}));
+    await page.goto('/register');
+    await fillRegistration(page);
+    await page.getByRole('button',{name:'Daftar',exact:true}).click();
+
+    const notice=page.getByRole('status').filter({hasText:'Akun berhasil dibuat. Selamat datang di Dewi Sri!'});
+    await expect(notice).toBeInViewport();
+    await expect(notice).toHaveCSS('position','fixed');
+    await expect(notice).toHaveCSS('animation-name',reducedMotion?'none':'registration-toast-slide');
+    await expect(notice).toHaveCSS('opacity','1');
+    releaseBootstrap?.();
+    const toastBounds=(await notice.boundingBox())!;
+    expect(toastBounds.x).toBeGreaterThanOrEqual(14);
+    expect(toastBounds.x+toastBounds.width).toBeLessThanOrEqual(width-14);
+    if(width>=768) expect(toastBounds.width).toBeLessThanOrEqual(420);
+
+    const masthead=page.locator('[data-tour="home.header"]');
+    await expect(masthead).toBeVisible();
+    const bell=page.getByRole('button',{name:'Buka notifikasi',exact:true});
+    const sound=page.getByRole('button',{name:'Aktifkan suara',exact:true});
+    const guide=page.getByRole('button',{name:'Panduan Aplikasi'});
+    const bellBounds=(await bell.boundingBox())!;
+    const soundBounds=(await sound.boundingBox())!;
+    const guideBounds=(await guide.boundingBox())!;
+    const greetingBounds=(await page.locator('.gh-greeting').boundingBox())!;
+    expect(bellBounds.x+bellBounds.width).toBeLessThan(soundBounds.x);
+    expect(bellBounds.y).toBe(soundBounds.y);
+    expect(guideBounds.x+guideBounds.width).toBeCloseTo(greetingBounds.x+greetingBounds.width,0);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await page.screenshot({path:`.artifacts/phase-11d1/registration-toast-${width}.png`});
+
+    const mastheadTop=(await masthead.boundingBox())!.y;
+    await expect(notice).toHaveCount(0,{timeout:6000});
+    expect((await masthead.boundingBox())!.y).toBe(mastheadTop);
+    if(width===320){
+      await bell.focus();
+      await page.keyboard.press('Enter');
+      await expect(page.getByRole('dialog',{name:'Notifikasi'})).toBeVisible();
+      await expect(page.getByRole('heading',{name:'Belum ada notifikasi'})).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(bell).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(sound).toBeFocused();
+    }
+  });
+}
+
 test('account creation with email falls back to login when the cookie cannot be restored', async ({page})=>{
   let submitted=false;
   await page.route('**/api/v1/auth/register',route=>{
@@ -164,7 +226,7 @@ test('account creation with email falls back to login when the cookie cannot be 
   await page.getByLabel('Email (opsional)').fill('nama@example.test');
   await page.getByRole('button',{name:'Daftar',exact:true}).click();
   await expect(page).toHaveURL(/\/login$/);
-  await expect(page.getByText(/Akun berhasil dibuat. Silakan masuk/)).toBeVisible();
+  await expect(page.getByRole('main').getByText(/Akun berhasil dibuat. Silakan masuk/)).toBeVisible();
   await page.getByLabel('Nomor HP, email, atau username').fill('nama@example.test');
   await page.getByLabel('Kata sandi',{exact:true}).fill(password);
   await page.getByRole('button',{name:'Masuk',exact:true}).click();

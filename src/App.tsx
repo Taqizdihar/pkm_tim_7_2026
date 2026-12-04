@@ -1,4 +1,5 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
+import {Check} from 'lucide-react';
 import {clearMemberMemory,memberApi,MemberApiError} from './api/memberApi.ts';
 import type {MemberSession} from './api/memberTypes.ts';
 import {WelcomeScreen} from './components/WelcomeScreen.tsx';
@@ -48,6 +49,7 @@ export default function App() {
   const [checking,setChecking]=useState(true);
   const [error,setError]=useState('');
   const [sessionNotice,setSessionNotice]=useState('');
+  const [registeredMemberId,setRegisteredMemberId]=useState<string|null>(null);
   const [path,setPath]=useState(location.pathname);
   const [notification,setNotification]=useState(notificationFromLocation);
   const memberRef=useRef(member);
@@ -57,6 +59,13 @@ export default function App() {
   const registering=useRef(false);
   const inspection=useRef(0);
   memberRef.current=member;
+
+  useEffect(()=>{
+    if(!registeredMemberId)return;
+    if(registeredMemberId!==member?.id){setRegisteredMemberId(null);return;}
+    const timer=window.setTimeout(()=>setRegisteredMemberId(null),4600);
+    return ()=>window.clearTimeout(timer);
+  },[registeredMemberId,member?.id]);
 
   const checkPendingDevice=useCallback((session:MemberSession)=>{
     if(session.must_change_password)return;
@@ -182,7 +191,8 @@ export default function App() {
     localLogout.current=null;
     completeLocalLogout();
     setChecking(false);
-    setSessionNotice(registered?'Akun berhasil dibuat. Selamat datang di Dewi Sri!':'');
+    setSessionNotice('');
+    setRegisteredMemberId(registered?session.id:null);
     setError('');
     setMember(session);
     checkPendingDevice(session);
@@ -260,15 +270,18 @@ export default function App() {
     <button className="app-button" type="button" onClick={retry}>Coba lagi</button></main>;
   if(!member)return <>
     <AppEnvironmentNotices/>
-    {sessionNotice&&<p className="status-note" role="status">{sessionNotice}</p>}
     {path==='/'&&!notification?<WelcomeScreen onStart={()=>route('/login')}/>:path==='/register'
       ?<RegisterScreen online={online} onRegister={register} onNavigate={navigateAuth}/>
-      :<LoginScreen onLoginSuccess={acceptLogin} onNavigate={navigateAuth}/>}
+      :<LoginScreen notice={sessionNotice} onLoginSuccess={acceptLogin} onNavigate={navigateAuth}/>}
   </>;
   if(member.must_change_password||path==='/change-password')return <ChangePasswordScreen required={!!member.must_change_password}
     onSuccess={acceptLogin} onLogout={()=>void logout()}/>;
   return <WeatherProvider key={member.id} memberId={member.id}>
     {sessionNotice&&<p className="status-note" role="status">{sessionNotice}</p>}
+    {registeredMemberId===member.id&&<div className="app-toast app-toast--registration" role="status">
+      <Check size={20} aria-hidden="true"/>
+      <span>Akun berhasil dibuat. Selamat datang di Dewi Sri!</span>
+    </div>}
     <MemberGarden memberId={member.id} onLogout={()=>void logout()} connectionProblem={error}
       notificationIntent={notification} onNotificationOpened={consumeNotification}/>
   </WeatherProvider>;
