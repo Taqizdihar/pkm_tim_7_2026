@@ -1,6 +1,6 @@
 # Arsitektur panduan
 
-Anggota membuka **Panduan** di Beranda atau **Cara memakai Dewi Sri** di Profil. Keduanya membuka konfirmasi native yang sama, dengan akses ke panduan awal, sembilan panduan fitur, dan petunjuk tertulis. Undangan pertama muncul sebagai bagian Beranda setelah muatan akun dan progres selesai. Anggota dapat menutup undangan atau membuka konfirmasi sebelum mulai.
+Setelah mendaftar, anggota langsung tiba di Beranda dengan akun kosong. Undangan panduan muncul setelah data akun dan progres selesai dimuat. Anggota dapat memilih **Nanti** dan tetap memakai aplikasi, termasuk membuka Tutorial Budidaya sebelum memiliki Pet. **Panduan** di Beranda dan **Cara memakai Dewi Sri** di Profil membuka pilihan panduan awal, sembilan panduan fitur, dan petunjuk tertulis yang sama.
 
 | Modul | Peran |
 | --- | --- |

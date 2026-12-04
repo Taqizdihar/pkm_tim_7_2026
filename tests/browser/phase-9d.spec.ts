@@ -28,7 +28,7 @@ test('real agenda and inbox share care events, persist lifecycle, and navigate t
   await connect(page);
   await page.setViewportSize({width:390,height:844});
   await page.goto('/login');
-  await page.getByLabel('Nomor HP, username, atau email').fill(`phase9c-member-${suffix}@example.test`);
+  await page.getByLabel('Nomor HP, email, atau username').fill(`phase9c-member-${suffix}@example.test`);
   await page.getByLabel('Kata sandi',{exact:true}).fill('synthetic Phase 9C browser fixture');
   await page.getByRole('button',{name:'Masuk',exact:true}).click();
   const bell=page.locator('[data-tour="notifications.bell"]');

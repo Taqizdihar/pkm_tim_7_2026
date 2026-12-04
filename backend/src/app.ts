@@ -54,6 +54,7 @@ export function createApp(deps: AppDependencies) {
   app.set('trust proxy', deps.trustedProxies ?? false);
   app.use(helmet());
   app.use(cors({ origin: deps.frontendOrigin, credentials: true }));
+  app.use('/api/v1/auth', (_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
   app.use(express.json({ limit: '200kb' }));
   app.use(cookieParser());
   if (deps.pool) {

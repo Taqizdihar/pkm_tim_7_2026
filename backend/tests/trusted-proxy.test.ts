@@ -58,3 +58,24 @@ test('both login limits bind to the socket or verified client as configured', as
     }
   }
 });
+
+test('registration has a separate five-attempt limit and requires trusted Origin and JSON', async () => {
+  const dependencies = { pool: {} as Pool, catalog, frontendOrigin, checkDatabase: async () => {} };
+  for (const trustedProxies of [false as const, ['127.0.0.1']]) {
+    const client = request(createApp({ ...dependencies, trustedProxies }));
+    const post = () => client.post('/api/v1/auth/register');
+    const register = () => post().set('Origin', frontendOrigin);
+    await post().send({}).expect(403);
+    await post().set('Origin', 'https://elsewhere.example.test').send({}).expect(403);
+    await register().set('Content-Type','application/json').send('{').expect('Cache-Control','no-store').expect(400);
+    await register().set('Content-Type','application/json').send({name:'x'.repeat(205_000)}).expect(413);
+    await register().type('text').send('not JSON').expect(415);
+
+    const chain = (attempt: number) => trustedProxies ? `203.0.113.${attempt}, 198.51.100.24` : `203.0.113.${attempt}`;
+    const allowed = trustedProxies ? 5 : 4;
+    for (let i=1;i<=allowed;i++) await register().set('X-Forwarded-For',chain(i)).send({}).expect(422);
+    await register().set('X-Forwarded-For',chain(99)).send({}).expect(429);
+    if (trustedProxies) await register().set('X-Forwarded-For','198.51.100.25').send({}).expect(422);
+    await client.post('/api/v1/auth/login').set('Origin',frontendOrigin).send({}).expect(422);
+  }
+});

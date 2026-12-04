@@ -44,7 +44,7 @@ test('admin publishes a reviewed fixture and member confirms and overrides it th
 
   await page.setViewportSize({width:390,height:844});
   await page.goto('/login');
-  await page.getByLabel('Nomor HP, username, atau email').fill(`phase9b-ui-member-${suffix}@example.test`);
+  await page.getByLabel('Nomor HP, email, atau username').fill(`phase9b-ui-member-${suffix}@example.test`);
   await page.getByLabel('Kata sandi',{exact:true}).fill(fixturePassword);
   await page.getByRole('button',{name:'Masuk',exact:true}).click();
   await page.getByRole('button',{name:/^Pet Saya/}).click();

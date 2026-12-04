@@ -39,6 +39,7 @@ async function productionOrigin(signedIn = false) {
   if (!first) throw new Error('Build the current Phase 9G service worker before starting browser tests.');
   const replacement = first === '0123456789abcdef' ? 'fedcba9876543210' : '0123456789abcdef';
   let secondRelease = false;
+  let registrationPosts = 0;
   const server = createServer(async (request, response) => {
     const path = new URL(request.url ?? '/', 'http://fixture.test').pathname;
     if (path === '/service-worker.js') {
@@ -47,6 +48,12 @@ async function productionOrigin(signedIn = false) {
       return;
     }
     if (path.startsWith('/api/v1/')) {
+      if (path === '/api/v1/auth/register' && request.method === 'POST') {
+        registrationPosts++;
+        response.writeHead(422, {'Content-Type':'application/json','Cache-Control':'no-store'});
+        response.end(JSON.stringify({success:false,error:{code:'VALIDATION_ERROR',message:'Uji pendaftaran.'}}));
+        return;
+      }
       const signedOut = path === '/api/v1/auth/me' && !signedIn;
       const data = path === '/api/v1/catalog' ? fixtureCatalog :
         signedIn ? memberContent[path] : {fixture:'PRIVATE_BROWSER_TEST'};
@@ -74,6 +81,7 @@ async function productionOrigin(signedIn = false) {
   await new Promise<void>(done => { server.listen(0,'127.0.0.1',done); });
   return {
     url:'http://127.0.0.1:' + (server.address() as AddressInfo).port, first, replacement,
+    registrationPosts: () => registrationPosts,
     publish: () => { secondRelease = true; },
     close: () => { server.closeAllConnections(); server.close(); },
   };
@@ -142,6 +150,46 @@ test.describe('production service worker', () => {
       await context.setOffline(false);
       await page.goto(server.url + '/', {waitUntil:'domcontentloaded'});
       await expect(page.getByRole('heading',{name:'Tidak ada koneksi internet'})).toHaveCount(0);
+    } finally { server.close(); }
+  });
+
+  test('registration remains reachable after a PWA update and offline requests do not replay', async ({page,context}) => {
+    const server = await productionOrigin();
+    try {
+      await page.addInitScript(()=>{
+        const count=Number(sessionStorage.getItem('registration-test-loads')||0);
+        sessionStorage.setItem('registration-test-loads',String(count+1));
+      });
+      await page.goto(server.url+'/login',{waitUntil:'domcontentloaded'});
+      await waitForController(page);
+      await page.getByRole('link',{name:'Daftar',exact:true}).click();
+      await expect(page).toHaveURL(server.url+'/register');
+      await page.reload({waitUntil:'domcontentloaded'});
+      await expect(page.getByRole('heading',{name:'Buat akun baru'})).toBeVisible();
+      const post=()=>page.evaluate(async()=>{
+        try { return (await fetch('/api/v1/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).status; }
+        catch { return null; }
+      });
+      expect(await post()).toBe(422);
+      await context.setOffline(true);
+      await page.reload({waitUntil:'domcontentloaded'});
+      await expect(page.getByText('Sambungkan perangkat ke internet untuk mendaftar.')).toBeVisible();
+      await expect(page.getByRole('button',{name:'Daftar',exact:true})).toBeDisabled();
+      expect(await post()).toBeNull();
+      await context.setOffline(false);
+      await expect(page.getByRole('button',{name:'Daftar',exact:true})).toBeEnabled();
+      const loads=await page.evaluate(()=>Number(sessionStorage.getItem('registration-test-loads')));
+      server.publish();
+      await page.evaluate(async()=>{await (await navigator.serviceWorker.ready).update();});
+      await Promise.all([
+        page.waitForEvent('framenavigated',{predicate:frame=>frame===page.mainFrame()}),
+        page.getByRole('button',{name:'Perbarui sekarang'}).click(),
+      ]);
+      await expect(page.getByRole('heading',{name:'Buat akun baru'})).toBeVisible();
+      expect(await page.evaluate(()=>Number(sessionStorage.getItem('registration-test-loads')))).toBeGreaterThan(loads);
+      await expect(page).toHaveURL(server.url+'/register');
+      expect(server.registrationPosts()).toBe(1);
+      expect(await page.evaluate(async()=>!!(await caches.match('/api/v1/auth/register')))).toBe(false);
     } finally { server.close(); }
   });
 

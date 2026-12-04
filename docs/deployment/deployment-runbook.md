@@ -22,7 +22,7 @@ Sajikan `dist/` frontend. Paket backend perlu memuat `backend/dist/`, `backend/p
 
 Buat database MySQL kosong sesuai penamaan host. Jalankan SQL `00` sampai `03` sesuai petunjuk paket pada database yang dipilih di phpMyAdmin. Untuk database berisi data, lakukan verifikasi dan cadangan terlebih dahulu. Jangan campurkan paket fresh dengan migrasi historis atau ulangi repair Phase 10E. [Paket instalasi](../database/production/README.md)
 
-Setelah schema dan seed diverifikasi, jalankan `node dist/cli.js create` dari backend, lalu ikuti prompt untuk admin pertama. CLI juga mendukung `list`, `reset-password`, dan `disable`. Buat anggota dari CMS dan sampaikan kredensial sementara melalui kanal privat. Verifikasi keharusan ganti kata sandi. [Provisioning admin dan anggota](../../backend/README.md#cli-account-maintenance)
+Setelah schema dan seed database baru diverifikasi, jalankan `node dist/cli.js create` dari backend, lalu ikuti prompt untuk admin pertama. CLI juga mendukung `list`, `reset-password`, dan `disable`. Anggota dapat mendaftar di `/register`. Untuk mendampingi anggota melalui CMS, sampaikan kredensial sementara melalui kanal privat dan periksa alur ganti kata sandi. [Provisioning admin dan anggota](../../backend/README.md#kwt-member-accounts)
 
 ## Sajikan satu origin HTTPS
 
@@ -31,7 +31,11 @@ Sesuaikan nama domain, sertifikat, lokasi frontend, dan alamat API pada contoh n
 - HTML, manifest PWA, dan service worker memakai `Cache-Control: no-cache` agar klien memeriksa versi terbaru.
 - JS/CSS dengan sidik isi memakai cache satu tahun dan `immutable`. Simpan paket hashed rilis lama selama masa transisi tab aktif dan pembaruan service worker.
 - Gunakan cache pendek untuk media publik dengan URL tetap. Media anggota diakses melalui API berotorisasi. Direktori upload tidak ikut pada web root atau fallback SPA.
-- Periksa `Content-Type` manifest dan JavaScript, navigasi langsung serta muat ulang. URL tutorial anggota berbentuk `/?screen=tutorial_budidaya&species=sorgum` dan harus tetap terbawa saat anggota masuk. [Langkah uji](hosted-smoke-test.md)
+- Periksa `Content-Type` manifest dan JavaScript, navigasi langsung serta muat ulang. `/register` harus memakai fallback SPA. `/api/v1/auth/register` tetap diteruskan ke Express. URL tutorial anggota berbentuk `/?screen=tutorial_budidaya&species=sorgum` dan tetap terbawa saat anggota masuk. [Langkah uji](hosted-smoke-test.md)
+
+## Rilis ulang Phase 11D.1 di Kroombox
+
+Pilih commit Phase 11D.1 pada integrasi GitHub branch `main`. Pemilik proyek menjalankan redeploy frontend dan backend dengan pengaturan Fullstack Multi-Service yang sudah dipakai. Tahap ini memakai skema dan environment yang sudah tersedia sehingga tidak perlu mengimpor SQL, menambah variabel, atau membuat ulang akun. Periksa keluaran build dan proses PM2, lalu jalankan uji host. [Laporan fase](../phase-11d1-public-member-registration.md) · [Langkah uji](hosted-smoke-test.md)
 
 ## Periksa layanan
 

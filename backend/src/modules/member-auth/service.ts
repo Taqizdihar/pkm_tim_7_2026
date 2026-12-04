@@ -4,7 +4,8 @@ import type { Pool, PoolConnection, RowDataPacket } from 'mysql2/promise';
 import { csrfFor, digest, hashPassword } from '../auth/service.js';
 import { transaction } from '../admin/provision.js';
 import { HttpError } from '../../utils/http.js';
-import { loginIdentifier } from './validation.js';
+import { loginIdentifier, type RegistrationInput } from './validation.js';
+import { provisionMember } from './provision.js';
 import type { ConsentRevoker } from '../push/subscriptions.js';
 
 // Only accounts with exactly the ordinary member role are eligible.
@@ -40,6 +41,27 @@ export function createMemberAuth(pool: Pool, hours = 24, revokeConsent?:ConsentR
   }
   return {
     authenticate,
+    async register({name, phone_number, email, password}: RegistrationInput) {
+      const hash = await hashPassword(password);
+      try {
+        return await transaction(pool, async db => {
+          const userId = await provisionMember(db, {
+            name, phone_number, email, username: null, status: 'active',
+            must_change_password: false, created_by: null,
+          }, hash);
+          await db.execute('UPDATE users SET last_login_at=UTC_TIMESTAMP(3) WHERE id=?', [userId]);
+          const session = await issue(db, userId);
+          const member = await authenticate(session.token, db);
+          if (!member) throw new HttpError(503, 'Pendaftaran belum dapat diselesaikan. Coba lagi nanti.', 'SCHEMA_NOT_READY');
+          return { session, member };
+        });
+      } catch (error) {
+        if ((error as { code?: string }).code === 'ER_DUP_ENTRY') throw new HttpError(409,
+          'Nomor HP atau email ini sudah terdaftar atau tidak dapat digunakan. Silakan masuk atau hubungi pengelola KWT jika memerlukan bantuan.',
+          'IDENTIFIER_CONFLICT');
+        throw error;
+      }
+    },
     async login(identifier: string, supplied: string) {
       const key = loginIdentifier(identifier);
       return transaction(pool, async db => {
@@ -50,7 +72,7 @@ export function createMemberAuth(pool: Pool, hours = 24, revokeConsent?:ConsentR
         const valid = await argon2.verify(u?.password_hash || await dummy, supplied).catch(() => false);
         // MySQL2 preserves computed BIGINT flags as strings alongside large account IDs.
         if (!u || !valid || u.status !== 'active' || Number(u.expired) !== 0) throw new HttpError(401,
-          'Nomor HP, username, email, atau kata sandi tidak sesuai. Jika akses bermasalah, hubungi pengelola KWT.', 'INVALID_CREDENTIALS');
+          'Nomor HP, email, username, atau kata sandi tidak sesuai. Jika akses bermasalah, hubungi pengelola KWT.', 'INVALID_CREDENTIALS');
         const session = await issue(db,u.id);
         await db.execute('UPDATE users SET last_login_at=UTC_TIMESTAMP(3) WHERE id=?', [u.id]);
         return session;

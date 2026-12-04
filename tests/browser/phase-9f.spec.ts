@@ -328,7 +328,7 @@ test('invalid session removes the active tutorial and isolates progress from the
   await page.evaluate(()=>window.dispatchEvent(new CustomEvent('member-auth-change',{detail:'AUTH_REQUIRED'})));
   await expect(page).toHaveURL(/login/);
   await expect(stage(page)).toHaveCount(0);
-  await page.getByLabel('Nomor HP, username, atau email').fill('anggota.b@example.test');
+  await page.getByLabel('Nomor HP, email, atau username').fill('anggota.b@example.test');
   await page.getByLabel('Kata sandi',{exact:true}).fill('fixture');
   await page.getByRole('button',{name:'Masuk',exact:true}).click();
   await target(page,'home.tutorial').click();

@@ -8,10 +8,10 @@ const sizes=[[320,568],[360,800],[390,844],[430,932],[768,1024],[1024,768],[1366
 for(const [width,height] of sizes)test(`member login and password form at ${width}×${height}`,async({page})=>{
   await memberFixture(page,false);await page.route('**/api/v1/catalog',r=>r.fulfill({status:503,json:{}}));
   await page.setViewportSize({width,height});await page.goto('/login');
-  await expect(page.getByLabel('Nomor HP, username, atau email')).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await expect(page.getByLabel('Nomor HP, email, atau username')).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   if(width===390||width===1440)await page.screenshot({path:`.artifacts/member-login-${width}.png`,fullPage:true});
-  await expect(page.getByRole('button',{name:/daftar|tanpa email|buat profil/i})).toHaveCount(0);
-  await page.getByLabel('Nomor HP, username, atau email').fill('pertama');await page.getByLabel('Kata sandi',{exact:true}).fill('frasa awal cukup panjang');
+  await expect(page.getByRole('link',{name:'Daftar',exact:true})).toHaveAttribute('href','/register');
+  await page.getByLabel('Nomor HP, email, atau username').fill('pertama');await page.getByLabel('Kata sandi',{exact:true}).fill('frasa awal cukup panjang');
   await page.getByRole('button',{name:'Tampilkan kata sandi',exact:true}).click();await expect(page.getByLabel('Kata sandi',{exact:true})).toHaveAttribute('type','text');
   await page.getByRole('button',{name:'Masuk',exact:true}).click();await expect(page).toHaveURL(/change-password/);await expect(page.getByRole('heading',{name:'Ubah Kata Sandi'})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
@@ -25,8 +25,8 @@ for(const [width,height] of sizes)test(`member login and password form at ${widt
 test('closed routes, legacy data isolation, member switch, refresh and server failure',async({page})=>{
   await memberFixture(page,false);await page.route('**/api/v1/catalog',r=>r.fulfill({status:503,json:{}}));
   await page.addInitScript(()=>{localStorage.setItem('dewi_sri_profile',JSON.stringify({name:'Legacy pribadi',isLoggedIn:true}));localStorage.setItem('dewi_sri_points','999999');});
-  for(const path of ['/?screen=beranda','/?screen=jadwal','/?screen=chat_ai','/register','/?screen=register','/?screen=forgot_password']){await page.goto(path);await expect(page).toHaveURL(/\/login$/);}
-  const login=async(id:string)=>{await page.getByLabel('Nomor HP, username, atau email').fill(id);await page.getByLabel('Kata sandi',{exact:true}).fill('frasa anggota cukup panjang');await page.getByRole('button',{name:'Masuk',exact:true}).click();await expect(page.locator('[data-tour="home.header"] h1')).toBeVisible();};
+  for(const path of ['/?screen=beranda','/?screen=jadwal','/?screen=chat_ai','/?screen=register','/?screen=forgot_password']){await page.goto(path);await expect(page).toHaveURL(/\/login$/);}
+  const login=async(id:string)=>{await page.getByLabel('Nomor HP, email, atau username').fill(id);await page.getByLabel('Kata sandi',{exact:true}).fill('frasa anggota cukup panjang');await page.getByRole('button',{name:'Masuk',exact:true}).click();await expect(page.locator('[data-tour="home.header"] h1')).toBeVisible();};
   await login('anggota.a');await expect(page.getByText('Legacy pribadi')).toHaveCount(0);
   await page.goto('/?screen=pengaturan');await expect(page.getByRole('heading',{name:'Anggota A'})).toBeVisible();await page.reload();await expect(page.getByRole('heading',{name:'Anggota A'})).toBeVisible();
   await page.getByRole('button',{name:'Keluar ke layar awal',exact:true}).click();await page.getByRole('button',{name:'Ya, keluar'}).click();await expect(page).toHaveURL(/login/);

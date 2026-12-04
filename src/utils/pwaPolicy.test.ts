@@ -19,6 +19,7 @@ test('offline member mutations fail before network or optimistic success',async(
   try{
     Object.defineProperty(globalThis,'navigator',{configurable:true,value:{onLine:false}});
     globalThis.fetch=async()=>{calls++;throw new Error('Unexpected network');};
+    await assert.rejects(memberApi('/auth/register','POST',{}),{code:'OFFLINE'});
     await assert.rejects(memberApi('/member/rewards/daily','POST',{}),{code:'OFFLINE'});
     await assert.rejects(memberApi('/member/preferences','PATCH',{reminderEnabled:true}),{code:'OFFLINE'});
     assert.equal(calls,0);
@@ -32,6 +33,8 @@ test('offline member mutations fail before network or optimistic success',async(
 test('worker caches only allowed public requests and member navigation fallbacks', () => {
   assert.equal(classify('/?notification=7', {mode:'navigate'}), 'navigation');
   assert.equal(classify('/login', {mode:'navigate'}), 'navigation');
+  assert.equal(classify('/register', {mode:'navigate'}), 'navigation');
+  assert.equal(classify('/api/v1/auth/register',{method:'POST'}),undefined);
   assert.equal(classify('/assets/index-aa813952.js'), 'core');
   assert.equal(classify('/assets/generated/sorgum.webp'), 'public');
   const uncached = ['/api/v1/member/profile', '/api/v1/member/chat/conversations', '/member-assets/secret.png',

@@ -3,11 +3,13 @@ import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import mysql, { type RowDataPacket } from 'mysql2/promise';
+import argon2 from 'argon2';
 import request from 'supertest';
 import { createApp } from '../src/app.js';
 import { checkDatabase } from '../src/config/database.js';
 import { cultivationProgressPath, cultivationTutorials } from '../src/content/cultivation.js';
 import { provisioning } from '../src/modules/admin/provision.js';
+import { digest } from '../src/modules/auth/service.js';
 import { planningReady } from '../src/modules/care-planning/schema.js';
 import { createCatalogRepository } from '../src/modules/catalog/repository.js';
 import { TUTORIAL_CHAPTER_STEPS, TUTORIAL_CONTENT_VERSION } from '../src/modules/member/tutorial-catalog.js';
@@ -15,7 +17,7 @@ import { TUTORIAL_CHAPTER_STEPS, TUTORIAL_CONTENT_VERSION } from '../src/modules
 const schema = process.env.PHASE11C_TEST_SCHEMA;
 const sql = (name: string) => readFile(new URL(`../../docs/database/production/${name}.sql`, import.meta.url), 'utf8');
 
-test('fresh production database installs, rejects repeat installs and supports member records', {skip: !schema}, async () => {
+test('fresh production database installs, supports public registration and preserves member workflows', {skip: !schema}, async () => {
   assert.match(schema!, /^dewi_sri_phase11c_[a-z0-9_]+$/);
   const connection = {
     host: '127.0.0.1', database: schema, user: process.env.PHASE9C_TEST_USER ?? 'root',
@@ -45,7 +47,7 @@ test('fresh production database installs, rejects repeat installs and supports m
     await checkDatabase(pool, schema!);
     assert.equal(await planningReady(pool), true);
     const origin = 'http://localhost:3000';
-    const app = createApp({pool, catalog: createCatalogRepository(pool), frontendOrigin: origin,
+    const app = createApp({pool, catalog: createCatalogRepository(pool), frontendOrigin: origin, trustedProxies:['127.0.0.1'],
       checkDatabase: () => checkDatabase(pool, schema!)});
     for (const endpoint of ['member-schema', 'multi-pet-schema', 'care-condition-schema', 'notification-schema', 'push-schema']) {
       const response = await request(app).get(`/api/v1/health/${endpoint}`).expect(200);
@@ -59,6 +61,86 @@ test('fresh production database installs, rejects repeat installs and supports m
     const admin = request.agent(app);
     const adminLogin = await admin.post('/api/v1/admin/auth/login').set('Origin', origin).send({email, password}).expect(200);
     const authorize = (operation: request.Test, token: string) => operation.set('Origin', origin).set('X-CSRF-Token', token);
+    const adminCsrf = adminLogin.body.data.csrfToken;
+    const memberPassword = '  frasa anggota baru  ';
+    const registerInput = {name:'Anggota Daftar Mandiri',phone_number:'081244400001',password:memberPassword,confirm_password:memberPassword};
+    const applicant = request.agent(app);
+    const register = (agent: typeof applicant, address = '198.51.100.1') => agent.post('/api/v1/auth/register')
+      .set('Origin',origin).set('X-Forwarded-For',address);
+    const registration = await register(applicant).send(registerInput).expect(201).expect('Cache-Control','no-store');
+    const { id: applicantId, csrfToken } = registration.body.data;
+    const cookie = (registration.headers['set-cookie'][0] as string).split(';')[0];
+    const rawToken = cookie.split('=')[1];
+    assert.ok(!registration.text.includes(rawToken));
+    assert.ok(!registration.text.includes(memberPassword));
+    assert.deepEqual(Object.keys(registration.body.data).sort(),['avatar_url','created_at','csrfToken','email','id','last_login_at','must_change_password','name','phone_number','status','username']);
+    assert.equal(registration.body.data.status,'active');
+    assert.equal(registration.body.data.username,null);
+    assert.equal(registration.body.data.email,null);
+    assert.equal(registration.body.data.must_change_password,0);
+    await applicant.get('/api/v1/auth/me').expect(200,registration.body);
+    const [registered] = await pool.execute<RowDataPacket[]>(`SELECT u.*,p.care_focus_json,p.timezone,p.text_size,r.code AS role,
+      (SELECT COUNT(*) FROM admin_audit_logs WHERE entity_type='users' AND entity_id=u.id) AS audits
+      FROM users u JOIN user_preferences p ON p.user_id=u.id JOIN user_roles ur ON ur.user_id=u.id
+      JOIN roles r ON r.id=ur.role_id WHERE u.id=?`,[applicantId]);
+    assert.equal(registered.length,1);
+    const [record]=registered;
+    assert.equal(record.role,'member');
+    assert.equal(record.auth_provider,'local');
+    assert.equal(record.phone_number,registerInput.phone_number);
+    assert.deepEqual(record.care_focus_json,['tanaman']);
+    assert.equal(record.timezone,'Asia/Jakarta');
+    assert.equal(record.text_size,'medium');
+    assert.equal(Number(record.audits),0);
+    for(const field of ['created_by','email_verified_at','temporary_password_expires_at','avatar_url']) assert.equal(record[field],null);
+    for(const field of ['created_at','updated_at','password_changed_at','last_login_at']) assert.ok(record[field] instanceof Date);
+    assert.match(record.password_hash,/^\$argon2id\$/);
+    assert.equal(await argon2.verify(record.password_hash,memberPassword),true);
+    const [sessions] = await pool.execute<RowDataPacket[]>('SELECT token_hash FROM member_sessions WHERE user_id=?',[applicantId]);
+    assert.equal(sessions.length,1);
+    assert.equal(sessions[0].token_hash,digest(rawToken));
+    const empty = (await applicant.get('/api/v1/member/bootstrap').expect(200)).body.data;
+    assert.deepEqual([empty.cultivations,empty.schedules,empty.careRecords],[[],[],[]]);
+    assert.equal(empty.totalPoints,0);
+    await applicant.get('/api/v1/admin/members').expect(401);
+    await authorize(applicant.post('/api/v1/auth/logout'),csrfToken).send({}).expect(200);
+    await request(app).get('/api/v1/auth/me').set('Cookie',cookie).expect(401);
+    await applicant.post('/api/v1/auth/login').set('Origin',origin).send({identifier:'+62 812 4440 0001',password:memberPassword}).expect(200);
+
+    const duplicatePhone = await register(applicant).send({...registerInput,phone_number:'6281244400001'}).expect(409);
+    const [first,second] = await Promise.all([
+      register(request.agent(app)).send({...registerInput,phone_number:'+62 812-4440-0002',email:' MEMBER@Example.Test '}),
+      register(request.agent(app)).send({...registerInput,phone_number:'081244400002',email:'member@example.test'}),
+    ]);
+    const [winner,loser] = first.status === 201 ? [first,second] : [second,first];
+    assert.equal(winner.status,201);
+    assert.equal(winner.body.data.email,'member@example.test');
+    assert.equal(loser.status,409);
+    assert.deepEqual(loser.body,duplicatePhone.body);
+    assert.equal(loser.headers['set-cookie'],undefined);
+    const duplicateEmail=await register(applicant).send({...registerInput,phone_number:'081244400003',email:'MEMBER@example.test'}).expect(409);
+    assert.deepEqual(duplicateEmail.body,duplicatePhone.body);
+    await register(request.agent(app),'198.51.100.2').send({...registerInput,phone_number:'081244400003',email:' '}).expect(201);
+    const emailUser=request.agent(app);
+    await emailUser.post('/api/v1/auth/login').set('Origin',origin).send({identifier:' MEMBER@EXAMPLE.TEST ',password:memberPassword}).expect(200);
+    await emailUser.post('/api/v1/admin/auth/login').set('Origin',origin).send({email:'member@example.test',password:memberPassword}).expect(401);
+    const found=(await admin.get('/api/v1/admin/members').query({search:registerInput.phone_number,status:'active'}).expect(200)).body.data;
+    assert.equal(found.total,1);
+    assert.equal(found.items[0].id,applicantId);
+    assert.equal(Number(found.items[0].created_by_admin),0);
+    await authorize(admin.patch(`/api/v1/admin/members/${applicantId}/status`),adminCsrf).send({status:'disabled'}).expect(200);
+    await applicant.get('/api/v1/auth/me').expect(401);
+    await authorize(admin.patch(`/api/v1/admin/members/${applicantId}/status`),adminCsrf).send({status:'active'}).expect(200);
+    await applicant.get('/api/v1/auth/me').expect(401);
+    await applicant.post('/api/v1/auth/login').set('Origin',origin).send({identifier:registerInput.phone_number,password:memberPassword}).expect(200);
+    await authorize(admin.post(`/api/v1/admin/members/${applicantId}/reset-password`),adminCsrf)
+      .send({password:'baru12',confirm_password:'baru12'}).expect(200);
+    await applicant.get('/api/v1/auth/me').expect(401);
+    await applicant.post('/api/v1/auth/login').set('Origin',origin).send({identifier:registerInput.phone_number,password:memberPassword}).expect(401);
+    const reset=await applicant.post('/api/v1/auth/login').set('Origin',origin).send({identifier:registerInput.phone_number,password:'baru12'}).expect(200);
+    assert.equal(reset.body.data.must_change_password,1);
+    await applicant.get('/api/v1/member/bootstrap').expect(403);
+
     const username = `uji-${suffix}`;
     await authorize(admin.post('/api/v1/admin/members'), adminLogin.body.data.csrfToken).send({
       name: 'Anggota uji', username, password, confirm_password: password, must_change_password: false,

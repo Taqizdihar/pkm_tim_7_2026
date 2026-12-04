@@ -3,6 +3,8 @@ import {clearMemberMemory,memberApi,MemberApiError} from './api/memberApi.ts';
 import type {MemberSession} from './api/memberTypes.ts';
 import {WelcomeScreen} from './components/WelcomeScreen.tsx';
 import {LoginScreen} from './components/LoginScreen.tsx';
+import {RegisterScreen,type RegistrationForm} from './components/RegisterScreen.tsx';
+import type {PublicAuthPath} from './components/MemberAuthForm.tsx';
 import {ChangePasswordScreen} from './components/ChangePasswordScreen.tsx';
 import {MemberGarden} from './features/pets/MemberGarden.tsx';
 import {AppEnvironmentNotices,OfflineScreen,usePwa} from './features/pwa/PwaProvider.tsx';
@@ -13,10 +15,11 @@ import {
 import {isNotificationId,notificationOpenType} from './pwa/pushPayload.ts';
 import {WeatherProvider} from './features/weather/WeatherProvider.tsx';
 
-function route(destination:string,notificationId?:string|null) {
+function route(destination:string,notificationId?:string|null,push=false) {
   const url=new URL(destination,location.origin);
   if(notificationId)url.searchParams.set('notification',notificationId);
-  history.replaceState({},'',url);
+  if(push)history.pushState({},'',url);
+  else history.replaceState({},'',url);
   window.dispatchEvent(new PopStateEvent('popstate'));
 }
 
@@ -51,6 +54,7 @@ export default function App() {
   const localLogout=useRef(pendingLocalLogout());
   const pendingCultivation=useRef(cultivationDestination());
   const signingOut=useRef(false);
+  const registering=useRef(false);
   const inspection=useRef(0);
   memberRef.current=member;
 
@@ -64,7 +68,7 @@ export default function App() {
   },[]);
 
   const inspect=useCallback(async()=>{
-    if(signingOut.current)return;
+    if(signingOut.current||registering.current)return;
     if(!navigator.onLine){setChecking(false);return;}
     const attempt=++inspection.current;
     try {
@@ -164,7 +168,7 @@ export default function App() {
   useEffect(()=>{
     if(checking||error)return;
     if(!member){
-      if(path!=='/login'&&(path!=='/'||location.search)){
+      if(path!=='/login'&&path!=='/register'&&(path!=='/'||location.search)){
         pendingCultivation.current=cultivationDestination()??pendingCultivation.current;
         route('/login',notification);
       }
@@ -172,18 +176,45 @@ export default function App() {
     else if(['/login','/register','/forgot-password'].includes(path))route('/?screen=beranda',notification);
   },[member,checking,error,path,notification]);
 
-  const acceptLogin=(session:MemberSession)=>{
+  const acceptLogin=(session:MemberSession,registered=false)=>{
     inspection.current++;
+    clearMemberMemory(session.csrfToken);
     localLogout.current=null;
     completeLocalLogout();
     setChecking(false);
-    setSessionNotice('');
+    setSessionNotice(registered?'Akun berhasil dibuat. Selamat datang di Dewi Sri!':'');
     setError('');
     setMember(session);
     checkPendingDevice(session);
-    const destination=pendingCultivation.current??'/?screen=beranda';
+    const destination=registered?'/?screen=beranda':pendingCultivation.current??'/?screen=beranda';
     if(!session.must_change_password)pendingCultivation.current=undefined;
-    route(session.must_change_password?'/change-password':destination,notification);
+    route(session.must_change_password?'/change-password':destination,registered?null:notification);
+  };
+
+  const register=async(data:RegistrationForm)=>{
+    if(registering.current)return;
+    registering.current=true;
+    inspection.current++;
+    try {
+      const created=await memberApi<MemberSession>('/auth/register','POST',data);
+      // The 201 confirms the account exists. Verify the browser can send the new cookie before leaving the form.
+      const session=await memberApi<MemberSession>('/auth/me').catch(()=>null);
+      if(session&&session.id===created.id&&session.csrfToken===created.csrfToken){
+        acceptLogin(session,true);
+      }else{
+        clearMemberMemory();
+        setSessionNotice('Akun berhasil dibuat. Silakan masuk menggunakan nomor HP atau email dan kata sandi Anda.');
+        setError('');
+        route('/login');
+      }
+    }finally{
+      registering.current=false;
+    }
+  };
+
+  const navigateAuth=(destination:PublicAuthPath)=>{
+    setSessionNotice('');
+    route(destination,notification,true);
   };
 
   const logout=async()=>{
@@ -223,14 +254,16 @@ export default function App() {
   };
   const retry=()=>{setChecking(true);void inspect();};
 
-  if(!online&&!member)return <OfflineScreen onRetry={retry}/>;
+  if(!online&&!member&&path!=='/register')return <OfflineScreen onRetry={retry}/>;
   if(checking)return <main className="member-load" role="status">Memeriksa sesi anggota…</main>;
-  if(error&&!member)return <main className="member-load"><h1>Akses belum tersedia</h1><p role="alert">{error}</p>
+  if(error&&!member&&path!=='/register')return <main className="member-load"><h1>Akses belum tersedia</h1><p role="alert">{error}</p>
     <button className="app-button" type="button" onClick={retry}>Coba lagi</button></main>;
   if(!member)return <>
     <AppEnvironmentNotices/>
     {sessionNotice&&<p className="status-note" role="status">{sessionNotice}</p>}
-    {path==='/'&&!notification?<WelcomeScreen onStart={()=>route('/login')}/>:<LoginScreen onLoginSuccess={acceptLogin}/>}
+    {path==='/'&&!notification?<WelcomeScreen onStart={()=>route('/login')}/>:path==='/register'
+      ?<RegisterScreen online={online} onRegister={register} onNavigate={navigateAuth}/>
+      :<LoginScreen onLoginSuccess={acceptLogin} onNavigate={navigateAuth}/>}
   </>;
   if(member.must_change_password||path==='/change-password')return <ChangePasswordScreen required={!!member.must_change_password}
     onSuccess={acceptLogin} onLogout={()=>void logout()}/>;

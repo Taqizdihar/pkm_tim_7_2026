@@ -5,7 +5,7 @@ import {Dialog} from '../components/ui/Dialog.tsx';
 import './members.css';
 
 interface PetSummary {ready:boolean;active:number;individual:number;group:number;archived:number;unconfirmed:number}
-interface Member {id:string;name:string;phone_number:string|null;username:string|null;email:string|null;status:'active'|'disabled';must_change_password:number;last_login_at:string|null;created_at:string;petSummary?:PetSummary}
+interface Member {id:string;name:string;phone_number:string|null;username:string|null;email:string|null;status:'active'|'disabled';must_change_password:number;last_login_at:string|null;created_at:string;created_by_admin?:number|string;petSummary?:PetSummary}
 type Mode={kind:'create'|'edit'|'reset'|'status';member?:Member}|null;
 const date=(value:string|null)=>value?new Date(value).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}):'Belum pernah masuk';
 export function Members() {
@@ -19,7 +19,7 @@ export function Members() {
     {error&&<p className="admin-error" role="alert">{error}</p>}{message&&<p className="admin-success" role="status">{message}</p>}
     {loading?<p className="admin-state" role="status">Memuat anggota…</p>:error?<button onClick={()=>setRevision(r=>r+1)}>Coba lagi</button>:<><p className="admin-muted">{total} anggota sesuai pencarian</p><div className="member-list">{items.map(m=><article key={m.id}>
       <div className="member-identity"><span className="admin-list-mark"><Users size={21} aria-hidden="true"/></span><div><h2>{m.name}</h2><span className={`admin-badge admin-badge--${m.status==='active'?'published':'archived'}`}>{m.status==='active'?'Aktif':'Nonaktif'}</span>{!!m.must_change_password&&<p>Wajib ganti kata sandi</p>}</div></div>
-      <dl><div><dt>Nomor HP</dt><dd>{m.phone_number||'Belum diisi'}</dd></div><div><dt>Username</dt><dd>{m.username||'Belum diisi'}</dd></div><div><dt>Email</dt><dd>{m.email||'Belum diisi'}</dd></div><div><dt>Terakhir masuk</dt><dd>{date(m.last_login_at)}</dd></div><div><dt>Dibuat</dt><dd>{date(m.created_at)}</dd></div></dl>
+      <dl><div><dt>Nomor HP</dt><dd>{m.phone_number||'Belum diisi'}</dd></div><div><dt>Username</dt><dd>{m.username||'Belum diisi'}</dd></div><div><dt>Email</dt><dd>{m.email||'Belum diisi'}</dd></div><div><dt>Terakhir masuk</dt><dd>{date(m.last_login_at)}</dd></div><div><dt>Dibuat</dt><dd>{date(m.created_at)}</dd></div>{Number(m.created_by_admin)===1&&<div><dt>Asal akun</dt><dd>Dibuat admin</dd></div>}</dl>
       {m.petSummary?.ready&&<p className="admin-muted">{m.petSummary.active} Pet aktif · {m.petSummary.individual} individual · {m.petSummary.group} kelompok · {m.petSummary.archived} arsip · {m.petSummary.unconfirmed} perlu konfirmasi</p>}
       <div className="member-actions"><button onClick={()=>setPetMember(m)}>Lihat Pet Anggota</button><button onClick={()=>open({kind:'edit',member:m})}>Ubah anggota</button><button onClick={()=>open({kind:'reset',member:m})}>Atur Ulang Kata Sandi</button><button onClick={()=>open({kind:'status',member:m})}>{m.status==='active'?'Nonaktifkan':'Aktifkan'} anggota</button></div>
     </article>)}</div>{!items.length&&<p className="admin-empty">Belum ada anggota yang sesuai pencarian.</p>}<div className="member-pagination"><button disabled={page===1} onClick={()=>setPage(p=>p-1)}>Sebelumnya</button><span>Halaman {page} dari {Math.max(1,Math.ceil(total/20))}</span><button disabled={page*20>=total} onClick={()=>setPage(p=>p+1)}>Berikutnya</button></div></>}

@@ -25,11 +25,15 @@ for(const [width,height] of sizes)test(`AI consultation reflows safely at ${widt
   await expect(page.getByRole('heading',{name:'Ada yang bisa dibantu?'})).toBeVisible();
   const header=page.locator('.consultation-header');
   const history=header.getByRole('button',{name:'Riwayat',exact:true});
+  const privacy=header.getByRole('button',{name:'Privasi Tanya Tani',exact:true});
   await expect(history.getByText('Riwayat',{exact:true})).toBeVisible();
-  await expect(header.getByRole('button')).toHaveCount(1);
-  const historyBounds=(await history.boundingBox())!;
-  expect(historyBounds.height).toBeGreaterThanOrEqual(44);
-  expect(historyBounds.width).toBeGreaterThan(historyBounds.height);
+  await expect(privacy).toBeVisible();
+  await expect(header.getByRole('button')).toHaveCount(2);
+  for (const control of [history,privacy]) {
+    const bounds=(await control.boundingBox())!;
+    expect(bounds.height).toBeGreaterThanOrEqual(44);
+    expect(bounds.width).toBeGreaterThanOrEqual(44);
+  }
   if([341,768,1440].includes(width))await page.screenshot({path:`.artifacts/tanya-tani-review/empty-${width}.png`});
   await expect(page.getByRole('checkbox')).toHaveCount(0);
   await page.getByLabel('Tulis pertanyaan',{exact:true}).fill('Mengapa daun sorgum saya menguning?\nDaun bawah mulai berubah sejak kemarin.');

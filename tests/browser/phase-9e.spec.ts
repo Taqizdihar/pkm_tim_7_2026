@@ -102,7 +102,7 @@ test('manual search, GPS denial, explicit save, agenda context, stale forecast a
   });
   const fixture=await setup(page,{saved:false,authenticated:false});
   await page.goto('/login');
-  await page.getByLabel('Nomor HP, username, atau email').fill('anggota.a');
+  await page.getByLabel('Nomor HP, email, atau username').fill('anggota.a');
   await page.getByLabel('Kata sandi',{exact:true}).fill('synthetic Phase 9E fixture');
   await page.getByRole('button',{name:'Masuk',exact:true}).click();
   await expect(target(page,'home.pet-interaction')).toBeVisible();

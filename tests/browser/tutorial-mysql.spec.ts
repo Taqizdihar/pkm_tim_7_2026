@@ -10,7 +10,7 @@ const target = (page: Page, id: string) => page.locator(`[data-tour="${id}"]`);
 
 async function login(page: Page, kind: 'member' | 'empty') {
   await page.goto('/login');
-  await page.getByLabel('Nomor HP, username, atau email').fill(`panduan-${kind}-${suffix}`);
+  await page.getByLabel('Nomor HP, email, atau username').fill(`panduan-${kind}-${suffix}`);
   await page.getByLabel('Kata sandi', { exact: true }).fill('synthetic Phase 9F browser fixture');
   await page.getByRole('button', { name: 'Masuk', exact: true }).click();
   await expect(target(page, 'home.tutorial')).toBeVisible();

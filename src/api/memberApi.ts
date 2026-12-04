@@ -76,7 +76,7 @@ async function requestMemberApi<T>(path:string,method:string,body?:unknown):Prom
   if(epoch!==generation) throw new DOMException('Sesi telah berubah.','AbortError');
   if(!response.ok) {
     const error=new MemberApiError(response.status,result.error?.code,result.error?.message||'Permintaan belum berhasil. Coba lagi.');
-    if(path!=='/auth/login'&&(error.status===401||error.code==='PASSWORD_CHANGE_REQUIRED')) window.dispatchEvent(new CustomEvent('member-auth-change',{detail:error.code}));
+    if(!['/auth/login','/auth/register','/auth/me'].includes(path)&&(error.status===401||error.code==='PASSWORD_CHANGE_REQUIRED')) window.dispatchEvent(new CustomEvent('member-auth-change',{detail:error.code}));
     throw error;
   }
   if(result.data?.csrfToken) csrf=result.data.csrfToken;

@@ -1,17 +1,17 @@
 # Verifikasi autentikasi dan persistensi anggota
 
-Tanggal pemeriksaan: 26 November 2026 (Asia/Jakarta).
+Pemeriksaan dan hasil uji di bawah berasal dari 26 November 2026 (Asia/Jakarta), sebelum pendaftaran publik. Kontrak dan bukti uji terkini tersedia di laporan Phase 11D.1. [Pendaftaran anggota](phase-11d1-public-member-registration.md)
 
 ## Implementasi
 
 | Bagian | Hasil implementasi |
 | --- | --- |
-| Pendaftaran | Tertutup; hanya admin CMS dapat membuat anggota. Akun baru selalu aktif, tanpa pilihan status pada formulir pembuatan. Tidak ada endpoint register, tautan daftar, atau akses tamu. |
+| Pendaftaran | `/register` tersedia untuk umum sejak Phase 11D.1. Anggota langsung aktif dan mendapat sesi setelah pendaftaran. Pengelola tetap dapat membuat akun melalui CMS. |
 | Identitas login | Satu input menerima HP `08…`, username, atau email. Pasted `+62`/`62`, spasi dan tanda minus dinormalisasi. Username lowercase diawali huruf; kolom opsional disimpan NULL. |
 | CMS | `/admin/members`: daftar MySQL, pencarian empat identitas/nama, filter status, 20 baris per halaman, tambah, ubah, aktif/nonaktif, reset terpisah dengan konfirmasi. Akun dengan role selain member tidak dikelola. |
-| Password | Argon2id bersama modul admin; anggota 6–200 karakter, spasi/paste diperbolehkan, tanpa trim. Pembuatan/reset default wajib ganti; opsi pendampingan dapat menonaktifkannya. Tidak ada password bersama. |
+| Password | Argon2id bersama modul admin. Pendaftaran mandiri 8–200 karakter. Pembuatan dan reset oleh pengelola menerima 6–200 karakter dan secara default mewajibkan ganti kata sandi. Spasi dipertahankan. |
 | Reset darurat | Admin tidak perlu password lama. Password baru dikonfirmasi dan disampaikan privat; transaksi mengganti hash, mencabut sesi dan menulis audit tanpa kredensial. |
-| Login pertama | `/change-password`; backend hanya mengizinkan inspeksi sesi, perubahan password dan logout sampai selesai. Perubahan memerlukan password saat ini dan menerbitkan sesi/CSRF baru. |
+| Login pertama | Pendaftaran mandiri langsung ke Beranda. Untuk akun bertanda wajib ganti kata sandi, `/change-password` membatasi sesi hingga perubahan berhasil. Perubahan memerlukan kata sandi saat ini dan menerbitkan sesi serta CSRF baru. |
 | Sesi | `member_sessions`, cookie `dewi_member`, Path `/api/v1`, HttpOnly, SameSite=Lax, Secure saat production. Token acak 256 bit hanya disimpan sebagai SHA-256. Default 24 jam, `MEMBER_SESSION_HOURS`. |
 | Pemisahan admin | CLI dan `dewi_admin` tetap memakai mekanisme lama. Cookie, CSRF, role dan middleware terpisah. Logout anggota tidak menghapus sesi admin. |
 | Kondisi akun | Setiap permintaan memeriksa role, status, revocation dan expiry. Nonaktif mencabut sesi tanpa menghapus riwayat; aktivasi kembali memerlukan login baru. |

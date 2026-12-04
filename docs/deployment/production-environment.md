@@ -14,6 +14,8 @@ Mulai dari `backend/.env.production.example`. Simpan nilai sebenarnya pada siste
 | `UPLOAD_DIR` | Path absolut pada volume yang persisten dan dapat ditulis, terpisah dari akar dokumen web |
 | Zona waktu | Konfigurasikan proses Node dan sesi/default MySQL ke UTC sebelum membuat data dan akun. Zona waktu budidaya dipilih anggota di aplikasi |
 
+Pendaftaran memakai batas tersendiri, lima percobaan per 15 menit per alamat IP yang ditentukan Express. Gateway tepercaya harus menyaring atau mengganti `X-Forwarded-For` dan backend harus tetap berada di jalur privat. Bila Express hanya melihat alamat gateway, klien berbagi batas tersebut. Verifikasi topologi Nginx Kroombox dan pengaturan `TRUST_PROXY` yang sudah tersedia sebelum mengundang anggota. Penghitung berada di memori tiap proses PM2 dan dimulai lagi saat proses restart. [Panduan Express untuk reverse proxy](https://expressjs.com/en/guide/behind-proxies/)
+
 ### Tanya Tani dan cuaca
 
 Template menetapkan `AI_ENABLED=true`, `AI_PRIMARY_PROVIDER=rag`, `AI_FALLBACK_PROVIDER=local`, `AI_LOCAL_FALLBACK_ENABLED=true`, `AI_EXTERNAL_MODE=demo`, `RAG_ENABLED=true`, `RAG_MODE=full_first`, `RAG_FALLBACK_TO_HYBRID=true`, dan `RAG_FALLBACK_TO_GEMINI=true`. Enum `demo` adalah nilai aplikasi untuk pemrosesan eksternal pada akun anggota berizin, termasuk pada build produksi. Nilai `off` menutup jalur eksternal untuk latihan lokal atau saat persetujuan belum tersedia.

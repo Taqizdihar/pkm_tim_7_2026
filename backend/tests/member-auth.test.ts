@@ -8,7 +8,7 @@ import {hashPassword,digest} from '../src/modules/auth/service.js';
 import {createMemberAuth} from '../src/modules/member-auth/service.js';
 import {memberAuthRouter} from '../src/modules/member-auth/routes.js';
 import {membersRouter} from '../src/modules/admin/members.js';
-import {normalizePhone,loginIdentifier,createInput,password} from '../src/modules/member-auth/validation.js';
+import {normalizePhone,loginIdentifier,createInput,password,registrationInput} from '../src/modules/member-auth/validation.js';
 import {applyEffects,owned,performCare,progress} from '../src/modules/member/data.js';
 
 test('phone normalization preserves zero; identifiers and provisioning inputs are unambiguous',()=>{
@@ -23,12 +23,38 @@ test('phone normalization preserves zero; identifiers and provisioning inputs ar
   assert.equal(createInput.safeParse({...base,phone_number:'081234567890',status:'disabled'}).success,false);
 });
 
-async function fixture() {
+const registration = {name:'Anggota Baru',phone_number:'081244400001',password:'  kata sandi baru  ',confirm_password:'  kata sandi baru  '};
+
+test('public registration validates, normalizes and rejects unexpected fields', () => {
+  for(const phone_number of ['081244400001','+62 812-4440-0001','6281244400001']) {
+    for(const email of [undefined,null,'','   ']) {
+      const value=registrationInput.parse({...registration,phone_number,email});
+      assert.equal(value.phone_number,registration.phone_number);
+      assert.equal(value.email,null);
+      assert.equal(value.password,registration.password);
+    }
+  }
+  assert.equal(registrationInput.parse({...registration,email:' NAMA@Example.Test '}).email,'nama@example.test');
+  for(const field of ['name','phone_number','password','confirm_password']) {
+    assert.equal(registrationInput.safeParse({...registration,[field]:undefined}).success,false);
+  }
+  for(const invalid of [{name:' '},{phone_number:'81244400001'},{phone_number:81244400001},{email:'invalid'},
+    {password:'1234567',confirm_password:'1234567'},{password:'a'.repeat(201),confirm_password:'a'.repeat(201)},
+    {confirm_password:registration.password.trim()}]) {
+    assert.equal(registrationInput.safeParse({...registration,...invalid}).success,false);
+  }
+  for(const key of ['role','roles','role_id','username','status','created_by','must_change_password','password_hash','email_verified_at','permissions']) {
+    assert.equal(registrationInput.safeParse({...registration,[key]:'admin'}).success,false,key);
+  }
+  assert.ok(registrationInput.safeParse({...registration,password:'abcdefgh',confirm_password:'abcdefgh'}).success);
+});
+
+async function fixture(options:{missingRole?:boolean;failSession?:boolean}={}) {
   const users:any[]=[{id:'10',name:'Anggota A',phone_number:'081234567890',username:'anggota.a',email:'a@example.test',status:'active',must_change_password:1,password_hash:await hashPassword('frasa awal anggota a'),role:'member',expired:'0'}];
   const sessions=new Map<string,any>();const audits:any[]=[];let tx=0,rollback=0,preferences=0,failAudit=false;
   let snapshot:any;
   const execute=async(sql:string,p:any[]=[])=>{
-    if(sql.includes("SELECT id FROM roles WHERE code='member'"))return [[{id:'77'}]];
+    if(sql.includes("SELECT id FROM roles WHERE code='member'"))return [options.missingRole?[]:[{id:'77'}]];
     if(sql.startsWith('INSERT INTO users')) {
       if(users.some(u=>['phone_number','username','email'].some((k,i)=>p[i+1]&&u[k]===p[i+1])))throw Object.assign(Error(),{code:'ER_DUP_ENTRY'});
       const u={id:String(users.length+10),name:p[0],phone_number:p[1],username:p[2],email:p[3],password_hash:p[4],status:p[5],must_change_password:p[6],created_by:p[7],expired:'0'};users.push(u);return [{insertId:Number(u.id)}];
@@ -36,7 +62,7 @@ async function fixture() {
     if(sql.startsWith('INSERT INTO user_roles')){users.find(u=>u.id===p[0]).role=p[1]==='77'?'member':'admin';return [{}];}
     if(sql.startsWith('INSERT INTO user_preferences')){preferences++;return [{}];}
     if(sql.startsWith('INSERT INTO admin_audit_logs')){if(failAudit)throw Error('fixture audit failure');audits.push(p);return [{}];}
-    if(sql.startsWith('INSERT INTO member_sessions')){sessions.set(p[0],{user:p[1],expires:Date.now()+p[2]*3600000,revoked:false});return [{}];}
+    if(sql.startsWith('INSERT INTO member_sessions')){if(options.failSession)throw Object.assign(Error('fixture schema failure'),{code:'ER_NO_SUCH_TABLE',status:503});sessions.set(p[0],{user:p[1],expires:Date.now()+p[2]*3600000,revoked:false});return [{}];}
     if(sql.startsWith('UPDATE member_sessions')){for(const [key,s]of sessions)if(sql.includes('user_id=?')?s.user===p[0]:key===p[0])s.revoked=true;return [{}];}
     if(sql.startsWith('UPDATE users SET last_login'))return [{}];
     if(sql.startsWith('UPDATE users SET password_hash')){const u=users.find(u=>u.id===p.at(-1));u.password_hash=p[0];u.must_change_password=sql.includes('must_change_password=0')?0:Number(p[1]);return [{}];}
@@ -99,7 +125,31 @@ test('member identifiers, generic denial, restricted session, CSRF, rotation, ex
   assert.equal((await agent.get('/api/v1/member/private')).status,200);
   const token=cookieOf(updated).split('=')[1];f.sessions.get(digest(token)).expires=0;assert.equal((await agent.get('/api/v1/auth/me')).status,401);
   assert.equal((await request(f.app).get('/api/v1/member/private').set('Cookie',`dewi_admin=${'a'.repeat(64)}`)).status,401);
-  assert.equal((await request(f.app).post('/api/v1/auth/register')).status,404);
+});
+
+test('missing role and failed session issuance both roll back public registration',async()=>{
+  for(const options of [{missingRole:true},{failSession:true}]) {
+    const f=await fixture(options);
+    const failed=await request(f.app).post('/api/v1/auth/register').set('Origin',origin).send(registration).expect(503);
+    assert.equal(failed.headers['set-cookie'],undefined);
+    assert.equal(f.users.length,1);
+    assert.equal(f.preferences,0);
+    assert.equal(f.sessions.size,0);
+    assert.deepEqual(f.audits,[]);
+    assert.equal(f.rollback,1);
+  }
+});
+
+test('registration cookie uses existing production settings and omits the raw token',async()=>{
+  const token='a'.repeat(64);
+  const auth={register:async()=>({session:{token,expiresAt:new Date(Date.now()+60000)},member:{id:'10',name:'Anggota Baru',must_change_password:0}})} as ReturnType<typeof createMemberAuth>;
+  const app=express();
+  app.use(express.json(),cookieParser(),memberAuthRouter(auth,origin,true));
+  const result=await request(app).post('/auth/register').set('Origin',origin).send(registration).expect(201);
+  for(const part of ['HttpOnly','Secure','SameSite=Lax','Path=/api/v1','Expires=']) assert.ok(result.headers['set-cookie'][0].includes(part));
+  assert.equal(result.headers['cache-control'],'no-store');
+  assert.ok(!result.text.includes(token));
+  assert.ok(!result.text.includes(registration.password));
 });
 
 test('CMS provisions only members, initializes preferences, rolls back audit failure and resets sessions without secrets',async()=>{

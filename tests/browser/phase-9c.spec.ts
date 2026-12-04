@@ -58,7 +58,7 @@ test('real MySQL browser workflow follows tracked expectations through inspectio
   await page.addInitScript(()=>{Math.random=()=>0;});
   await page.setViewportSize({width:390,height:844});
   await page.goto('/login');
-  await page.getByLabel('Nomor HP, username, atau email').fill(`phase9c-member-${suffix}@example.test`);
+  await page.getByLabel('Nomor HP, email, atau username').fill(`phase9c-member-${suffix}@example.test`);
   await page.getByLabel('Kata sandi',{exact:true}).fill('synthetic Phase 9C browser fixture');
   await confirmFixtureMutation(page,page.getByRole('button',{name:'Masuk',exact:true}),/\/auth\/login$/);
 

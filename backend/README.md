@@ -69,17 +69,17 @@ To add **Ayam Jantan**, create a catalog draft with slug `ayam-jantan`, select *
 
 Archive species/guides and deactivate categories/actions instead of deleting them. A member owns cultivation IDs, each with a species reference; multiple same-species IDs remain independent. Accounts are disabled rather than deleted. Members may delete their own conversations; deleted conversations no longer authorize access to their photos.
 
-## Closed KWT membership
+## KWT member accounts
 
 The complete database inventory is 21 tables: the 19 base tables, `admin_sessions` (03), and `member_sessions` (04). Before starting member features, check `GET /api/v1/health/member-schema`. Missing columns or session tables return `503 SCHEMA_NOT_READY`; this does not stop the admin catalog. Connection failure returns `503 DATABASE_UNAVAILABLE`.
 
 If the extension is missing, manually open **phpMyAdmin → dewi_sri → SQL → Paste SQL → Go**, using `docs/database/04_member_auth.sql`. The ALTER section is a one-time change. Do not rerun it when applied, and do not rerun base schema/seed. No startup command runs migrations. Existing admin passwords and sessions are preserved, including their existing timezone behavior.
 
-Configure `MEMBER_SESSION_HOURS=24` independently of admin `SESSION_HOURS=8`. Member session instants are explicitly written and compared in UTC in SQL. Daily rewards and schedule occurrences use the server's Asia/Jakarta date. Member cookie `dewi_member` has Path `/api/v1`, HttpOnly, SameSite=Lax and Secure under production HTTPS. Admin cookie `dewi_admin` retains Path `/api/v1/admin`. Tokens are opaque 256-bit random values; only SHA-256 digests are persisted. CSRF stays in frontend memory and is reacquired with `/auth/me`. Every mutation requires the configured Origin and CSRF token. Login is limited to 10 attempts per 15 minutes per IP. Unknown, disabled, privileged and expired-credential accounts receive a generic denial with password verification/dummy verification.
+Configure `MEMBER_SESSION_HOURS=24` independently of admin `SESSION_HOURS=8`. Member session instants are explicitly written and compared in UTC in SQL. Daily rewards and schedule occurrences use the server's Asia/Jakarta date. Member cookie `dewi_member` has Path `/api/v1`, HttpOnly, SameSite=Lax and Secure under production HTTPS. Admin cookie `dewi_admin` retains Path `/api/v1/admin`. Tokens are opaque 256-bit random values; only SHA-256 digests are persisted. CSRF stays in frontend memory and is reacquired with `/auth/me`. Authenticated mutations require the configured Origin and CSRF token. Public login and registration require the configured Origin. Login is limited to 10 attempts per 15 minutes per IP. Unknown, disabled, privileged and expired-credential accounts receive a generic denial with password verification/dummy verification.
 
-Create accounts in `/admin/members`, with name and at least one identifier. New accounts are always active; the create form has no status selector and the API rejects a disabled status on creation. Existing accounts can still be disabled/reactivated. Phone is recommended: `0812…`, kept as a string, optionally normalized from pasted `+62`/`62`, spaces or hyphens. Usernames are lowercase, start with a letter, and use letters, digits, period, underscore or hyphen (3–50 characters). Email is optional and normalized. Database unique keys handle concurrent duplicates. Role assignment always resolves `member` by code; users with any additional role cannot be managed here.
+Visitors can self-register at `/register`. The account, ordinary `member` role, preferences and first session are committed together. The phone number is required, username stays NULL, and optional email is normalized or stored as NULL. Registration accepts passwords of 8–200 characters. Phone numbers and email addresses are unverified login identifiers. The app is intended for KWT Dewi Sri and registration is public.
 
-Member credentials use the existing Argon2id utility. Member passwords accept 6–200 characters, including spaces, without trimming, truncation or composition rules. The minimum matches the admin CLI; the admin CLI policy remains unchanged. Initial/reset passwords default to requiring a change. Temporary expiry is disabled for newly provisioned credentials (`NULL`); externally assigned expiry is honored by login. No public registration or automated recovery provider exists. For lost passwords, the admin uses **Atur Ulang Kata Sandi**, confirms the new credential and communicates it privately. No old password is required. Updates, session revocation and sanitized audit entries are transactional. Login, password change, reset and member writes synchronize on the user row, with session checks repeated inside mutations. Member-initiated change requires the current password and rotates every session and CSRF token.
+Administrators can also create accounts in `/admin/members` using a name and at least one identifier. All new accounts are active. Admin-created and reset passwords accept 6–200 characters and default to requiring a password change. All new credentials use Argon2id and preserve spaces. Temporary expiry starts as NULL and login honors an expiry if assigned later. For lost passwords and identity conflicts, contact the KWT administrator. **Atur Ulang Kata Sandi** revokes prior sessions, replaces the hash, and writes a sanitized audit entry in one transaction. Member-initiated password changes require the current password and replace existing sessions. Admin accounts continue to use the CLI.
 
 ## Member endpoints
 
@@ -87,7 +87,7 @@ All responses retain `{ success, data }` / `{ success: false, error: { code, mes
 
 | Context | Endpoints |
 | --- | --- |
-| Member auth | `POST /api/v1/auth/login`, `GET /api/v1/auth/me`, `POST /api/v1/auth/logout`, `POST /api/v1/auth/change-password` |
+| Member auth | `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `GET /api/v1/auth/me`, `POST /api/v1/auth/logout`, `POST /api/v1/auth/change-password` |
 | Admin member management | `GET/POST /api/v1/admin/members`, `GET/PATCH /:id`, `POST /:id/reset-password`, `PATCH /:id/status` |
 | Bootstrap | `GET /api/v1/member/bootstrap` |
 | Profile | `GET/PATCH /api/v1/member/profile`, `POST /profile/avatar` (multipart `image`) |
@@ -104,6 +104,8 @@ All responses retain `{ success, data }` / `{ success: false, error: { code, mes
 | Journal/progress/reward | `GET /api/v1/member/journal`, `GET /progress`, `POST /rewards/daily` (empty object) |
 | Conversations | `GET/POST /api/v1/member/chat/conversations`, `GET/PATCH/DELETE /chat/conversations/:id`, `POST /chat/conversations/:id/messages` (`{content,media_id?,species?,intent?,client_request_id}`) |
 | Private media | `POST /api/v1/member/chat/media` (multipart `image`), `GET /api/v1/member/media/:filename` |
+
+`POST /api/v1/auth/register` accepts JSON `{name, phone_number, email?, password, confirm_password}` and returns HTTP `201` with the login identity, `csrfToken`, and the `dewi_member` cookie. Requests use the existing body-size limit and a separate five-attempt limit per IP per 15 minutes. Optional email accepts omitted, `null` and blank values. Duplicate phone or email returns `409 IDENTIFIER_CONFLICT`. Other registration and redeployment details are documented in the phase report. [Phase 11D.1](../docs/phase-11d1-public-member-registration.md)
 
 Cultivation learning uses the existing member session, CSRF protection, and `user_preferences.preferences_json.cultivationTutorialProgress`. The server validates steps against the bundled registry and the published catalog. No Phase 11A SQL migration is required. [Progress contract and local content](../docs/phase-11a-cultivation-tutorials.md#api-dan-data)
 

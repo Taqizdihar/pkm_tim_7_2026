@@ -14,6 +14,7 @@ export const fixtureCatalog={categories:[{id:'1',parentId:null,slug:'tanaman',ha
 
 export async function memberFixture(page:Page,authenticated=true,options:{empty?:boolean;inviteTutorial?:boolean}={}) {
   let logged=authenticated,restricted=false,current='a',csrf='fixture-member';
+  let registeredPhone:string|undefined,registeredEmail:string|undefined;
   const states:Record<string,any>={};
   const make=(id:string)=>({profile:{name:`Anggota ${id.toUpperCase()}`,region:'Bandung',email:`${id}@example.test`,phoneNumber:'081234567890',careFocus:['tanaman'],soundEnabled:false,reminderEnabled:false,textSize:'medium',language:'Indonesia',avatarUrl:'/assets/generated/avatar-penyuluh.png',isLoggedIn:true},cultivations:options.empty?[]:[fixturePet('1'),fixturePet('2','lele'),fixturePet('3','petelur')],selectedCultivations:{tunas:options.empty?null:'1',koki:options.empty?null:'2',kuning:options.empty?null:'3'},activePetType:'tunas',schedules:[],careRecords:[],journalTotal:0,journalHasMore:false,multiPetReady:true,bulkCareMaxPets:50,totalCareCount:0,totalPoints:0,streakDays:0,dailyRewardDate:'',chats:[]});
   const get=()=>states[current]||(states[current]=make(current));
@@ -21,7 +22,17 @@ export async function memberFixture(page:Page,authenticated=true,options:{empty?
   const handle=async(route:any)=>{
     const req=route.request(),p=new URL(req.url()).pathname.replace('/api/v1',''),b=req.method()==='GET'||req.headers()['content-type']?.startsWith('multipart')?{}:req.postDataJSON()||{};
     const send=(data:any,status=200)=>route.fulfill({status,json:status<400?{success:true,data}:{success:false,error:{code:status===401?'AUTH_REQUIRED':'PASSWORD_CHANGE_REQUIRED',message:'Silakan masuk kembali.'}}});
-    if(p==='/auth/login'){logged=true;current=String(b.identifier).includes('anggota.b')?'b':'a';restricted=b.identifier==='pertama';return send(session());}
+    if(p==='/auth/register'){
+      current='registered';logged=true;restricted=false;csrf='fixture-registration';
+      registeredPhone=b.phone_number;registeredEmail=b.email;
+      Object.assign(get().profile,{name:b.name,phoneNumber:b.phone_number,email:b.email??null});
+      return send(session(),201);
+    }
+    if(p==='/auth/login'){
+      logged=true;
+      current=b.identifier===registeredPhone||b.identifier===registeredEmail?'registered':String(b.identifier).includes('anggota.b')?'b':'a';
+      restricted=b.identifier==='pertama';return send(session());
+    }
     if(!logged)return send(null,401);
     if(p==='/auth/me')return send(session());
     if(p==='/auth/logout'){logged=false;return send({});}

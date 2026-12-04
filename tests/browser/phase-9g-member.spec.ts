@@ -195,7 +195,7 @@ test('notification URL survives login and shows authoritative completed or missi
   await page.route('**/member/notifications/8',route=>route.fulfill({status:404,json:{success:false,error:{code:'NOT_FOUND',message:'Tidak tersedia'}}}));
   await page.goto('/?notification=7');
   await expect(page).toHaveURL(/\/login\?notification=7/);
-  await page.getByLabel('Nomor HP, username, atau email').fill('anggota.a@example.test');
+  await page.getByLabel('Nomor HP, email, atau username').fill('anggota.a@example.test');
   await page.getByLabel('Kata sandi',{exact:true}).fill('fixture');
   await page.getByRole('button',{name:'Masuk',exact:true}).click();
   await expect(page.getByRole('dialog')).toContainText('Kegiatan ini sudah tercatat.');

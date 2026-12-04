@@ -25,13 +25,13 @@ npm run schema:multi-pet
 
 `ready: false` berarti fitur Pet belum siap; autentikasi, profil, katalog dan konsultasi umum tetap memakai layanan yang ada. Panduan API, startup Windows, skema, batas verifikasi dan skenario manual ada di [`docs/multi-pet-verification.md`](docs/multi-pet-verification.md).
 
-## Aplikasi tertutup anggota KWT
+## Akses anggota KWT
 
-Akun anggota dibuat hanya oleh administrator melalui **Kelola Anggota KWT** (`/admin/members`). Tidak tersedia pendaftaran publik atau akses tamu. Anggota masuk di `/login` menggunakan nomor HP domestik `08…`, username, atau email. Nomor tetap berupa string; spasi/tanda minus dan awalan `+62`/`62` dinormalisasi ke awalan `0`. Email dan username opsional bila nomor HP tersedia.
+Dewi Sri ditujukan untuk KWT Dewi Sri. Calon anggota dapat membuka `/register` atau memilih **Daftar** dari `/login`. Isi nama lengkap, nomor HP, kata sandi minimal delapan karakter, dan ulangi kata sandi. Email opsional. Akun langsung aktif dan membuka Beranda. Gunakan nomor HP atau email yang diisi saat mendaftar untuk masuk kembali. Login tetap menerima username akun yang sudah memilikinya. Nomor dengan awalan `+62` atau `62`, spasi, dan tanda hubung dinormalisasi ke `08…`. Nomor HP dan email dipakai untuk masuk dan belum diverifikasi. [Phase 11D.1](docs/phase-11d1-public-member-registration.md)
 
 Administrator tetap dibuat melalui CLI dan masuk di `/admin/login`. Cookie HttpOnly `dewi_admin` dan `dewi_member`, tabel sesi, serta token CSRF keduanya terpisah. Anggota tidak dapat memakai API admin dan sesi admin tidak membuka kebun anggota.
 
-Pengelola mengisi identitas dan kata sandi awal sedikitnya 6 karakter, lalu menyampaikannya secara pribadi. Akun baru langsung aktif tanpa pilihan status pada formulir pembuatan, dan secara default wajib mengganti kata sandi pada `/change-password`. Untuk anggota yang lupa kata sandi, gunakan **Atur Ulang Kata Sandi** di CMS; semua sesi lama dicabut. Belum ada pemulihan WhatsApp, SMS, atau email. Kata sandi anggota mendukung frasa 6–200 karakter tanpa aturan komposisi dan tanpa pemotongan atau pengubahan spasi.
+Pengelola tetap dapat membuat akun dari **Kelola Anggota KWT** (`/admin/members`) dan menyampaikan kata sandi awal sedikitnya enam karakter secara pribadi. Akun pendampingan secara default wajib mengganti kata sandi di `/change-password`. Jika lupa kata sandi atau ada konflik identitas, hubungi pengelola KWT. Reset lewat CMS mencabut sesi lama. Kata sandi anggota tetap mendukung spasi dengan panjang maksimal 200 karakter.
 
 Profil, preferensi, pilihan jenis dan progres Pet, jadwal, jurnal, hadiah harian, serta percakapan disimpan di MySQL. React menyimpan salinan di memori setelah pemeriksaan sesi. Server menentukan efek perawatan, tanggal Asia/Jakarta, poin, dan kepemilikan setiap rekaman. Foto pribadi disimpan di direktori privat server dan hanya tersedia lewat endpoint anggota yang memeriksa pemiliknya. Tanya Tani mendukung Gemini untuk teks, konteks percakapan, dan foto, dengan panduan lokal sebagai fallback. Semua anggota yang masuk dapat langsung mengirim pertanyaan dan foto saat AI diaktifkan; label AI dan asal jawaban menjelaskan layanan yang dipakai.
 
