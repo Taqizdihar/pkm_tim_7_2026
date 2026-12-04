@@ -1,0 +1,79 @@
+# Dewi Sri — Gejala, Hama, Penyakit dan Penanganan Awal Semangka
+
+Kode dokumen: KB-T06B
+Kode induk: KB-T06
+Versi: 1.0
+Bahasa: Indonesia
+Kategori: Tanaman
+Spesies: Semangka
+Ruang lingkup: Citrullus lanatus (Thunb.) Matsum. & Nakai, semangka berbiji dan tanpa biji di bedengan pekarangan.
+Status validasi: Draf terkurasi berbasis referensi, menunggu peninjauan penyuluh, KWT, dan tim PKM.
+Tanggal penyusunan: 3 Desember 2026
+
+## Semangka — Pembanding tanaman dan buah yang tampak sehat
+
+Bandingkan semangka dengan varietas, fase, dan lokasi yang sama. Tanaman yang sedang tumbuh bisa mempunyai sulur yang berkembang, pucuk tidak terus-menerus lemas, dan daun yang sebagian besar sesuai warna khasnya. Mendekati panen, sulur kecil di dekat tangkai buah dapat mengering sementara sulur utama masih berfungsi. Sisi bawah buah yang lama menyentuh tanah dapat berubah warna menjadi kuning saat matang pada kultivar tertentu. Perubahan wajar ini dibedakan dari bercak lunak, basah, rembes, berbau, atau membesar. [KB-T06-R01] [KB-T06-R03] [KB-T05-R03]
+
+Nilailah sebaran: satu buah, satu tanaman, satu bagian bedengan, atau seluruh kelompok. Gejala yang terkonsentrasi di tempat tergenang memberi petunjuk berbeda dari gejala yang muncul satu per satu pada tanaman dengan drainase baik. Foto dapat menunjukkan pola, tetapi kondisi akar dan kejadian sebelum gejala perlu dilaporkan. [KB-T06-R01] [KB-T06-R04]
+
+## Semangka — Layu, pangkal batang rusak, atau bibit roboh
+
+Pada semangka layu, periksa kelembapan di zona akar, genangan, dan bagian batang yang terinjak atau tertekuk. Stres kering, kelebihan air di akar, luka, dan penyakit tular tanah dapat menimbulkan tanda serupa. Layu Fusarium adalah salah satu kemungkinan, khususnya bila gejala menetap atau berkembang meski air memadai. Bibit yang roboh bisa berkaitan dengan pangkal yang rusak, terutama dalam kondisi persemaian yang terlalu lembap. Perhatikan apakah daun kembali tegar saat sore dan apakah pangkal batang membusuk atau berubah warna, tanpa menyimpulkan penyakit hanya dari perubahan tersebut. [KB-T06-R01] [KB-T06-R03]
+
+Jika media kering dan drainase baik, siram perlahan di akar. Jika basah, buka jalur keluar air dan tunda siram. Batasi pemindahan media dan air dari petak bergejala. Minta bantuan POPT atau penyuluh jika layu tidak pulih, menjalar antar tanaman, atau terjadi kematian bibit beruntun. [KB-T06-R01] [KB-T06-R03]
+
+## Semangka — Daun bercak, robek, atau mengering
+
+Pada semangka, bercak dengan tepi rusak atau jaringan mengering memiliki beberapa pembanding. Periksa apakah bercak tersebar pada daun lama dan bentuknya bersudut mengikuti tulang daun. Bila ada lapisan pucat sampai keunguan di bawah daun pada cuaca lembap, embun bulu patut dipertimbangkan. Lapisan putih seperti bedak yang dapat muncul tanpa bercak bersudut lebih mengarah ke embun tepung; debu dan sisa semprotan tetap perlu dipertimbangkan. Antraknosa dapat menyebabkan bercak daun dengan bentuk beragam dan, pada buah, bercak gelap cekung. [KB-T06-R01] [KB-T05-R05] [KB-T05-R06] [KB-T06-R04]
+
+Ambil foto kedua sisi daun sebelum intervensi. Amati tanda pada buah, pangkal dan batang. Kurangi percikan air dari atas dan jangan bekerja berpindah-pindah ketika daun basah bila memungkinkan. Bila bercak terus berkembang dan daun banyak mengering, minta penilaian lapang. [KB-T06-R01] [KB-T06-R04]
+
+## Semangka — Daun keriting, mosaik, atau ditemukan serangga
+
+Daun muda semangka yang keriting atau tampak belang dapat mengalami gangguan isapan hama, stres pertumbuhan, atau penyakit yang memerlukan pemeriksaan. Cek bawah daun dan pucuk untuk serangga kecil berkelompok seperti kutu daun, kutu kebul, atau thrips. Cari jejak kerusakan seperti permukaan berubah warna atau pertumbuhan pucuk terhambat. Pola mosaik yang berulang pada daun baru, pertumbuhan terhambat, serta perubahan bentuk buah meningkatkan kebutuhan pemeriksaan, tetapi tampilannya saja tidak menentukan jenis gangguan. [KB-T06-R01]
+
+Untuk daun berlubang, cari ulat, serangga pemakan daun, atau kotoran dekat tepi yang termakan. Batasi pemindahan bibit atau pot bergejala ke kelompok lain. Catat berapa tanaman terdampak dan bersihkan alat setelah kontak. Jika gejala muncul setelah perlakuan tertentu, catat bahan dan tanggalnya untuk membantu penyuluh membedakan kerusakan akibat perlakuan dari hama. [KB-T06-R01] [KB-T06-R04]
+
+## Semangka — Ujung buah hitam, bercak lunak, atau pecah
+
+Tentukan posisi luka. Bercak gelap, agak kering, di ujung yang berlawanan dari tangkai dapat sesuai busuk ujung buah, gangguan fisiologis yang berkaitan dengan pasokan kalsium di buah berkembang. Ini bisa terjadi ketika air tidak stabil atau akar tidak berfungsi baik, walaupun kalsium ada di tanah. Bercak cekung gelap di berbagai bagian buah dapat berkaitan dengan antraknosa atau luka yang kemudian terinfeksi. Bercak berair atau lunak di sisi yang menempel pada tanah basah perlu perhatian untuk busuk buah. Retak terbuka dapat mengikuti perubahan kelembapan setelah masa kering. [KB-T06-R01] [KB-T06-R04] [KB-T06-R05] [KB-T05-R07]
+
+Periksa riwayat air dan genangan, perbaiki drainase, dan pisahkan buah yang rusak. Gunakan alas yang tidak menahan basah. Jangan menambah kalsium atau pestisida tanpa menilai sebab dan konteks media. Buang buah busuk dan cek buah sekitar. [KB-T06-R01] [KB-T06-R05] [KB-T05-R09]
+
+## Semangka — Buah kecil, tidak jadi, atau bentuk tidak merata
+
+Cek kultivar dan tahap buah. Buah kecil yang tumbuh sesuai varietas mini dapat tampak sehat. Bakal buah yang mengecil dan menguning setelah bunga layu menunjukkan kegagalan berkembang. Amati apakah bunga betina muncul bersamaan dengan bunga jantan yang sesuai, apakah hujan atau penutup menghambat kunjungan serangga, dan apakah semangka tanpa biji ditemani varietas penyerbuk berbiji. Periksa kelembapan, kerusakan sulur, dan apakah hanya satu buah yang berubah. [KB-T06-R01] [KB-T05-R03]
+
+Tandai bunga atau bakal buah baru. Amati beberapa buah dalam kondisi setara sebelum mengubah pemupukan. Hindari membuat kesimpulan dari satu foto bentuk buah. Jika beberapa tanaman gagal berbuah secara berulang, bawalah label benih dan catatan penyerbukan kepada penyuluh. [KB-T06-R01] [KB-T05-R03]
+
+## Semangka — Langkah awal dan tanda untuk meminta bantuan
+
+Periksa urutan cuaca, aktivitas air, perlakuan, dan munculnya gejala. Atasi genangan atau cedera yang terlihat tanpa memindahkan air atau media ke petak lain. Pisahkan buah busuk dari panen sehat dan bersihkan alat. Catat jumlah tanaman atau buah bergejala dari jumlah yang diperiksa. Atur sulur dan jalur jalan agar pekerja tidak menginjak tanaman dan dapat melihat perubahan di bawah daun. [KB-T06-R01] [KB-T06-R03] [KB-T06-R04]
+
+Minta bantuan penyuluh pertanian atau POPT bila layu cepat menyebar, batang rusak pada beberapa tanaman, banyak buah membusuk, atau gejala belang pada pucuk terus muncul. Hindari menyemprot campuran beberapa produk atau menggunakan aturan dosis dari tanaman lain. Bila perlu pengendalian kimia, panggil petugas untuk membantu memilih produk sesuai masalah, tanaman, dan label yang berlaku. [KB-T06-R01] [KB-T06-R03] [KB-T06-R04]
+
+## Semangka — Foto dan pertanyaan umum
+
+Foto keseluruhan tanaman dan kelompok, pangkal batang, bagian atas dan bawah daun, serta buah dari sisi tangkai dan sisi bekas bunga. Ambil foto bercak dengan pembanding ukuran dan tunjukkan bagian buah yang bersentuhan dengan tanah. Sertakan kapan gejala mulai dan informasi hujan, penyiraman, kultivar, fase, serta apakah satu petak menampung air. Foto tidak dapat membuktikan jenis penyebab atau ketersediaan kalsium dalam media. [KB-T06-R01] [KB-T06-R04] [KB-T06-R05]
+
+**Bawahnya kuning, berarti busuk?** Warna kuning yang keras dan kering dapat menjadi tanda matang. Pencokelatan lunak yang meluas perlu diperiksa. **Tanah basah tetapi tanaman layu, tambah air?** Tahan penyiraman dan periksa drainase serta pangkal. **Ujung buah gelap, pasti butuh kalsium?** Tidak bisa dipastikan dari bentuk bercak; lihat lokasi luka dan kestabilan kelembapan. [KB-T06-R01] [KB-T06-R03] [KB-T06-R05]
+
+## Referensi
+
+[KB-T05-R03] University of Maryland Extension. 2023-02-20. Growing Melons in a Home Garden. Bagian: Muskmelons, care, watering, harvesting. Cakupan: Pekarangan iklim sedang. Prinsip biologis dibandingkan dengan pedoman Indonesia tanpa menyalin kalender, jarak, dan volume air. https://extension.umd.edu/resource/growing-melons-home-garden Diakses 3 Desember 2026.
+
+[KB-T05-R05] University of California Agriculture and Natural Resources, Statewide IPM Program. Tanpa tanggal pada halaman. Powdery Mildew on Cucurbits. Bagian: Identification dan Solutions. Cakupan: Rujukan ciri visual cucurbit. Rekomendasi produk dan kalender California di luar ruang lingkup. https://ipm.ucanr.edu/home-and-landscape/powdery-mildew-on-cucurbits/ Diakses 3 Desember 2026.
+
+[KB-T05-R06] University of California Agriculture and Natural Resources, Statewide IPM Program. Tanpa tanggal pada halaman. Downy Mildew on Cucurbits. Bagian: Identification dan Solutions. Cakupan: Rujukan ciri visual dan pencegahan basah daun. Diagnosis lapang perlu pemeriksaan. https://ipm.ucanr.edu/home-and-landscape/downy-mildew-on-cucurbits/ Diakses 3 Desember 2026.
+
+[KB-T05-R07] University of Maryland Extension. 2023-02-20. Cracking of Vegetables. Bagian: Uneven soil moisture/dew dan Solutions. Cakupan: Prinsip retak karena perubahan kelembapan. Umur petik perlu data kultivar. https://www.extension.umd.edu/resource/cracking-vegetables Diakses 3 Desember 2026.
+
+[KB-T05-R09] U.S. Food and Drug Administration. Tanpa tanggal pada bagian yang ditinjau. Selecting and Serving Produce Safely. Bagian: Storage, prevent cross contamination, preparing produce. Cakupan: Rujukan rumah tangga untuk produk segar. Aturan Indonesia dan persyaratan penjualan setempat dinilai terpisah. https://www.fda.gov/food/buy-store-serve-safe-food/selecting-and-serving-produce-safely Diakses 3 Desember 2026.
+
+[KB-T06-R01] Direktorat Buah dan Florikultura, Direktorat Jenderal Hortikultura, Kementan RI. 2022. Buku Pedoman Budidaya Semangka. Bagian: Pemeliharaan, pengairan, polinasi, OPT, Panen hlm. 45–47. Cakupan: Pedoman produksi bedengan Indonesia. Jadwal, pupuk, dan umur panen menurut skenario pedoman; nama ilmiah diperbarui dengan Kew. https://hortikultura.pertanian.go.id/wp-content/uploads/2024/11/Buku-Saku-Budidaya-Semangka_watermark.pdf Diakses 3 Desember 2026.
+
+[KB-T06-R03] University of Georgia Cooperative Extension. 2013-12. Home Garden Watermelon (Circular 1035). Bagian: Planting, culture, pest control, harvesting. Cakupan: Pekarangan Georgia. Prinsip drainase, irigasi dan panen, bukan angka kalender Indonesia. https://secure.caes.uga.edu/extension/publications/files/pdf/C%201035_1.PDF Diakses 3 Desember 2026.
+
+[KB-T06-R04] University of Minnesota Extension. 2022 (ditinjau). Anthracnose of Cucurbits. Bagian: Quick facts, symptoms, management. Cakupan: Pembanding visual dan praktik sanitasi. Gejala bervariasi menurut inang dan perlu konfirmasi. https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/anthracnose-of-cucurbits Diakses 3 Desember 2026.
+
+[KB-T06-R05] University of Maryland Extension. 2024-06-27. Blossom End Rot on Vegetables. Bagian: About blossom-end rot, factors dan managing. Cakupan: Gangguan fisiologis pada beberapa sayuran termasuk semangka dan cabai. Angka amendemen tidak diambil. https://extension.umd.edu/resource/blossom-end-rot-vegetables Diakses 3 Desember 2026.

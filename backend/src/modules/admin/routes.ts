@@ -37,8 +37,19 @@ export function adminRouter(pool: Pool, uploadRoot: string,ai:AIService=createAI
       z.object({}).strict().parse(req.query);
       res.json({ success: true, data: await catalog.list(resource) });
     });
-    router.post(`/${resource}`, async (req,res) => res.status(201).json({ success: true, data: await catalog.save(resource,null,req.body,res.locals.admin.id) }));
-    router.patch(`/${resource}/:id`, async (req,res) => res.json({ success: true, data: await catalog.save(resource,idSchema.parse(req.params.id),req.body,res.locals.admin.id) }));
+    const invalidateKnowledge = () => {
+      if (resource === 'guides' || resource === 'species' || resource === 'categories') ai.knowledge.invalidate();
+    };
+    router.post(`/${resource}`, async (req,res) => {
+      const data = await catalog.save(resource,null,req.body,res.locals.admin.id);
+      invalidateKnowledge();
+      res.status(201).json({success:true,data});
+    });
+    router.patch(`/${resource}/:id`, async (req,res) => {
+      const data = await catalog.save(resource,idSchema.parse(req.params.id),req.body,res.locals.admin.id);
+      invalidateKnowledge();
+      res.json({success:true,data});
+    });
   }
   router.get('/species/:id', async (req,res) => res.json({ success: true, data: await catalog.detail(idSchema.parse(req.params.id)) }));
   router.put('/species/:id/care-actions', async (req,res) => {

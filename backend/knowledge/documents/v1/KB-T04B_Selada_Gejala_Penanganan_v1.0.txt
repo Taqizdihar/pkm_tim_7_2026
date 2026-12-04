@@ -1,0 +1,58 @@
+# Dewi Sri — Gejala, Hama, Penyakit, dan Penanganan Awal Selada
+
+Kode dokumen: KB-T04B
+Kode induk: KB-T04
+Versi: 1.0
+Bahasa: Indonesia
+Kategori: Tanaman
+Spesies: Selada
+Ruang lingkup: Lactuca sativa tipe daun, krop dan romaine. Fokus bedeng dan wadah tanah serta perbedaan hidroponik skala kecil.
+Status validasi: Draf terkurasi berbasis referensi. Menunggu peninjauan penyuluh pertanian, tim PKM, dan KWT.
+Tanggal penyusunan: 2026-12-03
+
+## Selada — penampilan sesuai tipe dan tahap
+
+Selada daun lepas yang sehat tampak menghasilkan helaian baru sesuai warna dan bentuk varietas. Selada romaine cenderung tegak dan jenis butterhead membentuk kepala dengan kepadatan berbeda dari crisphead. Daun varietas merah bisa berpigmen tanpa menunjukkan gangguan. Bandingkan daun umur sama dan bagian tanaman yang sama. Daun tua yang bersentuhan dengan media perlu dibedakan dari tepi daun muda mengering, bercak basah meluas, atau pangkal ambruk. Gunakan catatan varietas, umur, riwayat panas, dan sistem tanam untuk menafsirkan perubahan. [KB-T04-R01] [KB-T04-R02] [KB-T03-R01]
+
+## Selada — cepat tinggi dan berbunga (bolting)
+
+Bolting terjadi ketika selada memperpanjang tangkai bunga dan beralih dari pertumbuhan daun. Panas dapat mempercepat perubahan ini. Daun bisa menjadi lebih pahit dan krop berhenti berkembang sebagaimana diharapkan. Periksa bagian tengah tanaman untuk melihat pemanjangan tangkai dan bakal bunga. Bandingkan dengan bibit yang memanjang sejak awal karena cahaya kurang atau tanaman romaine yang memang tegak. Untuk penanaman berikutnya, pilih varietas yang lebih sesuai panas atau lebih lambat berbunga, coba lokasi lebih sejuk dengan cahaya yang cukup, dan catat saat gejala pertama muncul. Jika masalah sudah jelas berupa pembungaan, perubahan pupuk saja tidak mengembalikan tanaman ke sasaran panen daun. [KB-T04-R02] [KB-T03-R01]
+
+## Selada — tepi daun muda cokelat (tipburn)
+
+Tipburn adalah gejala gangguan fisiologis, sering terlihat di tepi daun yang masih muda atau di bagian dalam krop. Jaringan daun tumbuh membutuhkan kalsium, dan gangguan pengangkutan kalsium ke jaringan muda dapat terjadi walau jumlah kalsium di media memadai. Kelembapan dan pasokan air, laju pertumbuhan dan varietas ikut memengaruhi. Buka helaian secukupnya untuk membandingkan bagian dalam dan luar. Catat apakah tepi muda mengering sementara daun luar tetap utuh, atau apakah bercak basah dan pembusukan berkembang. Periksa pemerataan kelembapan, panas, sirkulasi udara, akar dan pengelolaan larutan bila memakai hidroponik. Jangan menambah kalsium atau menyemprot fungisida hanya dari foto tepi cokelat. Minta pendamping menilai bila problem berulang pada beberapa siklus. [KB-T04-R04] [KB-T04-R10]
+
+## Selada — bercak kuning bersudut, bercak daun atau lubang
+
+Embun bulu merupakan salah satu kemungkinan bila muncul bercak kuning bersudut di atas dan lapisan putih halus pada bawah daun yang sesuai posisinya, terutama selama daun lama lembap. Bercak lain dan kerusakan noninfeksi dapat terlihat mirip. Periksa pola di dua permukaan daun. Lubang dengan jejak lendir pada sistem tanah mengarahkan pemeriksaan pada siput, selain hama pemakan daun atau sobekan. Dokumentasikan kapan tanda baru muncul, bagian mana lebih dahulu, dan apakah lebih banyak tanaman ikut bergejala. Kurangi pembasahan daun yang tidak perlu, perbaiki sirkulasi, dan pisahkan bagian yang busuk. Jika gejala meningkat, minta penyuluh memeriksa sampel sebelum memilih tindakan khusus. [KB-T04-R05] [KB-T04-R11]
+
+## Selada tanah — layu, rebah semai dan busuk bagian dasar
+
+Pada media tanah, periksa lembap di sekitar akar saat tanaman layu. Jika tanaman muda roboh dan pangkal basah atau menyempit, gejala cocok dengan rebah semai. Pada selada lebih tua, daun bawah atau tulang daun yang menyentuh tanah dapat rusak lebih dahulu pada gangguan busuk bagian dasar. Pangkal lunak yang berkembang ke krop membutuhkan perhatian cepat. Bandingkan gejala dengan layu panas atau kekeringan yang belum menyebabkan jaringan membusuk. Pisahkan tanaman yang runtuh dari panen. Perbaiki drainase dan kurangi percikan tanah, gunakan wadah dan media bersih pada semai berikutnya, dan minta pemeriksaan jika banyak tanaman rusak sekaligus. [KB-T03-R09] [KB-T03-R10] [KB-T04-R06] [KB-T02-R07]
+
+## Selada hidroponik — layu atau akar bermasalah meski alat menyala
+
+Akar cokelat, lunak atau berlendir dan tanaman layu dapat berkaitan dengan masalah zona akar. Penyebab yang perlu diperiksa mencakup oksigen akar, panas, gangguan aliran dan busuk akar. Amati tekstur dan sebaran, karena warna saja bisa dipengaruhi larutan atau bahan media. Catat apakah masalah terjadi di satu lokasi atau sepanjang satu jaringan, apakah pompa atau aerasi sempat berhenti, dan bagaimana tinggi, suhu, pH serta EC larutan. Pulihkan aliran atau aerasi jika sesuai desain dan aman dilakukan. Pisahkan tanaman yang jelas membusuk bila bisa tanpa menyebarkan gangguan. Jangan menambah air atau pupuk tanpa pengukuran. Untuk gejala progresif atau satu jaringan terkena, minta bantuan penyuluh yang memahami hidroponik. [KB-T04-R03] [KB-T04-R10]
+
+## Selada — foto, pertanyaan dan eskalasi
+
+Ambil foto rumpun utuh, pusat tanaman, atas-bawah daun dan pangkal sesuai gejala. Untuk hidroponik, tambahkan foto akar yang terlihat dan kondisi tandon atau saluran. Sertakan varietas, umur, sistem, pola hujan atau panas, pembasahan daun dan pengukuran yang ada. Foto saja tidak mengukur suhu, EC, pH, atau keamanan pangan.
+
+**Apa bercak cokelat pasti tipburn?** Letak di tepi daun muda mendukung kemungkinan tipburn. Bercak basah, lapisan di bawah daun, atau pangkal lembek memerlukan pemeriksaan lain.
+
+**Kapan perlu bantuan?** Hubungi penyuluh bila krop membusuk, banyak bibit roboh, akar berlendir pada beberapa titik satu sistem, atau bercak meluas cepat. Bila air mungkin tercemar atau hasil berlendir dan busuk, pisahkan hasil dan jangan sajikan. [KB-T04-R04] [KB-T04-R05] [KB-T04-R06] [KB-T04-R10] [KB-T02-R07]
+
+## Selada — referensi
+
+- [KB-T02-R07] Five Keys to Growing Safer Fruits and Vegetables. World Health Organization, 2012. Bagian: Bagian 2, kunci 1–5, terutama pengolahan kotoran, air, dan kebersihan peralatan. Cakupan: Prinsip keamanan mikrobiologis umum; tidak menyatakan hasil suatu lokasi aman. Diakses 3 Desember 2026. https://iris.who.int/bitstream/handle/10665/75196/9789241504003_eng.pdf
+- [KB-T03-R01] Petunjuk Teknis Prima Tani: Budidaya Tanaman Sayuran. W. Setiawati, R. Murtiningsih, G.A. Sopha, T. Handayati; Balai Penelitian Tanaman Sayuran, 2007. Bagian: Caisin hlm. 39–42, Pakchoi hlm. 98–101, Selada hlm. 111–113, Kangkung hlm. 62–64. Cakupan: Contoh produksi lapangan; taksonomi historis dan anjuran pestisida lama perlu verifikasi terkini. Diakses 3 Desember 2026. https://repository.pertanian.go.id/server/api/core/bitstreams/aee784d8-9a8f-4757-9047-cad00feb3094/content
+- [KB-T03-R09] How to Prevent Seedling Damping Off. University of Minnesota Extension, Tanpa tanggal terverifikasi. Bagian: Symptoms; prevention. Cakupan: Prinsip persemaian dan gejala umum; tidak memastikan penyebab tanpa pemeriksaan. Diakses 3 Desember 2026. https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/yard-and-garden-problems/how-to-prevent-seedling-damping-off
+- [KB-T03-R10] Watering the Vegetable Garden. University of Minnesota Extension, Tanpa tanggal terverifikasi. Bagian: Praktik penyiraman, jenis tanah, cuaca, pengecekan kelembapan. Cakupan: Prinsip irigasi saja; volume dan interval Minnesota tidak diadopsi. Diakses 3 Desember 2026. https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/watering-the-vegetable-garden
+- [KB-T04-R01] Lactuca sativa L.. Plants of the World Online, Royal Botanic Gardens, Kew, Tanpa tanggal publikasi tunggal. Bagian: Nama spesies diterima. Cakupan: Identitas botani saja. Diakses 3 Desember 2026. https://powo.science.kew.org/taxon/228239-1
+- [KB-T04-R02] Growing Lettuce, Endive and Radicchio in Home Gardens. University of Minnesota Extension, Tanpa tanggal terverifikasi. Bagian: Tipe, kondisi tumbuh, bolting, penyiraman dan panen selada. Cakupan: Prinsip pekarangan; kalender dan angka Minnesota tidak dijadikan rekomendasi Indonesia. Diakses 3 Desember 2026. https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-lettuce-endive-and-radicchio
+- [KB-T04-R03] Standar Minimal Greenhouse. Direktorat Sayuran dan Tanaman Obat; Ditjen Hortikultura, Tanpa tanggal terverifikasi. Bagian: Perawatan selada hidroponik, hlm. 57–58. Cakupan: Contoh tandon dan perawatan; angka nutrisi/umur panen spesifik metode tidak ditransfer. Diakses 3 Desember 2026. https://hortikultura.pertanian.go.id/wp-content/uploads/2022/12/STANDAR-MINIMAL-GREENHOUSE-2.pdf
+- [KB-T04-R04] Tipburn (Lettuce). UC Statewide IPM Program, Tanpa tanggal terverifikasi. Bagian: Symptoms; causes and management. Cakupan: Gangguan fisiologis selada; tidak membuktikan jumlah kalsium pada media. Diakses 3 Desember 2026. https://ipm.ucanr.edu/agriculture/lettuce/tipburn/
+- [KB-T04-R05] Downy Mildew (Lettuce). UC Statewide IPM Program, Tanpa tanggal terverifikasi. Bagian: Symptoms; comments and management. Cakupan: Pembanding gejala dan keadaan mendukung; tidak menyatakan prevalensi atau memilih fungisida. Diakses 3 Desember 2026. https://ipm.ucanr.edu/agriculture/lettuce/downy-mildew/
+- [KB-T04-R06] Rhizoctonia Diseases (Lettuce). UC Statewide IPM Program, Tanpa tanggal terverifikasi. Bagian: Symptoms (rebah semai, bottom rot). Cakupan: Pembanding tanaman di tanah; gejala akar hidroponik tidak disamakan. Diakses 3 Desember 2026. https://ipm.ucanr.edu/agriculture/lettuce/rhizoctonia-diseases/
+- [KB-T04-R10] Small-scale Hydroponics. University of Minnesota Extension, Tanpa tanggal terverifikasi. Bagian: Deep water culture; nutrient film technique; pest and water management. Cakupan: Prinsip pH, EC, oksigen dan kebersihan; angka sistem riset Minnesota tidak diterapkan. Diakses 3 Desember 2026. https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/small-scale-hydroponics
+- [KB-T04-R11] Lettuce and Endive: Holes in Leaves. University of Minnesota Extension, Tanpa tanggal terverifikasi. Bagian: Tanda kerusakan siput dan hama pemakan daun. Cakupan: Pembanding pola gangguan fisik, bukan ikhtisar hama lokal. Diakses 3 Desember 2026. https://apps.extension.umn.edu/garden/diagnose/plant/vegetable/lettuce%26endive/holesinleaves.html

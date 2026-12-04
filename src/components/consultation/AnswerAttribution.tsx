@@ -10,6 +10,8 @@ function answerStatus(metadata: ConsultationMetadata) {
       return { label: 'Aiones — Terkoneksi', detail: 'Full RAG', tone: 'success' };
     case 'hybrid_rag':
       return { label: 'Aiones — Terkoneksi melalui Hybrid RAG', detail: 'Aiones + Gemini', tone: 'success' };
+    case 'local_rag':
+      return {label:'Jawaban Gemini dengan pengetahuan lokal',detail:'Basis pengetahuan Dewi Sri',tone:'success'};
     case 'local':
       return metadata.fallbackUsed ? { label: 'Panduan lokal — Layanan AI tidak tersedia', tone: 'warning' } : { label: 'Panduan lokal' };
     case 'gemini_only': {
@@ -55,7 +57,7 @@ export function AnswerAttribution({ metadata, display }: { metadata?: Consultati
       <p>{metadata.weatherContextUsed ? 'Jawaban memakai konteks prakiraan cuaca kebun.' : 'Jawaban disiapkan tanpa konteks cuaca.'}</p>}
     {showSources && <details className="consultation-sources">
       <summary>Referensi pengetahuan</summary>
-      <p>{referenceLabels[attribution]}</p>
+      <p>{local ? 'Dokumen yang dipakai untuk panduan lokal' : referenceLabels[attribution]}</p>
       <ul>{sources.map(source => <li key={source}>{source}</li>)}</ul>
     </details>}
   </footer>;

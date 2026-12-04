@@ -86,7 +86,7 @@ export class GeminiProvider implements ConsultationProvider {
           return '';
         });
         const citedText = references.length || request.knowledgeUnavailable
-          ? withoutMarkers.replace(/\bKB[-_][A-Z]\d{2,}(?:_[\w.-]+)?\b/gi, code =>
+          ? withoutMarkers.replace(/\bKB[-_][A-Z]\d{2,}[A-Z]?(?:-R\d{2,}|_[\w.-]+)?\b/gi, code =>
             references.some(reference => [reference.documentName, reference.content].some(value =>
               value.toUpperCase().includes(code.toUpperCase()))) ? code : 'rujukan yang belum terverifikasi')
           : withoutMarkers;

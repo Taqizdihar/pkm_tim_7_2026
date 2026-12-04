@@ -1,0 +1,79 @@
+# Dewi Sri — Panduan Budidaya dan Perawatan Ikan Mas
+
+Kode dokumen: KB-I03A
+Kode induk: KB-I03
+Versi: 1.0
+Bahasa: Indonesia
+Kategori: Ikan
+Spesies: Ikan Mas
+Ruang lingkup: Ikan mas konsumsi air tawar, Cyprinus carpio; utamanya pembesaran dalam kolam.
+Status validasi: Draf terkurasi berbasis referensi, menunggu peninjauan penyuluh atau petugas kesehatan ikan, tim PKM dan KWT.
+Tanggal penyusunan: 2026-12-03
+
+## Ikan Mas — Identitas, Benih dan Ruang Lingkup
+
+Ikan mas konsumsi atau common carp adalah Cyprinus carpio. Berbagai galur ikan mas dipelihara untuk konsumsi. Koi termasuk varietas ikan mas dan dapat berbagi risiko kesehatan, tetapi tujuan, kolam dan standar kualitas pemeliharaannya dapat berbeda. Konfirmasi nama galur dan sumber benih kepada pembenih. Pilih benih bersumber jelas, relatif seragam, responsif dan tanpa luka yang terlihat. Simpan catatan ukuran, jumlah, asal dan tanggal datang. Tampilan yang baik tidak menjamin bebas dari penyakit. Panduan ini untuk pembesaran ikan mas konsumsi dalam kolam air tawar. Pendederan, kolam air deras dan keramba disebut hanya sebagai pembanding. [KB-I03-R01] [KB-I03-R02] [KB-I03-R03] [KB-I-R04]
+
+## Ikan Mas — Penyiapan Kolam dan Peralatan
+
+Siapkan kolam dengan air masuk yang terlindung dari pencemar, saluran yang dapat diperiksa, dan saringan untuk mencegah ikan liar masuk serta ikan budidaya lepas. Pada kolam tanah, pertimbangkan rembesan, lumpur dan perubahan kejernihan. Cek tanggul dan jalur limpasan air hujan. Ketahui cara mengambil air untuk diuji dan cara menjaga aerasi. Siapkan serok lembut, wadah bersih, timbangan, catatan, termometer dan alat ukur jika dapat diakses. Tempat pakan harus kering. Rencana tebar didasarkan pada ukuran dan jumlah benih, debit atau volume air, suhu, sumber oksigen dan kapasitas pengelolaan limbah. Kepadatan pada panduan KKP untuk kolam air deras atau jaring apung tidak menjadi acuan untuk kolam pekarangan dengan pertukaran air terbatas. [KB-I-R02] [KB-I-R04] [KB-I03-R01] [KB-I03-R02]
+
+## Ikan Mas — Penebaran dan Perubahan Tahap
+
+Saat menerima benih, amati respons renang, catat kondisi air pengangkutan dan bandingkan dengan air kolam terlebih dahulu. Aklimatisasi dilakukan bertahap sesuai petunjuk pemasok dan penyuluh. Hindarkan perubahan suhu atau mutu air yang besar saat pindah wadah. Jangan memasukkan air angkut ke kolam utama bila berisiko membawa kontaminasi. Atur penampungan awal untuk kelompok baru dengan petugas bila hendak digabung dengan kelompok lama. Pendederan adalah tahap membesarkan benih hingga siap ditebar untuk pembesaran. Ukuran pakan, kemampuan mencari pakan, kebutuhan penanganan dan kepadatan berbeda antar tahap. Pada pembesaran, catat pertambahan bobot kelompok dengan sampel yang mewakili ketika ikan stabil. Jika berat tertinggal, periksa jumlah ikan, sebaran pakan, respons serta mutu air sebelum menambah pakan atau mengubah kolam. [KB-I-R01] [KB-I-R04] [KB-I03-R01] [KB-I03-R02] [KB-I03-R03]
+
+## Ikan Mas — Pakan Alami, Pelet dan Biomassa
+
+Ikan mas banyak mencari makanan dekat dasar tetapi juga bergerak ke lapisan air lain. Ia memakan beragam sumber, termasuk organisme kecil dalam kolam. Pada kolam tanah, pakan alami dapat mendukung pertumbuhan. Ketersediaannya berubah mengikuti pengelolaan, kualitas air dan musim. Gunakan pelet atau pakan tambahan yang sesuai tahap dan ukuran mulut ikan. Nilai apakah ikan merespons pakan dan apakah ada sisa. Perkirakan biomassa dengan menimbang sampel yang mewakili, menghitung rata-rata bobot lalu mengalikannya dengan perkiraan jumlah ikan yang hidup. Gunakan acuan pemberian pakan sesuai sistem, kemudian sesuaikan dengan pengamatan dan hasil ukur. Jangan menambahkan bahan organik mentah sebagai cara cepat menaikkan pakan alami. Masukan yang berlebihan dapat menambah beban limbah dan menurunkan oksigen. [KB-I03-R01] [KB-I03-R02] [KB-I-R02] [KB-I-R03] [KB-I-R04]
+
+## Ikan Mas — Mengawasi Oksigen, Air dan Cuaca
+
+Ukur DO atau oksigen terlarut, suhu dan pH pada waktu yang dicatat. Bila memungkinkan, uji amonia atau TAN dan nitrit. Perhatikan perbedaan menjelang pagi dan siang pada kolam berplankton. Warna air dan kebiasaan ikan berkumpul di titik pakan dapat memberi konteks. Keadaan air tetap membutuhkan pengukuran bila terjadi perubahan perilaku. Hujan deras dan angin dapat mencampurkan lapisan air pada kolam yang sudah berlapis. Periksa DO, aerasi, aliran masuk dan kemungkinan limpasan pencemar. Pada hari panas dan mendung berkepanjangan, lakukan pengamatan tambahan jika biasanya DO mudah turun. Bila banyak ikan megap-megap, pulihkan aerasi secara aman dan hubungi petugas jika tidak membaik atau timbul kematian. Angka toleransi ekstrem ikan mas dalam profil spesies bukan sasaran budidaya. [KB-I03-R01] [KB-I-R02] [KB-I-R03]
+
+## Ikan Mas — Air Pengganti, Limbah dan Kebersihan
+
+Periksa mutu sumber air pengganti sebelum menambahkannya, termasuk perbedaan suhu dan pH. Jika ada dugaan pencemar atau klorin, minta masukan penyuluh dan hentikan penggunaan sumber yang dicurigai sambil memastikan kebutuhan oksigen. Kelola penggantian air berdasarkan kondisi nyata, kapasitas kolam dan penilaian petugas. Hindari penggantian mendadak dalam jumlah besar tanpa pengukuran. Angkat sisa pakan dan kelola endapan dengan cara yang sesuai kolam, tanpa mengaduk lumpur saat ikan sudah menunjukkan tanda gangguan oksigen. Pisahkan alat per kolam bila memungkinkan dan bersihkan alat sesudah digunakan. Bila ada dugaan penyakit menular, tahan perpindahan ikan, air dan peralatan ke kolam lain sampai petugas memberi arahan. [KB-I-R02] [KB-I-R03] [KB-I-R04] [KB-I-R10] [KB-I03-R03]
+
+## Ikan Mas — Catatan Harian dan Tugas Kolam Kelompok
+
+Pada pengelolaan kolam KWT, catat pakan yang benar-benar diberikan, respons ikan, hasil ukur, kondisi saluran air, cuaca, bangkai yang ditemukan dan pekerjaan yang sudah dilakukan. Bentuk catatan sederhana: tanggal, jam, nama kolam, temuan, ukuran atau jumlah, tindakan dan orang yang mencatat. Pisahkan catatan per kolam supaya perubahan yang terjadi di satu lokasi tidak tersamarkan. Jika ada beberapa petugas, pastikan giliran jelas dan kegiatan yang sudah dilakukan diberi tanda. Serok dari kolam yang sedang diperiksa karena sakit jangan langsung digunakan di kolam sebelah. Data tentang sumber benih, perpindahan dan kondisi awal berguna bila kelompok perlu bantuan petugas kesehatan ikan. Dalam satu kolam, amati pola populasi dan beberapa individu; satu ikan yang tampak aktif belum menggambarkan seluruh kolam. [KB-I-R04] [KB-I03-R01] [KB-I03-R03]
+
+## Ikan Mas — Penentuan Panen dan Penanganan
+
+Nilai berat atau ukuran ikan dengan sampel yang mewakili kelompok dan cocokkan dengan kebutuhan konsumen. Pedoman KKP mencantumkan contoh umur dan ukuran panen untuk kolam air deras serta jaring apung. Laju pertumbuhan di kolam pekarangan bergantung pada benih, suhu, kepadatan, pakan dan kemampuan menjaga air. Siapkan serok, timbangan dan wadah bersih. Kurangi kerumunan, benturan dan lama penanganan. Dalam panen parsial, catat jumlah yang dipindahkan dan taksir ulang biomassa yang tersisa. Transportasi ikan hidup memerlukan penanganan dan oksigen sesuai wadah, waktu angkut dan kondisi ikan. Untuk ikan segar yang dipanen bagi konsumsi, jaga rantai dingin dan gunakan es yang aman untuk kontak pangan. Bila kematian tidak lazim sedang berlangsung, minta penilaian petugas sebelum mengambil keputusan panen atau penjualan. [KB-I03-R01] [KB-I03-R02] [KB-I-R04] [KB-I-R05]
+
+## Ikan Mas — Pertanyaan yang Sering Muncul
+
+- “Ikan mas suka di bawah. Apa tidak perlu periksa oksigen?” Perilaku mencari makan di dasar umum, tetapi DO masih perlu dipantau, terutama jika ikan berubah pola atau bergerombol di permukaan.
+- “Koi bisa digabung dengan mas konsumsi?” Tujuan pemeliharaan dan risiko perpindahan penyakit perlu dinilai. Konfirmasi rencana kepada petugas sebelum menggabungkan kelompok.
+- “Pakannya boleh sama banyak setiap hari?” Perbarui perkiraan biomassa dan amati kondisi air serta respons makan. Perubahan jumlah dan ukuran ikan mengubah kebutuhan.
+- “Sudah masuk bulan panen, langsung diangkat semua?” Periksa ukuran, mutu air dan kesiapan penanganan hasil. Contoh umur dalam pedoman berlaku pada kondisi yang dijelaskan sumbernya. [KB-I03-R01] [KB-I03-R02] [KB-I03-R03] [KB-I-R02] [KB-I-R03]
+
+## Ikan Mas — Daftar Pustaka
+
+[KB-I-R01] SPO Budidaya Ikan Nila/Lele di Bak Bulat. BPBAT Sungai Gelam, DJPB, KKP; F. Himawan Sunarta. 2025 (laman 12 Januari 2026). Bagian yang dipakai: Tahapan 1–6, pemantauan awal, manajemen pakan, gangguan aerasi, pergantian air, panen dan jurnal. Penerapan: Bak bulat terkelola. Angka dan anjuran dalam slide bervariasi menurut bagian; resep bahan dan angka umum tidak diadopsi. Diakses 2026-12-03.
+https://kkp.go.id/storage/Materi/panduan-budi-daya-ikan-nilalele-di-bak-bulat-bioflok6982e9ada5a67/materi-6982e9adaa327.pdf
+
+[KB-I-R02] Dissolved Oxygen for Fish Production (FA27). UF/IFAS Extension; Ruth Francis-Floyd. 1992; revisi 2003, tinjauan 2020. Bagian yang dipakai: hlm. 1–3, siklus oksigen, cuaca, pengukuran dan aerasi darurat. Penerapan: Mekanisme umum kolam; jadwal aerasi kolam rekreasi Florida tidak berlaku untuk bioflok. Diakses 2026-12-03.
+https://edis.ifas.ufl.edu/publication/FA002/pdf
+
+[KB-I-R03] Ammonia in Aquatic Systems (FA16). UF/IFAS Extension; Ruth Francis-Floyd, Craig Watson, Denise Petty, Deborah B. Pouder. 1990; revisi Juni 2022. Bagian yang dipakai: Sumber dan bentuk amonia, pengukuran TAN, hubungan pH/suhu, respons manajemen. Penerapan: Mekanisme umum. Perlakuan dan pertukaran air bergantung sistem; bukan ambang universal. Diakses 2026-12-03.
+https://edis.ifas.ufl.edu/publication/FA031/pdf
+
+[KB-I-R04] Peraturan Menteri Kelautan dan Perikanan Nomor 22 Tahun 2024 tentang Cara Pembesaran Ikan yang Baik. Kementerian Kelautan dan Perikanan. 2024-11-18. Bagian yang dipakai: Pasal 3–5 tentang mutu, keamanan pangan, kesehatan ikan, lingkungan dan pembesaran. Penerapan: Rujukan kebersihan, kesejahteraan dan ketertelusuran; panduan KWT tidak memberikan status sertifikasi. Diakses 2026-12-03.
+https://ppid.kkp.go.id/media/uploads/document_regulation/PERMEN-KP-22-2024_CBIB.pdf
+
+[KB-I-R05] Management for freshwater fish culture. FAO Fisheries and Aquaculture. tidak tercantum pada bab. Bagian yang dipakai: bab 16, terutama pengelolaan panen dan Using ice to preserve fish quality. Penerapan: Prinsip penanganan ikan yang dipanen untuk konsumsi; kondisi rantai dingin setempat bervariasi. Diakses 2026-12-03.
+https://www.fao.org/fishery/docs/CDrom/FAO_Training/FAO_Training/General/x6709e/x6709e16.htm
+
+[KB-I-R10] Environmental Diseases of Aquatic Animals in Aquatic Systems. Merck Veterinary Manual; spesialis University of Florida. 2022; diperbarui Juni 2026. Bagian yang dipakai: Pengantar kualitas air, tabel bahaya kualitas air dan bagian klorin/kloramin. Penerapan: Untuk diferensial mutu air; nilai rujukan dari akuarium tidak ditransfer ke kolam produksi. Diakses 2026-12-03.
+https://www.merckvetmanual.com/exotic-and-laboratory-animals/aquatic-systems/environmental-diseases-of-aquatic-animals-in-aquatic-systems
+
+[KB-I03-R01] Cultured Aquatic Species Information Programme: Cyprinus carpio. FAO Fisheries and Aquaculture. 2009. Bagian yang dipakai: Identity, Habitat and biology, Fingerling production, Ongrowing, Harvesting. Penerapan: Mencakup berbagai iklim dan skala; toleransi ekstrem tidak menjadi sasaran pemeliharaan. Diakses 2026-12-03.
+https://www.fao.org/fishery/docs/CDrom/aquaculture/I1129m/file/en/en_commoncarp.htm
+
+[KB-I03-R02] Teknik Budidaya Ikan Mas (Cyprinus carpio). BRPBATPP, BPPSDM Kelautan dan Perikanan, KKP. tidak tercantum pada bagian diperiksa. Bagian yang dipakai: Pendederan I/II, Pembesaran (PDF hlm. 12); bagian Penyakit dibaca kritis. Penerapan: Angka pembesaran hanya untuk kolam air deras/jaring apung. Bagian penyakit mengandung salah klasifikasi dan resep lama; tidak diadopsi. Diakses 2026-12-03.
+https://ppid.kkp.go.id/media/uploads/document_information_public/TEKNIK_BUDIDAYA_IKAN_MAS_OK.pdf
+
+[KB-I03-R03] Infection with koi herpesvirus, Aquatic Manual, bab 2.3.6. World Organisation for Animal Health (WOAH; terbit sebagai OIE). 2022. Bagian yang dipakai: §2.2.1 inang, §2.3.2–2.3.3 tanda, §2.4 biosekuriti, prinsip konfirmasi. Penerapan: Tanda klinis tidak khas; tindakan pemerintah dan pemeriksaan mengikuti petugas setempat. Diakses 2026-12-03.
+https://www.woah.org/fileadmin/Home/eng/Health_standards/aahm/current/2.3.06_KHV.pdf

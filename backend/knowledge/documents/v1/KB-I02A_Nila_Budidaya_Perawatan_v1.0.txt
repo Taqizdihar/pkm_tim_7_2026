@@ -1,0 +1,81 @@
+# Dewi Sri — Panduan Budidaya dan Perawatan Nila
+
+Kode dokumen: KB-I02A
+Kode induk: KB-I02
+Versi: 1.0
+Bahasa: Indonesia
+Kategori: Ikan
+Spesies: Nila
+Ruang lingkup: Nila air tawar, terutama Oreochromis niloticus; contoh bioflok dipisahkan dari kolam biasa.
+Status validasi: Draf terkurasi berbasis referensi, menunggu peninjauan penyuluh atau petugas kesehatan ikan, tim PKM dan KWT.
+Tanggal penyusunan: 2026-12-03
+
+## Nila — Identitas dan Ruang Lingkup
+
+Nila air tawar dalam panduan ini terutama nila Nil atau Nile tilapia, Oreochromis niloticus. Nama “nila merah” menjadi petunjuk warna atau nama dagang, sehingga galur dan asal benih tetap perlu dikonfirmasi. Nila Srikandi adalah hibrida hasil persilangan nila hitam (O. niloticus) dan nila biru (O. aureus). Juknis Srikandi membahas kemampuan hidup pada kondisi dengan kadar garam tertentu. Informasi tersebut tidak dapat diterapkan ke semua nila atau dijadikan alasan menambahkan garam ke kolam air tawar. Konfirmasi jenis dan ukuran benih kepada pemasok. Panduan berfokus pada pembesaran nila konsumsi di kolam tanah dan wadah air tawar lain, dengan catatan tambahan khusus untuk bioflok. [KB-I02-R01] [KB-I02-R02] [KB-I02-R03]
+
+## Nila — Persiapan Kolam dan Kapasitas Tebar
+
+Siapkan kolam yang dapat diperiksa dan dikelola dari tepi dengan aman. Cek air masuk, saringan, pelimpah, saluran keluar, kebocoran dan kemungkinan limpasan dari luar. Pada kolam tanah, pakan alami dan perubahan oksigen harian dapat ikut memengaruhi budidaya. Pada bak terpal atau tembok, pastikan wadah sesuai dan bersihkan sebelum diisi. Siapkan termometer, alat uji mutu air, serok halus, timbangan sampel dan catatan. Bioflok memerlukan sirkulasi, aerasi terus menerus dan rencana listrik cadangan. Jangan menyalin padat tebar bioflok ke kolam biasa. Padat tebar bergantung antara lain pada ukuran benih, target berat, volume efektif air, sumber oksigen dan kapasitas membuang limbah. Tanyakan satuan acuan. Ekor per meter persegi mengacu luas permukaan, sedangkan ekor per meter kubik mengacu volume. [KB-I-R01] [KB-I-R04] [KB-I02-R01] [KB-I02-R02]
+
+## Nila — Benih, Aklimatisasi dan Tahap Pertumbuhan
+
+Pilih benih berukuran relatif seragam, berenang wajar dan tanpa luka tampak. Beli dari pembenih yang dapat memberikan asal, galur, ukuran dan riwayat pemeliharaan. Sebelum tebar, bandingkan kondisi air angkut dan air kolam. Ikuti cara aklimatisasi yang sesuai dari pembenih agar perubahan suhu atau mutu air tidak mendadak. Catat jam dan kondisi penebaran serta pantau respons makan, jumlah ikan mati dan perilaku pada pekan awal. Dalam pembesaran nila, campuran jantan dan betina dapat menghasilkan anakan di kolam, menaikkan jumlah ikan dan meningkatkan persaingan pakan. Bila muncul anakan, catat perubahan dan konsultasikan pengelolaan kelompok. Pada siklus berikutnya, tanyakan pilihan benih kepada pembenih sesuai tujuan dan sistem. Pembenihan dan pengaturan kelamin tidak dibahas sebagai praktik pemeliharaan rumah tangga dalam modul ini. [KB-I-R01] [KB-I02-R01] [KB-I02-R02]
+
+## Nila — Pakan dan Ukuran Pelet
+
+Beri pakan sesuai tahap dan ukuran mulut. Gunakan pakan yang kondisinya baik, simpan kering, dan amati apakah ikan aktif mengambilnya. Pakan alami dalam kolam tanah dapat berkontribusi, sedangkan jumlah yang tersedia berubah dari waktu ke waktu. Hitung kebutuhan dari perkiraan jumlah ikan hidup dikalikan bobot rata-rata sampel, kemudian gunakan acuan persentase pakan untuk tahap dan sistem tersebut. Saat ada penurunan nafsu makan yang tidak biasa, periksa kondisi air sebelum menambah porsi. Jangan menggunakan angka per kolam lama sesudah panen sebagian atau penurunan jumlah ikan.
+
+Contoh terbatas: SOP nila bioflok SIPANEN mencantumkan pakan harian 2,5–3% dari bobot total, pengamatan sampai respons kenyang, dan sampling bobot tiap 1–2 minggu dalam sistem dengan standar aerasi dan pendampingan tertentu. Angka itu merupakan contoh satu SOP. Pedoman bak bulat KKP lain memberi contoh berbeda, sehingga penyuluh perlu memastikan acuan sesuai galur, ukuran dan kondisi setempat. [KB-I02-R01] [KB-I02-R02] [KB-I-R01] [KB-I-R03]
+
+## Nila — Suhu, Oksigen Terlarut dan Kualitas Air
+
+Nila adalah ikan tropis. Perubahan suhu mendadak bisa mengganggu makan dan meningkatkan stres. Catat suhu dan pH bersama DO, yaitu oksigen yang larut dalam air. Ukur amonia atau TAN dan nitrit jika tersedia. Hasil TAN lebih bermakna bila suhu dan pH dicatat pada waktu yang sama. Udara hangat dan cuaca mendung berkepanjangan dapat meningkatkan risiko kekurangan DO pada kolam luar. Pada kolam yang banyak plankton, pembacaan siang hari dapat berbeda jauh dari menjelang pagi. Pada bioflok, periksa aerasi sepanjang siklus serta saat listrik padam, karena ikan dan organisme flok sama-sama memakai oksigen. Catat perilaku dan jumlah ikan yang bergerombol di permukaan atau dekat saluran masuk. Bila banyak nila megap-megap, lakukan pemeriksaan dan aerasi segera sesuai perangkat yang aman. [KB-I-R01] [KB-I-R02] [KB-I-R03] [KB-I02-R01] [KB-I02-R02]
+
+## Nila — Penambahan Air, Hujan dan Pemadaman
+
+Dalam kolam biasa, air tambahan dapat diperlukan karena penguapan atau untuk mengatasi perubahan mutu air yang terukur. Gunakan sumber yang aman, ukur kondisi air pengganti, dan hindari perubahan besar dalam satu langkah. Pada bioflok, jumlah air dan penanganan endapan mengikuti pedoman sistem yang diterapkan. Catat mutu air sebelum dan sesudah tindakan. Setelah hujan, cek aliran masuk, pelimpah dan saringan, lalu amati gerak serta nafsu makan ikan. Bila terjadi gangguan listrik di bioflok, utamakan pemulihan aerasi dengan sumber listrik cadangan yang dipasang aman atau aerator cadangan sesuai kapasitas. Bila aerasi belum pulih dan ikan mulai kesulitan bernapas, minta bantuan segera. Penggantian seluruh air secara mendadak atau pemberian bahan kimia berdasarkan warna air saja dapat memperparah masalah. [KB-I-R01] [KB-I-R02] [KB-I-R03] [KB-I02-R02]
+
+## Nila — Rutinitas, Kesehatan dan Pemeliharaan Kelompok
+
+Catat per kolam: identitas benih, hasil uji, waktu dan jumlah pakan, respons, ukuran sampel, kematian, gangguan listrik dan perubahan air. Periksa aerasi, saringan dan pembuangan. Bersihkan alat, pakai serok khusus per kolam jika memungkinkan, dan cegah air serta alat kolam bermasalah berpindah ke kolam lain. Pilih satu penanggung jawab pakan setiap giliran. Daftar tugas boleh menjadi pengingat untuk memeriksa keadaan nyata, sedangkan keputusan pakan dan air mengikuti pengamatan dan pengukuran. Saat ikan baru akan dicampur dengan stok lama, konsultasikan rencana penampungan terpisah dan pemantauan kepada petugas atau penyuluh. Bila kematian bertambah cepat, tahan perpindahan ikan dan mintalah pemeriksaan. [KB-I-R01] [KB-I-R04] [KB-I02-R02] [KB-I02-R04]
+
+## Nila — Menentukan Panen dan Menjaga Mutu
+
+Tentukan berat atau ukuran ikan sesuai tujuan, lalu cek dengan timbangan sampel dari kelompok yang kondisinya stabil. Lama pembesaran dipengaruhi benih, pakan, reproduksi di kolam, suhu dan mutu air. Persiapkan wadah dan alat tangkap bersih, pilih waktu yang tidak terlalu panas dan kurangi penumpukan serta lama penanganan ikan. Panen dapat bertahap jika alat dan kondisi kolam memungkinkan serta kelompok yang tertinggal tetap dapat dipelihara baik. Catat jumlah yang keluar, dan perbarui jumlah ikan serta biomassa kelompok yang masih dipelihara. Untuk ikan yang dijual hidup, atur wadah dan oksigen sesuai rencana angkut. Ikan segar yang dipanen untuk konsumsi perlu dijaga tetap dingin dengan es yang aman untuk kontak pangan. Bila sedang ada kematian tidak lazim, minta arahan petugas sebelum memindahkan atau memanen ikan dari kolam tersebut. [KB-I-R04] [KB-I-R05] [KB-I02-R01] [KB-I02-R02]
+
+## Nila — Pertanyaan yang Sering Muncul
+
+- “Boleh tebar banyak karena bak saya besar?” Ukur volume efektif dan tentukan kapasitas aerasi serta pengelolaan limbah dulu. Konfirmasi pilihan padat tebar untuk ukuran benih dan target panen.
+- “Nila tidak habis pakan. Apa ditambah besok?” Catat sisa pakan dan tren makan. Periksa air dan kesehatan ikan sebelum mengubah jumlah.
+- “Air hijau berarti oksigennya selalu cukup?” Kolam berplankton dapat mengalami penurunan DO pada malam hari. Waktu ukur penting.
+- “Bolehkah tambah garam karena nila Srikandi tahan payau?” Ketahanan Srikandi dalam juknis berlaku untuk hibrida dan sistem yang didokumentasikan. Air untuk stok lokal dipilih berdasarkan identitas benih dan pengelolaan yang sesuai. [KB-I-R02] [KB-I-R03] [KB-I02-R01] [KB-I02-R02] [KB-I02-R03]
+
+## Nila — Daftar Pustaka
+
+[KB-I-R01] SPO Budidaya Ikan Nila/Lele di Bak Bulat. BPBAT Sungai Gelam, DJPB, KKP; F. Himawan Sunarta. 2025 (laman 12 Januari 2026). Bagian yang dipakai: Tahapan 1–6, pemantauan awal, manajemen pakan, gangguan aerasi, pergantian air, panen dan jurnal. Penerapan: Bak bulat terkelola. Angka dan anjuran dalam slide bervariasi menurut bagian; resep bahan dan angka umum tidak diadopsi. Diakses 2026-12-03.
+https://kkp.go.id/storage/Materi/panduan-budi-daya-ikan-nilalele-di-bak-bulat-bioflok6982e9ada5a67/materi-6982e9adaa327.pdf
+
+[KB-I-R02] Dissolved Oxygen for Fish Production (FA27). UF/IFAS Extension; Ruth Francis-Floyd. 1992; revisi 2003, tinjauan 2020. Bagian yang dipakai: hlm. 1–3, siklus oksigen, cuaca, pengukuran dan aerasi darurat. Penerapan: Mekanisme umum kolam; jadwal aerasi kolam rekreasi Florida tidak berlaku untuk bioflok. Diakses 2026-12-03.
+https://edis.ifas.ufl.edu/publication/FA002/pdf
+
+[KB-I-R03] Ammonia in Aquatic Systems (FA16). UF/IFAS Extension; Ruth Francis-Floyd, Craig Watson, Denise Petty, Deborah B. Pouder. 1990; revisi Juni 2022. Bagian yang dipakai: Sumber dan bentuk amonia, pengukuran TAN, hubungan pH/suhu, respons manajemen. Penerapan: Mekanisme umum. Perlakuan dan pertukaran air bergantung sistem; bukan ambang universal. Diakses 2026-12-03.
+https://edis.ifas.ufl.edu/publication/FA031/pdf
+
+[KB-I-R04] Peraturan Menteri Kelautan dan Perikanan Nomor 22 Tahun 2024 tentang Cara Pembesaran Ikan yang Baik. Kementerian Kelautan dan Perikanan. 2024-11-18. Bagian yang dipakai: Pasal 3–5 tentang mutu, keamanan pangan, kesehatan ikan, lingkungan dan pembesaran. Penerapan: Rujukan kebersihan, kesejahteraan dan ketertelusuran; panduan KWT tidak memberikan status sertifikasi. Diakses 2026-12-03.
+https://ppid.kkp.go.id/media/uploads/document_regulation/PERMEN-KP-22-2024_CBIB.pdf
+
+[KB-I-R05] Management for freshwater fish culture. FAO Fisheries and Aquaculture. tidak tercantum pada bab. Bagian yang dipakai: bab 16, terutama pengelolaan panen dan Using ice to preserve fish quality. Penerapan: Prinsip penanganan ikan yang dipanen untuk konsumsi; kondisi rantai dingin setempat bervariasi. Diakses 2026-12-03.
+https://www.fao.org/fishery/docs/CDrom/FAO_Training/FAO_Training/General/x6709e/x6709e16.htm
+
+[KB-I02-R01] Cultured Aquatic Species Information Programme: Oreochromis niloticus (Nile tilapia). FAO Fisheries and Aquaculture. 2009. Bagian yang dipakai: Identity, Habitat and biology, Ongrowing, Feed supply, Harvesting, Diseases. Penerapan: Lintas sistem dan negara. Panduan obat historis dan angka luar negeri tidak dipakai. Diakses 2026-12-03.
+https://www.fao.org/fishery/docs/DOCUMENT/aquaculture/CulturedSpecies/file/en/en_niletilapia.htm
+
+[KB-I02-R02] Standar Operasional Prosedur Budidaya Ikan Nila Bioflok SIPANEN. BRPBATPP, BPPSDM Kelautan dan Perikanan, KKP. 2024. Bagian yang dipakai: ringkasan tahapan 1–6, pengelolaan pakan dan air, panen, catatan kebutuhan aerasi dan pendampingan. Penerapan: Sistem SIPANEN dengan syarat alat dan pendampingan; contoh untuk ukuran benih dan kondisi yang ditulis. Diakses 2026-12-03.
+https://ppid.kkp.go.id/media/uploads/document_information_public/SOP_Bioflok_Sipanen_BRPBATPP_-_2024_11zon.pdf
+
+[KB-I02-R03] Petunjuk Teknis Budidaya Ikan Nila Srikandi. Balai Riset Pemuliaan Ikan; AMAFRAD Press, KKP. 2022. Bagian yang dipakai: Kata pengantar dan identitas hibrida. Penerapan: Hibrida Srikandi; toleransi salinitas tidak digeneralisasi ke nila air tawar. Diakses 2026-12-03.
+https://ejournal-balitbang.kkp.go.id/index.php/amafrad/issue/download/935/177
+
+[KB-I02-R04] Tilapia Lake Virus. USDA Animal and Plant Health Inspection Service. 2025-07-30. Bagian yang dipakai: What To Look For dan Controlling Tilapia Lake Virus. Penerapan: Tanda penyakit dan biosekuriti umum; peraturan AS tidak diterapkan ke Indonesia. Diakses 2026-12-03.
+https://www.aphis.usda.gov/livestock-poultry-disease/aquaculture/tilapia-lake-virus

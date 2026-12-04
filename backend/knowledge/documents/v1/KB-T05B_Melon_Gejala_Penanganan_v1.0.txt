@@ -1,0 +1,79 @@
+# Dewi Sri — Gejala, Hama, Penyakit dan Penanganan Awal Melon
+
+Kode dokumen: KB-T05B
+Kode induk: KB-T05
+Versi: 1.0
+Bahasa: Indonesia
+Kategori: Tanaman
+Spesies: Melon
+Ruang lingkup: Cucumis melo L., terutama tipe melon berjala dan honeydew pada media tanah atau pot pekarangan.
+Status validasi: Draf terkurasi berbasis referensi, menunggu peninjauan penyuluh, KWT, dan tim PKM.
+Tanggal penyusunan: 3 Desember 2026
+
+## Melon — Pembanding tanaman yang tampak sehat
+
+Bandingkan tanaman melon dengan sesamanya yang seumur, berkultivar sama, dan tumbuh dalam sistem yang sama. Melon yang tumbuh baik biasanya masih membentuk pucuk atau sulur baru sesuai fase. Daun dapat terasa tegar pada waktu teduh, pangkal batang tidak terlihat lembek, dan buah yang sudah jadi berkembang tanpa bercak membesar. Daun tua dapat mengalami perubahan bertahap. Kulit berjala pada kultivar tertentu dan kulit halus pada tipe lain dapat sama-sama normal. Ajukan pertanyaan tentang varietas sebelum menamai pola permukaan sebagai retak. [KB-T05-R01] [KB-T05-R02] [KB-T05-R03]
+
+Bandingkan permukaan atas dan bawah daun, catat posisi daun pertama yang berubah, dan tandai seberapa luas kelompok yang terdampak. Warna dalam foto dipengaruhi cahaya dan kamera, sedangkan kelembapan media, kekuatan akar, serta umur buah perlu dilaporkan tersendiri. [KB-T05-R02] [KB-T05-R06]
+
+## Melon — Layu di siang hari atau tetap lemas
+
+Saat melon layu, raba media dekat akar dan cek genangan. Panas terik dapat berhubungan dengan layu sesaat, sementara akar bisa terganggu jika media terlalu kering atau terlalu basah. Riwayat pindah tanam atau kerusakan batang juga penting. Pedoman melon Indonesia mencatat bahwa tanaman dengan layu Fusarium awal dapat tampak segar lagi saat cuaca lebih sejuk. Pemulihan sore sendiri belum cukup untuk menyingkirkan gangguan akar. [KB-T05-R01] [KB-T05-R02]
+
+Periksa pangkal batang, daun bawah yang menguning, dan apakah layu menetap ketika suhu lebih sejuk. Bila media kering dan drainase baik, basahi perlahan di zona akar. Bila basah, lewatkan siram dan lancarkan drainase. Jangan menggenangi bedengan untuk menangani layu yang belum jelas. Cegah limpasan dan perpindahan media dari unit terdampak. Bila layu menetap atau jumlah tanaman sakit bertambah, hubungi penyuluh pertanian atau petugas pengendali organisme pengganggu tumbuhan (POPT). [KB-T05-R02]
+
+## Melon — Bercak putih seperti tepung atau kuning bersudut
+
+Pada melon, embun tepung patut dipertimbangkan jika terdapat lapisan putih seperti bedak di sebagian permukaan daun yang meluas. Cek kedua sisi daun dan batang sekitar. Debu atau sisa semprotan juga bisa berwarna putih. Bandingkan dengan riwayat penyemprotan, pola pada daun, serta apakah tanda baru muncul di lokasi lain. Pada embun bulu, bercak kuning kehijauan cenderung bersudut dan dibatasi tulang daun. Lapisan pucat hingga keunguan dapat terlihat di bawah bercak pada cuaca lembap. Penamaan pada beberapa bacaan lama kurang konsisten, sehingga bentuk bercak dan posisi lapisan harus dijelaskan terpisah. [KB-T05-R02] [KB-T05-R05] [KB-T05-R06]
+
+Usahakan tajuk cepat kering, siram ke media, perbaiki jarak udara jika terlalu rapat, dan cek tanaman di sebelahnya. Foto dua sisi daun dengan cahaya menyebar. Bercak meluas cepat atau banyak tanaman mengering menjadi alasan meminta penelaahan POPT. [KB-T05-R02] [KB-T05-R05] [KB-T05-R06]
+
+## Melon — Daun kuning, lorong putih, dan lubang
+
+Kuning merata pada beberapa daun tua dapat berkaitan dengan kondisi hara, akar, atau penuaan. Pola lorong pucat berkelok di dalam daun mengarahkan pemeriksaan ke pengorok daun. Lubang dengan tepi termakan mengarahkan pemeriksaan ke ulat atau kumbang, terutama jika ditemukan ulat, kumbang, atau kotoran di dekat kerusakan. Kutu daun terlihat berkelompok pada pucuk atau sisi bawah daun. Beberapa serangga pengisap dapat berkaitan dengan gejala yang menyerupai gangguan virus, termasuk belang dan bentuk daun berubah. Satu foto daun kuning belum cukup untuk memastikan penyebab. [KB-T05-R02]
+
+Amati beberapa daun muda dan tua, serta cari tanda pada tanaman sehat di sekitarnya. Ambil hama yang dapat dikenali secara manual bila kerusakan ringan dan lokal. Catat luas kerusakan sebelum mengambil langkah lebih lanjut. Jangan menyemprot campuran rumah tangga atau menambah pupuk hanya karena daun menguning. [KB-T05-R02]
+
+## Melon — Buah pecah, luka, atau mulai busuk
+
+Retak pertumbuhan dapat muncul ketika media cukup lama kering dan kemudian menerima banyak air dari hujan atau penyiraman. Amati apakah retak melintasi pola jala yang normal, terbuka hingga jaringan dalam, atau disertai bagian lunak, rembesan, dan bau. Catat kapan retak muncul, apakah buah sudah mendekati matang, serta perubahan pola air beberapa hari sebelumnya. Lubang tusukan diikuti pembusukan membuat gangguan hama buah patut diperiksa. Bercak cekung gelap yang terus meluas juga memerlukan pembanding penyakit buah atau luka. [KB-T05-R02] [KB-T05-R07] [KB-T06-R04]
+
+Jaga kelembapan lebih stabil dengan drainase dan penyesuaian air berdasarkan pemeriksaan media. Pisahkan buah rusak dari panen sehat. Buang buah yang busuk. Jangan menutup retakan dengan bahan rumah tangga untuk dikonsumsi atau dipasarkan. Komoditas yang dipasarkan membutuhkan standar sortasi setempat. [KB-T05-R07] [KB-T05-R09]
+
+## Melon — Bunga banyak tetapi bakal buah rontok
+
+Mulai dari membedakan tipe bunga. Bunga tanpa pembengkakan mirip buah pada pangkal kemungkinan bunga jantan, yang dapat rontok setelah mekar. Bila bakal buah ada tetapi tidak membesar dan berubah kuning, tanyakan apakah ada penyerbuk, hujan ketika bunga terbuka, atau penutup yang membatasi akses. Periksa juga cahaya, kelembapan media, dan tanda layu atau hama. Kekurangan penyerbukan dan stres dapat terjadi bersama. [KB-T05-R01] [KB-T05-R03]
+
+Amati bunga baru pada cuaca yang lebih baik dan tandai bakal buah sehat untuk melihat perkembangannya. Selama berbunga, jaga pasokan air stabil, lindungi penyerbuk, dan hindari tindakan yang dapat merusak bunga yang masih baik. Jika kegagalan berulang di sebagian besar tanaman meski kondisi akar dan kunjungan penyerbuk memadai, mintalah penyuluh memeriksa praktik dan fase kultivar. [KB-T05-R01] [KB-T05-R03]
+
+## Melon — Pencegahan, batas tindakan awal, dan eskalasi
+
+Gunakan bibit sehat, pilih lahan berdrainase baik, dan bersihkan sisa buah serta alat. Pada rambatan, gunakan ikatan longgar dan sangga buah dengan bahan cepat kering. Pada tanaman merambat di bawah, cegah buah menempel lama pada permukaan basah. Lakukan tindakan pada tanaman sehat lebih dahulu sebelum menyentuh tanaman bergejala, kemudian bersihkan alat. Pertahankan jejak pemupukan, penyiraman, dan perubahan cuaca agar koreksi bisa dinilai berdasarkan bukti. [KB-T05-R01] [KB-T05-R02] [KB-T05-R08]
+
+Minta pemeriksaan penyuluh atau POPT bila tanaman layu permanen, bibit roboh beruntun, buah membusuk pada banyak tanaman, muncul gejala mirip mosaik pada banyak pucuk, atau kerusakan bertambah cepat. Sertakan jumlah yang terdampak dibanding total. Hindari memakai resep dari tanaman lain atau mencampur pestisida; bila bahan pengendali diperlukan, pemilihan mengikuti label yang berlaku dan arahan profesional. [KB-T05-R02]
+
+## Melon — Foto dan pertanyaan penelusuran gejala
+
+Ambil satu foto seluruh tanaman termasuk pangkal dan media, satu foto kelompok yang menunjukkan letak tanaman bergejala, dan foto dekat bagian yang berubah. Untuk bercak daun, foto atas dan bawah. Untuk retak atau busuk buah, sertakan foto buah utuh, detail bercak, dan posisi terhadap tanah atau rambatan. Gunakan cahaya alami menyebar, fokus tajam, dan pembanding ukuran. Sertakan kultivar, umur atau fase, jumlah tanaman terdampak, waktu mulai, keadaan media, hujan, serta riwayat penyiraman atau pemupukan. [KB-T05-R02] [KB-T05-R05] [KB-T05-R06] [KB-T05-R07]
+
+**Semua bercak putih pasti embun tepung?** Belum. Bandingkan pola putih, lokasi, dan riwayat semprotan. **Kalau layu, boleh siram banyak?** Ukur atau raba media dahulu dan periksa pangkal. **Retak bisa menutup dengan pupuk?** Periksa fluktuasi air dan kondisi buah; pupuk bukan perbaikan untuk retakan yang sudah terjadi. [KB-T05-R02] [KB-T05-R05] [KB-T05-R07]
+
+## Referensi
+
+[KB-T05-R01] Perpustakaan Kementerian Pertanian RI, Info Literasi Pertanian. 2024-11-19. Info Teknologi: Hasilkan Melon Berkualitas dengan Budi Daya Tepat. Bagian: Pemilihan benih, penyemaian, penanaman, perawatan. Cakupan: Contoh bedengan dan turus intensif. Takaran, merek, umur, dan jadwal bukan pedoman umum KWT. https://pustaka.bppsdmp.pertanian.go.id/info-literasi/info-teknologi-hasilkan-melon-berkualitas-dengan-budi-daya-tepat Diakses 3 Desember 2026.
+
+[KB-T05-R02] Direktorat Perlindungan Hortikultura, Direktorat Jenderal Hortikultura, Kementan RI. 2015. Buku Pedoman Pengelolaan Organisme Pengganggu Tumbuhan Secara Ramah Lingkungan pada Tanaman Melon. Bagian: Bab II–VIII, terutama OPT utama, hlm. 13–40. Cakupan: Budidaya dan OPT lapang Indonesia. Nama penyakit embun dibandingkan dengan pedoman UC IPM. Perlakuan bahan kimia lama tidak diadopsi. https://hortikultura.pertanian.go.id/wp-content/uploads/2024/11/Buku-Pedoman-Pengelolaan-Organisme-Pengganggu-Tumbuhan-Secara-Ramah-Lingkungan-Pada-_watermark.pdf Diakses 3 Desember 2026.
+
+[KB-T05-R03] University of Maryland Extension. 2023-02-20. Growing Melons in a Home Garden. Bagian: Muskmelons, care, watering, harvesting. Cakupan: Pekarangan iklim sedang. Prinsip biologis dibandingkan dengan pedoman Indonesia tanpa menyalin kalender, jarak, dan volume air. https://extension.umd.edu/resource/growing-melons-home-garden Diakses 3 Desember 2026.
+
+[KB-T05-R05] University of California Agriculture and Natural Resources, Statewide IPM Program. Tanpa tanggal pada halaman. Powdery Mildew on Cucurbits. Bagian: Identification dan Solutions. Cakupan: Rujukan ciri visual cucurbit. Rekomendasi produk dan kalender California di luar ruang lingkup. https://ipm.ucanr.edu/home-and-landscape/powdery-mildew-on-cucurbits/ Diakses 3 Desember 2026.
+
+[KB-T05-R06] University of California Agriculture and Natural Resources, Statewide IPM Program. Tanpa tanggal pada halaman. Downy Mildew on Cucurbits. Bagian: Identification dan Solutions. Cakupan: Rujukan ciri visual dan pencegahan basah daun. Diagnosis lapang perlu pemeriksaan. https://ipm.ucanr.edu/home-and-landscape/downy-mildew-on-cucurbits/ Diakses 3 Desember 2026.
+
+[KB-T05-R07] University of Maryland Extension. 2023-02-20. Cracking of Vegetables. Bagian: Uneven soil moisture/dew dan Solutions. Cakupan: Prinsip retak karena perubahan kelembapan. Umur petik perlu data kultivar. https://www.extension.umd.edu/resource/cracking-vegetables Diakses 3 Desember 2026.
+
+[KB-T05-R08] University of Minnesota Extension. Tanpa tanggal pada halaman. Trellises and Cages to Support Garden Vegetables. Bagian: Trellises for vine crops dan supporting fruit. Cakupan: Prinsip rambatan dan penyangga buah. Ukuran konstruksi perlu disesuaikan secara lokal. https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/trellises-and-cages Diakses 3 Desember 2026.
+
+[KB-T05-R09] U.S. Food and Drug Administration. Tanpa tanggal pada bagian yang ditinjau. Selecting and Serving Produce Safely. Bagian: Storage, prevent cross contamination, preparing produce. Cakupan: Rujukan rumah tangga untuk produk segar. Aturan Indonesia dan persyaratan penjualan setempat dinilai terpisah. https://www.fda.gov/food/buy-store-serve-safe-food/selecting-and-serving-produce-safely Diakses 3 Desember 2026.
+
+[KB-T06-R04] University of Minnesota Extension. 2022 (ditinjau). Anthracnose of Cucurbits. Bagian: Quick facts, symptoms, management. Cakupan: Pembanding visual dan praktik sanitasi. Gejala bervariasi menurut inang dan perlu konfirmasi. https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/anthracnose-of-cucurbits Diakses 3 Desember 2026.

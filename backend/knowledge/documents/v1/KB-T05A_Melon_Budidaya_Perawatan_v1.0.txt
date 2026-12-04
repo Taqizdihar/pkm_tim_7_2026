@@ -1,0 +1,83 @@
+# Dewi Sri — Panduan Budidaya dan Perawatan Melon
+
+Kode dokumen: KB-T05A
+Kode induk: KB-T05
+Versi: 1.0
+Bahasa: Indonesia
+Kategori: Tanaman
+Spesies: Melon
+Ruang lingkup: Cucumis melo L., terutama tipe melon berjala dan honeydew pada media tanah atau pot pekarangan.
+Status validasi: Draf terkurasi berbasis referensi, menunggu peninjauan penyuluh, KWT, dan tim PKM.
+Tanggal penyusunan: 3 Desember 2026
+
+## Melon — Identitas, varietas, dan tempat tanam
+
+Melon budidaya yang dibahas adalah Cucumis melo L. Anggotanya mencakup melon berjala seperti banyak muskmelon dan tipe berkulit relatif halus seperti kelompok honeydew. Warna daging, aroma, kulit, cara buah lepas dari tangkai, dan umur panen berbeda. Simpan bungkus benih atau catat nama kultivar dan asal bibit sebelum memilih kriteria panen. Semangka termasuk kelompok labu-labuan juga, tetapi spesies dan tanda panennya berbeda. [KB-T05-R03] [KB-T05-R04]
+
+Panduan ini untuk bedengan dan wadah pekarangan dengan media padat yang mudah mengalirkan air. Bedengan memberi ruang akar dan sulur. Untuk lahan kecil, pilih kultivar berbuah kecil atau bersulur pendek bila tersedia. Wadah besar dan kokoh memudahkan penyanggaan dan membantu menjaga cadangan air di sekitar akar. Volume wadah yang sesuai bergantung pada kultivar dan media. Hidroponik dan fertigasi intensif memerlukan panduan terpisah. [KB-T05-R01] [KB-T05-R03] [KB-T05-R08]
+
+## Melon — Alat, media, dan penyemaian bibit
+
+Siapkan benih berlabel, baki atau wadah semai berlubang, media gembur yang bersih, penyiram lembut, penanda varietas, serta wadah akhir atau bedengan. Pilih lokasi akhir yang mendapat matahari langsung dan tidak menahan genangan. Kompos matang membantu menyiapkan media tanah, terutama bila struktur atau bahan organiknya perlu diperbaiki. Jangan memakai wadah bekas bahan berbahaya. Pastikan dasar pot bisa mengalirkan kelebihan air setelah penyiraman. [KB-T05-R01] [KB-T05-R02] [KB-T05-R03]
+
+Jaga media semai lembap dengan aliran halus agar benih dan akar muda tidak tergerus. Letakkan semaian di tempat terlindung dari hujan deras dan tambah paparan cahaya secara bertahap sebelum pindah tanam. Gunakan bibit tegak, berdaun sejati, dan berakar baik. Pindahkan bersama gumpalan media agar akar tidak robek. Periksa kembali kelembapan media setelah bibit berada di tempat akhir. [KB-T05-R01] [KB-T05-R02]
+
+## Melon — Fase sulur dan pilihan rambatan
+
+Kenali urutan umum melon: semai, penyesuaian setelah pindah tanam, pertumbuhan daun dan sulur, pembungaan, pembentukan buah, pembesaran, lalu pematangan. Saat sulur mulai memanjang, pilih apakah akan diarahkan di tanah atau ke turus, yaitu tiang dan tali penyangga. Pada rambatan, pasang penyangga yang kuat sebelum tanaman berat. Ikat longgar supaya batang tidak terjepit. Gunakan jaring buah yang cepat kering untuk menahan melon yang membesar dan periksa sambungan setelah angin kencang. Untuk sulur yang menjalar, arahkan ke area yang tidak terinjak dan beri alas bersih serta kering di bawah buah. [KB-T05-R01] [KB-T05-R03] [KB-T05-R08]
+
+Pantau sirkulasi udara di antara daun. Pangkas atau batasi buah hanya dengan pedoman kultivar dan sistem yang jelas. Beban buah yang dapat ditopang dipengaruhi ukuran buah, kesehatan sulur, luas daun, dan kekuatan rambatan. [KB-T05-R01] [KB-T05-R08]
+
+## Melon — Air menurut fase, hujan, dan panas
+
+Periksa kelembapan media dekat zona akar, bukan hanya permukaan. Siram perlahan ke media bila mulai mengering. Bibit yang baru dipindah dan tanaman yang buahnya sedang membesar perlu suplai yang lebih stabil. Pada pot, perubahan air bisa lebih cepat dibanding bedengan. Setelah hujan, cek apakah air benar-benar masuk ke media, khususnya di bawah atap atau mulsa. Bila media masih basah, tunda siram dan lancarkan aliran keluar. Hindari membasahi daun berulang kali ketika tajuk sudah lama lembap. [KB-T05-R01] [KB-T05-R02] [KB-T05-R03]
+
+Menjelang matang, evaluasi kembali kebutuhan air berdasarkan kultivar, kondisi tanaman, dan kelembapan tanah. Pedoman pekarangan Maryland mengurangi air ketika buah mulai matang selama tanaman tidak mengalami kekeringan berkepanjangan. Prinsip yang dapat diterapkan ialah menghindari lonjakan pasokan sesudah media lama kering. Menghentikan semua air pada pot kecil di tengah cuaca panas dapat membuat tanaman stres. [KB-T05-R03] [KB-T05-R07]
+
+## Melon — Nutrisi dan pemeriksaan tanaman
+
+Siapkan dasar kesuburan sebelum tanam dengan kompos matang atau pupuk sesuai hasil penilaian media. Saat sulur dan daun berkembang, catat panjang pertumbuhan baru dan apakah pucuk tampak sehat. Saat bunga dan buah muncul, evaluasi pasokan hara dan air bersama-sama. Pupuk lengkap dapat menjadi bagian dari rencana berdasarkan media dan label produk. Memindahkan takaran bedengan komersial ke pot berbeda ukuran berisiko membuat larutan di akar terlalu pekat. Untuk memilih jenis dan jumlah yang sesuai, gunakan label, ukuran media, pupuk yang sudah dipakai, dan masukan penyuluh. [KB-T05-R01] [KB-T05-R02]
+
+Daun yang menguning sendiri belum menunjukkan unsur hara tertentu. Lihat daun muda dan tua, periksa aliran air, akar, dan hama di bagian bawah daun. Catat apakah seluruh bedengan berubah atau hanya pot tertentu. Catatan ini membantu membedakan kelainan media dari gangguan yang muncul setempat. [KB-T05-R02]
+
+## Melon — Pembungaan, penyerbukan, dan buah mulai jadi
+
+Bunga jantan menyediakan serbuk sari. Pada banyak kultivar melon, bunga yang mampu menjadi buah bisa mempunyai bagian jantan dan betina sekaligus. Lihat pembengkakan mirip melon kecil di pangkal bunga; itu bakal buah. Bakal buah tersebut belum menjamin keberhasilan. Amati apakah ukurannya bertambah selama beberapa hari. Bunga jantan yang rontok tanpa pembengkakan buah dapat merupakan bagian normal dari pembungaan. [KB-T05-R03]
+
+Penyerbuk seperti lebah membantu pemindahan serbuk sari. Pada hari penghujan atau bila melon berada di ruang tertutup, catat kunjungan serangga ketika bunga sedang terbuka. Bila perlu penyerbukan bantu, gunakan bunga segar yang cocok dengan kultivar sesuai panduan setempat dan tandai tanggalnya. Pertahankan akses penyerbuk jika aman untuk sistem, dan hindari penyemprotan ketika bunga terbuka serta penyerbuk beraktivitas. Periksa juga stres pada akar dan kecukupan cahaya bila banyak bakal buah berhenti tumbuh. [KB-T05-R01] [KB-T05-R03]
+
+## Melon — Pengamatan rutin pada pot dan kelompok
+
+Untuk satu pot, cek pucuk, tepi dan belakang daun, pangkal batang, kelembapan media, serta jaring penyangga buah. Untuk satu kelompok, periksa pot di tepi, tempat paling teduh, bagian rendah, dan beberapa tanaman yang tampak normal sebagai pembanding. Tandai lokasi pot yang berubah. Catat hujan lebat, tanggal pindah tanam, pembungaan, dan tindakan yang sungguh dilakukan. Setelah hujan atau angin, cari air yang tertahan, buah yang menyentuh tanah, serta ikatan dan turus yang melonggar. [KB-T05-R01] [KB-T05-R02] [KB-T05-R08]
+
+Bersihkan gulma sedini mungkin tanpa merusak akar. Pisahkan buah yang busuk, singkirkan sisa tanaman sakit dari area tanam, dan bersihkan alat sebelum dipakai di kelompok lain. Nilai ulang satu perubahan dalam satu waktu jika kondisi memungkinkan agar pengaruhnya dapat diamati. [KB-T05-R02] [KB-T05-R03]
+
+## Melon — Kematangan, panen, dan penanganan buah
+
+Bandingkan buah dengan pedoman benih. Muskmelon berjala dari tipe tertentu mudah lepas dari tangkai ketika matang. Tipe seperti honeydew umumnya dipotong dan indikator kulitnya bergantung pada kultivar. Jaringan kulit bisa membantu mengenali tipe berjala, tetapi besar buah atau jala saja belum memastikan matang. Catatan tanggal pembungaan atau buah mulai jadi membantu, terutama bila tanaman menghasilkan beberapa buah pada waktu yang berbeda. Hindari menarik tangkai untuk menguji varietas yang memang tidak mudah lepas. [KB-T05-R01] [KB-T05-R03]
+
+Pegang buah saat dipetik supaya tidak jatuh. Sortir buah rusak dan simpan buah utuh di tempat bersih serta terlindung dari panas. Sebelum dipotong, gosok kulit di bawah air bersih mengalir dengan sikat bersih. Gunakan pisau dan talenan yang bersih. Buang buah yang tampak busuk dan simpan potongan tertutup di lemari pendingin. [KB-T05-R03] [KB-T05-R09]
+
+## Melon — Pertanyaan umum pekarangan
+
+**Buah melon sudah besar. Apa langsung dipetik?** Cocokkan tanda varietas dan perubahan tangkai atau kulit dengan catatan fase. Pada sebagian muskmelon, buah matang mudah lepas. Varietas yang perlu dipotong memiliki tanda lain. [KB-T05-R03]
+
+**Pupuk melon di pot sama dengan bedengan?** Dasar pemilihannya sama, yaitu media, fase, dan kebutuhan tanaman. Jumlah dan frekuensinya bergantung pada volume akar, komposisi produk, dan kondisi tanaman. Jangan menggandakan dosis saat buah lambat membesar. [KB-T05-R01] [KB-T05-R02]
+
+**Melon layu siang dan segar sore. Tambah air?** Periksa media dan pangkal batang terlebih dahulu. Layu sementara berkaitan dengan panas, tetapi dapat juga menjadi tanda awal gangguan akar. Jika media basah atau layu makin lama, lanjutkan pengamatan gejala. [KB-T05-R02]
+
+## Referensi
+
+[KB-T05-R01] Perpustakaan Kementerian Pertanian RI, Info Literasi Pertanian. 2024-11-19. Info Teknologi: Hasilkan Melon Berkualitas dengan Budi Daya Tepat. Bagian: Pemilihan benih, penyemaian, penanaman, perawatan. Cakupan: Contoh bedengan dan turus intensif. Takaran, merek, umur, dan jadwal bukan pedoman umum KWT. https://pustaka.bppsdmp.pertanian.go.id/info-literasi/info-teknologi-hasilkan-melon-berkualitas-dengan-budi-daya-tepat Diakses 3 Desember 2026.
+
+[KB-T05-R02] Direktorat Perlindungan Hortikultura, Direktorat Jenderal Hortikultura, Kementan RI. 2015. Buku Pedoman Pengelolaan Organisme Pengganggu Tumbuhan Secara Ramah Lingkungan pada Tanaman Melon. Bagian: Bab II–VIII, terutama OPT utama, hlm. 13–40. Cakupan: Budidaya dan OPT lapang Indonesia. Nama penyakit embun dibandingkan dengan pedoman UC IPM. Perlakuan bahan kimia lama tidak diadopsi. https://hortikultura.pertanian.go.id/wp-content/uploads/2024/11/Buku-Pedoman-Pengelolaan-Organisme-Pengganggu-Tumbuhan-Secara-Ramah-Lingkungan-Pada-_watermark.pdf Diakses 3 Desember 2026.
+
+[KB-T05-R03] University of Maryland Extension. 2023-02-20. Growing Melons in a Home Garden. Bagian: Muskmelons, care, watering, harvesting. Cakupan: Pekarangan iklim sedang. Prinsip biologis dibandingkan dengan pedoman Indonesia tanpa menyalin kalender, jarak, dan volume air. https://extension.umd.edu/resource/growing-melons-home-garden Diakses 3 Desember 2026.
+
+[KB-T05-R04] Royal Botanic Gardens, Kew (Plants of the World Online). Tanpa tanggal pada entri. Cucumis melo L.. Bagian: Nama diterima dan sinonim. Cakupan: Taksonomi. Identitas kultivar memerlukan label benih. https://powo.science.kew.org/taxon/292238-1 Diakses 3 Desember 2026.
+
+[KB-T05-R07] University of Maryland Extension. 2023-02-20. Cracking of Vegetables. Bagian: Uneven soil moisture/dew dan Solutions. Cakupan: Prinsip retak karena perubahan kelembapan. Umur petik perlu data kultivar. https://www.extension.umd.edu/resource/cracking-vegetables Diakses 3 Desember 2026.
+
+[KB-T05-R08] University of Minnesota Extension. Tanpa tanggal pada halaman. Trellises and Cages to Support Garden Vegetables. Bagian: Trellises for vine crops dan supporting fruit. Cakupan: Prinsip rambatan dan penyangga buah. Ukuran konstruksi perlu disesuaikan secara lokal. https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/trellises-and-cages Diakses 3 Desember 2026.
+
+[KB-T05-R09] U.S. Food and Drug Administration. Tanpa tanggal pada bagian yang ditinjau. Selecting and Serving Produce Safely. Bagian: Storage, prevent cross contamination, preparing produce. Cakupan: Rujukan rumah tangga untuk produk segar. Aturan Indonesia dan persyaratan penjualan setempat dinilai terpisah. https://www.fda.gov/food/buy-store-serve-safe-food/selecting-and-serving-produce-safely Diakses 3 Desember 2026.

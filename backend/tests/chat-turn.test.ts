@@ -78,11 +78,13 @@ test('turn persistence is ordered, metadata is actual, duplicate IDs deduplicate
 });
 
 test('simultaneous sends do not overlap; failed and stale turns recover with the original identity',async()=>{
-  const db=store();let release!:()=>void,calls=0;
-  const provider=new GeminiProvider(env(),()=>({models:{generateContent:async()=>{calls++;await new Promise<void>(r=>release=r);return {text:'Jawaban'} as any;}}}));
+  const db=store();let release!:()=>void,calls=0,signalStart!:()=>void;
+  const started=new Promise<void>(resolve=>signalStart=resolve);
+  const waiting=new Promise<void>(resolve=>release=resolve);
+  const provider=new GeminiProvider(env(),()=>({models:{generateContent:async()=>{calls++;signalStart();await waiting;return {text:'Jawaban'} as any;}}}));
   const ai=createAI(env(),provider),b=messageInput.parse({content:'Sorgum',client_request_id:randomUUID()});
   const turn=(body=b)=>generateTurn(db.pool,db.auth,ai,'unused',member,'token','1',body);
-  const first=turn();await new Promise(r=>setTimeout(r,5));
+  const first=turn();await started;
   await assert.rejects(turn(),{code:'CHAT_PENDING'});
   await assert.rejects(turn({...b,client_request_id:randomUUID()}),{code:'PREVIOUS_TURN_PENDING'});
   release();await first;assert.equal(calls,1);
@@ -126,7 +128,8 @@ test('Full RAG fallback persists one sanitized Hybrid answer that reopens with i
   assert.equal(metadata?.retrieval?.chunksUsed, 1);
   assert.deepEqual(metadata?.sources, ['Panduan Kangkung.txt']);
   assert.equal(metadata?.sourceAttribution, 'supplied_context');
-  assert.doesNotMatch(JSON.stringify(db.messages[1].rag_metadata_json), /Konten rujukan|private-(?:document|chunk)|fixture-retrieval-key|usage|keySlot|correlationId/);
+  assert.match(metadata?.correlationId??'', /^[0-9a-f-]{36}$/);
+  assert.doesNotMatch(JSON.stringify(db.messages[1].rag_metadata_json), /Konten rujukan|private-(?:document|chunk)|fixture-retrieval-key|usage|keySlot/);
   assert.deepEqual(publicMetadata({ provider: 'local', diagnostic: 'secret-key' })?.generationMode, undefined);
   assert.equal(publicMetadata('old legacy note'), undefined);
 });
@@ -147,12 +150,33 @@ test('an empty context window does not turn a follow-up into the first successfu
 });
 
 for(const interruption of ['delete','revoke'])test(`a conversation ${interruption} during generation cannot save or return a private answer`,async()=>{
-  const db=store();let release!:()=>void;
-  const ai=createAI(env(),new GeminiProvider(env(),()=>({models:{generateContent:async()=>{await new Promise<void>(r=>release=r);return {text:'Private reply'} as any;}}})));
+  const db=store();let release!:()=>void,signalStart!:()=>void;
+  const started=new Promise<void>(resolve=>signalStart=resolve);
+  const waiting=new Promise<void>(resolve=>release=resolve);
+  const ai=createAI(env(),new GeminiProvider(env(),()=>({models:{generateContent:async()=>{signalStart();await waiting;return {text:'Private reply'} as any;}}})));
   const body=messageInput.parse({content:'Sorgum',client_request_id:randomUUID()});
   const result=generateTurn(db.pool,db.auth,ai,'unused',member,'token','1',body);
-  await new Promise(r=>setTimeout(r,5));interruption==='delete'?db.deleted():db.revoke();release();
+  await started;interruption==='delete'?db.deleted():db.revoke();release();
   await assert.rejects(result,{status:interruption==='delete'?404:401});assert.equal(db.messages.filter(m=>m.role==='assistant').length,0);
+});
+
+test('Local RAG persists provenance without exposing technical metadata to members by default',async()=>{
+  const db=store();
+  const config=env();
+  const provider=new GeminiProvider(config,()=>({models:{generateContent:async()=>({text:'Siapkan media gembur. [[R1]]'} as any)}}));
+  const ai=createAI(config,provider);
+  await ai.knowledge.warm();
+  const body=messageInput.parse({content:'Bagaimana menyiapkan media kangkung darat di polybag?',client_request_id:randomUUID()});
+  await generateTurn(db.pool,db.auth,ai,'unused',member,'token','1',body);
+  const saved=(await conversation(db.pool,'7','1')).messages.at(-1)?.providerMetadata;
+  assert.equal(saved?.generationMode,'local_rag');
+  assert.equal(saved?.provider,'gemini');
+  assert.equal(saved?.localRetrieval?.provider,'local_kb');
+  assert.match(saved?.localRetrieval?.references?.[0]?.documentId??'',/^KB-T02A$/);
+  assert.equal(saved?.localRetrieval?.chunksUsed,saved?.localRetrieval?.references?.length);
+  assert.doesNotMatch(JSON.stringify(db.messages[1]),/Cuplikan dokumen|Ruang lingkup|fixture-only/);
+  const memberView=(await conversation(db.pool,'7','1',0,ai.memberDisplay)).messages.at(-1)?.providerMetadata;
+  assert.deepEqual(JSON.parse(JSON.stringify(memberView)),{imageAnalyzed:false});
 });
 
 test('global disable uses local guidance and foreign media remain inaccessible',async()=>{

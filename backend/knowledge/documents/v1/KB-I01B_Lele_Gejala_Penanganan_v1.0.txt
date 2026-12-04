@@ -1,0 +1,76 @@
+# Dewi Sri — Gejala, Hama, Penyakit dan Penanganan Awal Lele
+
+Kode dokumen: KB-I01B
+Kode induk: KB-I01
+Versi: 1.0
+Bahasa: Indonesia
+Kategori: Ikan
+Spesies: Lele
+Ruang lingkup: Lele budidaya air tawar, terutama Clarias gariepinus dan galurnya.
+Status validasi: Draf terkurasi berbasis referensi, menunggu peninjauan penyuluh atau petugas kesehatan ikan, tim PKM dan KWT.
+Tanggal penyusunan: 2026-12-03
+Riwayat: Bersama dokumen pasangan KB-I01A, V1.0 menggantikan keluarga pilot KB-I01_Lele_v0.1.txt setelah verifikasi dan migrasi.
+
+## Lele — Banyak Ikan Megap-megap atau Mati Mendadak
+
+Jika banyak lele megap-megap terus, kehilangan keseimbangan atau mati dalam waktu berdekatan, segera periksa aerator, pengadukan air dan sumber listrik, lalu pulihkan aerasi dengan peralatan yang aman bila memungkinkan. Hentikan pemberian pakan sementara selama ikan kesulitan bernapas. Ukur oksigen terlarut atau DO saat gangguan terjadi jika ada alat. Periksa juga suhu, pH, amonia dan nitrit bila memungkinkan. Oksigen rendah perlu dipertimbangkan segera, terutama setelah listrik padam, cuaca panas berawan atau hujan deras. Gangguan insang, pembuangan limbah, perubahan air dan beberapa masalah kesehatan juga dapat menyebabkan gejala serupa. Jika kematian meningkat cepat, beberapa kolam terdampak atau perilaku tidak segera membaik, hubungi petugas kesehatan ikan atau dinas yang menangani perikanan. Jangan menunda bantuan untuk mengambil foto. [KB-I-R01] [KB-I-R02] [KB-I-R03] [KB-I-R06]
+
+## Lele — Pembanding Sehat dan Perilaku ke Permukaan
+
+Lele yang tampak sehat biasanya berenang terarah, memberi respons makan yang mirip hari-hari sebelumnya dan tidak menunjukkan luka terbuka atau kesulitan menjaga posisi. Tubuh lele Clarias licin dengan sungut; warna bervariasi menurut galur, cahaya dan keadaan ikan. Lele memiliki organ yang membantu mengambil udara di permukaan. Satu atau beberapa ekor yang naik singkat lalu berenang kembali masih dapat menunjukkan perilaku biasa. Pantau jika banyak ikan berkumpul lama di permukaan, mulut bergerak cepat, ikan terlihat lemah atau respons makan turun. Bandingkan dengan video kelompok pada jam yang sama dan di luar waktu pakan. Sebaiknya ukur DO pada saat tanda muncul. Hasil ukur pada siang hari setelah keadaan pulih bisa berbeda dari saat gangguan menjelang pagi. [KB-I01-R01] [KB-I01-R02] [KB-I-R01] [KB-I-R02]
+
+## Lele — Tidak Mau Makan, Menggantung atau Renang Miring
+
+Lele yang mendadak tidak menyambar pelet dapat mengalami stres setelah perjalanan, penyortiran atau perubahan suhu dan air. Sebagian benih yang diam “menggantung” di tepi bak, makin kurus atau bergerak lemah juga perlu diperiksa terkait kualitas air dan gangguan kulit atau insang. Amati apakah satu atau banyak ikan berubah, apakah dimulai sesudah penambahan benih atau air, dan apakah aerasi berjalan. Periksa kualitas dan ukuran pelet, perhatikan sisa, lalu ukur air sebelum menambah pakan. Bila satu ikan berenang miring tetapi ikan lain aktif, cek riwayat cedera dan amati apakah kasus meluas. Bila banyak ikan berenang tak terarah, rebah atau terus lesu, percepat pemeriksaan petugas. Nafsu makan turun merupakan tanda yang patut dicatat, bukan cara memastikan penyebab. [KB-I01-R01] [KB-I-R01] [KB-I-R02] [KB-I-R03] [KB-I-R06]
+
+## Lele — Luka Merah, Sungut Rusak dan Bagian Tubuh Memutih
+
+Luka pada moncong, sungut pendek, bercak putih, lendir berlebih atau kemerahan bisa berkaitan dengan benturan, serok kasar, gigitan, mutu air yang buruk atau infeksi. Satu luka yang muncul segera sesudah sortir menaikkan kecurigaan cedera. Banyak luka yang timbul bertahap bersama penurunan makan atau kematian perlu penilaian lebih cepat. Pada benih lele Mutiara, pedoman KKP menyebut penyakit yang dapat berhubungan dengan Aeromonas dan Flavobacterium, serta gangguan parasit pada kulit atau insang. Warna luka tidak cukup spesifik untuk membedakan kemungkinan ini dari cedera atau iritasi air. Catat bagian tubuh, bentuk, ukuran relatif dan perubahan dari hari ke hari. Kurangi penanganan yang tidak perlu, cek air, dan minta petugas menilai bila luka memburuk atau bertambah pada ikan lain. [KB-I01-R01] [KB-I-R06] [KB-I-R07]
+
+## Lele — Amonia, Air Baru dan Insang yang Terganggu
+
+Amonia mungkin meningkat ketika pakan berlebih, sisa bahan organik menumpuk atau pengelolaan air terganggu. Amonia pada kadar yang membahayakan bisa tidak berbau dan tidak terlihat. Ukur amonia atau TAN bersama pH dan suhu. Ukur nitrit jika alat tersedia, terutama bila kondisi berubah setelah siklus baru atau gangguan pengelolaan air. Jika gejala mulai segera sesudah penggantian air, catat asal air dan perbedaan suhu, pH atau kemungkinan klorin dan kloramin. Hentikan penggunaan sumber air yang dicurigai sambil menjaga aerasi. Minta arahan sebelum tindakan koreksi bila mutu air tidak dipahami. Jangan menambahkan garam, kapur, antibiotik, obat manusia atau campuran bahan lain hanya berdasarkan bau, warna atau gejala luar. Pergantian seluruh air secara tiba-tiba dapat memperbesar stres. [KB-I-R01] [KB-I-R02] [KB-I-R03] [KB-I-R06] [KB-I-R10]
+
+## Lele — Pencegahan, Isolasi Kolam dan Eskalasi
+
+Pantau kondisi tiap kolam, terutama benih baru, sesudah sortir, menjelang pagi pada kondisi rawan dan setelah hujan atau gangguan listrik. Gunakan alat yang lembut dan terpisah bila ada lebih dari satu kolam. Cegah kepadatan berlebihan dan sisa pakan. Bila jumlah lele sakit atau mati bertambah, tahan perpindahan ikan, air dan alat ke kolam lain. Angkat bangkai dengan alat khusus jika aman, catat jumlah dan tanyakan cara penanganannya kepada petugas. Jangan membuang bangkai atau air dari kolam yang dicurigai bermasalah ke kolam lain atau perairan umum. Untuk keluhan ringan yang hanya satu ikan dan tidak memburuk, catat dan amati setelah memeriksa air dan riwayat penanganan. Kematian mendadak, gangguan napas banyak ikan, luka meluas atau gangguan serentak beberapa kolam memerlukan penilaian segera. [KB-I01-R01] [KB-I-R01] [KB-I-R02] [KB-I-R04] [KB-I-R06]
+
+## Lele — Informasi dan Foto yang Membantu Petugas
+
+Catat jenis kolam, galur dan ukuran ikan, jumlah awal, jumlah sakit dan mati, waktu mulai, riwayat benih baru, pakan terakhir dan perubahan operasi. Sertakan hasil ukur air beserta jam, satuan dan alat jika diketahui. Rekam video singkat dari tepi kolam yang menunjukkan gerak beberapa lele dan permukaan air tanpa menunggu waktu pakan. Bila luka atau sungut rusak terlihat dari tepi, ambil foto sisi tubuh dari sudut yang cukup terang. Hindari menyentuh atau mengangkat ikan hanya demi foto. Pantulan terpal, lendir normal dan cahaya bisa mengubah tampilan warna. Foto tidak mengukur DO, pH, amonia atau nitrit dan tidak dapat memastikan penyebab luka. Bila banyak ikan sedang megap-megap, pulihkan aerasi dan hubungi petugas terlebih dahulu. Pemeriksaan insang atau sampel dilakukan sesuai arahan petugas. [KB-I01-R01] [KB-I-R01] [KB-I-R02] [KB-I-R06] [KB-I-R07]
+
+## Lele — Pertanyaan yang Sering Muncul Saat Ada Gejala
+
+- “Cuma naik sebentar lalu turun lagi, bahaya?” Pada lele Clarias, sesekali mengambil udara bisa wajar. Jumlah ikan, lamanya perilaku dan pembanding rutinitas menentukan apakah perlu penilaian lebih cepat.
+- “Ada luka merah. Itu pasti Aeromonas?” Ada kemungkinan cedera, iritasi air dan lebih dari satu infeksi. Cari pola kelompok dan riwayat penanganan, ukur air, lalu minta petugas menilai bila penyebaran atau kematian meningkat.
+- “Air tidak bau, aman?” Amonia berbahaya dapat tidak tercium. Ukur TAN, pH dan suhu.
+- “Bisa tunggu besok kalau banyak yang megap-megap?” Periksa dan pulihkan aerasi, hentikan pakan sementara dan hubungi petugas jika kondisi berat atau memburuk. [KB-I01-R01] [KB-I01-R02] [KB-I-R02] [KB-I-R03] [KB-I-R06]
+
+## Lele — Daftar Pustaka
+
+[KB-I-R01] SPO Budidaya Ikan Nila/Lele di Bak Bulat. BPBAT Sungai Gelam, DJPB, KKP; F. Himawan Sunarta. 2025 (laman 12 Januari 2026). Bagian yang dipakai: Tahapan 1–6, pemantauan awal, manajemen pakan, gangguan aerasi, pergantian air, panen dan jurnal. Penerapan: Bak bulat terkelola. Angka dan anjuran dalam slide bervariasi menurut bagian; resep bahan dan angka umum tidak diadopsi. Diakses 2026-12-03.
+https://kkp.go.id/storage/Materi/panduan-budi-daya-ikan-nilalele-di-bak-bulat-bioflok6982e9ada5a67/materi-6982e9adaa327.pdf
+
+[KB-I-R02] Dissolved Oxygen for Fish Production (FA27). UF/IFAS Extension; Ruth Francis-Floyd. 1992; revisi 2003, tinjauan 2020. Bagian yang dipakai: hlm. 1–3, siklus oksigen, cuaca, pengukuran dan aerasi darurat. Penerapan: Mekanisme umum kolam; jadwal aerasi kolam rekreasi Florida tidak berlaku untuk bioflok. Diakses 2026-12-03.
+https://edis.ifas.ufl.edu/publication/FA002/pdf
+
+[KB-I-R03] Ammonia in Aquatic Systems (FA16). UF/IFAS Extension; Ruth Francis-Floyd, Craig Watson, Denise Petty, Deborah B. Pouder. 1990; revisi Juni 2022. Bagian yang dipakai: Sumber dan bentuk amonia, pengukuran TAN, hubungan pH/suhu, respons manajemen. Penerapan: Mekanisme umum. Perlakuan dan pertukaran air bergantung sistem; bukan ambang universal. Diakses 2026-12-03.
+https://edis.ifas.ufl.edu/publication/FA031/pdf
+
+[KB-I-R04] Peraturan Menteri Kelautan dan Perikanan Nomor 22 Tahun 2024 tentang Cara Pembesaran Ikan yang Baik. Kementerian Kelautan dan Perikanan. 2024-11-18. Bagian yang dipakai: Pasal 3–5 tentang mutu, keamanan pangan, kesehatan ikan, lingkungan dan pembesaran. Penerapan: Rujukan kebersihan, kesejahteraan dan ketertelusuran; panduan KWT tidak memberikan status sertifikasi. Diakses 2026-12-03.
+https://ppid.kkp.go.id/media/uploads/document_regulation/PERMEN-KP-22-2024_CBIB.pdf
+
+[KB-I-R06] Bacterial Diseases of Fish. Merck Veterinary Manual; Barbara D. Petty, Ruth Francis-Floyd, Roy P. E. Yanong. 2022; diperbarui September 2024. Bagian yang dipakai: Pengantar, Aeromonas, Flavobacterium dan infeksi gram positif. Penerapan: Tanda dan diferensial umum lintas spesies; bukan pedoman obat untuk Indonesia. Diakses 2026-12-03.
+https://www.merckvetmanual.com/exotic-and-laboratory-animals/aquarium-fish/bacterial-diseases-of-fish
+
+[KB-I-R07] Parasitic Diseases of Fish. Merck Veterinary Manual; Barbara D. Petty, Ruth Francis-Floyd, Roy P. E. Yanong. 2022; diperbarui Juni 2026. Bagian yang dipakai: Pengantar dan tabel parasit eksternal pada kulit, sirip dan insang. Penerapan: Tanda tumpang tindih; identifikasi parasit oleh petugas; tidak mengadopsi terapi. Diakses 2026-12-03.
+https://www.merckvetmanual.com/exotic-and-laboratory-animals/aquarium-fish/parasitic-diseases-of-fish
+
+[KB-I-R10] Environmental Diseases of Aquatic Animals in Aquatic Systems. Merck Veterinary Manual; spesialis University of Florida. 2022; diperbarui Juni 2026. Bagian yang dipakai: Pengantar kualitas air, tabel bahaya kualitas air dan bagian klorin/kloramin. Penerapan: Untuk diferensial mutu air; nilai rujukan dari akuarium tidak ditransfer ke kolam produksi. Diakses 2026-12-03.
+https://www.merckvetmanual.com/exotic-and-laboratory-animals/aquatic-systems/environmental-diseases-of-aquatic-animals-in-aquatic-systems
+
+[KB-I01-R01] Petunjuk Teknis Budidaya Ikan Lele Mutiara. Bambang Iswanto, Imron, Huria Marnis, Rommy Suprapto; BRPI/AMAFRAD Press, KKP. 2022. Bagian yang dipakai: hlm. 1–7 identitas dan galur, hlm. 40–49 pendederan dan kesehatan benih. Penerapan: Budidaya galur Mutiara, terutama pendederan. Tanda klinis merupakan acuan pengamatan, bukan diagnosis. Diakses 2026-12-03.
+https://ejournal-balitbang.kkp.go.id/index.php/amafrad/issue/download/932/162
+
+[KB-I01-R02] Selected Aspects of Warmwater Fish Culture: Clarias. FAO. tidak tercantum pada bab. Bagian yang dipakai: Biology, organ pernapasan tambahan dan karakteristik Clarias. Penerapan: Fisiologi umum Clarias; rincian budidaya lama dan konteks negara lain tidak ditransfer sebagai takaran setempat. Diakses 2026-12-03.
+https://www.fao.org/4/t8389e/T8389E12.htm

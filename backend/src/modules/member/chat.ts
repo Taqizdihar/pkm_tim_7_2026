@@ -7,6 +7,7 @@ import type { Pool } from 'mysql2/promise';
 import type { Member, MemberAuth } from '../member-auth/service.js';
 import type { AIService } from '../../integrations/ai/router.js';
 import { localProvider } from '../../integrations/ai/local.js';
+import { namedSpecies } from '../../integrations/ai/knowledge/language.js';
 import { redact } from '../../integrations/ai/prompts.js';
 import { failureCodes, ProviderError } from '../../integrations/ai/errors.js';
 import { photoQuestion } from '../../integrations/ai/style.js';
@@ -39,6 +40,7 @@ export function memberMetadata(value: unknown, display: DiagnosticDisplay) {
       provider: metadata.provider, generationMode: metadata.generationMode, fallbackUsed: metadata.fallbackUsed, refused: metadata.refused,
       fullRag: metadata.fullRag && { status: metadata.fullRag.status },
       retrieval: metadata.retrieval && { status: metadata.retrieval.status },
+      localRetrieval: metadata.localRetrieval && {status:metadata.localRetrieval.status},
     }),
     ...(display.latency && metadata.performance && { performance: { totalMs: metadata.performance.totalMs } }),
     ...(display.sources && { sources: metadata.sources, sourceAttribution: metadata.sourceAttribution }),
@@ -61,13 +63,26 @@ const messageMetadata = z.object({
   refused: z.boolean().catch(false).default(false),
   latencyMs: duration,
   weatherContextUsed: z.boolean().optional().catch(undefined),
-  generationMode: z.enum(['aiones_full','hybrid_rag','gemini_only','local']).optional().catch(undefined),
+  generationMode: z.enum(['aiones_full','hybrid_rag','local_rag','gemini_only','local']).optional().catch(undefined),
+  correlationId: z.uuid().optional().catch(undefined),
   ragStatus: z.enum(['active','disabled','not_selected']).optional().catch(undefined),
   fullRag: z.object({ status, reason }).optional().catch(undefined),
   retrieval: z.object({
     provider: z.literal('aiones'), status, reason, chunksRetrieved: count, chunksSelected: count,
     chunksUsed: count, cacheHit: z.boolean(), latencyMs: duration, serverRetrievalMs: duration,
     knowledgeBaseId: z.literal('kb_dewi_sri').optional().catch(undefined),
+  }).optional().catch(undefined),
+  localRetrieval: z.object({
+    provider:z.literal('local_kb'), status, reason, explanation:z.string().max(100).optional(),
+    corpusVersion:z.string().max(80).optional(),
+    documentCount:z.number().int().nonnegative().max(500),
+    chunkCount:z.number().int().nonnegative().max(100000),
+    chunksRetrieved:count,chunksSelected:count,chunksUsed:count,
+    references:z.array(z.object({
+      id:z.string().max(12),documentName:z.string().max(200),documentId:z.string().max(80),
+      documentVersion:z.string().max(80),sourceType:z.enum(['audited','tutorial','cms']),chunkId:z.string().max(160),
+      section:z.string().max(300),
+    })).max(10).optional(),
   }).optional().catch(undefined),
   sourceAttribution: z.enum(['provider_reported','supplied_context','model_referenced_context']).optional().catch(undefined),
   sources: z.array(z.unknown()).optional().transform(values => values?.slice(0, 10).flatMap(value =>
@@ -76,13 +91,14 @@ const messageMetadata = z.object({
       ? [redact(value.trim())] : [])).catch(undefined),
   performance: z.object({
     fullRagAttemptMs: duration, retrievalMs: duration, contextSelectionMs: duration,
-    geminiGenerationMs: duration, localFallbackMs: duration,
+    geminiGenerationMs: duration, localFallbackMs: duration, localRetrievalMs:duration, localContextMs:duration,
     totalMs: z.number().finite().nonnegative().max(180000), hasImage: z.boolean(),
   }).optional().catch(undefined),
 });
 export async function localReply(db:DB,question:string,speciesSlug?:string) {
   const text=question.toLowerCase().replace(/\bcabe\b/g,'cabai');
-  const species=await rows(db,"SELECT s.slug,s.name FROM species s WHERE s.status='published' AND (s.slug=? OR LOCATE(LOWER(s.name),?)>0) ORDER BY s.sort_order LIMIT 1",[speciesSlug||'',text]);
+  const preferred=namedSpecies(text)[0]??speciesSlug;
+  const species=await rows(db,"SELECT s.slug,s.name FROM species s WHERE s.status='published' AND (s.slug=? OR LOCATE(LOWER(s.name),?)>0) ORDER BY (s.slug=?) DESC,s.sort_order LIMIT 1",[preferred||'',text,preferred||'']);
   const plant=species[0];
   let reply:string;
   if(/ikan|kolam|lele|nila/.test(text)) reply='Berikan pakan sedikit demi sedikit. Periksa warna, bau, dan kebersihan air kolam. Lakukan pergantian air secara bertahap. Pisahkan ikan yang lemah dan hubungi petugas perikanan jika kondisinya memburuk.';
@@ -93,11 +109,6 @@ export async function localReply(db:DB,question:string,speciesSlug?:string) {
   else if(/siram|air|layu/.test(text)) reply='Periksa kelembapan media terlebih dahulu. Siram saat lapisan atas mulai kering dan pastikan air dapat keluar melalui drainase. Sesuaikan dengan jenis tanaman dan kondisi cuaca.';
   else if(plant&&GROW_GUIDES[plant.slug])reply=`Langkah awal budidaya ${plant.name.toLowerCase()}:\n\n${GROW_GUIDES[plant.slug]!.map((s,i)=>`${i+1}. ${s}`).join('\n\n')}`;
   else reply='Ceritakan jenis tanaman atau hewan, perubahan yang terlihat, sejak kapan terjadi, dan perawatan terakhirnya.';
-  if(/budidaya|menanam|tutorial/.test(text)||speciesSlug) {
-    const guides=await rows(db,`SELECT g.title,g.body_text FROM cultivation_guides g JOIN species s ON s.id=g.species_id
-      WHERE g.status='published' AND s.status='published' AND (s.slug=? OR LOCATE(LOWER(s.name),?)>0) ORDER BY g.sort_order LIMIT 1`,[speciesSlug||'',text]);
-    if(guides.length) reply=`${guides[0].title}\n\n${guides[0].body_text}`;
-  }
   return /gejala|layu|kuning|lesu|mati|penyakit|hama|bercak/.test(text)
     ? `${reply}\n\nJika gejala memburuk atau meluas, hubungi penyuluh atau petugas setempat.`
     : reply;
@@ -171,7 +182,7 @@ export async function generateTurn(pool:Pool,auth:MemberAuth,ai:AIService,root:s
     const image=input.media_id ? await consultationImage(pool,root,user,input.media_id,key,true) : undefined;
     const weatherContext=input.include_weather&&ai.capabilities().externalEnabled
       ? await weather?.consultation(pool,user).catch(()=>null) : undefined;
-    const response=await ai.generate({question:redact(content,personal),context,species,intent:input.intent,image,
+    const response=await ai.generate({question:redact(content,personal),context,species,speciesSlug:species?input.species:undefined,intent:input.intent,image,
       imageOnly:Boolean(image&&content===photoQuestion),retrievalScope:user,
       style:{isFirstAssistantTurn:reserved.firstAssistantTurn===true,timezone},
       ...(weatherContext ? {weatherContext} : {})},localProvider(()=>localReply(pool,content,input.species)));

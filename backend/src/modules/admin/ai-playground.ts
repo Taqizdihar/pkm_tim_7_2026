@@ -6,6 +6,7 @@ import type { Pool } from 'mysql2/promise';
 import { z } from 'zod';
 import { normalizeError } from '../../integrations/ai/errors.js';
 import { localProvider } from '../../integrations/ai/local.js';
+import { referenceFrom } from '../../integrations/ai/knowledge/service.js';
 import { redact } from '../../integrations/ai/prompts.js';
 import { playgroundStrategies, type AIService } from '../../integrations/ai/router.js';
 import { formatReply, photoQuestion } from '../../integrations/ai/style.js';
@@ -40,7 +41,20 @@ function resultData(trace: ConsultationTrace | undefined, response: Consultation
     guidance: response?.provider === 'local' ? 'local' : undefined,
     ...(display.status && {
       generationMode: approved?.generationMode, model: approved?.model, fallbackReason: approved?.fallbackReason,
+      generationProvider:approved?.provider, correlationId:approved?.correlationId,
       fullRag: trace?.fullRag, gemini: trace?.gemini, local: trace?.local,
+    }),
+    ...((display.status || display.latency) && trace?.localRetrieval && {
+      localRetrieval: {
+        ...(display.status && {
+          provider:trace.localRetrieval.provider,status:trace.localRetrieval.status,reason:trace.localRetrieval.reason,
+          explanation:trace.localRetrieval.explanation,corpusVersion:trace.localRetrieval.corpusVersion,
+          documentCount:trace.localRetrieval.documentCount,chunkCount:trace.localRetrieval.chunkCount,
+          chunksRetrieved:trace.localRetrieval.chunksRetrieved,chunksSelected:trace.localRetrieval.chunksSelected,
+          chunksUsed:trace.localRetrieval.chunksUsed,
+        }),
+        ...(display.latency && { latencyMs:trace.performance.localRetrievalMs }),
+      },
     }),
     ...((display.status || display.latency) && trace?.retrieval && {
       retrieval: {
@@ -52,6 +66,11 @@ function resultData(trace: ConsultationTrace | undefined, response: Consultation
     }),
     ...(display.latency && { performance: trace?.performance, requestMs: duration }),
     ...(display.sources && {
+      localReferences:trace?.localReferences?.map(item => ({
+        ...item,excerpt:redact(item.excerpt),documentName:redact(item.documentName),section:item.section&&redact(item.section),
+        attribution:trace.localRetrieval?.references?.some(reference=>reference.chunkId===item.chunkId) ?
+          response?.citedReferenceIds?.includes(item.id) ? 'cited' : 'supplied' : 'selected',
+      })),
       references: trace?.references.length ? trace.references.map(item => ({
         documentName: redact(item.documentName), section: item.section && redact(item.section),
         page: item.page, score: item.score, attribution: used
@@ -83,6 +102,26 @@ export function createPlayground(pool: Pool, ai: AIService) {
   const limit = rateLimit({ windowMs: 60000, limit: Math.min(5, ai.rateLimit), keyGenerator:(_req,res)=>String(res.locals.admin.id),
     standardHeaders:'draft-8', legacyHeaders:false, message:{success:false,error:{code:'RATE_LIMIT',message:'Batas uji tercapai. Coba lagi dalam satu menit.'}} });
 
+  router.get('/knowledge',async (req,res)=>{
+    z.strictObject({}).parse(req.query);
+    res.set('Cache-Control','private, no-store').json({success:true,data:await ai.knowledge.diagnostics()});
+  });
+  router.post('/knowledge/search',rateLimit({windowMs:60000,limit:30,keyGenerator:(_req,res)=>String(res.locals.admin.id),
+    standardHeaders:'draft-8',legacyHeaders:false}),async(req,res)=>{
+    const body=z.strictObject({text:z.string().trim().min(1).max(1000),
+      species:z.string().regex(/^[a-z0-9-]+$/).max(120).optional()}).parse(req.body);
+    const species=await consultationSpecies(pool,body.species);
+    if (body.species&&!species) throw new HttpError(422,'Jenis budidaya ini belum tersedia.');
+    const result=await ai.knowledge.retrieve({question:redact(body.text),species,speciesSlug:body.species,intent:'condition',context:[]});
+    const {state,explanation,query,corpusVersion,durationMs,contextMs,documentCount,chunkCount} = result;
+    res.set('Cache-Control','private, no-store').json({success:true,data:{
+      state,explanation,query,corpusVersion,durationMs,contextMs,documentCount,chunkCount,
+      references:result.candidates.map((item,index)=>({
+        ...referenceFrom(item,index),matched:item.matched,excerpt:redact(item.chunk.content),
+        selected:result.selected.includes(item),references:item.chunk.references,
+      })),
+    }});
+  });
   router.get('/config', async (_req,res) => {
     const species = await rows(pool, "SELECT slug, name FROM species WHERE status='published' ORDER BY sort_order, name");
     res.json({success:true,data:{species:species.map(item=>({slug:item.slug,name:item.name})), mode:ai.diagnostics().effectiveMode, display:ai.adminDisplay, external:ai.externalEnabled()}});
@@ -128,7 +167,7 @@ export function createPlayground(pool: Pool, ai: AIService) {
       let answer: ConsultationResponse | undefined;
       let state: string;
       try {
-        answer = await ai.generate({ question, context:session.context, species, intent:body.intent,
+        answer = await ai.generate({ question, context:session.context, species, speciesSlug:body.species, intent:body.intent,
           style:{isFirstAssistantTurn:!session.answered,timezone:body.timezone},
           image:image && { data:image.data, mimeType:'image/webp' }, imageOnly:Boolean(image && !body.text),
           retrievalScope:`playground:${owner}`,

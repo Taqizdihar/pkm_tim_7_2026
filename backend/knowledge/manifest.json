@@ -1,0 +1,156 @@
+{
+  "corpus": "Dewi Sri Knowledge Base",
+  "version": "1.0",
+  "documents": [
+    {
+      "id": "KB-A01A",
+      "file": "KB-A01A_Ayam_Petelur_Budidaya_Perawatan_v1.0.txt",
+      "sha256": "75cf286f83e4b0aae9a1962ed8d09d05b0489578a4de20e6b87c064d18f82782"
+    },
+    {
+      "id": "KB-A01B",
+      "file": "KB-A01B_Ayam_Petelur_Gejala_Penanganan_v1.0.txt",
+      "sha256": "3d232b7535f133db6381e28aa82ba0f012c605d0539260bb7c54171d69933398"
+    },
+    {
+      "id": "KB-G01",
+      "file": "KB-G01_Media_Tanam_Air_Cahaya_Nutrisi_v1.0.txt",
+      "sha256": "f5059d75023a9b49f221b8ac765ef6e92d2ecba98d6ed94b62225b865ad9973a"
+    },
+    {
+      "id": "KB-G02",
+      "file": "KB-G02_Cuaca_Iklim_Adaptasi_Perawatan_v1.0.txt",
+      "sha256": "1acd823c9048fd2cf308421c1eb8c9f734dc3c3b1909f73917ab1924deff7a96"
+    },
+    {
+      "id": "KB-G03",
+      "file": "KB-G03_Pengendalian_Hama_Terpadu_Keamanan_v1.0.txt",
+      "sha256": "e16a50bec70284c864368405ba85d0ba83e8987521f5b18478a04ea40e3e1320"
+    },
+    {
+      "id": "KB-G04",
+      "file": "KB-G04_Kualitas_Air_Pakan_Sanitasi_Ikan_v1.0.txt",
+      "sha256": "5fa0158661d559c8e6bafc0473c672eb9822188cb5059551a7b956a323d3b115"
+    },
+    {
+      "id": "KB-G05",
+      "file": "KB-G05_Jadwal_Perawatan_Pencatatan_Pet_Virtual_v1.0.txt",
+      "sha256": "425e4ae53d5459a90fa4f4ccc09757b1455d35740daa2186769c22aabceff292"
+    },
+    {
+      "id": "KB-I01A",
+      "file": "KB-I01A_Lele_Budidaya_Perawatan_v1.0.txt",
+      "sha256": "5f6e7f4183e199c97f33635a0cad07343046f58e72497006502d77b60d22919d"
+    },
+    {
+      "id": "KB-I01B",
+      "file": "KB-I01B_Lele_Gejala_Penanganan_v1.0.txt",
+      "sha256": "5aa3305463aa1dc4f85f03bbc29f976241f96ecdd21cf40579cf62658be4ec45"
+    },
+    {
+      "id": "KB-I02A",
+      "file": "KB-I02A_Nila_Budidaya_Perawatan_v1.0.txt",
+      "sha256": "32733309be7572062c539ea39866e2d08f5d5b04f0b14f99156b961ada922fce"
+    },
+    {
+      "id": "KB-I02B",
+      "file": "KB-I02B_Nila_Gejala_Penanganan_v1.0.txt",
+      "sha256": "d06b02edfb754043b62218b70b945b66ed3953d649c64125429a01199f6a4666"
+    },
+    {
+      "id": "KB-I03A",
+      "file": "KB-I03A_Ikan_Mas_Budidaya_Perawatan_v1.0.txt",
+      "sha256": "d9ee4dd6a649f4474d19fc6503556d2d34d354930bfd5aec4ce26a155826913a"
+    },
+    {
+      "id": "KB-I03B",
+      "file": "KB-I03B_Ikan_Mas_Gejala_Penanganan_v1.0.txt",
+      "sha256": "a243e41b2c30a88c1eedb3bcbbd2b15521f1886136bde9b9a3b10bb788232db3"
+    },
+    {
+      "id": "KB-T01A",
+      "file": "KB-T01A_Sorgum_Budidaya_Perawatan_v1.0.txt",
+      "sha256": "e92a5b11ea821d5419636e765fc35b7d109ec2e16a024f9e8e22e28d6340b9ce"
+    },
+    {
+      "id": "KB-T01B",
+      "file": "KB-T01B_Sorgum_Gejala_Penanganan_v1.0.txt",
+      "sha256": "77c8c2535464cd7c05450779d27302e92f60f2d2475d65efde190b063c31ce63"
+    },
+    {
+      "id": "KB-T02A",
+      "file": "KB-T02A_Kangkung_Budidaya_Perawatan_v1.0.txt",
+      "sha256": "9298fb660d904e763ac19574a263502071f55b4b3223be9a8809305a3aefd323"
+    },
+    {
+      "id": "KB-T02B",
+      "file": "KB-T02B_Kangkung_Gejala_Penanganan_v1.0.txt",
+      "sha256": "6f20d2ec3822b03597418bfa0dc11b50fe2c958be9161ecdb89e4454be1d026c"
+    },
+    {
+      "id": "KB-T03A",
+      "file": "KB-T03A_Sawi_Budidaya_Perawatan_v1.0.txt",
+      "sha256": "d879c58ca210f4472b8907d73b118e133d45701cfd8c7f0da575f430054d99bc"
+    },
+    {
+      "id": "KB-T03B",
+      "file": "KB-T03B_Sawi_Gejala_Penanganan_v1.0.txt",
+      "sha256": "5af5e98806e438789a89da73fa9353590806f9b040fa07abb6e744c5ffdc7e98"
+    },
+    {
+      "id": "KB-T04A",
+      "file": "KB-T04A_Selada_Budidaya_Perawatan_v1.0.txt",
+      "sha256": "40172c05e115747dac5ffa623c0da4c14b9967d471ee59b8c3cbff814781947f"
+    },
+    {
+      "id": "KB-T04B",
+      "file": "KB-T04B_Selada_Gejala_Penanganan_v1.0.txt",
+      "sha256": "f34e0b436b1b39d20578034ac7a35a4df8e11f95de7c9fa94b9dfbe190f540a5"
+    },
+    {
+      "id": "KB-T05A",
+      "file": "KB-T05A_Melon_Budidaya_Perawatan_v1.0.txt",
+      "sha256": "4419c06e70085a3ebf3efc1fc1e9a075aadf3b7344cc0c611da1b4747dbfefcc"
+    },
+    {
+      "id": "KB-T05B",
+      "file": "KB-T05B_Melon_Gejala_Penanganan_v1.0.txt",
+      "sha256": "9b1f0d5597a71111b809306dbdf3629582f5f0fb7aab5cc24346b9cd85444264"
+    },
+    {
+      "id": "KB-T06A",
+      "file": "KB-T06A_Semangka_Budidaya_Perawatan_v1.0.txt",
+      "sha256": "4a6a252be6cdcbd8a0a4854bdd039dbd52a28dcebd5e95bb86ef555f98ac1fb1"
+    },
+    {
+      "id": "KB-T06B",
+      "file": "KB-T06B_Semangka_Gejala_Penanganan_v1.0.txt",
+      "sha256": "313d8e1c6a55ccd905548cc6b6ebb3eb026a197667fcdb99542b802300a0a106"
+    },
+    {
+      "id": "KB-T07A",
+      "file": "KB-T07A_Cabai_Budidaya_Perawatan_v1.0.txt",
+      "sha256": "316710ddb9341c5308adc564e79c549d44c5ea435f03b4c2318b30268421374f"
+    },
+    {
+      "id": "KB-T07B",
+      "file": "KB-T07B_Cabai_Gejala_Penanganan_v1.0.txt",
+      "sha256": "6576d2bbf9535a4b5cb72af2558d7fe7b936d9fcfcff5e9bd309487f0622bd2c"
+    },
+    {
+      "id": "KB-V01",
+      "file": "KB-V01_Observasi_Visual_Tanaman_v1.0.txt",
+      "sha256": "efe096e426697d4a62fb7ccb6013eaf40d5e4b66a80c6f79fe67e74514ea9072"
+    },
+    {
+      "id": "KB-V02",
+      "file": "KB-V02_Observasi_Visual_Ikan_v1.0.txt",
+      "sha256": "59a31577516da6a5f5c860181d20863988dd2fa1d0ba49d5c547045f1c8ecbd4"
+    },
+    {
+      "id": "KB-V03",
+      "file": "KB-V03_Observasi_Visual_Ayam_Petelur_v1.0.txt",
+      "sha256": "917ba7c09ede346620f53a87ac46942824f0e9e6a6ffd58501939d959961d08b"
+    }
+  ]
+}

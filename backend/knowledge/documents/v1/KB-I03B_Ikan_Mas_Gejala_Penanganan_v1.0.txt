@@ -1,0 +1,72 @@
+# Dewi Sri — Gejala, Hama, Penyakit dan Penanganan Awal Ikan Mas
+
+Kode dokumen: KB-I03B
+Kode induk: KB-I03
+Versi: 1.0
+Bahasa: Indonesia
+Kategori: Ikan
+Spesies: Ikan Mas
+Ruang lingkup: Ikan mas konsumsi air tawar, Cyprinus carpio; utamanya pembesaran dalam kolam.
+Status validasi: Draf terkurasi berbasis referensi, menunggu peninjauan penyuluh atau petugas kesehatan ikan, tim PKM dan KWT.
+Tanggal penyusunan: 2026-12-03
+
+## Ikan Mas — Banyak Ikan Megap-megap, Hilang Keseimbangan atau Mati
+
+Jika banyak ikan mas berkumpul di saluran masuk, megap-megap di permukaan atau mati dalam waktu singkat, anggap situasi gawat. Periksa dan pulihkan aerasi dengan aman, tunda pemberian pakan dan ukur DO atau oksigen terlarut segera bila alat tersedia. Cek suhu, pH, amonia dan nitrit serta riwayat hujan, gangguan pompa, pergantian air atau limpasan. Kekurangan oksigen dan gangguan kualitas air harus diperiksa segera. Gangguan insang, termasuk akibat parasit atau infeksi, juga dapat menyebabkan kesulitan bernapas. Jika kematian bertambah, satu kolam atau lebih terdampak berat, atau ada dugaan penyakit menular, laporkan kepada petugas kesehatan ikan atau dinas setempat. Tahan perpindahan ikan dan peralatan sambil menunggu arahan. Foto bisa membantu laporan tetapi penanganan gawat didahulukan. [KB-I-R02] [KB-I-R03] [KB-I-R04] [KB-I03-R03]
+
+## Ikan Mas — Pembanding Tampak Sehat
+
+Ikan mas sering mencari makan dekat dasar kolam, tetapi juga dapat bergerak ke lapisan yang lebih atas. Ikan yang tampak sehat dapat menjaga keseimbangan, berenang terarah dan masih memberi respons makan yang biasa. Warna, bentuk sisik dan besarnya tubuh bisa berbeda menurut galur. Amati ikan pada jam yang mirip dan tanpa mengganggunya agar perubahan lebih mudah dikenali. Jika satu ikan tampak diam sesaat di dasar, lihat pola kelompok dan catat apakah perubahan terus berulang. Kelainan yang patut diperiksa antara lain ikan menyendiri, napas cepat atau bertahan lama di permukaan, berenang miring, menggosok tubuh berulang atau berhenti makan. Tidak adanya luka tampak tidak menjamin insang atau organ ikan dalam kondisi baik. [KB-I03-R01] [KB-I03-R03] [KB-I-R02] [KB-I-R07]
+
+## Ikan Mas — Bintik Putih, Menggesek Tubuh dan Sirip Rusak
+
+Bintik putih pada kulit atau sirip, gesekan tubuh ke dinding dan lendir berlebih dapat menyertai gangguan parasit. Contoh parasit yang dibahas pada ikan air tawar meliputi penyebab bintik putih, serta cacing kulit atau insang tertentu. Gangguan air, luka dan pantulan cahaya juga dapat memberi kesan visual serupa. Ikan yang menggosok tubuh berulang perlu diamati bersama kondisi air, jumlah yang terdampak, lokasi bintik serta waktu mulai. Periksa apakah baru ada ikan masuk atau alat dipakai bergantian. Catat dan foto sisi ikan jika aman dari tepi. Kurangi penangkapan, jaga air dan minta bantuan petugas bila kelainan berulang atau bertambah. Pemeriksaan parasit diserahkan kepada petugas. Jangan mengorek kulit, membuka insang atau memberi obat parasit hanya karena melihat bintik. [KB-I-R03] [KB-I-R07] [KB-I03-R02] [KB-I03-R03]
+
+## Ikan Mas — Luka Merah, Lendir Berubah dan Ikan Lesu
+
+Luka merah atau sisik lepas dapat menyusul benturan atau jaring kasar. Luka yang bertambah luas atau terjadi pada banyak ikan dapat berkaitan dengan stres, kondisi air dan kemungkinan infeksi bakteri. Golongan Aeromonas merupakan salah satu kemungkinan yang perlu dibedakan dari cedera, parasit dan masalah lain. Periksa apakah baru terjadi penangkapan, kenaikan kepadatan, perubahan mutu air, atau penurunan DO. Pertimbangkan tingkat urgensi berdasarkan perubahan jumlah ikan sakit dan kecepatan memburuknya kondisi. Cek kualitas air, kurangi penanganan yang tidak perlu, dan pisahkan peralatan. Ikan lesu, napas terganggu, tubuh memerah atau luka yang cepat memburuk perlu bantuan petugas. Antibiotik dan campuran bahan kimia tidak boleh dipilih dari warna luka, karena gejala serupa memiliki beberapa penyebab. [KB-I-R02] [KB-I-R03] [KB-I-R04] [KB-I-R06] [KB-I03-R03]
+
+## Ikan Mas — Kecurigaan Koi Herpesvirus dan Pembatasan Perpindahan
+
+Koi herpesvirus, disingkat KHV, dapat menyerang ikan mas konsumsi dan koi. Dalam kasus KHV, ikan dapat tampak lesu, menjauh dari kelompok, megap-megap, menunjukkan insang yang rusak atau pucat, dan mati dalam jumlah yang meningkat. Tanda-tanda itu juga bisa muncul akibat gangguan air, masalah parasit dan penyebab lain. KHV memerlukan penilaian petugas serta konfirmasi dengan pemeriksaan yang sesuai. Bila ada kenaikan kematian, terutama setelah ada ikan baru atau alat dipakai bersama, pisahkan alat kolam dan tahan perpindahan ikan hidup, air, serok dan wadah ke kolam lain. Hubungi petugas kesehatan ikan untuk penanganan bangkai, arahan pemeriksaan dan tindakan lanjutan. Jangan mencoba mengubah suhu atau kadar garam untuk menyembuhkan dugaan KHV. Perlakuan eksperimen laboratorium tidak dapat diterapkan sebagai resep kolam. [KB-I03-R03] [KB-I-R02] [KB-I-R04] [KB-I-R07]
+
+## Ikan Mas — Duduk Perkara Mutu Air dan Pencegahan
+
+Setelah hujan atau gangguan pompa, catat perubahan perilaku, aliran, tinggi air dan kemungkinan pencemaran. Jangan menilai DO dari banyaknya gelembung aerator atau amonia dari bau saja. Ukur DO, suhu dan pH bila tersedia, serta TAN dan nitrit bila mungkin. Air baru perlu diperiksa sebelum digunakan. Satu ikan yang luka setelah sortir dapat diamati lebih lanjut sambil menjaga kondisi air, selama ikan lain tetap aktif dan tidak terjadi kematian. Bila banyak ikan mulai sakit, pisahkan kolam terdampak dari pertukaran alat dan ikan, catat tren kematian dan minta penilaian petugas. Pelihara saringan pada air masuk dan keluar. Cegah limpasan dari luar, catat asal benih dan gunakan alat serok yang bersih dan tidak kasar. [KB-I-R02] [KB-I-R03] [KB-I-R04] [KB-I-R06] [KB-I03-R03]
+
+## Ikan Mas — Foto dan Riwayat yang Berguna
+
+Untuk ikan mas yang tampak lesu, rekam video singkat dari tepi agar terlihat kolam, gerak beberapa ikan dan posisinya terhadap saluran masuk. Jika terlihat luka, gunakan cahaya merata dan ambil foto sisi tubuh tanpa mengeluarkan ikan dari air hanya untuk dokumentasi. Jangan mengejar ikan, membedah atau meraba insang. Rekam berapa ikan yang tampak sakit, jumlah mati per hari, sumber benih, riwayat campur dengan koi atau ikan mas lainnya, waktu terakhir pergantian air atau pemadaman dan hasil ukur. Catat waktu serta satuan pengukuran. Lampirkan foto saringan air atau alat aerasi bila diduga ada gangguan. Foto tidak dapat membedakan KHV, parasit atau kerusakan akibat lingkungan. Petugas akan menentukan apakah perlu mengambil sampel dan bagaimana melakukannya dengan aman. [KB-I-R02] [KB-I-R03] [KB-I-R07] [KB-I03-R03]
+
+## Ikan Mas — Pertanyaan yang Sering Muncul Saat Ada Gejala
+
+- “Ada bintik putih. Apakah pasti parasit tertentu?” Bintik perlu dilihat bersama riwayat, distribusi gejala dan pemeriksaan petugas. Foto dan warna hanya mendukung deskripsi.
+- “Banyak ikan mati setelah hujan. Apa pasti KHV?” Cek dan pulihkan aerasi segera, ukur DO dan air, serta catat limpasan dan riwayat ikan baru. Gangguan lingkungan serta masalah kesehatan dapat terlihat serupa.
+- “Ikan mas lain masih lincah. Boleh pindah ke kolam tetangga?” Jika ada dugaan penyakit menular, tahan perpindahan kelompok serta alat dan air sampai petugas memberi arahan.
+- “Insangnya tampak pucat. Bisa tahu penyakitnya?” Pucat hanya satu petunjuk. Periksa pola kematian, kondisi air dan pernapasan, lalu minta pemeriksaan jika gejala berat atau kasus meningkat. [KB-I-R02] [KB-I-R03] [KB-I-R07] [KB-I03-R03]
+
+## Ikan Mas — Daftar Pustaka
+
+[KB-I-R02] Dissolved Oxygen for Fish Production (FA27). UF/IFAS Extension; Ruth Francis-Floyd. 1992; revisi 2003, tinjauan 2020. Bagian yang dipakai: hlm. 1–3, siklus oksigen, cuaca, pengukuran dan aerasi darurat. Penerapan: Mekanisme umum kolam; jadwal aerasi kolam rekreasi Florida tidak berlaku untuk bioflok. Diakses 2026-12-03.
+https://edis.ifas.ufl.edu/publication/FA002/pdf
+
+[KB-I-R03] Ammonia in Aquatic Systems (FA16). UF/IFAS Extension; Ruth Francis-Floyd, Craig Watson, Denise Petty, Deborah B. Pouder. 1990; revisi Juni 2022. Bagian yang dipakai: Sumber dan bentuk amonia, pengukuran TAN, hubungan pH/suhu, respons manajemen. Penerapan: Mekanisme umum. Perlakuan dan pertukaran air bergantung sistem; bukan ambang universal. Diakses 2026-12-03.
+https://edis.ifas.ufl.edu/publication/FA031/pdf
+
+[KB-I-R04] Peraturan Menteri Kelautan dan Perikanan Nomor 22 Tahun 2024 tentang Cara Pembesaran Ikan yang Baik. Kementerian Kelautan dan Perikanan. 2024-11-18. Bagian yang dipakai: Pasal 3–5 tentang mutu, keamanan pangan, kesehatan ikan, lingkungan dan pembesaran. Penerapan: Rujukan kebersihan, kesejahteraan dan ketertelusuran; panduan KWT tidak memberikan status sertifikasi. Diakses 2026-12-03.
+https://ppid.kkp.go.id/media/uploads/document_regulation/PERMEN-KP-22-2024_CBIB.pdf
+
+[KB-I-R06] Bacterial Diseases of Fish. Merck Veterinary Manual; Barbara D. Petty, Ruth Francis-Floyd, Roy P. E. Yanong. 2022; diperbarui September 2024. Bagian yang dipakai: Pengantar, Aeromonas, Flavobacterium dan infeksi gram positif. Penerapan: Tanda dan diferensial umum lintas spesies; bukan pedoman obat untuk Indonesia. Diakses 2026-12-03.
+https://www.merckvetmanual.com/exotic-and-laboratory-animals/aquarium-fish/bacterial-diseases-of-fish
+
+[KB-I-R07] Parasitic Diseases of Fish. Merck Veterinary Manual; Barbara D. Petty, Ruth Francis-Floyd, Roy P. E. Yanong. 2022; diperbarui Juni 2026. Bagian yang dipakai: Pengantar dan tabel parasit eksternal pada kulit, sirip dan insang. Penerapan: Tanda tumpang tindih; identifikasi parasit oleh petugas; tidak mengadopsi terapi. Diakses 2026-12-03.
+https://www.merckvetmanual.com/exotic-and-laboratory-animals/aquarium-fish/parasitic-diseases-of-fish
+
+[KB-I03-R01] Cultured Aquatic Species Information Programme: Cyprinus carpio. FAO Fisheries and Aquaculture. 2009. Bagian yang dipakai: Identity, Habitat and biology, Fingerling production, Ongrowing, Harvesting. Penerapan: Mencakup berbagai iklim dan skala; toleransi ekstrem tidak menjadi sasaran pemeliharaan. Diakses 2026-12-03.
+https://www.fao.org/fishery/docs/CDrom/aquaculture/I1129m/file/en/en_commoncarp.htm
+
+[KB-I03-R02] Teknik Budidaya Ikan Mas (Cyprinus carpio). BRPBATPP, BPPSDM Kelautan dan Perikanan, KKP. tidak tercantum pada bagian diperiksa. Bagian yang dipakai: Pendederan I/II, Pembesaran (PDF hlm. 12); bagian Penyakit dibaca kritis. Penerapan: Angka pembesaran hanya untuk kolam air deras/jaring apung. Bagian penyakit mengandung salah klasifikasi dan resep lama; tidak diadopsi. Diakses 2026-12-03.
+https://ppid.kkp.go.id/media/uploads/document_information_public/TEKNIK_BUDIDAYA_IKAN_MAS_OK.pdf
+
+[KB-I03-R03] Infection with koi herpesvirus, Aquatic Manual, bab 2.3.6. World Organisation for Animal Health (WOAH; terbit sebagai OIE). 2022. Bagian yang dipakai: §2.2.1 inang, §2.3.2–2.3.3 tanda, §2.4 biosekuriti, prinsip konfirmasi. Penerapan: Tanda klinis tidak khas; tindakan pemerintah dan pemeriksaan mengikuti petugas setempat. Diakses 2026-12-03.
+https://www.woah.org/fileadmin/Home/eng/Health_standards/aahm/current/2.3.06_KHV.pdf

@@ -22,6 +22,7 @@ export interface CareAction extends RowDataPacket {
 export interface Guide extends RowDataPacket {
   id: string; guideType: string; title: string; bodyText: string; sortOrder: number;
 }
+interface KnowledgeGuide extends RowDataPacket { id: string; slug: string; title: string; body: string; updatedAt: string }
 
 export function createCatalogRepository(pool: Pool) {
   return {
@@ -64,6 +65,14 @@ export function createCatalogRepository(pool: Pool) {
         title, body_text AS bodyText, sort_order AS sortOrder
         FROM cultivation_guides WHERE species_id = ? AND status = 'published'
         ORDER BY sort_order, id`, [speciesId]);
+      return rows;
+    },
+    async knowledgeGuides(): Promise<KnowledgeGuide[]> {
+      const [rows] = await pool.execute<KnowledgeGuide[]>({sql:`${activeTree} SELECT CAST(g.id AS CHAR) AS id,s.slug,g.title,
+        g.body_text AS body,DATE_FORMAT(g.updated_at,'%Y-%m-%d %H:%i:%s') AS updatedAt
+        FROM cultivation_guides g JOIN species s ON s.id=g.species_id
+        WHERE g.status='published' AND s.status='published' AND s.category_id IN (SELECT id FROM active_categories)
+        ORDER BY g.updated_at DESC,g.id LIMIT 101`,timeout:5000});
       return rows;
     },
   };

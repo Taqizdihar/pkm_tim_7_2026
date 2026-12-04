@@ -1,0 +1,92 @@
+# Dewi Sri — Pengendalian Hama Terpadu dan Keamanan
+
+Kode dokumen: KB-G03
+Kode induk: KB-G03
+Versi: 1.0
+Bahasa: Indonesia
+Kategori: Pengetahuan Umum
+Spesies: Lintas tanaman
+Ruang lingkup: Pengamatan OPT, pencegahan, kendali skala kecil, label dan keamanan hasil tanaman pangan.
+Status validasi: Draf terkurasi berbasis referensi, menunggu peninjauan ahli dan KWT.
+Tanggal penyusunan: 3 Desember 2026
+
+## Pengendalian Hama Terpadu — Amati Sebelum Bertindak
+
+Pengendalian hama terpadu (PHT) menggabungkan pencegahan, pengamatan, dan tindakan yang sesuai dengan penyebab serta dampak kerusakan. Organisme pengganggu tumbuhan atau OPT dapat berupa hama, penyebab penyakit, atau gulma yang merugikan tanaman. Periksa pucuk, daun atas-bawah, pangkal, buah, serta tanaman pembanding. Catat bagian mana yang rusak, jumlah tanaman terdampak dari jumlah yang dilihat, dan apakah ada kerusakan baru. Jejak angin, genangan, pupuk berlebih dan luka penanganan dapat menyerupai gangguan hama atau penyakit. [KB-G03-R01] [KB-G03-R03] [KB-V01-R01] [KB-V01-R02]
+
+Lubang lama atau satu daun sobek dapat dipantau jika tanaman lain tumbuh baik dan kerusakan tidak meluas. Jika jumlah tanaman terdampak meningkat, cari serangga, telur dan pola letak kerusakan. Bila penyebab belum jelas, bandingkan hasil kunjungan yang dilakukan dengan cara serupa atau mintalah bantuan penyuluh. Ambang kendali, yaitu tingkat gangguan yang memerlukan tindakan, berbeda menurut tanaman, tahap tumbuh, jenis OPT dan kondisi setempat. Data pengamatan membantu penilaian. [KB-G03-R01] [KB-G03-R03]
+
+## Pencegahan dan Pengendalian Budidaya
+
+Mulai dengan benih atau bibit sehat yang sesuai untuk tempat tanam. Rawat drainase dan sirkulasi udara, sesuaikan ruang tanaman serta siram menurut keadaan daerah akar. Bersihkan alat sebelum berpindah dari area bermasalah ke area sehat, terutama setelah memangkas. Kelola gulma dan sisa tanaman di sekitar bedeng berdasarkan jenis gangguan serta arahan setempat. Mulsa yang sesuai dapat menahan percikan dan kelembapan tanah, tetapi tetap periksa apakah di bawahnya ada tempat yang terlalu basah. [KB-G03-R02] [KB-G01-R02] [KB-G01-R05]
+
+Pergiliran tanaman dapat membantu untuk sebagian OPT apabila tanaman pengganti benar-benar bukan inangnya. Mengganti cabai merah dengan cabai rawit pada bedeng yang sama bisa mempertahankan inang untuk beberapa gangguan, sehingga efektivitas perlu diperiksa menurut OPT. Gunakan tanaman pembanding dari tempat berbeda, terutama ketika gejala muncul di jalur limpasan, tempat kepanasan, atau sesudah aplikasi pupuk. Pisahkan pot yang diduga bermasalah jika pemindahan aman dan tidak membuat media atau airnya menyebar. [KB-G03-R02] [KB-V01-R02]
+
+## Kendali Mekanis, Penghalang dan Musuh Alami
+
+Pada serangan ringan, keluarkan hama yang sudah terlihat dan dapat diambil dengan aman, misalnya ulat pada beberapa daun. Pilihan penghalang fisik dapat berupa jaring yang sesuai. Periksa ventilasi dan kebutuhan penyerbukan sebelum menutup tanaman berbunga. Pada melon atau semangka, penghalang yang mencegah masuknya penyerbuk harus dikelola sesuai metode penyerbukan budidaya tersebut. Gunakan perangkap yang memang sesuai untuk pemantauan. Jumlah tangkapan membantu membandingkan perubahan dari waktu ke waktu jika letak dan cara pemasangan serupa. [KB-G03-R01] [KB-G03-R02]
+
+Musuh alami seperti predator atau parasitoid dapat membantu menekan populasi hama. Pertahankan musuh alami setempat dengan menghindari penyemprotan luas tanpa sasaran dan menjaga penyerbuk. Bila pengendalian hayati komersial dipertimbangkan, pastikan sasaran dan kesesuaiannya bersama petugas setempat. Bahan nabati atau produk berlabel organik tetap dapat memberi risiko pada orang, tanaman, ikan atau organisme bermanfaat. Penerapan produk tetap mengikuti izin dan label yang sesuai. [KB-G03-R01] [KB-G03-R02] [KB-G03-R03]
+
+## Produk Pengendali — Label, Alat Pelindung dan Penyimpanan
+
+Bila nonkimia belum memadai dan produk diperlukan, minta bantuan penyuluh atau petugas perlindungan tanaman untuk memastikan OPT, tanaman, penggunaan yang terdaftar, dan kondisi setempat. Periksa produk dalam kemasan asli yang masih utuh, berlabel terbaca, dan sesuai izin yang berlaku. Ikuti petunjuk label untuk cara pakai, alat pelindung, waktu aplikasi, waktu aman masuk kembali apabila dicantumkan, dan jeda panen. Baca pula petunjuk pertolongan pertama, penyimpanan, dan pembuangannya. [KB-G03-R03] [KB-G03-R04] [KB-G03-R05]
+
+Simpan dalam kemasan asli di tempat aman, terpisah dari pangan, pakan, dan jangkauan anak. Jangan mengalihkannya ke botol minuman, mencampur produk berdasarkan resep percakapan, atau menduplikasi takaran dari tanaman lain. Cegah percikan atau hanyutan ke kolam, kandang, sumber air, dan tanaman sekitar. Bila petunjuk penggunaan meragukan atau cuaca berisiko membuat semprotan menyebar, tunda penggunaan dan minta pemeriksaan. Jika seseorang diduga terpapar dan muncul keluhan, segera minta bantuan layanan kesehatan darurat serta siapkan informasi label produk. [KB-G03-R03] [KB-G03-R04] [KB-G03-R05]
+
+## Keamanan Panen dan Penilaian Setelah Tindakan
+
+Jeda pra-panen adalah waktu antara aplikasi terakhir dan panen sesuai label untuk penggunaan yang disetujui. Catat produk, tanaman, tanggal aplikasi dan informasi jeda pada label. Jika produk atau waktu penggunaan tidak diketahui, tahan pemanenan untuk konsumsi atau distribusi dan konsultasikan kepada petugas. Mencuci hasil membantu kebersihan, tetapi tidak menggantikan kepatuhan terhadap jeda panen atau menilai residu. Jauhkan hasil panen dan wadah bersih dari wadah pestisida, kotoran hewan dan air tercemar. [KB-G03-R03] [KB-G03-R04] [KB-G01-R05]
+
+Sesudah tindakan, bandingkan jumlah daun, tanaman atau buah dengan tanda baru. Daun yang sudah berlubang tidak kembali utuh, sehingga perubahan dinilai dari kerusakan baru dan pertumbuhan berikutnya. Jika tunas atau buah baru terus rusak, beberapa bedeng terkena, atau layu memburuk, minta pemeriksaan penyuluh. Sertakan waktu, jumlah terdampak, foto pembanding, riwayat cuaca, irigasi, pupuk dan produk yang digunakan. [KB-G03-R01] [KB-V01-R01]
+
+## Kapan Membawa Catatan PHT ke Penyuluh
+
+Minta penilaian tambahan bila kerusakan menyebar, hasil pengamatan tidak cocok dengan kemungkinan penyebab, atau tanaman sudah dekat panen dan perlakuan berpotensi menambah risiko. Jika ada beberapa petak, catat hasil petak bermasalah dan petak yang tampak sehat secara terpisah. Perbandingan itu membantu melihat apakah perubahan berkaitan dengan saluran, varietas, perlakuan tertentu atau OPT. Catat apa yang sudah dicoba dan respons berikutnya. Simpan riwayat label atau kemasan produk untuk diperiksa bersama petugas, tanpa membawa cairan tidak berlabel dalam wadah lain. [KB-G03-R01] [KB-G03-R03] [KB-G03-R04]
+
+## Referensi
+
+- [KB-G01-R02] Watering the vegetable garden. University of Minnesota Extension. Ditinjau 2026.
+  Bagian diperiksa: When to water, How drought can affect your harvest, How to water. Kebun tanah Minnesota. Prinsip pemeriksaan media diterapkan dengan penyesuaian lokal, tanpa angka irigasi Minnesota.
+  URL: https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/watering-the-vegetable-garden
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-G01-R05] Five keys to growing safer fruits and vegetables: promoting health by decreasing microbial contamination. WHO. 2012.
+  Bagian diperiksa: Bagian 2, Kunci 1–5; utamanya Kunci 2–5, hlm. 14–20 tercetak. Prinsip mengurangi kontaminasi untuk kebun kecil, bukan penetapan batas atau izin pangan lokal.
+  URL: https://iris.who.int/bitstream/handle/10665/75196/9789241504003_eng.pdf
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-G03-R01] Integrated Pest Management (IPM). FAO. Tidak tercantum pada halaman.
+  Bagian diperiksa: Definisi dan manfaat pendekatan IPM. Kerangka PHT lintas tanaman, bukan ambang tindakan spesifik.
+  URL: https://www.fao.org/pest-and-pesticide-management/ipm/integrated-pest-management/en
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-G03-R02] Categories of alternatives, Pesticide Registration Toolkit. FAO. Tidak tercantum pada halaman.
+  Bagian diperiksa: Cultural practices, Physical methods, Biological control. Pencegahan, kendali mekanis dan perlindungan musuh alami. Produk memerlukan pemeriksaan izin Indonesia.
+  URL: https://www.fao.org/pesticide-registration-toolkit/registration-tools/alternatives/categories-of-alternatives/en
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-G03-R03] Info Literasi: 6 Tepat Pestisida untuk Keamanan Pangan dan Lingkungan. Balai Besar Perpustakaan dan Literasi Pertanian, Kementerian Pertanian. 29 Agustus 2025.
+  Bagian diperiksa: Tepat sasaran, mutu, jenis, waktu, dosis, dan cara. Acuan prinsip label dan PHT. Contoh dosis atau jam tidak digeneralisasi.
+  URL: https://pustaka.bppsdmp.pertanian.go.id/info-literasi/info-literasi-6-tepat-pestisida-untuk-keamanan-pangan-dan-lingkungan
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-G03-R04] Manajemen Pestisida. Elvina Herdiani, BBPP Lembang, Kementerian Pertanian. 19 Maret 2014.
+  Bagian diperiksa: GAP, instruksi label, penyimpanan dan pembuangan. Sumber lama untuk isi label dan prinsip praktik aman; cek label/izin yang sedang berlaku.
+  URL: https://bbpplembang.bppsdmp.pertanian.go.id/publikasi-detail/1200
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-G03-R05] Ensuring the safe handling of chemicals. WHO. 30 September 2022.
+  Bagian diperiksa: Tips and information. Penyimpanan bahan, perlindungan dan bantuan; label produk dan petugas menentukan langkah spesifik.
+  URL: https://www.who.int/tools/your-life-your-health/other-health-topics/health-and-the-environment/ensuring-the-safe-handling-of-chemicals
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-V01-R01] Diagnostic help for fruit and vegetable farmers. University of Minnesota Extension. Ditinjau 2026.
+  Bagian diperiksa: FAQ foto dari cahaya alami, dua sisi daun, batang, akar dan area. Teknik dokumentasi sayur/buah dapat ditransfer. Rujukan petugas mengikuti Indonesia.
+  URL: https://extension.umn.edu/agriculture/specialty-crops/diagnostic-help-for-fruit-and-vegetable-farmers
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-V01-R02] Pest Notes: Houseplant Problems. University of California Statewide IPM Program. Tidak tercantum pada halaman.
+  Bagian diperiksa: Table 1, environmental causes dan accurate diagnosis. Tanaman wadah hias. Hanya prinsip gejala tidak spesifik dan diferensial lingkungan digunakan.
+  URL: https://ipm.ucanr.edu/home-and-landscape/houseplant-problems/
+  Tanggal akses: 3 Desember 2026.

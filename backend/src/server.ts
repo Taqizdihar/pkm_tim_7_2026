@@ -3,18 +3,22 @@ import { createDatabase, checkDatabase } from './config/database.js';
 import { loadEnv } from './config/env.js';
 import { createCatalogRepository } from './modules/catalog/repository.js';
 import { createAI } from './integrations/ai/router.js';
+import { createKnowledgeService } from './integrations/ai/knowledge/service.js';
 import { weatherConfig } from './modules/weather/config.js';
 import { createWeatherService } from './modules/weather/service.js';
 import {loadPushConfig} from './modules/push/config.js';
 
 const env = loadEnv();
 const pool = createDatabase(env);
+const catalog = createCatalogRepository(pool);
+const knowledge = createKnowledgeService(env,catalog.knowledgeGuides);
+void knowledge.warm();
 const app = createApp({
   frontendOrigin: env.FRONTEND_ORIGIN,
   pool, uploadRoot: env.UPLOAD_DIR, secureCookies: env.NODE_ENV === 'production', sessionHours: env.SESSION_HOURS, memberSessionHours: env.MEMBER_SESSION_HOURS,
   checkDatabase: () => checkDatabase(pool, env.DB_NAME),
-  catalog: createCatalogRepository(pool),
-  ai: createAI(env),
+  catalog,
+  ai: createAI(env,undefined,undefined,knowledge),
   bulkCareMaxPets:env.BULK_CARE_MAX_PETS,
   weather: createWeatherService(weatherConfig(env)),
   push:loadPushConfig(),

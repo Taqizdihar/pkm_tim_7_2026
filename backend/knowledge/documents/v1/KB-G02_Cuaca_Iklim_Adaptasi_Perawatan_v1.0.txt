@@ -1,0 +1,128 @@
+# Dewi Sri — Cuaca, Iklim dan Adaptasi Perawatan
+
+Kode dokumen: KB-G02
+Kode induk: KB-G02
+Versi: 1.0
+Bahasa: Indonesia
+Kategori: Pengetahuan Umum
+Spesies: Lintas spesies
+Ruang lingkup: Pemantauan cuaca dan langkah sesuai kondisi nyata untuk kebun, kolam, dan kandang skala kecil.
+Status validasi: Draf terkurasi berbasis referensi, menunggu peninjauan ahli dan KWT.
+Tanggal penyusunan: 3 Desember 2026
+
+## Cuaca dan Iklim — Prakiraan BMKG dan Pemeriksaan Setempat
+
+Cuaca menggambarkan keadaan udara pada waktu yang relatif pendek. Iklim menggambarkan pola yang lebih panjang di wilayah tertentu, seperti kecenderungan musim hujan dan kemarau. Informasi iklim membantu memilih masa tanam atau menyiapkan cadangan air. Prakiraan cuaca kelurahan atau desa membantu memilih waktu aman untuk mengamati, memasang penyangga atau memeriksa saluran. Peringatan dini BMKG memiliki wilayah dan masa berlaku yang perlu dilihat kembali saat keadaan berubah. [KB-G02-R01] [KB-G02-R02] [KB-G02-R03]
+
+Curah hujan yang diprakirakan tidak mengukur air di media, dan suhu udara dalam prakiraan tidak langsung menunjukkan suhu air kolam atau suhu di dalam kandang. Pot di bawah atap bisa tetap kering walaupun hujan turun di sekitar rumah. Catat tiga hal secara terpisah: informasi prakiraan beserta waktu dan lokasi, pengamatan di tempat, serta tindakan yang benar-benar dilakukan. Apabila geseran angin, petir, genangan berarus atau kabel basah membuat lokasi tidak aman, tunda pekerjaan di luar dan tangani alat hanya ketika aman. [KB-G02-R01] [KB-G02-R02] [KB-G01-R02]
+
+## Tanaman — Hujan, Genangan dan Udara Lembap
+
+Sesudah hujan, periksa bagian bawah permukaan media, saluran bedeng, dasar wadah dan tatakan. Jika daerah akar bedeng atau pot sudah cukup lembap, tunda penyiraman dan periksa lagi setelah kondisi berubah. Jika daerah akar jenuh atau air tertahan, pulihkan jalan keluar air tanpa mengaduk tanah basah di sekitar akar. Pot terlindung yang memang kering masih bisa membutuhkan air. Periksa juga batang retak, akar yang terbuka, atau media yang terciprat ke daun dekat tanah. [KB-G01-R01] [KB-G01-R02] [KB-G01-R03]
+
+Udara lembap dan daun yang lama basah dapat meningkatkan peluang sejumlah penyakit daun, tetapi lama basah dan ada tidaknya gejala tetap perlu diperiksa. Beri ruang sirkulasi sesuai jenis tanaman, fokuskan siraman ke media bila sesuai, dan pantau bercak baru serta penyebarannya. Bandingkan bedeng yang sering basah dengan bedeng yang lebih cepat kering. Bercak yang bertambah cepat, layu saat media basah atau pangkal busuk perlu dinilai lebih lanjut oleh penyuluh. Tahan panen bagian yang terkena air tercemar sampai risiko keamanan pangan diperiksa. [KB-G01-R02] [KB-V01-R02] [KB-G01-R05]
+
+## Tanaman — Kemarau, Panas dan Angin Kencang
+
+Saat hari panas berangin, pot kecil dan bagian tepi bedeng bisa kehilangan air lebih cepat. Periksa zona akar dan respons tanaman. Bila kering, siram ke media dan lihat apakah air benar-benar meresap. Mulsa bersih dapat membantu menahan kelembapan bila sesuai dengan budidaya. Layu yang hanya terlihat pada siang terpanas patut diperiksa kembali saat suhu turun. Layu yang menetap, terlebih ketika media basah, perlu pemeriksaan pangkal dan drainase. [KB-G01-R02] [KB-G01-R03] [KB-V01-R02]
+
+Sebelum angin menguat, letakkan pot ringan di tempat stabil dan periksa ajir atau rambatan. Ikat longgar bila memang diperlukan agar batang tetap memiliki ruang tumbuh. Setelah angin reda, cek batang tertekuk, luka baru, ajir longgar, dan perubahan paparan cahaya. Penahan angin ataupun naungan perlu menyesuaikan jenis tanaman: selada peka terhadap panas, sementara melon berbuah memerlukan pencahayaan memadai. Periksa ulang aliran udara agar pelindung tidak membuat area terlalu pengap. [KB-G03-R02] [KB-G01-R06] [KB-V01-R04]
+
+## Ikan — Hujan, Mendung, Panas dan Gangguan Aerasi
+
+Cuaca mendung lama, panas, hujan deras atau angin dapat bertepatan dengan perubahan oksigen terlarut, suhu, dan kondisi air. Dampaknya bergantung pada kedalaman, sistem kolam, sumber air dan beban ikan. Lihat ketinggian air, kemungkinan limpasan dari luar, respons makan, perilaku di permukaan, dan kerja aerator. Ukur oksigen terlarut, suhu, dan pH sesuai alat yang tersedia. Catat waktu pengukuran agar hasil pagi dan sore dapat dibaca dalam konteksnya. Beberapa kolam berfotosintesis menunjukkan risiko oksigen rendah menjelang pagi. Pola itu tidak menjadi jadwal mematikan aerator pada sistem bioflok. [KB-G02-R04] [KB-G02-R05]
+
+Jika banyak ikan megap-megap di luar kebiasaan atau terjadi kematian mendadak, segera cek apakah aerasi berjalan dan pulihkan secara aman bila berhenti. Tunda pemberian pakan tambahan saat ikan tidak merespons dan minta bantuan petugas kesehatan ikan atau penyuluh perikanan. Hindari menguras seluruh kolam karena prakiraan hujan, warna air atau video saja. Usahakan hasil ukur dan riwayat perubahan air sampai ke petugas, terutama bila gangguan meluas ke beberapa bak. [KB-G02-R04] [KB-G02-R05] [KB-V02-R01] [KB-V02-R03]
+
+## Ayam Petelur — Panas, Kelembapan dan Hujan Berangin
+
+Periksa ventilasi, naungan, air minum yang dapat diakses, dan kondisi alas. Ukur suhu dan kelembapan di area tempat ayam berada bila memungkinkan. Saat panas, amati ayam yang terengah dengan paruh terbuka, merentangkan sayap, atau tampak lemah. Tingkatkan aliran udara dan pastikan air minum bersih selalu tersedia. Hawa panas dan lembap dapat memperberat stres panas. Terengah juga bisa berkaitan dengan gangguan lain, terutama bila muncul bersamaan dengan batuk atau berlanjut setelah keadaan membaik. [KB-G02-R06] [KB-G02-R07]
+
+Saat hujan berangin, lindungi kandang dari tampias sambil mempertahankan ventilasi. Periksa bagian alas yang basah dan penyebabnya, termasuk atap bocor atau tempat minum bocor. Periksa ayam yang kurang aktif dan catat apakah satu ekor atau banyak ayam menunjukkan perubahan. Gangguan napas yang berat, beberapa ayam sakit cepat, atau kematian mendadak memerlukan arahan dokter hewan atau Puskeswan. Jangan menunggu pengingat aplikasi berikutnya. [KB-G02-R06] [KB-G02-R07]
+
+## Referensi
+
+- [KB-G01-R01] Info Teknologi: Ayo Berkebun di Pekarangan. Balai Besar Perpustakaan dan Literasi Pertanian, Kementerian Pertanian. 21 Februari 2023.
+  Bagian diperiksa: Hal-hal teknis budidaya sayuran, media, perawatan. Contoh pekarangan tropis. Komposisi dan interval bergantung lokasi.
+  URL: https://pustaka.bppsdmp.pertanian.go.id/info-literasi/ayo-berkebun-di-pekarangan
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-G01-R02] Watering the vegetable garden. University of Minnesota Extension. Ditinjau 2026.
+  Bagian diperiksa: When to water, How drought can affect your harvest, How to water. Kebun tanah Minnesota. Prinsip pemeriksaan media diterapkan dengan penyesuaian lokal, tanpa angka irigasi Minnesota.
+  URL: https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/watering-the-vegetable-garden
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-G01-R03] Fertilizing and watering container plants. Anne Sawyer, University of Minnesota Extension. Ditinjau 2026.
+  Bagian diperiksa: Fertilize regularly, Maintain even moisture. Wadah kebun rumah. Frekuensi, produk dan takaran contoh tidak dipindahkan.
+  URL: https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/fertilizing-and-watering-container-plants
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-G01-R05] Five keys to growing safer fruits and vegetables: promoting health by decreasing microbial contamination. WHO. 2012.
+  Bagian diperiksa: Bagian 2, Kunci 1–5; utamanya Kunci 2–5, hlm. 14–20 tercetak. Prinsip mengurangi kontaminasi untuk kebun kecil, bukan penetapan batas atau izin pangan lokal.
+  URL: https://iris.who.int/bitstream/handle/10665/75196/9789241504003_eng.pdf
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-G01-R06] Info Teknologi: Hasilkan Melon Berkualitas dengan Budi Daya Tepat. Balai Besar Perpustakaan dan Literasi Pertanian, Kementerian Pertanian. 19 November 2024.
+  Bagian diperiksa: Uraian awal cahaya, varietas dan sistem turus. Contoh budidaya melon intensif. Penerapan lokasi dan varietas perlu disesuaikan.
+  URL: https://pustaka.bppsdmp.pertanian.go.id/info-literasi/info-teknologi-hasilkan-melon-berkualitas-dengan-budi-daya-tepat
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-G02-R01] Data Prakiraan Cuaca Terbuka BMKG. BMKG. Tidak tercantum pada halaman.
+  Bagian diperiksa: Cakupan kelurahan/desa, interval dan definisi unsur. Prakiraan wilayah dan waktu, bukan pengukuran budidaya.
+  URL: https://data.bmkg.go.id/prakiraan-cuaca/
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-G02-R02] Peringatan Dini Curah Hujan Nowcasting. BMKG. Laman dinamis.
+  Bagian diperiksa: Nowcasting, area, waktu mulai dan berakhir. Gunakan informasi yang masih berlaku di wilayah budidaya.
+  URL: https://www.bmkg.go.id/peringatan-dini/curah-hujan/nowcasting
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-G02-R03] Iklim. Stasiun Pemantau Atmosfer Global Lore Lindu Bariri, BMKG. 10 April 2025.
+  Bagian diperiksa: Pengertian iklim dan unsur iklim. Definisi dan komponen skala wilayah, bukan hasil pengukuran lokasi.
+  URL: https://gaw-bariri.bmkg.go.id/publikasi/gawsarium/228-iklim
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-G02-R04] Dissolved Oxygen for Fish Production. Ruth Francis-Floyd, UF/IFAS Extension. 1992, ditinjau Oktober 2020.
+  Bagian diperiksa: Hlm. 2–3, Penyebab keterbatasan oksigen dan Preventing Oxygen Depletion. Kolam dalam konteks AS, utamanya sistem berfotosintesis. Nilai ambang dan operasi aerator tidak digeneralisasi.
+  URL: https://edis.ifas.ufl.edu/publication/FA002/pdf
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-G02-R05] SPO Budidaya Ikan Nila/Lele di Bak Bulat. Balai Perikanan Budidaya Air Tawar Sungai Gelam, Ditjen Perikanan Budidaya, KKP. 2025.
+  Bagian diperiksa: Uraian Bioflok; Proses Sortir; Masalah Umum dan Solusinya, hlm. PDF 18–20. Bak bulat nila/lele bioflok, terutama dukungan konsep aerasi, pemeriksaan saat gangguan dan risiko perubahan air.
+  URL: https://kkp.go.id/storage/Materi/panduan-budi-daya-ikan-nilalele-di-bak-bulat-bioflok6982e9ada5a67/materi-6982e9adaa327.pdf
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-G02-R06] Pedoman Kesejahteraan Hewan pada Peternakan Ayam Petelur (Layer). Tim Direktorat Kesehatan Masyarakat Veteriner, Pertanian Press. Mei 2023.
+  Bagian diperiksa: Persyaratan suhu, ventilasi, air minum dan pemeriksaan harian. Prinsip kesejahteraan petelur. Kandang, fase dan strain beragam.
+  URL: https://epublikasi.pertanian.go.id/index.php/pertanianpress/catalog/download/48/45/292?inline=1
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-G02-R07] Preventing heat stress in poultry. Sally Noll dan Sabrina Florentino, University of Minnesota Extension. Ditinjau 2026.
+  Bagian diperiksa: When does heat stress occur, Signs of heat stress, Supporting birds during heat stress. Prinsip panas, kelembapan, ventilasi dan air. Ambang lintas unggas tidak digunakan.
+  URL: https://extension.umn.edu/agriculture/animals-and-livestock/poultry/preventing-heat-stress-in-poultry
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-G03-R02] Categories of alternatives, Pesticide Registration Toolkit. FAO. Tidak tercantum pada halaman.
+  Bagian diperiksa: Cultural practices, Physical methods, Biological control. Pencegahan, kendali mekanis dan perlindungan musuh alami. Produk memerlukan pemeriksaan izin Indonesia.
+  URL: https://www.fao.org/pesticide-registration-toolkit/registration-tools/alternatives/categories-of-alternatives/en
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-V01-R02] Pest Notes: Houseplant Problems. University of California Statewide IPM Program. Tidak tercantum pada halaman.
+  Bagian diperiksa: Table 1, environmental causes dan accurate diagnosis. Tanaman wadah hias. Hanya prinsip gejala tidak spesifik dan diferensial lingkungan digunakan.
+  URL: https://ipm.ucanr.edu/home-and-landscape/houseplant-problems/
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-V01-R04] Growing lettuce, endive and radicchio in home gardens. Marissa Schuh dan Jill MacKenzie, University of Minnesota Extension. Ditinjau 2024.
+  Bagian diperiksa: Watering, Harvest, Managing pests, diseases, and disorders. Kebun rumah Minnesota. Gunakan prinsip bolting dan tipburn tanpa menerapkan angka umum ke tropis.
+  URL: https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-lettuce-endive-and-radicchio
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-V02-R01] Introduction to Fish Health Management (CIR921). Ruth Francis-Floyd, Natalie K. Stilwell dan Roy P.E. Yanong, UF/IFAS Extension. 1990, direvisi Juni 2025.
+  Bagian diperiksa: Determining If Your Fish Are Sick, What to Do If Your Fish Are Sick, hlm. 1–2. Diferensial dan pemeriksaan dasar, tanpa tata cara pengiriman spesimen atau penggunaan obat dari AS.
+  URL: https://edis.ifas.ufl.edu/publication/FA004/pdf
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-V02-R03] Kamus Hukum KKP: jabatan fungsional perikanan. JDIH Kementerian Kelautan dan Perikanan. Tidak tercantum pada halaman.
+  Bagian diperiksa: Entri Pengelola Kesehatan Ikan, PHPI dan Penyuluh Perikanan. Jenis profesi yang relevan. Kontak dan tata laksana mengikuti dinas setempat.
+  URL: https://jdih.kkp.go.id/Homedev/KamusHukum/1952
+  Tanggal akses: 3 Desember 2026.

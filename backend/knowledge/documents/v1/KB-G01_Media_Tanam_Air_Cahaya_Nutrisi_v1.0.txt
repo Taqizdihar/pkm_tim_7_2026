@@ -1,0 +1,83 @@
+# Dewi Sri — Media Tanam, Air, Cahaya dan Nutrisi
+
+Kode dokumen: KB-G01
+Kode induk: KB-G01
+Versi: 1.0
+Bahasa: Indonesia
+Kategori: Pengetahuan Umum
+Spesies: Lintas tanaman
+Ruang lingkup: Tanaman pekarangan di bedeng, pot atau polibag, dengan batas penerapan untuk hidroponik.
+Status validasi: Draf terkurasi berbasis referensi, menunggu peninjauan ahli dan KWT.
+Tanggal penyusunan: 3 Desember 2026
+
+## Media Tanam — Bedeng, Pot dan Polibag
+
+Tanah di bedeng dan media dalam pot sama-sama menyangga akar, tetapi cara keduanya menyimpan serta membuang air bisa berbeda. Untuk bedeng sayur, perhatikan bagian yang tetap tergenang setelah hujan, terutama alur rendah atau tanah yang mudah padat. Untuk pot dan polibag, pilih wadah bersih dengan lubang keluar air yang berfungsi. Jangan pakai wadah bekas pestisida atau bahan kimia untuk tanaman pangan. Sesuaikan ruang akar dengan jenis dan ukuran tanaman. Wadah semai kecil cocok sementara untuk bibit, tetapi kapasitas air dan ruang akarnya mudah menjadi terbatas saat tanaman membesar. [KB-G01-R01] [KB-G01-R03] [KB-G01-R05]
+
+Campuran tanah, kompos matang dan sekam bakar merupakan satu contoh media sayur pekarangan yang dicatat Kementerian Pertanian. Pilih campuran berdasarkan kebutuhan jenis tanaman, tempat, dan sifat bahan yang tersedia. Uji dengan menyiram media sebelum tanam. Amati apakah air meresap, apakah bisa keluar dari dasar wadah, dan apakah lapisan di bawah permukaan masih lembap setelah air menetes. Jika air lewat dengan cepat tetapi gumpalan media tetap keras dan kering, periksa apakah ada celah di tepi gumpalan yang membuat air memintas akar. [KB-G01-R01] [KB-G01-R03]
+
+## Media Tanam — Kompos Matang dan Keamanan Pangan
+
+Kompos matang dapat menambah bahan organik dan sebagian unsur hara. Secara praktis, kompos yang stabil biasanya telah mendingin mendekati suhu sekitar, sebagian besar bahan asal sudah sukar dikenali, dan tumpukan tidak kembali panas saat diaduk. Gunakan tanda ini untuk menyaring bahan yang jelas belum matang. Warna gelap serta suhu sejuk saja tidak membuktikan keamanan mikrobiologis, terutama bila bahan awal mengandung kotoran hewan. Pilih kompos dari sumber yang bisa menjelaskan pengolahannya, khususnya untuk selada, sawi, dan sayuran yang dapat dimakan segar. [KB-G01-R04] [KB-G01-R05]
+
+Jauhkan kotoran hewan segar dan alirannya dari media, sumber air dan bagian tanaman yang dimakan. Pisahkan alat untuk menangani kotoran dari alat panen. Gunakan air yang sesuai dengan tujuan penggunaan, terutama untuk mencuci peralatan panen dan hasil yang akan dimakan tanpa dimasak. Jika air banjir atau aliran kandang mengenai bagian yang dipanen, pisahkan hasil yang diduga terkontaminasi dan minta arahan setempat sebelum mengonsumsi atau membagikannya. [KB-G01-R05]
+
+## Penyiraman — Periksa Daerah Akar dan Drainase
+
+Geser mulsa bila ada, lalu periksa media di bawah permukaan tanpa merusak akar. Kedalaman pemeriksaan mengikuti letak akar dan ukuran wadah. Di pot, bandingkan bobot pot sebelum dan setelah disiram sebagai petunjuk tambahan, serta lihat apakah lubang keluarnya tersumbat. Tampak kering di atas belum tentu kering di bawah. Di bedeng, periksa lebih dari satu tempat, misalnya tepi bedeng, bagian rendah, dan titik di dekat tanaman layu. Catat apakah media di daerah akar kering, terasa lembap, atau jenuh dan menggenang. [KB-G01-R02] [KB-G01-R03]
+
+Bila daerah akar kering dan tanaman memerlukan air, siram perlahan ke media agar air sempat meresap. Cek kembali bila media terasa kering di bawah meski air sudah keluar dari pot. Buang air yang tertahan di tatakan dan jaga jalan keluar air terbuka. Semai dan tanaman di pot kecil cenderung perlu diperiksa lebih sering karena cadangan airnya lebih sedikit. Media lempung, cuaca mendung, dan mulsa dapat membuat air bertahan lebih lama. Terapkan ritme berdasarkan pemeriksaan setempat, ukuran tanaman dan fase tumbuh. [KB-G01-R01] [KB-G01-R02] [KB-G01-R03]
+
+## Cahaya dan Panas — Sesuaikan dengan Tanaman dan Lokasi
+
+Catat kapan lokasi menerima matahari langsung dan kapan terlindung atap, tembok, pohon atau jaring. Perhatikan juga panas pantulan lantai atau dinding, terutama bila pot cepat kering. Bibit yang tumbuh condong dan memanjang dapat berkaitan dengan cahaya kurang, sedangkan layu siang atau tepi daun kering dapat berkaitan dengan panas, air, akar, atau faktor lain. Bandingkan kondisi bibit lain dengan jenis, umur dan media yang serupa. Pindahkan tanaman secara bertahap ketika paparan berubah tajam, lalu amati pertumbuhan pucuk. [KB-G01-R01] [KB-G01-R02] [KB-V01-R02]
+
+Melon dalam budidaya yang dirujuk Kementerian Pertanian membutuhkan lokasi terang dan tidak ternaungi. Selada kebun rumah lebih peka terhadap panas berkepanjangan dan dapat lebih cepat membentuk batang bunga. Kebutuhan melon berbuah dan selada daun dapat berbeda walaupun kedua pot diletakkan berdekatan. Pilihan seperti naungan sementara atau lokasi lebih sejuk perlu disesuaikan dengan tanaman, fase tumbuh, dan lama paparan. [KB-G01-R06] [KB-V01-R04]
+
+## Nutrisi — Tinjau Jenis Tanaman, Fase dan Riwayat Pemupukan
+
+Lihat label pupuk dan media. Sebagian media siap pakai sudah mengandung pupuk, sementara kompos berbeda bahan dan kandungan hara. Catat nama produk, tanggal, jumlah yang benar-benar digunakan serta satuannya. Tinjau kebutuhan sesuai tanaman daun atau tanaman buah, fase tumbuh, media, air dan panduan setempat. Penyiraman yang sering dapat membawa hara keluar dari media pot. Penumpukan pupuk juga dapat merusak akar, sehingga menambah dosis secara berulang saat tanaman tampak lemah bisa memperburuk kondisi. [KB-G01-R03] [KB-G01-R04]
+
+Apabila daun menguning, catat apakah dimulai dari daun bawah yang tua atau dari pucuk, apakah hanya satu tanaman atau di banyak pot, dan apakah media terlalu basah, terlalu kering atau baru diberi pupuk. Kelembapan yang buruk dapat mengganggu akar dan penyerapan. Satu warna daun tidak cukup untuk menentukan unsur penyebab. Bila kondisi berlanjut, bawa catatan media, riwayat pupuk, dan foto ke penyuluh. Untuk hidroponik, evaluasi larutan dan kondisi akar dengan panduan metode tersebut. Jadwal atau formula bedeng tanah tidak langsung berlaku untuk larutan hidroponik. [KB-G01-R02] [KB-G01-R03] [KB-V01-R02]
+
+## Referensi
+
+- [KB-G01-R01] Info Teknologi: Ayo Berkebun di Pekarangan. Balai Besar Perpustakaan dan Literasi Pertanian, Kementerian Pertanian. 21 Februari 2023.
+  Bagian diperiksa: Hal-hal teknis budidaya sayuran, media, perawatan. Contoh pekarangan tropis. Komposisi dan interval bergantung lokasi.
+  URL: https://pustaka.bppsdmp.pertanian.go.id/info-literasi/ayo-berkebun-di-pekarangan
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-G01-R02] Watering the vegetable garden. University of Minnesota Extension. Ditinjau 2026.
+  Bagian diperiksa: When to water, How drought can affect your harvest, How to water. Kebun tanah Minnesota. Prinsip pemeriksaan media diterapkan dengan penyesuaian lokal, tanpa angka irigasi Minnesota.
+  URL: https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/watering-the-vegetable-garden
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-G01-R03] Fertilizing and watering container plants. Anne Sawyer, University of Minnesota Extension. Ditinjau 2026.
+  Bagian diperiksa: Fertilize regularly, Maintain even moisture. Wadah kebun rumah. Frekuensi, produk dan takaran contoh tidak dipindahkan.
+  URL: https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/fertilizing-and-watering-container-plants
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-G01-R04] Chapter 1 – General Information, New England Small Fruit Management Guide. University of Massachusetts Amherst Extension dan penyuluhan regional New England. Tidak tercantum pada bab.
+  Bagian diperiksa: Compost, aplikasi bahan organik dan Food safety: soil amendments. Ciri kestabilan kompos dan batas pengamatan. Angka serta ketentuan AS tidak dipakai.
+  URL: https://www.umass.edu/agriculture-food-environment/book/export/html/11232
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-G01-R05] Five keys to growing safer fruits and vegetables: promoting health by decreasing microbial contamination. WHO. 2012.
+  Bagian diperiksa: Bagian 2, Kunci 1–5; utamanya Kunci 2–5, hlm. 14–20 tercetak. Prinsip mengurangi kontaminasi untuk kebun kecil, bukan penetapan batas atau izin pangan lokal.
+  URL: https://iris.who.int/bitstream/handle/10665/75196/9789241504003_eng.pdf
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-G01-R06] Info Teknologi: Hasilkan Melon Berkualitas dengan Budi Daya Tepat. Balai Besar Perpustakaan dan Literasi Pertanian, Kementerian Pertanian. 19 November 2024.
+  Bagian diperiksa: Uraian awal cahaya, varietas dan sistem turus. Contoh budidaya melon intensif. Penerapan lokasi dan varietas perlu disesuaikan.
+  URL: https://pustaka.bppsdmp.pertanian.go.id/info-literasi/info-teknologi-hasilkan-melon-berkualitas-dengan-budi-daya-tepat
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-V01-R02] Pest Notes: Houseplant Problems. University of California Statewide IPM Program. Tidak tercantum pada halaman.
+  Bagian diperiksa: Table 1, environmental causes dan accurate diagnosis. Tanaman wadah hias. Hanya prinsip gejala tidak spesifik dan diferensial lingkungan digunakan.
+  URL: https://ipm.ucanr.edu/home-and-landscape/houseplant-problems/
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-V01-R04] Growing lettuce, endive and radicchio in home gardens. Marissa Schuh dan Jill MacKenzie, University of Minnesota Extension. Ditinjau 2024.
+  Bagian diperiksa: Watering, Harvest, Managing pests, diseases, and disorders. Kebun rumah Minnesota. Gunakan prinsip bolting dan tipburn tanpa menerapkan angka umum ke tropis.
+  URL: https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-lettuce-endive-and-radicchio
+  Tanggal akses: 3 Desember 2026.

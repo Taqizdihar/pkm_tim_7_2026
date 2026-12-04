@@ -1,0 +1,51 @@
+# Dewi Sri — Gejala, Hama, Penyakit, dan Penanganan Awal Sorgum
+
+Kode dokumen: KB-T01B
+Kode induk: KB-T01
+Versi: 1.0
+Bahasa: Indonesia
+Kategori: Tanaman
+Spesies: Sorgum
+Ruang lingkup: Sorgum biji (Sorghum bicolor) pada lahan terbuka skala kecil. Tujuan pakan dan nira membutuhkan panduan tersendiri.
+Status validasi: Draf terkurasi berbasis referensi. Menunggu peninjauan penyuluh pertanian, tim PKM, dan KWT.
+Tanggal penyusunan: 2026-12-03
+
+## Sorgum — penampilan normal dan tanda yang perlu dibandingkan
+
+Tanaman sorgum muda yang tampak baik mempunyai pusat pertumbuhan utuh dan daun baru yang membuka. Batang biasanya tegak pada lahan stabil. Malai terbentuk setelah fase daun dan batang. Menjelang panen biji, perubahan warna dan pengeringan daun dapat sejalan dengan pemasakan. Bandingkan tanaman dengan varietas, umur dan posisi yang serupa. Satu daun bawah tua berbeda artinya dari pucuk mati, beberapa kecambah putus, atau seluruh petak yang menguning sebelum pembentukan malai. Catat tahap tanaman, pola dalam petak, cuaca, dan perubahan dari hari sebelumnya. [KB-T01-R01] [KB-T01-R02]
+
+## Sorgum — pucuk menguning atau mati pada tanaman muda
+
+Lalat bibit dapat merusak titik tumbuh sehingga daun tengah layu dan pertumbuhan terhenti. Ulat tanah dapat memutus bibit dekat permukaan tanah. Kerusakan akar karena genangan, tanah terlalu padat, atau kekeringan juga membuat tanaman muda tampak lemah. Cari perbedaan: pusat tanaman kering meski daun samping masih hijau, batang terpotong di pangkal, atau bibit yang masih utuh namun merosot pada daerah tergenang. Bandingkan beberapa bibit dan lihat tanah di dasar tanaman. Untuk beberapa tanaman yang terkena, beri tanda, catat foto, cek saluran atau perbaiki kelembapan sesuai hasil pemeriksaan. Mintalah penilaian penyuluh jika baris baru terus hilang atau banyak titik tumbuh mati. [KB-T01-R01] [KB-T01-R02]
+
+## Sorgum — daun menggulung, layu, atau pucat
+
+Daun sorgum dapat menggulung saat panas atau kering. Jika pulih saat sejuk dan pola berulang terutama pada tanah lebih kering, cek kelembapan zona akar dan ketersediaan air. Jika tanaman tetap layu pada pagi hari atau justru tumbuh di tanah becek, periksa saluran, pangkal dan akar sampel. Gangguan akar dan batang dapat membatasi penyerapan air walaupun tanah basah. Bila pucat merata di petak, catat sejarah pemupukan, tekstur tanah, persaingan gulma, dan tahap pertumbuhan. Bila satu rumpun berbeda tajam dari tetangga, cari tanda lokal pada pangkal. Jangan berkali-kali menambah air atau pupuk berdasarkan daun yang tampak layu saja. [KB-T01-R01] [KB-T01-R02]
+
+## Sorgum — daun berlubang dan malai kehilangan biji
+
+Lubang daun bisa datang dari pemakan daun seperti belalang atau ulat. Bedakan kerusakan baru dari lubang lama dengan inspeksi ulang, lihat kedua sisi daun, pusat daun muda, dan serangga yang ada. Pada petak yang baru diterpa angin, cek juga sobekan searah dan daun yang bergesekan. Untuk malai, lihat apakah biji hilang karena dipatuk, tercecer, atau memang belum terisi. Catat kegiatan burung saat hari terang dan periksa apakah lubang atau biji hilang terkonsentrasi di tepi. Jika memilih perlindungan fisik, gunakan cara yang aman bagi satwa dan petugas serta tanyakan pilihan praktis pada penyuluh. Lubang lama saja belum menunjukkan serangan aktif. [KB-T01-R01] [KB-T01-R02]
+
+## Sorgum — bercak daun dan gangguan pada malai
+
+Antraknosa dan penyakit bercak daun dapat membentuk bercak cokelat, kemerahan, atau kekuningan. Sebagian bercak dapat membesar dan menyatu. Pola bercak mirip juga dapat berkembang pada gangguan selain penyakit, misalnya jaringan yang terluka atau terpapar kondisi lingkungan yang merusak. Foto sisi atas dan bawah daun, sertakan daun muda dan tua. Periksa apakah bercak bertambah, muncul di beberapa baris, atau mencapai pelepah dan malai. Untuk gangguan malai, catat apakah hilangnya biji, penghitaman, atau jamur tampak pada semua malai atau hanya sebagian. Jauhkan hasil yang tampak busuk dari wadah hasil baik. Untuk menentukan penyebab dan tindakan spesifik, libatkan penyuluh pertanian atau petugas pengendali organisme pengganggu tumbuhan. [KB-T01-R01] [KB-T01-R02]
+
+## Sorgum — rebah setelah angin atau menjelang panen
+
+Sorgum rebah dapat berkaitan dengan angin, tanah lembek, pelemahan akar, atau busuk batang. Selepas angin, cek apakah tanaman rebah searah, apakah akar ikut terangkat, dan apakah batang tertekuk di tempat yang sama. Pada tanaman yang patah dekat pangkal menjelang matang, jaringan dalam batang yang rusak atau terurai menambah alasan untuk meminta pemeriksaan busuk batang. Catatan dari Kansas berguna untuk membandingkan tanda fisik, sedangkan penyebab setempat tetap perlu konfirmasi. Tandai zona batang lemah, hindari menginjak atau melintasi barisan rebah dengan alat, dan tinjau status kematangan malai sebelum memanen. Bila tanaman terus rebah walaupun cuaca tenang atau kesulitan berkembang saat pengisian biji, hubungi pendamping lapangan. [KB-T01-R01] [KB-T01-R04]
+
+## Sorgum — dokumentasi, pencegahan, dan eskalasi
+
+Ambil satu foto hamparan, satu foto tanaman utuh, lalu foto pangkal, malai, atau daun yang relevan. Gunakan cahaya alami dan sertakan pembanding ukuran saat aman. Catat varietas, umur, hujan atau angin, keadaan tanah, pekerjaan terakhir, dan jumlah tanaman yang terkena. Foto saja tidak menunjukkan kadar air zona akar, kelayakan biji untuk penyimpanan, atau identitas penyebab bercak. Untuk pencegahan, gunakan benih yang jelas, kelola gulma sejak awal, pelihara drainase, periksa petak setelah cuaca ekstrem, dan bersihkan alat. Bila gejala menyebar cepat, banyak bibit mati, malai menjadi berjamur, atau tanaman rebah luas, minta bantuan penyuluh. Keputusan produk pengendalian mengikuti label terdaftar untuk tanaman dan sasaran yang relevan serta arahan setempat. [KB-T01-R01] [KB-T01-R02] [KB-T01-R04]
+
+## Sorgum — pertanyaan penanganan
+
+**Sorgum menguning di akhir musim, perlu dipupuk?** Cek apakah biji sudah keras dan malai telah berkembang. Bandingkan dengan bagian petak yang lain. Bila batang melemah, biji kosong, atau gejala terjadi jauh sebelum matang, periksa air dan tanda gangguan akar atau batang.
+
+**Hanya ada satu foto daun berbintik. Apakah antraknosa?** Antraknosa merupakan salah satu kemungkinan. Tambahkan foto tanaman utuh dan kedua sisi daun, cek perkembangan bercak dan pola dalam petak. [KB-T01-R01] [KB-T01-R02]
+
+## Sorgum — referensi
+
+- [KB-T01-R01] Teknologi Budidaya Tanaman Sorgum Unggul Bebas Limbah. Azrai dkk. (penyusun); Balitsereal dan Puslitbang Tanaman Pangan (editor); BRMP Tanaman Pangan (hosting), 2021-01. Bagian: Bab III hlm. 15–24; Bab IV–VI hlm. 35–64. Cakupan: Pertanaman sorgum lapangan; angka uji varietas, dosis dan lokasi tidak berlaku otomatis. Diakses 3 Desember 2026. https://tanamanpangan.brmp.pertanian.go.id/informasi-publik/download/teknologi-budi-daya/teknologi-budi-daya-tanaman-sorgum-unggul-bebas-limbah
+- [KB-T01-R02] Kenali Hama dan Penyakit: Kunci Sorgum Sehat, Panen Hebat. BBPPLP Kementerian Pertanian, 2026-09-29. Bagian: Hama yang Mengintai Sorgum; Penyakit yang Perlu Diwaspadai. Cakupan: Deskripsi gejala lapangan; nama organisme dan saran kimia lama tidak diadopsi sebagai diagnosis atau resep. Diakses 3 Desember 2026. https://pustaka.bppsdmp.pertanian.go.id/info-literasi/info-literasi-kenali-hama-dan-penyakit-kunci-sorgum-sehat-panen-hebat
+- [KB-T01-R04] Stalk Rots of Corn and Sorghum. Kansas State University Research and Extension, 2006. Bagian: Gejala batang dan rebah, hlm. 1–2. Cakupan: Pembanding gejala dari Kansas; bukan prevalensi Indonesia atau identifikasi penyebab. Diakses 3 Desember 2026. https://www.plantpath.k-state.edu/extension/field-crops/documents/corn-sorghum-stalk-rot-L741.pdf

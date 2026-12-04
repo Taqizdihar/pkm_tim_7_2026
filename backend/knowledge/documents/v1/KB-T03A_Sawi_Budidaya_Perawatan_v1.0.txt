@@ -1,0 +1,56 @@
+# Dewi Sri — Panduan Budidaya dan Perawatan Sawi
+
+Kode dokumen: KB-T03A
+Kode induk: KB-T03
+Versi: 1.0
+Bahasa: Indonesia
+Kategori: Tanaman
+Spesies: Sawi
+Ruang lingkup: Sawi hijau/caisim untuk daun pada tanah atau wadah, dengan pakcoy sebagai kelompok pembanding. Varietas lokal perlu dikonfirmasi.
+Status validasi: Draf terkurasi berbasis referensi. Menunggu peninjauan penyuluh pertanian, tim PKM, dan KWT.
+Tanggal penyusunan: 2026-12-03
+
+## Sawi hijau, caisim dan pakcoy — kenali tipe benih
+
+Nama sawi dipakai untuk beberapa sayuran Brassicaceae. Sebagian sumber Indonesia mencantumkan sawi daun sebagai *Brassica juncea*, sementara petunjuk lama Balitsa menuliskan *Brassica sinensis* untuk caisin. Kew merujuk *Brassica × juncea* ke nama *× Brassarda juncea* dalam klasifikasi yang dipakai pangkalannya. Pakcoy atau pakchoi merupakan tipe sayur daun dari kelompok *Brassica rapa*, lazim dikenali dari tangkai daun yang lebih berdaging. Sawi putih yang membentuk krop memiliki sasaran panen berbeda. Gunakan nama jenis dan varietas pada benih sebagai dasar perawatan. Panduan ini berfokus pada sawi daun hijau/caisim di tanah, dengan pakcoy sebagai pembanding. [KB-T03-R01] [KB-T03-R02] [KB-T03-R03] [KB-T03-R11]
+
+## Sawi — siapkan lokasi, wadah, air dan persemaian
+
+Siapkan benih, baki atau wadah semai bersih, media gembur, alat siram lembut, label dan bedeng atau pot berlubang. Daerah akar perlu lembap dan berdrainase baik. Di lokasi rawan hujan deras, pilih bedeng yang dapat mengalirkan limpasan. Untuk pot, gunakan media yang menyimpan air cukup tetapi tidak padat atau menutup lubang. Pakai bahan organik yang diolah baik untuk sayuran daun. Semai dangkal mengikuti kemasan, lembapkan perlahan dan periksa kemunculan kecambah. Lindungi semaian dari hujan yang menghamburkan benih, tetapi beri cahaya yang baik setelah muncul. Hindari media terus-menerus basah dan jangan meminjam wadah yang masih berisi tanah dari kebun bermasalah. [KB-T03-R01] [KB-T03-R09] [KB-T02-R07]
+
+## Sawi — pindah tanam atau penjarangan
+
+Pilih bibit yang tegak, memiliki daun sejati dan akar cukup memegang media. Pegang pada bagian yang aman, pertahankan media di sekitar akar, dan pindahkan ketika kondisi tidak terlalu terik. Siram lembut setelah tanam jika perlu untuk melembapkan sekitar akar. Tanda kemapanan tanaman ialah daun baru muncul dan tanaman kembali tegak. Bila benih ditabur langsung, tipiskan tanaman yang bertumpuk agar masing-masing mendapat cahaya dan ruang. Panduan lapangan mencantumkan contoh umur pindah tanam berbeda bahkan pada bagian pembibitan dan penanaman, sehingga kesiapan bibit dan petunjuk varietas lebih berguna bagi KWT. Jarak mengikuti besar tanaman saat panen dan sistem. Pakcoy, caisim kecil, dan sawi yang akan dibesarkan dapat memerlukan ruang berbeda. [KB-T03-R01] [KB-T03-R11]
+
+## Sawi — air, cahaya dan hara selama pembesaran daun
+
+Periksa kelembapan di bawah permukaan media. Tanaman yang baru dipindah dan pot kecil perlu diperiksa lebih cermat saat panas atau angin mengeringkan media. Setelah hujan, cek bedeng atau pot satu per satu, termasuk wadah yang terlindung atap. Siram perlahan di zona akar jika tanah mulai kering. Lama penyiraman bergantung pada jenis media dan cara aplikasi. Bahan organik yang matang membantu pengelolaan media. Untuk pupuk susulan, masukkan riwayat campuran, pertumbuhan daun dan hasil uji tanah bila tersedia ke dalam keputusan. Panduan lapangan dalam satuan hektar tidak langsung menentukan takaran pot. Ukur sesuai produk dan pendampingan lokal, serta hindari penambahan pupuk tanpa memeriksa drainase saat daun mulai pucat. [KB-T03-R01] [KB-T03-R10] [KB-T02-R07]
+
+## Sawi — amati pucuk, bawah daun dan penyebaran gejala
+
+Pilih beberapa tanaman pembanding seumur. Pada caisim, amati pembentukan daun segar dan apakah ada lubang, bercak, kutu, pangkal lembek, atau pertumbuhan berhenti. Periksa beberapa titik bedeng termasuk tepi dan daerah bekas genangan. Untuk satu Pet yang mewakili satu pot, catat kondisi pot itu. Untuk satu Pet yang mewakili kelompok, catat jumlah terdampak dan sebarannya. Kurangi gulma yang bersaing, bersihkan alat dan wadah, serta periksa gulma keluarga Brassicaceae yang dapat menjadi inang. Bahan untuk tanam berikutnya sebaiknya berasal dari persemaian sehat. Bila ada riwayat akar gada, minta usulan rotasi dan sanitasi setempat sebelum menanam kembali sayuran keluarga kubis di tempat itu. [KB-T03-R01] [KB-T03-R04] [KB-T03-R05]
+
+## Sawi — tanda siap panen dan penanganan hasil
+
+Untuk caisim yang dipanen sebagai daun sayur, pilih ukuran daun dan tangkai yang sesuai tujuan, segar, dan belum didominasi tangkai bunga. Untuk pakcoy, nilai ukuran rumpun dan tangkai sesuai varietas. Angka panen pada petunjuk lapangan bervariasi menurut jenis dan cara menghitung umur. Catat apakah umur sejak semai atau pindah tanam. Panen saat cuaca sejuk bila memungkinkan. Potong pada pangkal dengan alat bersih atau cabut bila metode itu dipilih, lalu jaga hasil supaya tidak tercampur tanah atau air kotor. Pisahkan bagian busuk dan taruh dalam wadah bersih di tempat teduh. Jika dicuci untuk konsumsi, gunakan air aman. [KB-T03-R01] [KB-T03-R11] [KB-T02-R07] [KB-T04-R07]
+
+## Sawi — pertanyaan pemula
+
+**Pindah bibit saat sudah ada dua daun?** Tentukan dulu apakah itu daun awal kecambah atau daun sejati. Lihat apakah bibit tegak dan akar cukup memegang media, lalu lihat petunjuk varietas.
+
+**Haruskah menyiram setiap kali ada pengingat?** Pakai pengingat untuk memeriksa kondisi tanah. Setelah hujan atau saat tanah masih lembap, kebutuhan nyata dapat berbeda.
+
+**Satu polybag penuh bibit, boleh dibiarkan?** Rumpun yang terlalu rapat akan bersaing. Tipiskan sesuai ukuran yang diinginkan saat panen. Kekeliruan lain ialah menunggu bunga merata untuk panen daun atau memupuk semua wadah berdasarkan satu tanaman dengan akar terganggu. [KB-T03-R01] [KB-T03-R09] [KB-T03-R10]
+
+## Sawi — referensi
+
+- [KB-T02-R07] Five Keys to Growing Safer Fruits and Vegetables. World Health Organization, 2012. Bagian: Bagian 2, kunci 1–5, terutama pengolahan kotoran, air, dan kebersihan peralatan. Cakupan: Prinsip keamanan mikrobiologis umum; tidak menyatakan hasil suatu lokasi aman. Diakses 3 Desember 2026. https://iris.who.int/bitstream/handle/10665/75196/9789241504003_eng.pdf
+- [KB-T03-R01] Petunjuk Teknis Prima Tani: Budidaya Tanaman Sayuran. W. Setiawati, R. Murtiningsih, G.A. Sopha, T. Handayati; Balai Penelitian Tanaman Sayuran, 2007. Bagian: Caisin hlm. 39–42, Pakchoi hlm. 98–101, Selada hlm. 111–113, Kangkung hlm. 62–64. Cakupan: Contoh produksi lapangan; taksonomi historis dan anjuran pestisida lama perlu verifikasi terkini. Diakses 3 Desember 2026. https://repository.pertanian.go.id/server/api/core/bitstreams/aee784d8-9a8f-4757-9047-cad00feb3094/content
+- [KB-T03-R02] Brassica × juncea (L.) Czern.. Plants of the World Online, Royal Botanic Gardens, Kew, Tanpa tanggal publikasi tunggal. Bagian: Status nama dan taksonomi alternatif. Cakupan: Membedakan penggunaan nama hortikultura dan status nomenklatur. Diakses 3 Desember 2026. https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:60442520-2
+- [KB-T03-R03] Brassica rapa L.. Plants of the World Online, Royal Botanic Gardens, Kew, Tanpa tanggal publikasi tunggal. Bagian: Nama spesies diterima dan sinonim. Cakupan: Status spesies; pengelompokan pakcoy merujuk juga sumber budidaya. Diakses 3 Desember 2026. https://powo.science.kew.org/taxon/279485-1
+- [KB-T03-R04] Clubroot. University of Minnesota Extension, Tanpa tanggal terverifikasi. Bagian: Identifikasi, perpindahan tanah dan pencegahan. Cakupan: Keluarga Brassicaceae di Minnesota; tidak menentukan umur rotasi atau prevalensi di Indonesia. Diakses 3 Desember 2026. https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/yard-and-garden-problems/clubroot
+- [KB-T03-R05] Diamondback Moth. UC Statewide IPM Program, Tanpa tanggal terverifikasi. Bagian: Description, damage and management. Cakupan: Gejala tanaman Brassica; ambang dan produk California tidak ditransfer. Diakses 3 Desember 2026. https://ipm.ucanr.edu/agriculture/cole-crops/diamondback-moth/
+- [KB-T03-R09] How to Prevent Seedling Damping Off. University of Minnesota Extension, Tanpa tanggal terverifikasi. Bagian: Symptoms; prevention. Cakupan: Prinsip persemaian dan gejala umum; tidak memastikan penyebab tanpa pemeriksaan. Diakses 3 Desember 2026. https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/yard-and-garden-problems/how-to-prevent-seedling-damping-off
+- [KB-T03-R10] Watering the Vegetable Garden. University of Minnesota Extension, Tanpa tanggal terverifikasi. Bagian: Praktik penyiraman, jenis tanah, cuaca, pengecekan kelembapan. Cakupan: Prinsip irigasi saja; volume dan interval Minnesota tidak diadopsi. Diakses 3 Desember 2026. https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/watering-the-vegetable-garden
+- [KB-T03-R11] Morfologi dan Klasifikasi Tanaman Sawi dan Sawi Packcoy. BRMP Papua (hosting), Tanpa tanggal terverifikasi. Bagian: Morfologi, klasifikasi, panen, gangguan tanaman. Cakupan: Pembedaan tipe dan morfologi perbandingan; klasifikasi lama dan rincian pestisida tidak diadopsi. Diakses 3 Desember 2026. https://papua.brmp.pertanian.go.id/storage/assets/uploads/publikasi/4P3UEn1L6OOvzsR4pqjyag8L621KclWu3slK4HPu.pdf
+- [KB-T04-R07] Selecting and Serving Produce Safely. U.S. Food and Drug Administration, Tanpa tanggal terverifikasi. Bagian: Preparation, washing and avoiding cross-contamination. Cakupan: Penanganan aman di rumah, bukan penilaian keamanan panen setempat. Diakses 3 Desember 2026. https://www.fda.gov/food/buy-store-serve-safe-food/selecting-and-serving-produce-safely

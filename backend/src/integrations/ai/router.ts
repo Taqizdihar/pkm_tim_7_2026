@@ -4,14 +4,18 @@ import { AionesClient, attemptStatus, elapsed } from './aiones/client.js';
 import { isConsultationTopic, knowledgeQuery, selectContext } from './aiones/context.js';
 import { bounded, normalizeError, ProviderError, type FailureCode } from './errors.js';
 import { GeminiProvider } from './gemini.js';
+import { deterministicAnswer } from './knowledge/index.js';
+import { unrelated } from './knowledge/language.js';
+import { createKnowledgeService, referenceFrom } from './knowledge/service.js';
+import type { SearchResult } from './knowledge/types.js';
 import { formatReply } from './style.js';
 import type {
   AIResponsePerformance, ConsultationProvider, ConsultationRequest, ConsultationResponse,
-  Attempt, ConsultationTrace, DiagnosticDisplay, GenerationMode, KnowledgeExcerpt, ProviderResponse, RetrievalMetadata,
+  Attempt, ConsultationTrace, DiagnosticDisplay, GenerationMode, KnowledgeExcerpt, LocalRetrievalMetadata, ProviderResponse, RetrievalMetadata,
 } from './types.js';
 
 export const diagnosticTargets = ['gemini', 'full', 'retrieval', 'hybrid'] as const;
-export const playgroundStrategies = ['app', 'full', 'hybrid', 'gemini', 'local'] as const;
+export const playgroundStrategies = ['app', 'full', 'hybrid', 'local_rag', 'gemini', 'local'] as const;
 type GenerateOptions = {
   playground?: typeof playgroundStrategies[number];
   signal?: AbortSignal;
@@ -27,7 +31,8 @@ const testQuestion: ConsultationRequest = {
   species: 'Kangkung', intent: 'care', context: [],
 };
 
-export function createAI(config?: Env, geminiOverride?: GeminiProvider, ragOverride?: ConsultationProvider) {
+export function createAI(config?: Env, geminiOverride?: GeminiProvider, ragOverride?: ConsultationProvider,
+  knowledge = createKnowledgeService(config)) {
   const gemini = geminiOverride ?? (config ? new GeminiProvider(config) : undefined);
   const aiones = config ? (ragOverride instanceof AionesClient ? ragOverride : new AionesClient(config)) : undefined;
   const fullProvider = ragOverride ?? aiones;
@@ -63,6 +68,11 @@ export function createAI(config?: Env, geminiOverride?: GeminiProvider, ragOverr
     let fullRag: Attempt = { status: useRag ? 'not_attempted' : 'disabled' };
     let geminiAttempt: Attempt = { status: 'not_attempted' };
     let localAttempt: Attempt = { status: 'not_attempted' };
+    let localRetrieval: LocalRetrievalMetadata | undefined;
+    let localReferences: ConsultationTrace['localReferences'];
+    let localResult: SearchResult | undefined;
+    let localSearched = false;
+    let geminiTried = false;
     let references: ConsultationTrace['references'] = [];
     const retrieval: RetrievalMetadata = {
       provider: 'aiones', status: useRag ? 'not_attempted' : 'disabled', knowledgeBaseId: useRag ? config?.RAG_KNOWLEDGE_BASE_ID : undefined,
@@ -101,8 +111,35 @@ export function createAI(config?: Env, geminiOverride?: GeminiProvider, ragOverr
         fallbackUsed: Boolean(firstFallback) || response.keySlot === 'fallback',
         fallbackReason: (generationMode === 'local' ? reason : firstFallback) ?? response.fallbackReason,
         correlationId: randomUUID(), fullRag, retrieval,
+        localRetrieval,
         performance: { ...timings, totalMs: elapsed(start), hasImage: Boolean(request.image) },
       };
+    }
+
+    async function searchLocal(reserve = 0) {
+      if (localSearched || !knowledge.enabled) return localResult;
+      localSearched = true;
+      try {
+        localResult = await timed('localRetrievalMs', Math.min(knowledge.limits.timeoutMs,budget(reserve)),
+          stage => knowledge.retrieve(request,stage));
+        timings.localContextMs = Math.round(localResult.contextMs);
+        localRetrieval = {
+          provider:'local_kb',
+          status:localResult.state==='relevant'?'not_used':localResult.state==='insufficient'?'no_relevant_results':
+            localResult.state==='unavailable'?'failed':localResult.state,
+          explanation:localResult.explanation,corpusVersion:localResult.corpusVersion,
+          documentCount:localResult.documentCount,chunkCount:localResult.chunkCount,
+          chunksRetrieved:localResult.candidates.length,chunksSelected:localResult.selected.length,chunksUsed:0,
+        };
+        if (options.onTrace) localReferences = localResult.selected.map((item,index) => ({
+          ...referenceFrom(item,index),excerpt:localResult!.excerpts[index].content,
+        }));
+      } catch(error) {
+        localRetrieval = {provider:'local_kb',...attemptStatus(error),documentCount:0,chunkCount:0,
+          chunksRetrieved:0,chunksSelected:0,chunksUsed:0};
+        if (signal.aborted) throw new ProviderError('timeout');
+      }
+      return localResult;
     }
 
     async function useLocal() {
@@ -110,8 +147,35 @@ export function createAI(config?: Env, geminiOverride?: GeminiProvider, ragOverr
         localAttempt = { status: 'disabled', reason: 'disabled' };
         return undefined;
       }
+      const fallbackText = (text: string): ProviderResponse => ({
+        text:request.image ? `Foto belum dapat dianalisis. ${text}` : text,
+        provider:'local',imageAnalyzed:false,latencyMs:0,sources:[],
+      });
+      const askForDetails = () => fallbackText('Ceritakan jenis budidaya, perubahan yang terlihat, sejak kapan, dan perawatan terakhirnya.');
       try {
-        const response = await timed('localFallbackMs', Math.min(5000, budget()), stage => local.generate(request, stage));
+        if (signal.aborted) throw new ProviderError('timeout');
+        const result = budget(40)>0 ? await searchLocal(40) : localResult;
+        const started = performance.now();
+        const response = await (async (): Promise<ProviderResponse> => {
+          const prepared = result && deterministicAnswer(request,result);
+          if (prepared && localRetrieval) {
+            const used = prepared.used.map(referenceFrom);
+            localRetrieval = {...localRetrieval,status:'success',chunksUsed:used.length,references:used};
+            return {text:prepared.text,provider:'local',imageAnalyzed:false,latencyMs:0,
+              sources:[...new Set(used.map(item=>item.documentName))],sourceAttribution:'supplied_context'};
+          }
+          if (unrelated(request.question)) return fallbackText('Saya bisa membantu pertanyaan tentang budidaya tanaman, ikan air tawar, dan ayam petelur.');
+          if (budget() < 35) return askForDetails();
+          try {
+            const reply = await bounded(stage => local.generate(request,stage),signal,Math.min(5000,budget()));
+            return request.image ? {...reply,imageAnalyzed:false,
+              text:`Foto belum dapat dianalisis. Tolong ceritakan perubahan yang terlihat, sejak kapan, dan jenis tanaman atau hewannya.\n\n${reply.text}`} : reply;
+          } catch (error) {
+            noteFailure(error);
+            return askForDetails();
+          }
+        })();
+        timings.localFallbackMs = elapsed(started);
         if (!response.text.trim()) throw new ProviderError('invalid_response');
         localAttempt = { status: 'success' };
         return finish(response, 'local');
@@ -119,22 +183,47 @@ export function createAI(config?: Env, geminiOverride?: GeminiProvider, ragOverr
       return undefined;
     }
 
-    async function useGemini(knowledge: KnowledgeExcerpt[] = [], knowledgeUnavailable = false) {
+    async function useGemini(excerpts: KnowledgeExcerpt[] = [], mode: GenerationMode = 'gemini_only', knowledgeUnavailable = false) {
+      if (geminiTried) return undefined;
+      geminiTried = true;
       try {
         if (!gemini?.configured) throw new ProviderError('not_configured');
         const response = await timed('geminiGenerationMs', budget(localReserve),
-          stage => gemini.generate({ ...request, knowledge, knowledgeUnavailable }, stage));
+          stage => gemini.generate({ ...request, knowledge:excerpts, knowledgeUnavailable,
+            ...(mode==='local_rag' && localResult?.query.speciesFrom==='question' && {
+              species:localResult.query.species.map(slug=>slug==='mas'?'ikan mas':slug==='petelur'?'ayam petelur':slug).join(', '),
+            }) }, stage));
         geminiAttempt = { status: response.refused ? 'safety_refusal' : 'success' };
-        return finish(response, knowledge.length && !response.refused ? 'hybrid_rag' : 'gemini_only');
+        if (mode==='local_rag' && !response.refused && localRetrieval && localResult) {
+          localRetrieval = {...localRetrieval,status:'success',chunksUsed:localResult.selected.length,
+            references:localResult.selected.map(referenceFrom)};
+        }
+        return finish(response, response.refused ? 'gemini_only' : mode);
       } catch (error) { geminiAttempt = attemptStatus(error); noteFailure(error); }
       return undefined;
+    }
+
+    async function useGeminiWithLocal(onlyLocal = false, externalMiss = false) {
+      if (geminiTried) return undefined;
+      if ((knowledge.enabled && config?.RAG_MODE !== 'gemini_only') || strategy==='local_rag') {
+        const result = await searchLocal(localReserve+Math.min(knowledge.limits.timeoutMs,geminiReserve));
+        if (result?.state==='relevant') return useGemini(result.excerpts,'local_rag');
+        if (onlyLocal) {
+          reason ??= !knowledge.enabled ? 'disabled' : result?.state==='timeout' ? 'timeout' :
+            result?.state==='unavailable' ? 'unavailable' : 'no_relevant_results';
+          return undefined;
+        }
+      }
+      if (onlyLocal) return undefined;
+      const hasCode = /\b(?:KB[-_][A-Z]\d{2}|versi (?:dokumen|knowledge base))/i.test(request.question);
+      return useGemini([],'gemini_only',externalMiss||hasCode);
     }
 
     async function orchestrateRag(settings: Env) {
       const query = knowledgeQuery(request, settings.RAG_SPECIES_AWARE_RETRIEVAL);
       const aionesApplicable = query && isConsultationTopic(query);
-      const allowRetrieval = strategy ? strategy === 'hybrid' : settings.RAG_MODE === 'hybrid_first' || Boolean(request.image) || settings.RAG_FALLBACK_TO_HYBRID;
-      if ((strategy === 'full' || !strategy && settings.RAG_MODE === 'full_first') && !request.image && aionesApplicable) {
+      const allowRetrieval = !geminiTried && (strategy ? strategy === 'hybrid' : settings.RAG_MODE === 'hybrid_first' || Boolean(request.image) || settings.RAG_FALLBACK_TO_HYBRID);
+      if ((strategy === 'full' || !strategy && settings.RAG_MODE !== 'hybrid_first') && !request.image && aionesApplicable) {
         try {
           if (!fullProvider?.configured) throw new ProviderError('not_configured');
           const reserve = localReserve + ((allowRetrieval || settings.RAG_FALLBACK_TO_GEMINI) ? geminiReserve : 0) +
@@ -184,10 +273,10 @@ export function createAI(config?: Env, geminiOverride?: GeminiProvider, ragOverr
           noteFailure(error);
         }
       }
-      if (knowledge.length) return useGemini(knowledge);
+      if (knowledge.length) return useGemini(knowledge,'hybrid_rag');
       if (strategy === 'hybrid') { reason ??= 'no_relevant_results'; return undefined; }
       // With no applicable text for an image or no farming topic, Gemini is the sole eligible external route.
-      if (settings.RAG_FALLBACK_TO_GEMINI || !aionesApplicable) return useGemini([], Boolean(aionesApplicable));
+      if (settings.RAG_FALLBACK_TO_GEMINI || !aionesApplicable) return useGeminiWithLocal(false,Boolean(aionesApplicable));
       return undefined;
     }
 
@@ -204,7 +293,7 @@ export function createAI(config?: Env, geminiOverride?: GeminiProvider, ragOverr
         const response = await useLocal();
         if (response) return response;
       }
-      const externalRoute = useRag || strategy === 'gemini' || primaryStandalone === 'gemini' || fallback === 'gemini';
+      const externalRoute = useRag || strategy === 'gemini' || strategy==='local_rag' || primaryStandalone === 'gemini' || fallback === 'gemini';
       if (externalRoute) {
         if (!externalEnabled()) noteFailure(new ProviderError('disabled'));
         else if (concurrent >= (options.playground ? Math.max(1, maxConcurrent - 1) : maxConcurrent) ||
@@ -213,7 +302,13 @@ export function createAI(config?: Env, geminiOverride?: GeminiProvider, ragOverr
           concurrent++;
           if (options.playground) playgroundActive = true;
           try {
-            const response = useRag && config ? await orchestrateRag(config) : await useGemini();
+            let response: ConsultationResponse | undefined;
+            if (strategy==='local_rag') response=await useGeminiWithLocal(true);
+            else if (strategy==='gemini') response=await useGemini();
+            else if (useRag && config) {
+              if (config.RAG_MODE==='local_first' && !strategy) response=await useGeminiWithLocal(true);
+              response ??= await orchestrateRag(config);
+            } else response=await useGeminiWithLocal();
             if (response) return response;
           } finally { concurrent--; if (options.playground) playgroundActive = false; }
         }
@@ -224,18 +319,18 @@ export function createAI(config?: Env, geminiOverride?: GeminiProvider, ragOverr
       }
       throw new ProviderError(reason ?? 'unavailable');
     } finally {
-      options.onTrace?.({ fullRag, retrieval, gemini: geminiAttempt, local: localAttempt, references,
+      options.onTrace?.({ fullRag, retrieval, gemini: geminiAttempt, local: localAttempt, references,localRetrieval,localReferences,
         performance: { ...timings, totalMs: elapsed(start), hasImage: Boolean(request.image) } });
     }
   }
 
   function capabilities() {
     const geminiPossible = ragActive
-      ? config?.RAG_FALLBACK_TO_GEMINI || config?.RAG_FALLBACK_TO_HYBRID || config?.RAG_MODE === 'hybrid_first' || aiones?.configured
+      ? config?.RAG_FALLBACK_TO_GEMINI || config?.RAG_FALLBACK_TO_HYBRID || config?.RAG_MODE !== 'full_first' || aiones?.configured
       : primaryStandalone === 'gemini' || fallback === 'gemini';
     const geminiStatus = gemini?.status();
     const geminiUsable = geminiPossible && ['verified', 'not_tested'].includes(String(geminiStatus?.state));
-    const fullUsable = ragActive && config?.RAG_MODE === 'full_first' && fullProvider?.configured;
+    const fullUsable = ragActive && config?.RAG_MODE !== 'hybrid_first' && fullProvider?.configured;
     const available = externalEnabled() && Boolean(geminiUsable || fullUsable);
     return {
       text: available || localEnabled, imageAnalysis: externalEnabled() && Boolean(geminiUsable),
@@ -297,11 +392,12 @@ export function createAI(config?: Env, geminiOverride?: GeminiProvider, ragOverr
   }
 
   return {
-    generate, capabilities, externalEnabled, testConnection, memberDisplay, adminDisplay,
+    generate, capabilities, externalEnabled, testConnection, memberDisplay, adminDisplay, knowledge,
     maxContext: config?.AI_MAX_CONTEXT_MESSAGES ?? 12, rateLimit: config?.AI_MAX_REQUESTS_PER_MINUTE ?? 5, totalTimeout,
     diagnostics: () => ({
       enabled: config?.AI_ENABLED ?? false, primary, fallback, effectiveMode: !externalEnabled() ? 'local' :
-        ragActive ? config?.RAG_MODE : primaryStandalone === 'local' && localEnabled ? 'local' : 'gemini_only',
+        ragActive ? config?.RAG_MODE : primaryStandalone === 'local' && localEnabled ? 'local' :
+          knowledge.enabled && config?.RAG_MODE !== 'gemini_only' ? 'local_first' : 'gemini_only',
       localFallback: localEnabled, externalMode: config?.AI_EXTERNAL_MODE ?? 'off', memberAccess: 'authenticated_members',
       gemini: gemini?.status() ?? { configured: false, state: 'not_configured', model: config?.GEMINI_MODEL ?? 'gemini-3.5-flash-lite', keys: [], lastSuccess: null },
       rag: { ...(aiones?.status() ?? { configured: false, enabled: false, mode: 'full_first', knowledgeBaseId: 'kb_dewi_sri' }),

@@ -43,11 +43,11 @@ async function readResponse(response: Response): Promise<unknown> {
 
 function httpError(response: Response, body: unknown) {
   const { status, headers } = response;
-  if (status === 401) return new ProviderError('unauthorized');
-  if (status === 403) return new ProviderError('forbidden');
   const { refused, codes } = failureSignals(body);
   if (refused) return new ProviderError('safety_refusal');
-  if (status === 408 || status === 504) return new ProviderError('timeout');
+  if (status === 401) return new ProviderError('unauthorized');
+  if (status === 403) return new ProviderError('forbidden');
+  if (status === 408 || status === 504 || status === 524) return new ProviderError('timeout');
   const rateLimited = status === 429 || codes.some(code => ['429', 'RATE_LIMITED', 'RESOURCE_EXHAUSTED'].includes(code));
   const header = headers.get('retry-after');
   const delay = header ? (/^\d+$/.test(header) ? Number(header) * 1000 : Date.parse(header) - Date.now()) : 0;

@@ -11,7 +11,8 @@ const labels: Record<string, string> = {
   safety_refusal: 'Permintaan ditolak layanan', ready: 'Tersedia untuk diuji', no_relevant_results: 'Rujukan relevan tidak ditemukan',
   circuit_open: 'Panggilan ditunda', open: 'Panggilan ditunda', closed: 'Panggilan diizinkan',
   half_open: 'Menunggu hasil satu percobaan',
-  full_first: 'Full RAG lebih dulu', hybrid_first: 'Hybrid RAG lebih dulu', gemini_only: 'Gemini', local: 'Panduan lokal',
+  full_first: 'Full RAG lebih dulu', hybrid_first: 'Hybrid RAG lebih dulu', local_first:'Local RAG lebih dulu',
+  gemini_only: 'Gemini', local: 'Panduan lokal',
 };
 const checks = [
   { target: 'full', name: 'Aiones Full RAG', action: 'Uji Full RAG' },

@@ -1,0 +1,56 @@
+# Dewi Sri — Gejala, Hama, Penyakit, dan Penanganan Awal Kangkung
+
+Kode dokumen: KB-T02B
+Kode induk: KB-T02
+Versi: 1.0
+Bahasa: Indonesia
+Kategori: Tanaman
+Spesies: Kangkung
+Ruang lingkup: Kangkung darat pada pot, polybag dan bedeng tanah. Tipe air dimuat sebagai pembanding cara budidaya dan risiko sumber air.
+Status validasi: Draf terkurasi berbasis referensi. Menunggu peninjauan penyuluh pertanian, tim PKM, dan KWT.
+Tanggal penyusunan: 2026-12-03
+Riwayat versi: Bagian dari pasangan V1.0 pengganti KB-T02_Kangkung_v0.1.txt setelah peninjauan dan verifikasi pengindeksan.
+
+## Kangkung — bandingkan daun dan batang dengan tanaman serupa
+
+Kangkung yang tumbuh baik menghasilkan pucuk muda dan daun yang tidak terus layu. Batang berongga, akar yang tumbuh dari ruas pada tipe menjalar, dan variasi bentuk daun antartipe dapat merupakan ciri normal. Bandingkan satu rumpun dengan rumpun seumur, satu varietas dan sistem serupa. Daun tua yang sesekali memudar perlu dibedakan dari daun muda pucat, batang pangkal melemah, bercak yang menyebar, atau banyak rumpun layu. Catat bentuk perubahan, bagian yang pertama terkena dan tindakan terakhir. Informasi apakah kangkung tumbuh di pot tanah atau air sangat membantu memilih pemeriksaan yang tepat. [KB-T02-R01] [KB-T02-R05]
+
+## Kangkung — daun kuning dan hara
+
+Jika daun kangkung kuning, periksa media di sekitar akar dan lihat posisi daun. Beberapa daun bawah tua yang menguning bisa menua secara wajar. Warna yang memudar pada banyak rumpun mengarahkan pemeriksaan ke kesamaan cahaya, media basah, kerusakan akar, atau hara yang kurang tersedia. Daun yang berubah mendadak setelah pemberian pupuk perlu ditelusuri melalui catatan pupuk dan kondisi media. Pada satu pot dengan drainase tersumbat, pulihkan aliran air dan cek kembali sebelum menambah pupuk. Jika warnanya tidak membaik pada daun baru setelah kondisi media diperiksa, bawalah riwayat media dan pengamatan ke penyuluh agar kebutuhan hara dapat dinilai. Foto warna daun sendiri tidak bisa memastikan unsur yang kurang. [KB-T02-R01] [KB-T02-R02] [KB-T03-R10]
+
+## Kangkung — layu di media kering, becek, atau di persemaian
+
+Kangkung darat dapat layu ketika zona akar mengering. Bila permukaan tampak kering, cek lapisan di bawahnya. Kalau kering sampai zona akar, siram pelan sesuai kemampuan media menyerap air. Bila media masih basah atau pot berair, cek lubang dan akar sampel karena akar yang terganggu dapat gagal menyerap air. Kecambah yang rebah dengan pangkal mengecil, lunak, atau basah berbeda dari tanaman yang layu tetapi pangkalnya utuh. Pisahkan wadah semai yang mulai rebah, kurangi kelembapan berlebih, dan untuk semaian berikutnya gunakan peralatan dan media bersih. Bila pada tipe air masalah terjadi serempak setelah perubahan sumber air, hentikan pemanenan sementara dan periksa riwayat air. [KB-T02-R01] [KB-T02-R05] [KB-T03-R09] [KB-T03-R10]
+
+## Kangkung — daun berlubang, berjalur, atau sobek
+
+Ulat grayak adalah salah satu pemakan daun kangkung. Periksa pucuk, bawah daun dan bagian dalam rumpun untuk ulat, telur atau kotoran. Pengorok daun dapat meninggalkan jalur tipis berkelok di dalam helaian. Sobekan setelah angin atau gesekan wadah dapat memberi pola berbeda. Foto lubang beserta permukaan sekitarnya dan catat apakah daun baru terus mengalami kerusakan. Pada serangan ringan dengan ulat yang terlihat, pungut secara aman, lalu ulangi pemeriksaan. Catatan tentang tempat dan jumlah tanaman rusak membantu menilai perlunya tindakan lain. Lubang yang tetap pada daun lama setelah tanaman pulih belum membuktikan ulat masih aktif. [KB-T02-R03] [KB-T02-R10]
+
+## Kangkung — bercak, bintil putih dan pembusukan
+
+Kangkung dapat menunjukkan bercak daun atau bintil putih. Karat putih merupakan salah satu kemungkinan bila ada bintil menonjol pada bawah daun, terutama bila bercak di atasnya sesuai letak bintil. Percikan tanah, residu, dan perubahan warna daun perlu dibedakan dengan memeriksa kedua permukaan dalam cahaya baik. Bercak cokelat dapat berkaitan dengan gangguan daun lain. Bercak yang bertambah perlu dicatat dan diperiksa, terutama bersama batang lembek atau pembusukan. Pisahkan kelompok dengan kerusakan jelas, bersihkan alat, dan jangan memindahkan potongan batang dari rumpun bergejala ke tempat sehat. Pisahkan hasil yang busuk atau berlendir. Penyuluh dapat membandingkan sampel dan membantu memutuskan tindakan sesuai penyebab. [KB-T02-R05] [KB-T02-R06] [KB-T02-R07]
+
+## Kangkung — pencegahan, pengambilan foto, dan batas amatan
+
+Gunakan benih atau stek dari sumber yang diketahui, media dan wadah yang bersih, jarak yang memungkinkan inspeksi, dan air yang layak. Jauhkan lokasi tanam dari limpasan kandang atau sumber kotor. Foto seluruh wadah atau bedeng, lalu tanaman utuh, kedua sisi daun yang berubah, dan pangkal bila layu. Pilih cahaya alami dan sertakan bidang pembanding yang tampak sehat. Catat kapan mulai, berapa rumpun bergejala, pola penyiraman, komposisi media, pupuk terbaru dan keadaan hujan. Foto saja tidak menunjukkan kadar hara, pencemaran air atau identitas tepat penyebab penyakit. Jangan menyiapkan campuran semprot sendiri dari bahan rumah tangga untuk daun yang segera dimakan. Keputusan terhadap produk yang diatur mengikuti label yang sah dan saran penyuluh. [KB-T02-R03] [KB-T02-R06] [KB-T02-R07] [KB-T03-R09]
+
+## Kangkung — pertanyaan penanganan dan waktu meminta bantuan
+
+**Daun kuning habis hujan, perlu air lagi?** Lihat apakah media tetap jenuh dan lubangnya terbuka. Jika becek, perbaiki aliran air, tandai rumpun, lalu periksa daun muda setelahnya.
+
+**Ada lubang di satu daun saja, haruskah seluruh petak ditangani?** Periksa apakah ada serangga aktif dan kerusakan baru pada tanaman lain. Satu daun lama dapat dipantau.
+
+**Kapan perlu penyuluh?** Jika tanaman baru terus rebah, daun baru terus rusak, atau gejala meluas dengan cepat, minta penyuluh pertanian memeriksa tanaman dan kondisi tempat tumbuh. Jika sumber air tercemar atau tak diketahui, tunda konsumsi dan minta arahan tentang keamanan hasil. [KB-T02-R03] [KB-T02-R07] [KB-T03-R09]
+
+## Kangkung — referensi
+
+- [KB-T02-R01] Rahasia Budidaya Kangkung Dimulai dari Mengenal Tanamannya. BBPPLP Kementerian Pertanian, 2026-08-31. Bagian: Jenis-Jenis Kangkung; Syarat Tumbuh Kangkung. Cakupan: Darat/air digunakan sebagai tipe budidaya; penamaan dipertimbangkan bersama Kew. Diakses 3 Desember 2026. https://pustaka.bppsdmp.pertanian.go.id/info-literasi/info-literasi-rahasia-budidaya-kangkung-dimulai-dari-mengenal-tanamannya
+- [KB-T02-R02] Optimasi Lahan Pekarangan: Solusi Pangan Bergizi & Tambahan Penghasilan. BBPPLP Kementerian Pertanian, 2025-06-24. Bagian: Bagian Kangkung. Cakupan: Contoh pot, polybag dan bedeng pekarangan; campuran dan siram mengikuti bahan serta kondisi. Diakses 3 Desember 2026. https://pustaka.bppsdmp.pertanian.go.id/info-literasi/informasi-literasi-optimasi-lahan-pekarangan-solusi-pangan-bergizi-tambahan-penghasilan
+- [KB-T02-R03] Serangan Ulat Grayak pada Tanaman Kangkung. BRMP Lingkungan Pertanian, 2025-01-30. Bagian: Artikel utama, gejala lubang daun dan ulat. Cakupan: Gejala tetap perlu pengamatan; tidak dipakai untuk resep pengendalian. Diakses 3 Desember 2026. https://lingkungan.brmp.pertanian.go.id/berita/serangan-ulat-grayak-pada-tanaman-kangkung
+- [KB-T02-R05] Ipomoea aquatica (PROSEA). Plant Resources of South-East Asia; Pl@ntUse, Tanpa tanggal terverifikasi. Bagian: Husbandry; Diseases and pests; Harvesting. Cakupan: Sistem Asia Tenggara dengan cara panen berbeda; identitas patogen historis tidak dijadikan keputusan lapangan. Diakses 3 Desember 2026. https://plantuse.plantnet.org/en/Ipomoea_aquatica_(PROSEA)
+- [KB-T02-R06] White Rust. University of Guam Cooperative Extension & Outreach, 2022. Bagian: Gambaran tanda dan foto kangkung, figur 5–7. Cakupan: Pembanding gejala kawasan Pasifik; tidak menyatakan frekuensi atau patogen spesifik petak KWT. Diakses 3 Desember 2026. https://www.uog.edu/_resources/files/extension/publications/Albugo_10_19_2022.pdf
+- [KB-T02-R07] Five Keys to Growing Safer Fruits and Vegetables. World Health Organization, 2012. Bagian: Bagian 2, kunci 1–5, terutama pengolahan kotoran, air, dan kebersihan peralatan. Cakupan: Prinsip keamanan mikrobiologis umum; tidak menyatakan hasil suatu lokasi aman. Diakses 3 Desember 2026. https://iris.who.int/bitstream/handle/10665/75196/9789241504003_eng.pdf
+- [KB-T02-R10] Leafy Green Vegetables in the Tropics: Kangkong. Australian Centre for International Agricultural Research (di-host FAO), 2013. Bagian: Lembar 6: perbanyakan, gejala pengorok daun, panen, penanganan. Cakupan: Kondisi Pasifik; dipakai untuk gejala, tipe dan pemotongan pucuk, bukan untuk instruksi konsumsi mentah. Diakses 3 Desember 2026. https://www.fao.org/fileadmin/templates/agphome/documents/horticulture/WHO/fiji/Factsheet1.pdf
+- [KB-T03-R09] How to Prevent Seedling Damping Off. University of Minnesota Extension, Tanpa tanggal terverifikasi. Bagian: Symptoms; prevention. Cakupan: Prinsip persemaian dan gejala umum; tidak memastikan penyebab tanpa pemeriksaan. Diakses 3 Desember 2026. https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/yard-and-garden-problems/how-to-prevent-seedling-damping-off
+- [KB-T03-R10] Watering the Vegetable Garden. University of Minnesota Extension, Tanpa tanggal terverifikasi. Bagian: Praktik penyiraman, jenis tanah, cuaca, pengecekan kelembapan. Cakupan: Prinsip irigasi saja; volume dan interval Minnesota tidak diadopsi. Diakses 3 Desember 2026. https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/watering-the-vegetable-garden

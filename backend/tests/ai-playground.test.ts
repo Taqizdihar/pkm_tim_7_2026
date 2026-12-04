@@ -59,6 +59,30 @@ test('playground requires an admin session, including when a member cookie is pr
   const path='/api/v1/admin/ai/playground';
   assert.equal((await request(app).get(path+'/config')).status,401);
   assert.equal((await request(app).post(path+'/messages').set('Cookie', 'dewi_member=member-fixture').send({})).status,401);
+  await request(app).get(path+'/knowledge').expect(401);
+  await request(app).post(path+'/knowledge/search').set('Cookie','dewi_member=member-fixture').send({text:'kangkung'}).expect(401);
+});
+
+test('admin local inspection lists validated documents and returns sourced excerpts without model calls',async()=>{
+  const {app,ai,body,calls}=setup({},false);
+  await ai.knowledge.warm();
+  const diagnostics=await request(app).get('/knowledge').expect(200).expect('Cache-Control','private, no-store');
+  assert.equal(diagnostics.body.data.bundledCount,30);
+  assert.equal(diagnostics.body.data.tutorialCount,11);
+  assert.equal(diagnostics.body.data.chunkCount,279);
+  const search=await request(app).post('/knowledge/search').send({text:'Siapkan media tanam kangkung untuk polybag'}).expect(200);
+  assert.equal(search.body.data.state,'relevant');
+  assert.equal(search.body.data.references[0].documentId,'KB-T02A');
+  assert.match(search.body.data.references[0].excerpt,/polybag/i);
+  assert(search.body.data.references[0].references.length);
+  assert.deepEqual(calls,[]);
+  await request(app).post('/knowledge/search').send({text:'kangkung',path:'outside.txt'}).expect(422);
+  const grounded=(await request(app).post('/messages').send(body({strategy:'local_rag',text:'Media tanam kangkung dalam polybag?'}))).body.data;
+  assert.equal(grounded.generationMode,'local_rag');
+  assert.equal(grounded.generationProvider,'gemini');
+  assert.equal(grounded.localRetrieval.corpusVersion,diagnostics.body.data.corpusVersion);
+  assert.match(grounded.localReferences[0].excerpt,/polybag/i);
+  assert.deepEqual(calls,['gemini']);
 });
 
 test('default playground runs Full RAG First on shared providers and retains isolated context, diagnostics and style',async()=>{

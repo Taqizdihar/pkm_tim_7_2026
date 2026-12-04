@@ -1,0 +1,105 @@
+# Dewi Sri — Observasi Visual Ayam Petelur
+
+Kode dokumen: KB-V03
+Kode induk: KB-V03
+Versi: 1.0
+Bahasa: Indonesia
+Kategori: Observasi Visual
+Spesies: Ayam petelur
+Ruang lingkup: Foto dan video amatir yang diambil dengan aman dari kandang ayam petelur kecil.
+Status validasi: Draf terkurasi berbasis referensi. Menunggu peninjauan dokter hewan, tim PKM, dan KWT.
+Tanggal penyusunan: 2026-12-03
+
+## Foto Ayam Petelur — Cara Mengambil dan Menjelaskan Gambar
+
+Mulai dengan foto lebar satu area kandang untuk memperlihatkan sebaran ayam, tempat minum, sarang, naungan, dan bagian lantai yang basah. Bila ayam bergerak normal, foto dari samping pada ketinggian tubuh ayam dapat memperjelas posisi kaki, sayap, jengger, dan tubuh. Cahaya alami yang merata membantu membedakan warna. Jaga lensa tidak berembun, hindari filter dan kilat, serta tulis bila foto diambil di bawah lampu berwarna. Video beberapa napas atau langkah dapat direkam dari jarak aman dengan suara asli. Foto depan bermanfaat untuk membandingkan kedua mata. Jangan menangkap atau memindah ayam yang sakit hanya untuk memperoleh sudut yang lebih baik. [KB-A01-R04] [KB-A01-R07] [KB-A01-R08]
+
+Tambahkan waktu, umur perkiraan, jumlah ayam yang terdampak, lama gejala, kebiasaan normal ayam, dan data kandang yang ada. Foto dapat menunjukkan sikap tubuh, kondisi bulu, benda di kandang, atau kotoran di lantai. Foto tidak dapat mengukur suhu, memastikan aliran air, menentukan asal satu bercak, atau menetapkan diagnosis. Penyakit menular dan cemaran pangan juga tidak selalu terlihat. [KB-A01-R01] [KB-A01-R04] [KB-A01-R08] [KB-A01-R10]
+
+## Ayam Petelur — Tampak Lesu atau Terpisah dari Kelompok
+
+Kode observasi: VIS-A-AYAM-001
+Spesies: Ayam petelur
+Gejala tampak: Ayam duduk menjauh, kepala menunduk, atau sayap turun.
+Kemungkinan penyebab: Istirahat atau bersarang, panas, kalah akses pakan atau minum, cedera, atau sakit.
+Kondisi pembanding: Ayam kembali sigap dan bergerak normal saat kawanan makan atau setelah meninggalkan sarang.
+Pemeriksaan tambahan: Sudah berapa lama ia menyendiri? Apakah ia minum, mampu berjalan, dan bernapas tenang? Adakah ayam lain terlihat serupa?
+Tindakan awal yang aman: Cek naungan, air yang benar-benar mengalir, akses pakan, dan hambatan dalam kandang. Amati dari luar.
+Tingkat urgensi: Hubungi dokter hewan hari itu bila berlanjut. Segera bila tidak bisa berdiri, bernapas berat, atau memburuk.
+Keterbatasan observasi foto: Posisi sesaat tidak menunjukkan lama gejala, rasa sakit, atau sebab.
+Sumber: [KB-A01-R04] [KB-A01-R05] [KB-A01-R08]
+
+## Ayam Petelur — Paruh Terbuka atau Sayap Direnggangkan
+
+Kode observasi: VIS-A-AYAM-002
+Spesies: Ayam petelur
+Gejala tampak: Paruh terbuka, leher menjulur, sayap direnggangkan, atau ekor bergerak mengikuti napas pada video.
+Kemungkinan penyebab: Panas, aktivitas baru selesai, iritasi debu atau udara kandang, atau gangguan pernapasan.
+Kondisi pembanding: Saat istirahat di tempat sejuk, ayam bernapas tanpa usaha yang terlihat dan tetap responsif.
+Pemeriksaan tambahan: Ukur suhu dan jika memungkinkan kelembapan. Catat apakah terjadi siang terik atau tetap terjadi saat sejuk. Lihat leleran, batuk, dan jumlah ayam terdampak.
+Tindakan awal yang aman: Pastikan ventilasi, naungan, dan air bersih. Tunda penanganan yang menambah stres.
+Tingkat urgensi: Segera bila sesak berat, roboh, atau masalah muncul cepat pada beberapa ayam.
+Keterbatasan observasi foto: Satu gambar paruh terbuka dapat menangkap momen berkotek dan tidak membedakan panas dari infeksi.
+Sumber: [KB-A01-R01] [KB-A01-R05] [KB-A01-R08] [KB-A01-R10]
+
+## Ayam Petelur — Kotoran Cair atau Bercak Merah
+
+Kode observasi: VIS-A-AYAM-003
+Spesies: Ayam petelur
+Gejala tampak: Genangan di sekitar kotoran, bercak merah, atau bulu bagian belakang tampak kotor.
+Kemungkinan penyebab: Tumpahan air, perubahan pakan, atau gangguan pencernaan. Darah yang benar-benar terlihat bisa terkait beberapa gangguan, termasuk koksidiosis.
+Kondisi pembanding: Alas di bawah tempat minum tidak membuat seluruh sampel tampak encer dan ayam tetap aktif.
+Pemeriksaan tambahan: Cari apakah kejadian berulang pada kotoran baru. Catat umur, jumlah ayam dengan gejala, dan apakah ada lesu atau tidak mau makan.
+Tindakan awal yang aman: Perbaiki kebocoran, pastikan air layak minum, dan hindari kontak langsung dengan kotoran.
+Tingkat urgensi: Hari itu bila darah terlihat nyata atau diare berulang disertai lesu. Segera bila ada kematian mendadak.
+Keterbatasan observasi foto: Cahaya dapat mengubah warna. Foto tidak mengidentifikasi organisme penyebab dan sering tidak menunjukkan ayam asal.
+Sumber: [KB-A01-R04] [KB-A01-R07] [KB-A01-R08] [KB-A01-R09]
+
+## Ayam Petelur — Kerabang Tipis, Tidak Rata, atau Retak
+
+Kode observasi: VIS-A-AYAM-004
+Spesies: Ayam petelur
+Gejala tampak: Kerabang bentuknya berubah, tampak tipis, atau terlihat retak.
+Kemungkinan penyebab: Benturan setelah bertelur, perubahan fase dan umur, gangguan pakan, panas, atau masalah kesehatan.
+Kondisi pembanding: Telur berkerabang utuh sesuai ukuran dan warna yang lazim pada kelompok yang sama.
+Pemeriksaan tambahan: Bandingkan jumlah telur bermasalah dengan total telur. Catat jumlah betina, perubahan pakan, kondisi sarang, dan gejala pada ayam.
+Tindakan awal yang aman: Pisahkan telur retak dari telur konsumsi. Cek sarang, akses minum, dan label fase pakan.
+Tingkat urgensi: Minta penilaian bila kejadian berulang. Segera bila penurunan tajam disertai sakit berat, gangguan napas, atau kematian.
+Keterbatasan observasi foto: Ketebalan, kecukupan kalsium, dan keamanan telur tidak dapat dipastikan dari foto.
+Sumber: [KB-A01-R01] [KB-A01-R04] [KB-A01-R05] [KB-A01-R09] [KB-A01-R10]
+
+## Ayam Petelur — Kematian Mendadak dalam Kelompok
+
+Kode observasi: VIS-A-AYAM-005
+Spesies: Ayam petelur
+Gejala tampak: Ayam mati mendadak tanpa sebab jelas. Ayam lain mungkin lesu, sulit berjalan, bengkak di kepala, atau sulit bernapas.
+Kemungkinan penyebab: Lingkungan, paparan bahan berbahaya, cedera, atau penyakit menular termasuk flu burung. Penyebab ditentukan petugas.
+Kondisi pembanding: Jumlah ayam hidup dan aktivitas kelompok sesuai catatan sebelumnya.
+Pemeriksaan tambahan: Catat dari luar kandang jumlah yang mati, jam kejadian, dan gejala yang telah diamati. Penilaian lanjut dilakukan petugas.
+Tindakan awal yang aman: Lapor segera ke dokter hewan, Puskeswan, atau dinas yang menangani kesehatan hewan. Batasi akses dan perpindahan ayam, telur, kotoran, dan alat dari kandang terdampak sampai ada arahan. Hindari kontak dan jangan masuk untuk memotret bangkai.
+Tingkat urgensi: Segera tanpa menunggu foto.
+Keterbatasan observasi foto: Kondisi ini memerlukan penilaian profesional dan dapat memerlukan pengujian. Foto tidak menetapkan flu burung atau penyakit lain.
+Sumber: [KB-A01-R01] [KB-A01-R07] [KB-A01-R09] [KB-A01-R10]
+
+## Referensi
+
+[KB-A01-R01] Pedoman Kesejahteraan Hewan pada Peternakan Ayam Petelur (Layer). Tim Direktorat Kesehatan Masyarakat Veteriner, Kementerian Pertanian / Pertanian Press. 2023. Bagian yang diperiksa: Bab 2, §2.2–2.7; khususnya §2.5.1–2.5.3, §2.6.1–2.6.2, §2.7.1. Akses: 2026-12-03. Cakupan: Mencakup kandang bebas sangkar terbuka dan tertutup. Contoh komersial, target galur, dan jam koleksi tidak otomatis berlaku pada kawanan kecil.
+https://epublikasi.pertanian.go.id/index.php/pertanianpress/catalog/download/48/45/292?inline=1
+
+[KB-A01-R04] Backyard Poultry. Centers for Disease Control and Prevention. 2025-07-18. Bagian yang diperiksa: Handle eggs safely; How to keep backyard poultry healthy; If your poultry becomes sick or dies. Akses: 2026-12-03. Cakupan: Prinsip kebersihan dan keamanan telur rumah tangga; persyaratan pasar dan prosedur penanganan komersial mengikuti arahan Indonesia.
+https://www.cdc.gov/healthy-pets/about/backyard-poultry.html
+
+[KB-A01-R05] Preventing heat stress in poultry. Sally Noll dan Sabrina Florentino, University of Minnesota Extension. 2026 (ditinjau). Bagian yang diperiksa: When does heat stress occur?; Signs of heat stress; Ventilation; Water; Other practices. Akses: 2026-12-03. Cakupan: Ambang dan tata laksana kandang dalam sumber mencakup spesies serta skala berbeda; hanya prinsip observasi, naungan, ventilasi, dan akses air diadaptasi.
+https://extension.umn.edu/agriculture/animals-and-livestock/poultry/preventing-heat-stress-in-poultry
+
+[KB-A01-R07] Permentan 50/Permentan/OT.140/10/2006 tentang Pedoman Pemeliharaan Unggas di Pemukiman. Kementerian Pertanian RI, JDIH. 2006-10-17. Bagian yang diperiksa: Lampiran, Bab II–III, terutama III.B Penanggulangan apabila terjadi kasus AI. Akses: 2026-12-03. Cakupan: Digunakan untuk triase, lapor, dan hindari kontak. Penanganan bangkai, risiko wilayah, dan keputusan klinis mengikuti petugas setempat.
+https://jdih.pertanian.go.id/sources/files/Pert-50-061.pdf#page=9
+
+[KB-A01-R08] Physical Examination of Backyard Poultry. Yuko Sato, MSD Veterinary Manual. 2024-11 (ditinjau). Bagian yang diperiksa: Observation of the Flock and Individual Bird; tanda kegawatan dan penilaian dari jarak aman. Akses: 2026-12-03. Cakupan: Pemeriksaan klinis dan restrain ditujukan untuk tenaga veteriner; hanya ciri yang dapat diamati dan batas kajian foto yang digunakan.
+https://www.msdvetmanual.com/exotic-and-laboratory-animals/backyard-poultry/physical-examination-of-backyard-poultry
+
+[KB-A01-R09] Common Infectious Diseases in Backyard Poultry. Yuko Sato, MSD Veterinary Manual. 2025-04 (dimutakhirkan). Bagian yang diperiksa: Coccidiosis; Avian Influenza; Ectoparasites; Newcastle Disease. Akses: 2026-12-03. Cakupan: Untuk contoh penyebab, pembedaan dan eskalasi. Bagian terapi dan ketentuan Amerika Serikat tidak digunakan.
+https://www.msdvetmanual.com/exotic-and-laboratory-animals/backyard-poultry/common-infectious-diseases-in-backyard-poultry
+
+[KB-A01-R10] Protect your poultry from avian influenza. World Organisation for Animal Health (WOAH). Tanpa tanggal pada lembar. Bagian yang diperiksa: Protect your flock; Detect and report suspicious cases. Akses: 2026-12-03. Cakupan: Komunikasi risiko bagi peternak. Penentuan penyakit dan respons wabah oleh petugas setempat.
+https://www.woah.org/app/uploads/2023/09/avian-influenza-farmers-protect-your-poultry-from-avian-influenza.pdf

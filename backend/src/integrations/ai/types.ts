@@ -3,10 +3,13 @@ import type { FailureCode } from './errors.js';
 
 export type ProviderId = 'gemini' | 'rag' | 'local';
 export type Intent = 'identify' | 'condition' | 'cause' | 'grow' | 'care';
-export type GenerationMode = 'aiones_full' | 'hybrid_rag' | 'gemini_only' | 'local';
+export type GenerationMode = 'aiones_full' | 'hybrid_rag' | 'local_rag' | 'gemini_only' | 'local';
 export type AttemptStatus = 'not_attempted' | 'not_used' | 'disabled' | 'success' | 'no_relevant_results' | 'timeout' | 'failed' | 'circuit_open' | 'safety_refusal';
-export interface KnowledgeReference { id: string; documentName: string; page?: number; score?: number; section?: string }
-export interface KnowledgeExcerpt { id: string; documentName: string; content: string }
+export interface KnowledgeReference {
+  id: string; documentName: string; page?: number; score?: number; section?: string;
+  documentId?: string; documentVersion?: string; sourceType?: 'audited' | 'tutorial' | 'cms'; chunkId?: string;
+}
+export interface KnowledgeExcerpt { id: string; documentName: string; content: string; sourceId?:string }
 export type Attempt = { status: AttemptStatus; reason?: FailureCode };
 export type DiagnosticDisplay = { status: boolean; latency: boolean; sources: boolean };
 export interface RetrievalMetadata {
@@ -26,6 +29,8 @@ export interface AIResponsePerformance {
   fullRagAttemptMs?: number;
   retrievalMs?: number;
   contextSelectionMs?: number;
+  localRetrievalMs?: number;
+  localContextMs?: number;
   geminiGenerationMs?: number;
   localFallbackMs?: number;
   totalMs: number;
@@ -35,6 +40,7 @@ export interface ConsultationRequest {
   question: string;
   context: { role: 'user' | 'assistant'; text: string }[];
   species?: string;
+  speciesSlug?: string;
   intent: Intent;
   image?: { data: Buffer; mimeType: 'image/webp' };
   weatherContext?: ConsultationWeatherContext;
@@ -68,6 +74,7 @@ export interface ConsultationResponse extends ProviderResponse {
   ragStatus: 'active' | 'disabled' | 'not_selected';
   fullRag: Attempt;
   retrieval: RetrievalMetadata;
+  localRetrieval?: LocalRetrievalMetadata;
   performance: AIResponsePerformance;
 }
 export interface ConsultationTrace {
@@ -77,6 +84,21 @@ export interface ConsultationTrace {
   local: Attempt;
   performance: AIResponsePerformance;
   references: KnowledgeReference[];
+  localRetrieval?: LocalRetrievalMetadata;
+  localReferences?: (KnowledgeReference & {excerpt: string})[];
+}
+export interface LocalRetrievalMetadata {
+  provider: 'local_kb';
+  status: AttemptStatus;
+  reason?: FailureCode;
+  explanation?: string;
+  corpusVersion?: string;
+  documentCount: number;
+  chunkCount: number;
+  chunksRetrieved: number;
+  chunksSelected: number;
+  chunksUsed: number;
+  references?: KnowledgeReference[];
 }
 export interface ConsultationProvider {
   id: ProviderId;

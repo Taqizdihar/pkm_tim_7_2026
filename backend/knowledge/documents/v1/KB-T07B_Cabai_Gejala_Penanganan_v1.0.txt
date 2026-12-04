@@ -1,0 +1,75 @@
+# Dewi Sri — Gejala, Hama, Penyakit dan Penanganan Awal Cabai
+
+Kode dokumen: KB-T07B
+Kode induk: KB-T07
+Versi: 1.0
+Bahasa: Indonesia
+Kategori: Tanaman
+Spesies: Cabai
+Ruang lingkup: Cabai merah (Capsicum annuum L.) serta rawit (C. annuum atau C. frutescens L.) pada pot, polybag, atau bedengan.
+Status validasi: Draf terkurasi berbasis referensi, menunggu peninjauan penyuluh, KWT, dan tim PKM.
+Tanggal penyusunan: 3 Desember 2026
+
+## Cabai — Pembanding tanaman yang tampak sehat
+
+Tanaman cabai yang tumbuh baik umumnya membentuk pucuk tegak dan daun yang sesuai dengan varietas, mempertahankan pertumbuhan setelah pindah tanam, dan dapat memelihara bunga serta buah sesuai fase. Buah cabai merah dapat berubah warna ketika matang. Beberapa daun tua yang berubah perlahan tidak selalu bermasalah. Perlu dicermati bila beberapa daun baru keriting, tanaman makin kerdil, daun banyak berjatuhan, atau muncul bercak yang meluas. Bandingkan cabai rawit dengan rawit berumur sama dan cabai besar dengan varietas yang sebanding. [KB-T07-R01] [KB-T07-R02] [KB-T07-R06]
+
+Ukur sebaran sebelum mengambil tindakan. Jika gejalanya hanya ada pada satu pot, periksa media, drainase, atau riwayat perlakuan pot itu. Jika gejala membentuk kelompok dan bertambah, catat posisi serta urutan penyebaran dan minta pemeriksaan bila diperlukan. [KB-T07-R01] [KB-T07-R02]
+
+## Cabai — Pucuk keriting, mengilap, atau keperakan
+
+Keriting pada pucuk cabai dapat berkaitan dengan thrips, tungau, kutu daun, kutu kebul, gejala mirip virus, dan faktor lingkungan. Cek permukaan atas dan bawah daun muda dengan pencahayaan yang baik. Guratan keperakan hingga seperti warna tembaga mengarahkan pengamatan ke thrips. Daun muda menebal, kaku, dan melengkung dapat berkaitan dengan tungau; tungau kecil mungkin perlu kaca pembesar. Kutu daun dapat terlihat berkelompok dekat pucuk atau belakang daun, terkadang disertai permukaan lengket. Kutu kebul dewasa bisa tampak seperti serangga putih kecil yang terbang saat daun terganggu. [KB-T07-R02]
+
+Bila terjadi sesudah pemupukan pekat, penyemprotan, atau panas berat, catat waktu dan lokasi yang terkena. Ikuti perkembangan daun baru. Jangan menamai penyebab hanya berdasarkan arah lengkung atau menyemprot campuran bahan untuk semua kemungkinan sekaligus. [KB-T07-R01] [KB-T07-R02]
+
+## Cabai — Daun kuning, belang, atau kerdil
+
+Amati apakah yang paling dulu berubah daun tua, daun muda, atau satu sisi tanaman. Warna kuning merata dapat berkaitan dengan hara, umur daun, serta kekeringan atau genangan pada akar. Kuning yang disertai pola belang, bentuk daun baru berubah, dan pertumbuhan terhambat dapat menyerupai gejala penyakit virus. Temuan kutu kebul atau kutu daun adalah informasi tambahan. Kehadiran hama tidak membuktikan adanya virus. Periksa pula apakah perlakuan baru menimbulkan pola yang sama pada pot-pot terpapar. [KB-T07-R01] [KB-T07-R02]
+
+Foto daun tua dan muda serta tajuk penuh. Batasi pemindahan pot atau bibit mencurigakan ke kelompok sehat. Bersihkan alat sebelum dipakai di kelompok lain. Jika kekuningan dan keriting menjalar atau semakin banyak tanaman kerdil, minta penyuluh atau POPT menilai langsung. Pengelolaan organisme pengganggu bergantung penyebab, sehingga jangan mengobati gejala mirip virus dengan penambahan pupuk atau pestisida tanpa identifikasi. [KB-T07-R02]
+
+## Cabai — Bunga rontok atau buah tidak berkembang
+
+Cabai dapat melepas sebagian bunga atau bakal buah. Jika berulang pada banyak bunga, amati apakah bertepatan dengan cuaca terik, angin panas, media terus basah, media lama kering, naungan berat, atau pemupukan nitrogen yang kuat. Perhatikan apakah bunga atau pucuk tampak rusak dan apakah ditemukan serangga. Cabai dapat menyerbuk sendiri, sehingga absennya lebah pada saat pengamatan singkat tidak cukup untuk menyimpulkan kegagalan penyerbukan. [KB-T07-R02] [KB-T07-R03] [KB-T07-R07]
+
+Perbaiki faktor yang dapat diperiksa, seperti saluran air tersumbat atau media kering, kemudian tandai bunga baru dan amati hasilnya. Hindari memberi pupuk dosis tinggi atau produk perangsang tanpa mengetahui kebutuhan. Bila perubahan meluas dan disertai pucuk rusak, buah busuk atau tanaman layu, bawalah catatan kepada penyuluh atau POPT. [KB-T07-R02] [KB-T07-R03]
+
+## Cabai — Buah bercak cekung, bercak ujung, atau busuk
+
+Bercak gelap cekung yang membesar pada buah cabai dapat sesuai gejala antraknosa. Bintik tusukan dengan buah melunak sebelum jatuh juga mengarahkan pemeriksaan pada lalat buah atau luka. Bercak hitam relatif kering pada ujung bekas bunga dapat terkait busuk ujung buah, gangguan pasokan kalsium di buah yang juga dipengaruhi kestabilan air. Tentukan posisi terhadap tangkai, ukur perubahan, dan cek apakah jaringan kering atau lunak. Beberapa penyebab dapat terjadi pada buah yang sama. [KB-T07-R02] [KB-T06-R05]
+
+Pisahkan buah bergejala dari panen sehat dan buang buah yang busuk. Kumpulkan buah jatuh dan jaga alat serta wadah panen bersih. Dokumentasikan berapa buah terdampak dan apakah gejalanya mengikuti hujan atau perlakuan. Untuk bercak yang terus bertambah, minta pemeriksaan dan hindari penggunaan ulang benih dari buah sakit. [KB-T07-R02] [KB-T05-R09]
+
+## Cabai — Tanaman layu atau daun punya bercak berlubang
+
+Cabai layu dapat kehilangan suplai air ketika media kering, atau mengalami gangguan akar saat media jenuh. Penyebab lain meliputi cedera dan penyakit, termasuk kelompok layu Fusarium dan layu bakteri. Perhatikan apakah layu cepat meliputi seluruh tanaman, daun berubah warna terlebih dahulu, pangkal rusak, atau media sudah terlalu basah. Raba media di zona akar dan cek drainase, lalu cek kembali tanaman ketika cuaca menyejuk. [KB-T07-R01] [KB-T07-R02]
+
+Jika bercak punya bagian tengah pucat dan tepi lebih tua, pertimbangkan bercak daun sebagai salah satu kemungkinan. Bagian bercak lama dapat tanggal dan tampak seperti lubang. Lubang dengan bekas gigitan dan kotoran di sekitarnya mengarahkan pengamatan ke hama pemakan daun. Jangan membanjiri tanaman layu. Hindari memindahkan media atau limpasan dari cabai yang layu menetap ke kelompok sehat. Minta bantuan bila beberapa tanaman layu seketika atau kasus bertambah. [KB-T07-R02]
+
+## Cabai — Pencegahan dan keputusan eskalasi
+
+Mulai dari bibit yang menunjukkan pertumbuhan baik, media bersih dengan drainase memadai, dan penataan pot yang memudahkan pengamatan. Kenali hama dan kerusakan sebelum memilih tindakan. Lakukan sanitasi buah dan sisa tanaman, atur sirkulasi, serta periksa pucuk, bawah daun, dan buah setelah cuaca berubah. Jaga catatan produk yang sudah dipakai agar petugas dapat menilai kemungkinan salah aplikasi atau risiko saat panen. [KB-T07-R01] [KB-T07-R02]
+
+Hubungi penyuluh atau POPT bila layu tidak pulih, jumlah tanaman bergejala tumbuh cepat, banyak buah membusuk, atau pucuk baru terus keriting dan kerdil. Campuran tanpa label dan takaran berdasarkan perkiraan menambah risiko pada pekerja serta pangan. Pengendalian dengan produk resmi, bila perlu, mengikuti tanaman sasaran, label yang berlaku, dan arahan yang kompeten. [KB-T07-R02] [KB-T05-R09]
+
+## Cabai — Foto dan pertanyaan umum
+
+Kirim foto seluruh cabai, posisi pot atau baris, lalu foto tajam pucuk, dua sisi daun, pangkal batang, dan buah jika bergejala. Gunakan cahaya menyebar untuk melihat warna sebenarnya. Jika ada serangga, foto dekat tanpa terlalu mengganggu daun. Catat waktu mulai, fase, kultivar atau asal bibit, jumlah tanaman, kelembapan media, dan perlakuan terakhir. [KB-T07-R01] [KB-T07-R02]
+
+**Keriting pasti virus?** Belum, periksa hama, pola daun, dan riwayat lingkungan. **Bagian bawah buah hitam, berarti antraknosa?** Periksa apakah lokasinya tepat ujung bekas bunga, kering atau lunak, serta apakah bercak muncul di bagian lain. **Cabai layu tetapi media basah. Apa langsung disiram?** Tunda dan periksa pangkal serta drainase. [KB-T07-R02] [KB-T06-R05]
+
+## Referensi
+
+[KB-T05-R09] U.S. Food and Drug Administration. Tanpa tanggal pada bagian yang ditinjau. Selecting and Serving Produce Safely. Bagian: Storage, prevent cross contamination, preparing produce. Cakupan: Rujukan rumah tangga untuk produk segar. Aturan Indonesia dan persyaratan penjualan setempat dinilai terpisah. https://www.fda.gov/food/buy-store-serve-safe-food/selecting-and-serving-produce-safely Diakses 3 Desember 2026.
+
+[KB-T06-R05] University of Maryland Extension. 2024-06-27. Blossom End Rot on Vegetables. Bagian: About blossom-end rot, factors dan managing. Cakupan: Gangguan fisiologis pada beberapa sayuran termasuk semangka dan cabai. Angka amendemen tidak diambil. https://extension.umd.edu/resource/blossom-end-rot-vegetables Diakses 3 Desember 2026.
+
+[KB-T07-R01] Perpustakaan Kementerian Pertanian RI, Info Literasi Pertanian. 2025-06-23. Info Literasi: Budi Daya Cabai di Pekarangan: Solusi Gampang, Untung Menjanjikan!. Bagian: Penyemaian, penyiapan media, pemindahan, pemeliharaan, pemanenan. Cakupan: Budidaya pekarangan. Takaran sendok, interval, dan warna pasar tidak digeneralisasi. https://pustaka.bppsdmp.pertanian.go.id/info-literasi/info-literasi-budi-daya-cabai-di-pekarangan-solusi-gampang-untung-menjanjikan Diakses 3 Desember 2026.
+
+[KB-T07-R02] Araz Meilin, BPTP Jambi, Kementan RI. 2014. Hama dan Penyakit pada Tanaman Cabai serta Pengendaliannya. Bagian: Bab I–II, hlm. 1–19. Cakupan: Ciri visual dan sanitasi. Daftar produk, ambang lama, dan diagnosis definitif dari foto dikecualikan. https://hortikultura.pertanian.go.id/wp-content/uploads/2024/11/14bookcabe_watermark.pdf Diakses 3 Desember 2026.
+
+[KB-T07-R03] University of Maryland Extension. 2023-02-20. Poor Blossom and Fruit Set of Vegetables. Bagian: Causes dan peppers. Cakupan: Prinsip faktor rontok bunga dan bakal buah. Suhu numerik dan praktik setempat tidak ditransfer otomatis. https://extension.umd.edu/resource/poor-blossom-and-fruit-set-vegetables Diakses 3 Desember 2026.
+
+[KB-T07-R06] Gretty Febriola Siahaan, Muhamad Achmad Chozin, Muhamad Syukur, Arya Widura Ritonga, Jurnal Agronomi Indonesia. 2022-04. Perbedaan Respon Pertumbuhan, Fisiologi dan Produksi 20 Genotipe Cabai Rawit terhadap Berbagai Tingkat Naungan. Bagian: 50(1):73–79; bahan genetik, hasil dan pembahasan, DOI 10.24831/jai.v50i1.38832. Cakupan: Dua spesies rawit dalam genotipe uji di Bogor. Tingkat toleransi khusus genotipe. https://journal.ipb.ac.id/jurnalagronomi/article/download/38832/23363 Diakses 3 Desember 2026.
+
+[KB-T07-R07] University of Maryland Extension. 2024-07-22. Growing Peppers in a Home Garden. Bagian: Planting, cultivation, fertilizing, harvesting. Cakupan: Cabai/paprika kebun iklim sedang. Gunakan prinsip budidaya umum dan pertahankan ruang lingkup varietas. https://www.extension.umd.edu/resource/growing-peppers-home-garden Diakses 3 Desember 2026.

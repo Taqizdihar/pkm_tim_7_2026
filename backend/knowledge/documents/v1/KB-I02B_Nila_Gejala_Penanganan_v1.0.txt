@@ -1,0 +1,75 @@
+# Dewi Sri — Gejala, Hama, Penyakit dan Penanganan Awal Nila
+
+Kode dokumen: KB-I02B
+Kode induk: KB-I02
+Versi: 1.0
+Bahasa: Indonesia
+Kategori: Ikan
+Spesies: Nila
+Ruang lingkup: Nila air tawar, terutama Oreochromis niloticus; contoh bioflok dipisahkan dari kolam biasa.
+Status validasi: Draf terkurasi berbasis referensi, menunggu peninjauan penyuluh atau petugas kesehatan ikan, tim PKM dan KWT.
+Tanggal penyusunan: 2026-12-03
+
+## Nila — Megap-megap Massal dan Gangguan Aerasi
+
+Banyak nila megap-megap di permukaan, berkerumun lama di air masuk, berenang tidak seimbang atau mati mendadak merupakan tanda gawat. Segera cek aerator, daya listrik dan gelembung pada beberapa titik. Pulihkan aerasi dengan perangkat cadangan yang aman bila tersedia. Tunda pakan sementara selama ikan kesulitan bernapas. Ukur DO atau oksigen terlarut jika tersedia, lalu periksa suhu, pH, amonia dan nitrit. Hubungi petugas kesehatan ikan bila keadaan berat, kematian mulai terjadi atau perilaku tidak segera membaik. Pemadaman di kolam bioflok, pergantian air, cuaca panas berawan dan hujan deras memberikan petunjuk penting, tetapi kekurangan oksigen, iritasi air dan gangguan insang dapat terlihat serupa. Jangan membuat ikan makin stres dengan menangkap banyak ikan, mengganti seluruh air mendadak atau mencoba bahan yang belum direkomendasikan petugas. [KB-I-R01] [KB-I-R02] [KB-I-R03] [KB-I02-R02]
+
+## Nila — Pembanding Sehat, Warna dan Pola Renang
+
+Nila yang tampak sehat biasanya bergerak terarah, mampu menjaga keseimbangan, merespons pakan sebagaimana biasanya dan tidak memperlihatkan luka yang baru. Warna dasar dapat berbeda antara benih, nila hitam dan stok berwarna merah. Bayangan kolam dan sudut pandang membuat warna terlihat lebih gelap. Waktu pengamatan penting: nila dapat muncul di titik pemberian pakan lalu kembali berenang setelah makan. Nila yang ramai di permukaan di luar waktu pakan, bernapas cepat atau memisahkan diri berulang perlu diamati lebih dekat. Bandingkan dengan perilaku ikan di kolam yang sama pada jam serupa. Catat jumlah ikan terdampak, apakah kelompok menyebar atau berkumpul di satu bagian dan apakah ada kematian. Satu foto tidak menunjukkan perubahan perilaku dari waktu ke waktu. [KB-I-R01] [KB-I-R02] [KB-I02-R01] [KB-I02-R04]
+
+## Nila — Nafsu Makan Turun atau Ikan Lesu
+
+Periksa lebih dulu kapan nila mulai tidak mau makan. Bila sesudah pindah bak, hujan besar, penggantian air atau mati listrik, cek perubahan yang terjadi bersamaan, termasuk suhu dan aerasi. Bila mulai secara bertahap, periksa mutu dan ukuran pakan, kepadatan, kemungkinan anakan baru serta kualitas air. Kotoran dan sisa pakan dapat menambah beban amonia. Ukur hasil TAN bersama suhu dan pH, dan cek nitrit bila mungkin. Jangan menambah pakan karena mengira semua ikan kurang makan. Sampai penyebab didekati, amati perubahan pola gerak dan pernapasan. Bila setelah perbaikan gangguan fisik yang terukur ikan masih lesu, terlihat lesi atau jumlah kasus bertambah, hubungi penyuluh atau petugas kesehatan ikan. [KB-I-R01] [KB-I-R02] [KB-I-R03] [KB-I02-R01]
+
+## Nila — Mata Menonjol, Perut Bengkak dan Renang Berputar
+
+Mata menonjol, kekeruhan mata, perut membesar, perubahan warna, berenang menyamping atau berputar dapat muncul bersama beberapa masalah. Gangguan air, trauma dan gangguan infeksi perlu dipertimbangkan. Pada penyakit bakteri streptokokosis, rujukan spesies menggambarkan sebagian ikan mengalami perubahan renang dan mata yang menonjol. Pada penyakit Tilapia lake virus atau TiLV, nafsu makan turun, perubahan kulit dan mata serta perut membengkak juga dapat muncul. Kombinasi tersebut belum membedakan keduanya. Bandingkan apakah kelainan mata terjadi di satu atau dua sisi dan apakah muncul segera setelah penanganan, setelah pemasukan kelompok baru atau bersama kasus serupa di beberapa ikan. Tolak kesimpulan pasti dari foto. Saat kelainan menyebar, timbul renang tidak terkendali atau ada tambahan kematian, hentikan perpindahan dan hubungi petugas. [KB-I-R06] [KB-I02-R01] [KB-I02-R04]
+
+## Nila — Kulit, Sirip, Bercak dan Dugaan Gangguan Insang
+
+Sirip berjumbai, bercak keputihan, luka merah atau ikan sering menggosok tubuh dapat berkaitan dengan trauma, gangguan air, parasit atau infeksi bakteri. Bercak kecil yang tampak seperti bintik dapat membantu deskripsi tetapi belum membuktikan penyakit bintik putih. Perubahan pada permukaan tubuh yang terlihat serupa dari jauh bisa berbeda bila diperiksa petugas. Bila ada gerakan tutup insang cepat, cek DO, suhu, pH, amonia dan nitrit ketika gejala sedang berlangsung. Jangan membuka insang atau mengerok kulit untuk memperoleh foto. Periksa apakah kelainan muncul setelah penangkapan, penggunaan alat kasar, pergantian air atau masuknya benih baru. Kurangi penanganan berulang. Perlu penilaian lebih cepat bila kemerahan atau luka meluas, beberapa ikan terganggu pernapasannya atau kasus makin banyak. [KB-I-R02] [KB-I-R03] [KB-I-R06] [KB-I-R07] [KB-I02-R01]
+
+## Nila — Mencegah Perpindahan Masalah Antar Kolam
+
+Gunakan benih yang sumbernya bisa ditelusuri. Catat kematian dan pergerakan benih serta ikan panen. Simpan peralatan per kolam bila memungkinkan. Bersihkan alat dan cegah perpindahan air, ember, serok dan ikan dari kolam bermasalah. Bila muncul dugaan penyakit menular atau kematian cepat bertambah, tunda jual, pindah atau panen ikan dari kolam terdampak sampai petugas memberi arahan. Jangan buang bangkai ke perairan atau kolam lain. Pisahkan alat untuk pengambilan bangkai dan tanyakan kepada petugas cara penanganannya. Hindari memilih antibiotik, bahan pembasmi parasit, kapur, garam atau perubahan suhu sebagai obat berdasarkan gejala visual. Penyuluh dapat membantu penilaian pengelolaan, sedangkan penentuan penyakit dan tindakan terkait kasus akut memerlukan petugas kesehatan ikan dan bila perlu pemeriksaan resmi. [KB-I-R04] [KB-I-R06] [KB-I02-R01] [KB-I02-R04]
+
+## Nila — Foto, Video dan Data Sebelum Menarik Kesimpulan
+
+Dari tepi kolam, ambil video stabil beberapa detik yang menunjukkan sebaran nila, frekuensi muncul ke permukaan dan arah renang. Sertakan foto kolam dan, bila terlihat tanpa menangkap, foto sisi ikan yang menunjukkan mata, kulit atau sirip. Gunakan cahaya cukup, hindari silau, dan jangan mengubah warna dengan filter. Beri tanggal, jam, kondisi cuaca dan jumlah ikan terlihat terdampak. Catat kapan pakan terakhir diberikan, ukuran benih, asal benih, sistem konvensional atau bioflok, riwayat listrik serta perubahan air. Kirim hasil pengukuran dengan satuannya. Perbandingan foto ikan sehat pada kondisi pencahayaan serupa dapat membantu melihat perubahan. Gambar tidak mengukur DO dan tidak dapat membedakan TiLV, streptokokosis, cedera dan gangguan air dengan kepastian. Jangan menunda aerasi atau bantuan petugas demi mendapatkan gambar. [KB-I-R01] [KB-I-R02] [KB-I02-R01] [KB-I02-R04]
+
+## Nila — Pertanyaan yang Sering Muncul Saat Ada Gejala
+
+- “Nila ngumpul di atas setelah blower mati. Apa yang dikerjakan?” Pulihkan aerasi dengan aman, tunda pakan, ukur DO bila bisa dan hubungi petugas jika gangguan berat, memburuk atau ada kematian.
+- “Matanya sebelah bengkak. Apa pasti menular?” Riwayat luka, air dan gejala ikan lain membantu memilih langkah. Foto saja belum memastikan penyebab. Amati dengan lebih ketat dan cari bantuan jika kasus meluas.
+- “Boleh obat langsung sebelum dicek?” Periksa air dan riwayat dulu. Untuk banyak ikan sakit atau mati, tahan perpindahan dan minta pemeriksaan petugas.
+- “Air masih terlihat baik, kok nila lesu?” Gangguan oksigen dan amonia tidak selalu tampak. Cek pada saat kejadian dan catat hasilnya. [KB-I-R01] [KB-I-R02] [KB-I-R03] [KB-I02-R01] [KB-I02-R04]
+
+## Nila — Daftar Pustaka
+
+[KB-I-R01] SPO Budidaya Ikan Nila/Lele di Bak Bulat. BPBAT Sungai Gelam, DJPB, KKP; F. Himawan Sunarta. 2025 (laman 12 Januari 2026). Bagian yang dipakai: Tahapan 1–6, pemantauan awal, manajemen pakan, gangguan aerasi, pergantian air, panen dan jurnal. Penerapan: Bak bulat terkelola. Angka dan anjuran dalam slide bervariasi menurut bagian; resep bahan dan angka umum tidak diadopsi. Diakses 2026-12-03.
+https://kkp.go.id/storage/Materi/panduan-budi-daya-ikan-nilalele-di-bak-bulat-bioflok6982e9ada5a67/materi-6982e9adaa327.pdf
+
+[KB-I-R02] Dissolved Oxygen for Fish Production (FA27). UF/IFAS Extension; Ruth Francis-Floyd. 1992; revisi 2003, tinjauan 2020. Bagian yang dipakai: hlm. 1–3, siklus oksigen, cuaca, pengukuran dan aerasi darurat. Penerapan: Mekanisme umum kolam; jadwal aerasi kolam rekreasi Florida tidak berlaku untuk bioflok. Diakses 2026-12-03.
+https://edis.ifas.ufl.edu/publication/FA002/pdf
+
+[KB-I-R03] Ammonia in Aquatic Systems (FA16). UF/IFAS Extension; Ruth Francis-Floyd, Craig Watson, Denise Petty, Deborah B. Pouder. 1990; revisi Juni 2022. Bagian yang dipakai: Sumber dan bentuk amonia, pengukuran TAN, hubungan pH/suhu, respons manajemen. Penerapan: Mekanisme umum. Perlakuan dan pertukaran air bergantung sistem; bukan ambang universal. Diakses 2026-12-03.
+https://edis.ifas.ufl.edu/publication/FA031/pdf
+
+[KB-I-R04] Peraturan Menteri Kelautan dan Perikanan Nomor 22 Tahun 2024 tentang Cara Pembesaran Ikan yang Baik. Kementerian Kelautan dan Perikanan. 2024-11-18. Bagian yang dipakai: Pasal 3–5 tentang mutu, keamanan pangan, kesehatan ikan, lingkungan dan pembesaran. Penerapan: Rujukan kebersihan, kesejahteraan dan ketertelusuran; panduan KWT tidak memberikan status sertifikasi. Diakses 2026-12-03.
+https://ppid.kkp.go.id/media/uploads/document_regulation/PERMEN-KP-22-2024_CBIB.pdf
+
+[KB-I-R06] Bacterial Diseases of Fish. Merck Veterinary Manual; Barbara D. Petty, Ruth Francis-Floyd, Roy P. E. Yanong. 2022; diperbarui September 2024. Bagian yang dipakai: Pengantar, Aeromonas, Flavobacterium dan infeksi gram positif. Penerapan: Tanda dan diferensial umum lintas spesies; bukan pedoman obat untuk Indonesia. Diakses 2026-12-03.
+https://www.merckvetmanual.com/exotic-and-laboratory-animals/aquarium-fish/bacterial-diseases-of-fish
+
+[KB-I-R07] Parasitic Diseases of Fish. Merck Veterinary Manual; Barbara D. Petty, Ruth Francis-Floyd, Roy P. E. Yanong. 2022; diperbarui Juni 2026. Bagian yang dipakai: Pengantar dan tabel parasit eksternal pada kulit, sirip dan insang. Penerapan: Tanda tumpang tindih; identifikasi parasit oleh petugas; tidak mengadopsi terapi. Diakses 2026-12-03.
+https://www.merckvetmanual.com/exotic-and-laboratory-animals/aquarium-fish/parasitic-diseases-of-fish
+
+[KB-I02-R01] Cultured Aquatic Species Information Programme: Oreochromis niloticus (Nile tilapia). FAO Fisheries and Aquaculture. 2009. Bagian yang dipakai: Identity, Habitat and biology, Ongrowing, Feed supply, Harvesting, Diseases. Penerapan: Lintas sistem dan negara. Panduan obat historis dan angka luar negeri tidak dipakai. Diakses 2026-12-03.
+https://www.fao.org/fishery/docs/DOCUMENT/aquaculture/CulturedSpecies/file/en/en_niletilapia.htm
+
+[KB-I02-R02] Standar Operasional Prosedur Budidaya Ikan Nila Bioflok SIPANEN. BRPBATPP, BPPSDM Kelautan dan Perikanan, KKP. 2024. Bagian yang dipakai: ringkasan tahapan 1–6, pengelolaan pakan dan air, panen, catatan kebutuhan aerasi dan pendampingan. Penerapan: Sistem SIPANEN dengan syarat alat dan pendampingan; contoh untuk ukuran benih dan kondisi yang ditulis. Diakses 2026-12-03.
+https://ppid.kkp.go.id/media/uploads/document_information_public/SOP_Bioflok_Sipanen_BRPBATPP_-_2024_11zon.pdf
+
+[KB-I02-R04] Tilapia Lake Virus. USDA Animal and Plant Health Inspection Service. 2025-07-30. Bagian yang dipakai: What To Look For dan Controlling Tilapia Lake Virus. Penerapan: Tanda penyakit dan biosekuriti umum; peraturan AS tidak diterapkan ke Indonesia. Diakses 2026-12-03.
+https://www.aphis.usda.gov/livestock-poultry-disease/aquaculture/tilapia-lake-virus

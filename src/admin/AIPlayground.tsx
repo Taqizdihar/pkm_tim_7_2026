@@ -4,13 +4,15 @@ import { AnswerText } from '../components/consultation/AnswerText.tsx';
 import type { ConsultationDisplay } from '../types/index.ts';
 import { api } from './api.ts';
 import { PlaygroundDiagnostics, testStateLabel, type TestAnswer } from './PlaygroundDiagnostics.tsx';
+import { LocalKnowledge } from './LocalKnowledge.tsx';
 import './aiPlayground.css';
 
 const strategies = [
-  ['app','Ikuti konfigurasi aplikasi'], ['full','Aiones Full RAG saja'], ['hybrid','Hybrid RAG'],
-  ['gemini','Gemini tanpa RAG'], ['local','Panduan lokal'],
+  ['app','Ikuti konfigurasi aplikasi'], ['full','Aiones Full RAG saja'], ['hybrid','Aiones Hybrid RAG'],
+  ['local_rag','Local RAG + Gemini'], ['gemini','Gemini tanpa Knowledge Base'], ['local','Local Fallback tanpa AI'],
 ] as const;
-const modes: Record<string,string> = {full_first:'Full RAG lebih dulu',hybrid_first:'Hybrid RAG lebih dulu',gemini_only:'Gemini',local:'Panduan lokal'};
+const modes: Record<string,string> = {full_first:'Full RAG lebih dulu',hybrid_first:'Hybrid RAG lebih dulu',
+  local_first:'Local RAG lebih dulu',gemini_only:'Gemini',local:'Panduan lokal'};
 const zones = [['Asia/Jakarta','WIB'],['Asia/Makassar','WITA'],['Asia/Jayapura','WIT']] as const;
 const path = '/ai/playground';
 type Settings = {species:{slug:string;name:string}[];mode:string;display:ConsultationDisplay;external:boolean};
@@ -106,7 +108,10 @@ export function AIPlayground() {
   return <>
     <header className="playground-heading"><div><h1>Uji Tanya Tani</h1>
       {settings && <p>Konfigurasi anggota · {modes[settings.mode] ?? 'Belum tersedia'}</p>}</div>
-      <a href="/admin/settings#admin-ai-title">Diagnostik AI</a>
+      <div className="playground-header-links">
+        <a href="#playground-knowledge">Pengetahuan lokal</a>
+        <a href="/admin/settings#admin-ai-title">Diagnostik AI</a>
+      </div>
     </header>
     <div className="playground-layout">
       <details className="admin-panel playground-controls" open={openControls}>
@@ -167,5 +172,6 @@ export function AIPlayground() {
         </form>
       </section>
     </div>
+    <LocalKnowledge species={settings?.species ?? []}/>
   </>;
 }

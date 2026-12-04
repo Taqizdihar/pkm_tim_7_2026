@@ -1,0 +1,77 @@
+# Dewi Sri — Panduan Budidaya dan Perawatan Lele
+
+Kode dokumen: KB-I01A
+Kode induk: KB-I01
+Versi: 1.0
+Bahasa: Indonesia
+Kategori: Ikan
+Spesies: Lele
+Ruang lingkup: Lele budidaya air tawar, terutama Clarias gariepinus dan galurnya.
+Status validasi: Draf terkurasi berbasis referensi, menunggu peninjauan penyuluh atau petugas kesehatan ikan, tim PKM dan KWT.
+Tanggal penyusunan: 2026-12-03
+Riwayat: Bersama dokumen pasangan KB-I01B, V1.0 menggantikan keluarga pilot KB-I01_Lele_v0.1.txt setelah verifikasi dan migrasi.
+
+## Lele — Identitas, Benih dan Tujuan Pemeliharaan
+
+Panduan ini untuk lele konsumsi air tawar, terutama lele Afrika (Clarias gariepinus) dalam fase pembesaran. Lele Mutiara dan Sangkuriang adalah contoh galur budidaya di Indonesia. Nama dagang “lele dumbo” dapat merujuk stok dengan asal-usul yang beragam. Ada pula lele lokal dari spesies Clarias lain, sehingga identitas galur dan kebutuhan operasional perlu dikonfirmasi kepada pembenih. Untuk memulai, beli benih dari sumber yang dapat ditelusuri. Catat nama galur menurut pemasok, tanggal tiba, jumlah dan kisaran ukuran. Pilih benih berenang aktif, relatif seragam dan tanpa luka yang terlihat. Tampilan baik saat dibeli tidak memastikan benih bebas penyakit. Pendederan, yaitu pemeliharaan benih sebelum pembesaran, punya risiko dan kebutuhan tersendiri. [KB-I01-R01] [KB-I-R04]
+
+## Lele — Menyiapkan Kolam Tanah, Terpal atau Bioflok
+
+Periksa apakah air masuk tersedia, air buangan dapat ditangani dengan aman, dan limpasan hujan dari jalan, kebun atau selokan tidak bisa masuk. Kolam tanah dapat memiliki lumpur, rembesan atau perubahan air yang berbeda dari bak terpal. Pada bak terpal, periksa sambungan, kebocoran, saluran pembuangan dan saringan agar ikan tidak lolos. Siapkan serok halus, timbangan, ember khusus, termometer, alat uji air dan alat aerasi sesuai kebutuhan. Bak bulat dan terpal menunjukkan bentuk atau bahan wadah. Bioflok menunjukkan cara pengelolaan air yang mengandalkan flok mikroba, pengadukan, aerasi, serta pemantauan air dan padatan. Bak bulat biasa tidak otomatis menjalankan bioflok. Pilih sistem sesuai kemampuan mengukur kualitas air, menjaga listrik, mengelola limbah dan memperoleh pendampingan. [KB-I-R01] [KB-I-R02] [KB-I-R04]
+
+## Lele — Penebaran dan Pengamatan Benih Baru
+
+Stabilkan air kolam dan periksa kondisinya sebelum lele tiba. Aklimatisasi berarti memberi waktu agar benih menyesuaikan diri dengan air kolam. Gunakan petunjuk pembenih dan penyuluh sesuai jenis wadah angkut, suhu dan mutu air asal serta air tujuan. Hindari pelepasan mendadak ketika kondisi kedua air berbeda jauh. Rencanakan penebaran pada waktu yang tidak terlalu panas dan catat kondisi saat tebar. Setelah penebaran, periksa benih setiap hari, terutama pada pekan pertama. Catat respons pakan, bagaimana ikan berenang dan jumlah yang mati. Amati penyimpangan ukuran pada fase berikutnya. Pada pendederan Mutiara, penyeragaman ukuran dipakai untuk membantu mengurangi kanibalisme. Bila perlu dilakukan, gunakan serok halus, penanganan singkat dan air penampungan yang sesuai. Tunda sortir rutin ketika ikan sedang stres. [KB-I01-R01] [KB-I-R01]
+
+## Lele — Pakan menurut Ukuran dan Biomassa
+
+Lele benih membutuhkan pakan yang bisa ditelan. Pilih pelet sesuai ukuran mulut dan tahap pertumbuhan. Beri secara bertahap sambil memperhatikan apakah ikan menyambar dan apakah masih ada sisa. Untuk merencanakan jumlah harian, timbang sampel yang mewakili kelompok ketika kondisi ikan stabil. Biomassa perkiraan adalah jumlah ikan hidup yang diperkirakan dikalikan bobot rata-rata sampel. Bila satuannya kilogram, hasil perhitungan juga kilogram. Jumlah pakan harian diperoleh dari biomassa dikalikan persentase sesuai pedoman yang berlaku, lalu dibagi seratus. Perbarui perkiraan setelah ikan tumbuh, mati atau dipanen sebagian. Angka yang tertulis pada petunjuk satu sistem tidak otomatis cocok untuk semua lele. Kurangi atau tunda pemberian tambahan bila respons turun mendadak sambil memeriksa kualitas air. Simpan pakan dalam keadaan kering dan gunakan stok yang bermutu baik. [KB-I-R01] [KB-I-R03] [KB-I-R04]
+
+## Lele — Oksigen dan Limbah di Air
+
+Oksigen terlarut, disingkat DO, ialah oksigen di dalam air. Lele Clarias juga dapat mengambil udara di permukaan dengan organ pernapasan tambahan. Kemampuan itu tetap perlu diimbangi dengan air yang layak dan tingkat kepadatan yang sesuai. Pantau tren suhu, pH, DO, amonia dan nitrit bila alat tersedia. Catat satuan dan jam pengukuran. Amonia dapat berasal dari kotoran dan limbah organik. Alat uji sering melaporkan nitrogen amonia total atau TAN. Hasil TAN perlu dibaca bersama suhu dan pH karena keduanya memengaruhi bagian amonia yang lebih beracun. Warna, bau dan jumlah gelembung dapat membantu melihat perubahan, tetapi perlu pengukuran untuk mengetahui angkanya. Pada bioflok, ikuti rencana aerasi dan cadangan listrik yang sesuai dengan beban kolam dan sistem yang divalidasi penyuluh. [KB-I01-R02] [KB-I-R01] [KB-I-R02] [KB-I-R03]
+
+## Lele — Tindakan Saat Hujan, Panas dan Pergantian Air
+
+Sesudah hujan deras, periksa tinggi air, saringan pelimpah, limpasan dari luar, keadaan aerator dan perubahan perilaku. Pada kolam luar, oksigen bisa turun menjelang pagi, terutama sesudah periode panas berawan atau setelah terjadi pencampuran lapisan air di kolam yang lebih dalam. Periksa keadaan ikan saat risiko meningkat. Sebelum menambah atau mengganti air, cek sumber air pengganti dan kesesuaiannya dengan air kolam. Air berklorin atau berkloramin memerlukan penanganan yang terverifikasi. Pengendapan saja tidak selalu menghilangkan kloramin. Pergantian sebagian secara bertahap dapat dipertimbangkan bila pengukuran, sumber air dan pedoman sistem mendukungnya. Untuk bioflok, pertimbangkan perubahan padatan dan stabilitas media bersama penyuluh sebelum mengganti air. [KB-I-R01] [KB-I-R02] [KB-I-R03] [KB-I-R10]
+
+## Lele — Rutinitas, Kebersihan dan Pembagian Tugas KWT
+
+Gunakan satu catatan untuk satu kolam. Isi tanggal, cuaca, jumlah pakan, respons makan, hasil uji, jam gangguan aerasi, ikan mati dan tindakan yang benar-benar dilakukan. Perhatikan titik aerasi dan saluran air. Pakai alat khusus untuk setiap kolam jika memungkinkan. Bersihkan peralatan dan pisahkan alat kolam bermasalah dari alat kolam lain. Ambil bangkai dengan alat khusus secara aman, catat jumlah dan tanyakan tata cara pembuangannya kepada petugas bila kematian tidak lazim. Untuk kolam kelompok, tentukan orang yang memeriksa air dan orang yang memberi pakan. Beri tanda setelah pakan benar-benar diberikan supaya pergantian giliran tidak menyebabkan pakan ganda. Pemeriksaan nyata air dan ikan menjadi acuan ketika pengingat aplikasi berbunyi. [KB-I-R01] [KB-I-R03] [KB-I-R04]
+
+## Lele — Ukuran Panen dan Penanganan Hasil
+
+Gunakan timbangan untuk memeriksa apakah lele mencapai ukuran yang diminta pembeli atau kebutuhan rumah tangga. Umur pemeliharaan menjadi perkiraan karena pertumbuhan dipengaruhi mutu benih, pakan, suhu dan kondisi kolam. Rencanakan alat tangkap halus, wadah bersih dan petugas sebelum panen. Kendalikan kepadatan saat pengumpulan dan minimalkan waktu ikan di luar air. Pisahkan keputusan panen total dan parsial. Setelah panen parsial, catat jumlah yang diambil, lalu hitung ulang perkiraan biomassa untuk jadwal pakan kelompok yang tinggal. Ikan yang dipasarkan hidup perlu pengangkutan sesuai dukungan oksigen dan mutu air. Untuk ikan segar yang sudah dipanen, segera jaga rantai dingin dengan es dari air yang sesuai untuk kontak pangan. Bila muncul kematian tak biasa, tunda alur panen dan minta arahan petugas. [KB-I-R01] [KB-I-R04] [KB-I-R05]
+
+## Lele — Pertanyaan yang Sering Muncul dan Kekeliruan Pemula
+
+- “Terpal saya bulat, berarti sudah bioflok?” Bentuk wadah belum menentukan sistemnya. Tanyakan bagaimana aerasi, padatan dan mutu air akan dikendalikan.
+- “Kenapa ukuran lele beda-beda padahal tebar bareng?” Lihat ukuran awal, sebaran pakan, pertumbuhan dan kondisi air. Konsultasikan pemisahan ukuran jika selisih membesar, terutama pada benih.
+- “Pakan kemarin kurang dimakan. Saya tambah hari ini?” Periksa respons makan, DO, suhu, pH dan riwayat pakan dulu. Menambah terus saat respons turun memperbesar limbah.
+- “Kapan ganti semua air?” Keputusan pengelolaan air bergantung sistem dan hasil pemeriksaan. Pergantian total mendadak dapat menimbulkan perubahan mutu air yang membahayakan ikan. [KB-I01-R01] [KB-I-R01] [KB-I-R02] [KB-I-R03]
+
+## Lele — Daftar Pustaka
+
+[KB-I-R01] SPO Budidaya Ikan Nila/Lele di Bak Bulat. BPBAT Sungai Gelam, DJPB, KKP; F. Himawan Sunarta. 2025 (laman 12 Januari 2026). Bagian yang dipakai: Tahapan 1–6, pemantauan awal, manajemen pakan, gangguan aerasi, pergantian air, panen dan jurnal. Penerapan: Bak bulat terkelola. Angka dan anjuran dalam slide bervariasi menurut bagian; resep bahan dan angka umum tidak diadopsi. Diakses 2026-12-03.
+https://kkp.go.id/storage/Materi/panduan-budi-daya-ikan-nilalele-di-bak-bulat-bioflok6982e9ada5a67/materi-6982e9adaa327.pdf
+
+[KB-I-R02] Dissolved Oxygen for Fish Production (FA27). UF/IFAS Extension; Ruth Francis-Floyd. 1992; revisi 2003, tinjauan 2020. Bagian yang dipakai: hlm. 1–3, siklus oksigen, cuaca, pengukuran dan aerasi darurat. Penerapan: Mekanisme umum kolam; jadwal aerasi kolam rekreasi Florida tidak berlaku untuk bioflok. Diakses 2026-12-03.
+https://edis.ifas.ufl.edu/publication/FA002/pdf
+
+[KB-I-R03] Ammonia in Aquatic Systems (FA16). UF/IFAS Extension; Ruth Francis-Floyd, Craig Watson, Denise Petty, Deborah B. Pouder. 1990; revisi Juni 2022. Bagian yang dipakai: Sumber dan bentuk amonia, pengukuran TAN, hubungan pH/suhu, respons manajemen. Penerapan: Mekanisme umum. Perlakuan dan pertukaran air bergantung sistem; bukan ambang universal. Diakses 2026-12-03.
+https://edis.ifas.ufl.edu/publication/FA031/pdf
+
+[KB-I-R04] Peraturan Menteri Kelautan dan Perikanan Nomor 22 Tahun 2024 tentang Cara Pembesaran Ikan yang Baik. Kementerian Kelautan dan Perikanan. 2024-11-18. Bagian yang dipakai: Pasal 3–5 tentang mutu, keamanan pangan, kesehatan ikan, lingkungan dan pembesaran. Penerapan: Rujukan kebersihan, kesejahteraan dan ketertelusuran; panduan KWT tidak memberikan status sertifikasi. Diakses 2026-12-03.
+https://ppid.kkp.go.id/media/uploads/document_regulation/PERMEN-KP-22-2024_CBIB.pdf
+
+[KB-I-R05] Management for freshwater fish culture. FAO Fisheries and Aquaculture. tidak tercantum pada bab. Bagian yang dipakai: bab 16, terutama pengelolaan panen dan Using ice to preserve fish quality. Penerapan: Prinsip penanganan ikan yang dipanen untuk konsumsi; kondisi rantai dingin setempat bervariasi. Diakses 2026-12-03.
+https://www.fao.org/fishery/docs/CDrom/FAO_Training/FAO_Training/General/x6709e/x6709e16.htm
+
+[KB-I-R10] Environmental Diseases of Aquatic Animals in Aquatic Systems. Merck Veterinary Manual; spesialis University of Florida. 2022; diperbarui Juni 2026. Bagian yang dipakai: Pengantar kualitas air, tabel bahaya kualitas air dan bagian klorin/kloramin. Penerapan: Untuk diferensial mutu air; nilai rujukan dari akuarium tidak ditransfer ke kolam produksi. Diakses 2026-12-03.
+https://www.merckvetmanual.com/exotic-and-laboratory-animals/aquatic-systems/environmental-diseases-of-aquatic-animals-in-aquatic-systems
+
+[KB-I01-R01] Petunjuk Teknis Budidaya Ikan Lele Mutiara. Bambang Iswanto, Imron, Huria Marnis, Rommy Suprapto; BRPI/AMAFRAD Press, KKP. 2022. Bagian yang dipakai: hlm. 1–7 identitas dan galur, hlm. 40–49 pendederan dan kesehatan benih. Penerapan: Budidaya galur Mutiara, terutama pendederan. Tanda klinis merupakan acuan pengamatan, bukan diagnosis. Diakses 2026-12-03.
+https://ejournal-balitbang.kkp.go.id/index.php/amafrad/issue/download/932/162
+
+[KB-I01-R02] Selected Aspects of Warmwater Fish Culture: Clarias. FAO. tidak tercantum pada bab. Bagian yang dipakai: Biology, organ pernapasan tambahan dan karakteristik Clarias. Penerapan: Fisiologi umum Clarias; rincian budidaya lama dan konteks negara lain tidak ditransfer sebagai takaran setempat. Diakses 2026-12-03.
+https://www.fao.org/4/t8389e/T8389E12.htm

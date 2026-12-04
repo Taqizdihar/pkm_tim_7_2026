@@ -1,0 +1,170 @@
+# Dewi Sri — Observasi Visual Tanaman
+
+Kode dokumen: KB-V01
+Kode induk: KB-V01
+Versi: 1.0
+Bahasa: Indonesia
+Kategori: Observasi Visual
+Spesies: Lintas tanaman
+Ruang lingkup: Dokumentasi foto dan observasi pembanding untuk tanaman pekarangan yang tercakup dalam Dewi Sri.
+Status validasi: Draf terkurasi berbasis referensi, menunggu peninjauan ahli dan KWT.
+Tanggal penyusunan: 3 Desember 2026
+
+## Tanaman — Foto Konteks, Foto Dekat dan Pembanding
+
+Ambil satu foto seluruh tanaman dan area tanam, lalu foto bagian yang berubah dari dekat. Gunakan cahaya alami merata. Jaga kamera tetap fokus, hindari filter dan hindari menutup detail dengan sorot lampu yang memantul. Untuk daun, ambil bagian atas dan bawah, serta tunjukkan apakah daun muda di pucuk atau daun tua di bawah. Untuk buah atau pangkal, perlihatkan bagian yang berubah beserta batas jaringan yang masih tampak normal. Letakkan pembanding ukuran tanpa menyentuh jaringan. Sertakan satu tanaman sehat yang sejenis dan seumur jika ada. [KB-V01-R01]
+
+Catat jenis dan umur tanaman, bedeng atau wadah, jumlah terkena, letak, awal gejala, hujan, siraman, pemupukan dan semprotan terakhir. Sebutkan apakah bentuk daun atau buah memang khas varietas. Dalam pemeriksaan awal pilih tanaman yang masih hidup dan menunjukkan gejala, terutama di tepi area yang mulai rusak. Foto memperlihatkan pola, warna dan letak, tetapi tidak mengukur kelembapan di akar, kadar hara, pH, atau memastikan organisme penyebab. Jika foto kurang jelas, catat batasnya dan ambil ulang. Pemeriksaan penyuluh, sampel atau pengukuran diperlukan ketika pola meragukan atau gangguan menyebar. [KB-V01-R01] [KB-V01-R02]
+
+## Sawi atau Kangkung — Daun Kuning dan Pola di Bedeng
+
+Kode observasi: VIS-T-DAU-001
+Spesies: Sawi atau kangkung.
+Gejala tampak: Daun terlihat pucat atau menguning merata, di tepi, atau di antara tulang daun.
+Kemungkinan penyebab: Penuaan daun bawah, gangguan air dan akar, ketidakseimbangan hara, atau OPT. Warna juga dipengaruhi pencahayaan.
+Kondisi pembanding: Daun tua yang menguning terbatas ketika pucuk tumbuh baik berbeda dengan pucuk dan banyak tanaman menguning bersamaan. Bandingkan daun berumur serupa.
+Pemeriksaan tambahan: Cek media di bawah permukaan, air tertahan, bagian bawah daun, dan riwayat pupuk atau hujan.
+Tindakan awal yang aman: Pulihkan jalan pembuangan air bila tersumbat. Catat daun baru yang berubah sebelum memutuskan pemupukan.
+Tingkat urgensi: Pantau bila terbatas dan stabil. Minta pemeriksaan bila meluas atau diikuti layu.
+Keterbatasan observasi foto: Unsur hara tertentu dan kesehatan akar tidak dapat dipastikan dari warna saja.
+Sumber: [KB-V01-R01] [KB-V01-R02] [KB-G01-R02] [KB-G01-R03]
+
+## Kangkung — Daun Berlubang dan Tanda Pemakan Daun
+
+Kode observasi: VIS-T-KAN-002
+Spesies: Kangkung.
+Gejala tampak: Bagian daun hilang di tepi atau tengah. Ulat yang bergerak dapat terlihat bila diperiksa langsung.
+Kemungkinan penyebab: Ulat pemakan daun atau organisme pengunyah lain. Sobekan mekanis juga dapat membuat jaringan hilang.
+Kondisi pembanding: Lubang lama yang tepinya kering dan jumlahnya tetap perlu dibedakan dari lubang baru pada daun muda.
+Pemeriksaan tambahan: Foto kedua sisi daun, pucuk, serta hewan atau kotoran yang terlihat. Cek pola kerusakan pada pot atau baris yang berdekatan.
+Tindakan awal yang aman: Jika terlihat dan dapat diambil dengan aman, singkirkan ulat pada serangan ringan. Pantau apakah lubang baru bertambah.
+Tingkat urgensi: Pantau bila kecil dan stabil. Minta arahan penyuluh bila berulang atau banyak daun baru rusak.
+Keterbatasan observasi foto: Bentuk lubang tidak membuktikan satu jenis ulat.
+Sumber: [KB-V01-R01] [KB-V01-R03] [KB-G03-R02]
+
+## Cabai — Daun Pucuk Keriting, Pucat atau Keperakan
+
+Kode observasi: VIS-T-CAB-003
+Spesies: Cabai, termasuk cabai merah dan rawit dalam pemeriksaan awal.
+Gejala tampak: Daun muda mengerut, menggulung, atau memperlihatkan belang dan goresan keperakan.
+Kemungkinan penyebab: Trips, tungau, gangguan virus atau stres lingkungan. Beberapa penyebab dapat terlihat serupa.
+Kondisi pembanding: Bandingkan pucuk sehat dan pucuk terdampak pada kultivar yang sama. Daun menggulung saja berbeda dengan tanaman yang kerdil dan banyak pucuk kuning.
+Pemeriksaan tambahan: Periksa daun bawah dengan kaca pembesar bila ada, keberadaan kutu kebul atau serangga kecil, jumlah pot terdampak dan riwayat perlakuan.
+Tindakan awal yang aman: Pisahkan pot terdampak bila memungkinkan, periksa tetangga, dokumentasikan perubahan, dan minta penyuluh menilai jika gangguan menyebar.
+Tingkat urgensi: Pemeriksaan lebih cepat bila pucuk baru banyak terpengaruh, pertumbuhan tertahan atau beberapa pot ikut terkena.
+Keterbatasan observasi foto: Kamera biasa mungkin tidak menampakkan tungau kecil. Keriting saja tidak cukup untuk menetapkan virus atau rekomendasi semprotan.
+Sumber: [KB-V01-R01] [KB-V01-R05] [KB-G03-R03]
+
+## Selada — Tepi Cokelat atau Batang Bunga Memanjang
+
+Kode observasi: VIS-T-SEL-004
+Spesies: Selada.
+Gejala tampak: Tepi daun kecokelatan, atau bagian tengah memanjang seperti calon tangkai bunga.
+Kemungkinan penyebab: Tepi kering dapat berkaitan dengan tipburn atau gangguan lingkungan lain. Batang bunga memanjang dapat menunjukkan bolting, yang dapat dipicu periode panas.
+Kondisi pembanding: Daun gelap pada kultivar merah berbeda dari jaringan kering atau nekrotik. Foto dari samping membantu membedakan tangkai bunga dan bentuk daun tegak biasa.
+Pemeriksaan tambahan: Cek apakah cokelat di daun muda bagian dalam atau daun luar, kondisi media maupun larutan sesuai metode, serta riwayat panas.
+Tindakan awal yang aman: Periksa kelembapan akar dan hindari perubahan air yang mendadak. Untuk tepi yang memburuk, minta penilaian sebelum menambah pupuk.
+Tingkat urgensi: Pantau bila kecil dan stabil. Minta pemeriksaan jika cokelat berkembang menjadi bagian lunak atau disertai layu.
+Keterbatasan observasi foto: Tepi kecokelatan saja tidak mengukur kalsium atau menetapkan kekurangan hara.
+Sumber: [KB-V01-R02] [KB-V01-R04]
+
+## Melon, Semangka atau Cabai — Layu pada Tanaman dengan Media Basah
+
+Kode observasi: VIS-T-LAY-005
+Spesies: Melon, semangka atau cabai.
+Gejala tampak: Daun kehilangan ketegangan dan menggantung. Foto samping bisa menampilkan pangkal batang atau sulur yang berubah warna.
+Kemungkinan penyebab: Stres panas, akar kekurangan udara akibat genangan, cedera pangkal atau gangguan penyakit.
+Kondisi pembanding: Layu sementara saat terik berbeda dari layu yang tetap terjadi pada waktu lebih sejuk, terutama bila tanaman tetangga terlihat normal.
+Pemeriksaan tambahan: Periksa media di zona akar, drainase dan bagian pangkal tanpa membongkar tanaman sehat. Catat waktu foto, jumlah terkena dan kondisi saluran air.
+Tindakan awal yang aman: Bila media tergenang, buka sumbatan aliran yang aman ditangani. Pantau perubahan dan bawa dokumentasi kepada penyuluh bila layu menetap.
+Tingkat urgensi: Cepat bila layu memburuk, berpindah ke banyak tanaman, atau pangkal terlihat lunak.
+Keterbatasan observasi foto: Foto tidak menunjukkan kerja akar atau membedakan infeksi pembuluh dari kerusakan akar dengan pasti.
+Sumber: [KB-V01-R01] [KB-V01-R02] [KB-V01-R05] [KB-G01-R02]
+
+## Sorgum — Bibit Layu, Pangkal Rusak atau Tanaman Muda Putus
+
+Kode observasi: VIS-T-SOR-006
+Spesies: Sorgum.
+Gejala tampak: Bibit menguning dan layu atau terpotong dekat permukaan media.
+Kemungkinan penyebab: Ulat tanah, lalat bibit, gangguan air atau cedera fisik. Bibit terpotong dan bibit utuh dengan titik tumbuh rusak membutuhkan pengamatan berbeda.
+Kondisi pembanding: Periksa bibit di tepi dan tengah bedeng serta yang tumbuh sehat pada umur sama.
+Pemeriksaan tambahan: Foto titik tumbuh, pangkal, dan permukaan tanah. Cek kapan bibit rusak serta apakah pola mengikuti saluran atau area terpapar angin.
+Tindakan awal yang aman: Amati sebaran dan periksa media. Hubungi penyuluh jika berulang atau banyak bibit hilang.
+Tingkat urgensi: Cepat bila jumlah bibit rusak terus bertambah.
+Keterbatasan observasi foto: Foto daun saja belum membedakan pangkal terpotong, gangguan titik tumbuh, atau akar stres.
+Sumber: [KB-V01-R01] [KB-V01-R06]
+
+## Melon — Retak pada Kulit Buah
+
+Kode observasi: VIS-T-MEL-007
+Spesies: Melon.
+Gejala tampak: Belahan pada kulit buah di sisi, dekat ujung bunga, atau dekat tangkai.
+Kemungkinan penyebab: Perubahan ketersediaan air, kematangan, varietas atau luka fisik. Kerusakan dapat diikuti pembusukan.
+Kondisi pembanding: Jala kulit khas sebagian varietas tidak sama dengan celah terbuka yang memperlihatkan daging buah.
+Pemeriksaan tambahan: Foto dekat dan seluruh buah, perhatikan kedalaman, jaringan lunak, dan riwayat air setelah periode kering.
+Tindakan awal yang aman: Pisahkan buah dengan retakan dalam atau tanda busuk dari buah utuh. Tinjau penyiraman menurut fase dan metode.
+Tingkat urgensi: Periksa segera bila buah membusuk atau beberapa buah mulai retak.
+Keterbatasan observasi foto: Gambar tidak menetapkan penyebab atau menjamin keamanan pangan.
+Sumber: [KB-V01-R01] [KB-V01-R07] [KB-G01-R05]
+
+## Referensi
+
+- [KB-G01-R02] Watering the vegetable garden. University of Minnesota Extension. Ditinjau 2026.
+  Bagian diperiksa: When to water, How drought can affect your harvest, How to water. Kebun tanah Minnesota. Prinsip pemeriksaan media diterapkan dengan penyesuaian lokal, tanpa angka irigasi Minnesota.
+  URL: https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/watering-the-vegetable-garden
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-G01-R03] Fertilizing and watering container plants. Anne Sawyer, University of Minnesota Extension. Ditinjau 2026.
+  Bagian diperiksa: Fertilize regularly, Maintain even moisture. Wadah kebun rumah. Frekuensi, produk dan takaran contoh tidak dipindahkan.
+  URL: https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/fertilizing-and-watering-container-plants
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-G01-R05] Five keys to growing safer fruits and vegetables: promoting health by decreasing microbial contamination. WHO. 2012.
+  Bagian diperiksa: Bagian 2, Kunci 1–5; utamanya Kunci 2–5, hlm. 14–20 tercetak. Prinsip mengurangi kontaminasi untuk kebun kecil, bukan penetapan batas atau izin pangan lokal.
+  URL: https://iris.who.int/bitstream/handle/10665/75196/9789241504003_eng.pdf
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-G03-R02] Categories of alternatives, Pesticide Registration Toolkit. FAO. Tidak tercantum pada halaman.
+  Bagian diperiksa: Cultural practices, Physical methods, Biological control. Pencegahan, kendali mekanis dan perlindungan musuh alami. Produk memerlukan pemeriksaan izin Indonesia.
+  URL: https://www.fao.org/pesticide-registration-toolkit/registration-tools/alternatives/categories-of-alternatives/en
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-G03-R03] Info Literasi: 6 Tepat Pestisida untuk Keamanan Pangan dan Lingkungan. Balai Besar Perpustakaan dan Literasi Pertanian, Kementerian Pertanian. 29 Agustus 2025.
+  Bagian diperiksa: Tepat sasaran, mutu, jenis, waktu, dosis, dan cara. Acuan prinsip label dan PHT. Contoh dosis atau jam tidak digeneralisasi.
+  URL: https://pustaka.bppsdmp.pertanian.go.id/info-literasi/info-literasi-6-tepat-pestisida-untuk-keamanan-pangan-dan-lingkungan
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-V01-R01] Diagnostic help for fruit and vegetable farmers. University of Minnesota Extension. Ditinjau 2026.
+  Bagian diperiksa: FAQ foto dari cahaya alami, dua sisi daun, batang, akar dan area. Teknik dokumentasi sayur/buah dapat ditransfer. Rujukan petugas mengikuti Indonesia.
+  URL: https://extension.umn.edu/agriculture/specialty-crops/diagnostic-help-for-fruit-and-vegetable-farmers
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-V01-R02] Pest Notes: Houseplant Problems. University of California Statewide IPM Program. Tidak tercantum pada halaman.
+  Bagian diperiksa: Table 1, environmental causes dan accurate diagnosis. Tanaman wadah hias. Hanya prinsip gejala tidak spesifik dan diferensial lingkungan digunakan.
+  URL: https://ipm.ucanr.edu/home-and-landscape/houseplant-problems/
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-V01-R03] Serangan Ulat Grayak pada Tanaman Kangkung. BRMP Lingkungan Pertanian. 30 Januari 2025.
+  Bagian diperiksa: Paragraf tanda lubang dan ulat yang bergerak. Lubang dapat menyertai serangan; pengamatan tambahan diperlukan untuk membedakan penyebab.
+  URL: https://lingkungan.brmp.pertanian.go.id/berita/serangan-ulat-grayak-pada-tanaman-kangkung
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-V01-R04] Growing lettuce, endive and radicchio in home gardens. Marissa Schuh dan Jill MacKenzie, University of Minnesota Extension. Ditinjau 2024.
+  Bagian diperiksa: Watering, Harvest, Managing pests, diseases, and disorders. Kebun rumah Minnesota. Gunakan prinsip bolting dan tipburn tanpa menerapkan angka umum ke tropis.
+  URL: https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-lettuce-endive-and-radicchio
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-V01-R05] Hama dan Penyakit pada Tanaman Cabai serta Pengendaliannya. Araz Meilin, BPTP Jambi, Kementerian Pertanian. 2014.
+  Bagian diperiksa: Bab I hlm. cetak 1, 5, 7–10; Bab II hlm. cetak 11–18. Digunakan untuk indikasi visual cabai; pengendalian kimia historis tidak diadopsi.
+  URL: https://hortikultura.pertanian.go.id/wp-content/uploads/2024/11/14bookcabe_watermark.pdf
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-V01-R06] Info Literasi: Kenali Hama dan Penyakit: Kunci Sorgum Sehat, Panen Hebat. Balai Besar Perpustakaan dan Literasi Pertanian, Kementerian Pertanian. 29 September 2026.
+  Bagian diperiksa: Hama yang Mengintai Sorgum, lalat bibit dan ulat tanah. Digunakan untuk pembanding gejala bibit, tanpa mengadopsi penggunaan bahan pengendali.
+  URL: https://pustaka.bppsdmp.pertanian.go.id/info-literasi/info-literasi-kenali-hama-dan-penyakit-kunci-sorgum-sehat-panen-hebat
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-V01-R07] Fruit cracking, Scouting Guides for Problems of Vegetables. University of Kentucky. Tidak tercantum pada halaman.
+  Bagian diperiksa: What is Fruit Cracking, Management. Teks musk melon digunakan untuk retak dan faktor risiko, tanpa mengambil foto karena label foto laman berbeda dari judul.
+  URL: https://veggiescout.mgcafe.uky.edu/fruit-cracking
+  Tanggal akses: 3 Desember 2026.

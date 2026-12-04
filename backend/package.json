@@ -6,11 +6,12 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "typecheck": "tsc --noEmit",
-    "build": "tsc",
+    "build": "tsc && node scripts/package-knowledge.mjs",
     "start": "node dist/server.js",
     "worker:push:dev": "tsx src/push-worker.ts",
     "worker:push": "node dist/push-worker.js",
     "test": "tsx --test tests/*.test.ts",
+    "knowledge:measure": "tsx scripts/measure-knowledge.ts",
     "schema:multi-pet": "tsx src/check-multi-pet.ts",
     "admin:create": "tsx src/cli.ts create",
     "admin:list": "tsx src/cli.ts list",

@@ -1,0 +1,58 @@
+# Dewi Sri — Panduan Budidaya dan Perawatan Kangkung
+
+Kode dokumen: KB-T02A
+Kode induk: KB-T02
+Versi: 1.0
+Bahasa: Indonesia
+Kategori: Tanaman
+Spesies: Kangkung
+Ruang lingkup: Kangkung darat pada pot, polybag dan bedeng tanah. Tipe air dimuat sebagai pembanding cara budidaya dan risiko sumber air.
+Status validasi: Draf terkurasi berbasis referensi. Menunggu peninjauan penyuluh pertanian, tim PKM, dan KWT.
+Tanggal penyusunan: 2026-12-03
+Riwayat versi: Bagian dari pasangan V1.0 pengganti KB-T02_Kangkung_v0.1.txt setelah peninjauan dan verifikasi pengindeksan.
+
+## Kangkung darat dan kangkung air — bedakan cara tanam sejak awal
+
+Kangkung adalah sayuran daun dan batang muda. Tipe darat biasa ditanam dari biji di tanah gembur, bedengan, pot atau polybag. Tipe air tumbuh menjalar di sistem basah, dan stek batang beruas dapat menghasilkan akar. *Ipomoea aquatica* Forssk. merupakan nama botani yang diterima di Kew. Sebagian panduan Indonesia menyebut tipe darat *Ipomoea reptans*. Nama itu tanpa keterangan penulis botani tidak cukup untuk menetapkan takson karena sumber taksonomi mengindeks pemakaian yang berbeda. Gunakan istilah darat dan air untuk memilih sistem, serta catat nama atau varietas pada kemasan benih. Bentuk daun saja kurang untuk mengenali varietas. Fokus perawatan berikut adalah kangkung darat berbasis tanah. [KB-T02-R01] [KB-T02-R04] [KB-T02-R05] [KB-T02-R08] [KB-T02-R09]
+
+## Kangkung darat — siapkan bedeng, pot, atau polybag
+
+Pilih tempat yang mendapat cahaya matahari dan punya sumber air layak. Untuk satu pot, pilih wadah bersih dengan lubang keluar air. Pastikan wadah belum pernah menampung bahan berbahaya. Untuk satu bedeng, gemburkan media dan buat jalan keluar air, terutama di lokasi yang mudah tergenang. Panduan pekarangan Kementerian Pertanian [KB-T02-R02] memberi contoh media pot atau polybag berupa tanah, pupuk kandang matang, dan sekam atau arang sekam dengan perbandingan 1:1:1. Ini contoh awal, bukan resep yang wajib untuk semua kondisi; sesuaikan campuran dengan sifat bahan setempat. Campuran yang sesuai menampung kelembapan tetapi masih meloloskan kelebihan air. Bila air terlalu lama menggenang, buka saluran dan periksa kepadatan campuran. Bila air selalu lolos tanpa melembapkan media, cek apakah media terlalu kering atau sangat berpori. [KB-T02-R01] [KB-T02-R02] [KB-T02-R07]
+
+## Kangkung — mulai dari biji atau stek
+
+Untuk kangkung darat, sebar biji secukupnya di media yang telah dilembapkan dan tutup tipis. Siram pelan agar biji tidak hanyut dan permukaan tidak padat. Tandai hari tanam. Setelah daun baru tumbuh, tipiskan bila rumpun terlalu rapat. Kerjakan dengan tangan bersih dan jaga agar sisa tanaman tegak. Untuk tipe air, pilih stek dari induk yang tampak sehat, tercatat sumbernya, dan tidak berasal dari air yang diragukan. Ruas batang dapat berakar bila ditempatkan pada kondisi sesuai. Gunakan bak atau petak air dengan sumber air yang dapat dinilai kelayakannya. Selokan, limpasan dari kandang, dan air buangan membawa risiko pencemaran. Cara tanaman berakar di air tidak menjamin air tersebut aman untuk pangan. [KB-T02-R01] [KB-T02-R02] [KB-T02-R05] [KB-T02-R07]
+
+## Kangkung darat — kelembapan, cuaca dan cahaya
+
+Untuk kangkung darat, panduan pekarangan Kementerian Pertanian [KB-T02-R02] memberi contoh penyiraman pagi dan sore jika tidak hujan. Ini bukan kewajiban menyiram dua kali sehari tanpa melihat keadaan media. Di pot atau bedeng, periksa kelembapan di bawah permukaan media sebelum menyiram. Jaga media lembap pada masa benih berkecambah tanpa genangan yang menetap. Arahkan air perlahan ke media sampai zona akar lembap. Jika hujan telah membasahi media, cukup cek drainase dan catat pengamatan. Saat panas, berangin, atau wadah kecil cepat kering, periksa lebih sering sesuai kondisi pot. Bila tanaman layu, bandingkan keadaan pagi dan siang sebelum menambah air. Gulma dan rumpun terlalu padat juga dapat menyebabkan pertumbuhan tidak merata. Untuk kangkung air, perhatikan air bersih dan kondisi sistem basah. Logika menyiram pot darat tidak digunakan untuk menilai sistem air. [KB-T02-R01] [KB-T02-R02] [KB-T03-R10]
+
+## Kangkung — pemeliharaan daun, hara dan pemantauan kelompok
+
+Kangkung dipanen bagian daun dan pucuknya, sehingga jaga pertumbuhan daun baru dengan cahaya, kelembapan dan media subur. Pada media baru yang mengandung bahan organik, nilai kondisi tanaman dahulu sebelum menambahkan pupuk. Bila daun menguning, cek pola daun tua atau muda, drainase, dan riwayat bahan atau pupuk. Jangan menyimpulkan kekurangan hara hanya dari warna. Bersihkan alat, kendalikan gulma dan periksa kedua sisi daun untuk lubang baru, ulat, atau bercak. Untuk satu pot, catat keadaan rumpun tersebut. Untuk satu kelompok, periksa beberapa wadah yang menerima cahaya, hujan atau air berbeda. Catat jumlah rumpun yang bergejala dan di mana letaknya. [KB-T02-R01] [KB-T02-R02] [KB-T02-R03] [KB-T03-R10]
+
+## Kangkung — panen, tumbuh ulang dan keamanan pangan
+
+Kualitas panen ditandai pucuk muda, segar dan cukup besar untuk tujuan konsumsi. Pada metode cabut, panen seluruh tanaman sesuai kebutuhan. Pada metode petik berulang, potong pucuk dengan gunting bersih dan sisakan bagian pangkal serta ruas yang masih hidup untuk pertumbuhan kembali. Tergantung tipe dan kesehatan rumpun, pantau tunas baru sebelum menentukan waktu petik berikutnya. Angka hari panen antarsistem berbeda karena titik awalnya bisa berupa biji, stek, atau setelah pemotongan. Cuci tangan dan peralatan. Gunakan air layak minum untuk membilas hasil, tiriskan, dan jauhkan dari kotoran hewan, air limpasan, dan alat kotor. Pisahkan hasil berlendir atau busuk. Hindari mengambil pangan dari lokasi yang mungkin tercemar meskipun daun tampak segar. [KB-T02-R05] [KB-T02-R07] [KB-T02-R10] [KB-T04-R07]
+
+## Kangkung — pertanyaan perawatan
+
+**Haruskah kangkung darat basah seperti kangkung air?** Jaga media darat tetap lembap dan bisa mengalirkan air berlebih. Tanyakan sistem dan jenis benih saat memilih cara tanam.
+
+**Mengapa daun kecil di satu pot?** Periksa cahaya, kerapatan rumpun, drainase, dan umur. Bandingkan dengan pot sejenis sebelum memberi pupuk.
+
+**Bisa panen ulang setelah dicabut?** Tanaman yang dicabut tidak punya pangkal yang tertinggal. Jika ingin memanen lagi dari rumpun yang sama, potong pucuk dan periksa pertumbuhan kembali. Untuk jadwal tanam berkala, catat tanggal semai dan ukuran pucuk, lalu kalibrasi dari panen di lokasi KWT. [KB-T02-R01] [KB-T02-R02] [KB-T02-R05]
+
+## Kangkung — referensi
+
+- [KB-T02-R01] Rahasia Budidaya Kangkung Dimulai dari Mengenal Tanamannya. BBPPLP Kementerian Pertanian, 2026-08-31. Bagian: Jenis-Jenis Kangkung; Syarat Tumbuh Kangkung. Cakupan: Darat/air digunakan sebagai tipe budidaya; penamaan dipertimbangkan bersama Kew. Diakses 3 Desember 2026. https://pustaka.bppsdmp.pertanian.go.id/info-literasi/info-literasi-rahasia-budidaya-kangkung-dimulai-dari-mengenal-tanamannya
+- [KB-T02-R02] Optimasi Lahan Pekarangan: Solusi Pangan Bergizi & Tambahan Penghasilan. BBPPLP Kementerian Pertanian, 2025-06-24. Bagian: Bagian Kangkung. Cakupan: Contoh pot, polybag dan bedeng pekarangan; campuran dan siram mengikuti bahan serta kondisi. Diakses 3 Desember 2026. https://pustaka.bppsdmp.pertanian.go.id/info-literasi/informasi-literasi-optimasi-lahan-pekarangan-solusi-pangan-bergizi-tambahan-penghasilan
+- [KB-T02-R03] Serangan Ulat Grayak pada Tanaman Kangkung. BRMP Lingkungan Pertanian, 2025-01-30. Bagian: Artikel utama, gejala lubang daun dan ulat. Cakupan: Gejala tetap perlu pengamatan; tidak dipakai untuk resep pengendalian. Diakses 3 Desember 2026. https://lingkungan.brmp.pertanian.go.id/berita/serangan-ulat-grayak-pada-tanaman-kangkung
+- [KB-T02-R04] Ipomoea aquatica Forssk.. Plants of the World Online, Royal Botanic Gardens, Kew, Tanpa tanggal publikasi tunggal. Bagian: Nama diterima; sinonim; sebaran. Cakupan: Identitas botani, bukan identifikasi kultivar per foto. Diakses 3 Desember 2026. https://powo.science.kew.org/taxon/268410-1
+- [KB-T02-R05] Ipomoea aquatica (PROSEA). Plant Resources of South-East Asia; Pl@ntUse, Tanpa tanggal terverifikasi. Bagian: Husbandry; Diseases and pests; Harvesting. Cakupan: Sistem Asia Tenggara dengan cara panen berbeda; identitas patogen historis tidak dijadikan keputusan lapangan. Diakses 3 Desember 2026. https://plantuse.plantnet.org/en/Ipomoea_aquatica_(PROSEA)
+- [KB-T02-R07] Five Keys to Growing Safer Fruits and Vegetables. World Health Organization, 2012. Bagian: Bagian 2, kunci 1–5, terutama pengolahan kotoran, air, dan kebersihan peralatan. Cakupan: Prinsip keamanan mikrobiologis umum; tidak menyatakan hasil suatu lokasi aman. Diakses 3 Desember 2026. https://iris.who.int/bitstream/handle/10665/75196/9789241504003_eng.pdf
+- [KB-T02-R08] Ipomoea reptans Anon.. Plants of the World Online, Royal Botanic Gardens, Kew, Tanpa tanggal publikasi tunggal. Bagian: Status nama takson. Cakupan: Satu bentuk nama dengan penulis tertentu; tidak memetakan nama dagang tanpa verifikasi. Diakses 3 Desember 2026. https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:77242186-1
+- [KB-T02-R09] Ipomoea reptans (L.) Poir. ex G.Don. Plants of the World Online, Royal Botanic Gardens, Kew, Tanpa tanggal publikasi tunggal. Bagian: Status dan nama yang diterima. Cakupan: Nama berbeda penulis dengan nama yang sama; tidak dipakai sebagai identitas kangkung darat. Diakses 3 Desember 2026. https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:269666-1
+- [KB-T02-R10] Leafy Green Vegetables in the Tropics: Kangkong. Australian Centre for International Agricultural Research (di-host FAO), 2013. Bagian: Lembar 6: perbanyakan, gejala pengorok daun, panen, penanganan. Cakupan: Kondisi Pasifik; dipakai untuk gejala, tipe dan pemotongan pucuk, bukan untuk instruksi konsumsi mentah. Diakses 3 Desember 2026. https://www.fao.org/fileadmin/templates/agphome/documents/horticulture/WHO/fiji/Factsheet1.pdf
+- [KB-T03-R10] Watering the Vegetable Garden. University of Minnesota Extension, Tanpa tanggal terverifikasi. Bagian: Praktik penyiraman, jenis tanah, cuaca, pengecekan kelembapan. Cakupan: Prinsip irigasi saja; volume dan interval Minnesota tidak diadopsi. Diakses 3 Desember 2026. https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/watering-the-vegetable-garden
+- [KB-T04-R07] Selecting and Serving Produce Safely. U.S. Food and Drug Administration, Tanpa tanggal terverifikasi. Bagian: Preparation, washing and avoiding cross-contamination. Cakupan: Penanganan aman di rumah, bukan penilaian keamanan panen setempat. Diakses 3 Desember 2026. https://www.fda.gov/food/buy-store-serve-safe-food/selecting-and-serving-produce-safely

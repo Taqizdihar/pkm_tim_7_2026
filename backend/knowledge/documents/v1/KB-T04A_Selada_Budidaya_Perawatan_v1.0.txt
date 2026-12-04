@@ -1,0 +1,60 @@
+# Dewi Sri — Panduan Budidaya dan Perawatan Selada
+
+Kode dokumen: KB-T04A
+Kode induk: KB-T04
+Versi: 1.0
+Bahasa: Indonesia
+Kategori: Tanaman
+Spesies: Selada
+Ruang lingkup: Lactuca sativa tipe daun, krop dan romaine. Fokus bedeng dan wadah tanah serta perbedaan hidroponik skala kecil.
+Status validasi: Draf terkurasi berbasis referensi. Menunggu peninjauan penyuluh pertanian, tim PKM, dan KWT.
+Tanggal penyusunan: 2026-12-03
+
+## Selada — tipe daun, krop dan romaine
+
+Selada (*Lactuca sativa* L.) mencakup tipe daun lepas atau keriting, krop seperti butterhead atau crisphead, dan romaine yang cenderung tegak. Kultivar tertentu berwarna hijau atau kemerahan. Bedakan selada yang memang tidak membentuk krop dari selada krop yang belum matang. Tipe menentukan jarak, ukuran siap panen, dan kecocokan dengan panas. Panduan ini mencakup bedeng atau pot tanah, serta perbedaan penting untuk instalasi hidroponik kecil. Tanyakan varietas, lokasi, dan sistem sebelum memilih perawatan. Tanaman lain yang juga disebut selada, misalnya selada air, tidak otomatis mengikuti panduan selada ini. [KB-T04-R01] [KB-T04-R02] [KB-T03-R01]
+
+## Selada tanah — semai, pindah, dan tumbuhkan daun
+
+Siapkan benih berlabel, wadah semai bersih, media gembur yang menahan cukup air, dan pot berlubang atau bedeng yang mengalirkan kelebihan air. Semai dangkal sesuai petunjuk benih dan lembapkan lembut. Jangan biarkan baki tergenang. Beri cahaya setelah bibit muncul. Saat beberapa daun sejati berkembang dan akar memegang media, pindahkan dengan hati-hati. Pertahankan jarak yang memungkinkan bentuk daun atau krop berkembang, sesuai ukuran panen yang dikehendaki. Pada tanam langsung, lakukan penjarangan bila tanaman terlalu rapat. Akar selada relatif kecil dan dangkal. Periksa kelembapan di dekat akar setelah pindah dan saat daun mulai berkembang pesat. [KB-T04-R02] [KB-T03-R01] [KB-T03-R09]
+
+## Selada — cahaya, panas dan hujan
+
+Selada tumbuh baik pada kondisi relatif sejuk. Di daerah panas, tanaman bisa cepat mengangkat tangkai bunga atau menghasilkan krop kecil. Pilih varietas yang sesuai lokasi, cari cahaya yang cukup, dan coba naungan siang yang tetap memungkinkan sirkulasi udara bila panas berulang. Hindari menempatkan semua pot di tempat terlalu teduh dan lembap. Catat perbedaan suhu dan penampilan pada beberapa posisi. Sesudah hujan, cek media sebelum menyiram, terutama wadah yang tidak terkena hujan langsung. Di pot kecil atau saat kering dan berangin, periksa lebih cermat karena akar dangkal dapat mengalami perubahan kelembapan cepat. [KB-T04-R02] [KB-T03-R01] [KB-T03-R10]
+
+## Selada tanah — penyiraman dan pemupukan
+
+Siram di zona akar jika media mulai kering di bawah permukaan. Tujuannya membasahi media sekitar akar tanpa genangan yang lama. Siraman kecil yang hanya mengenai permukaan dapat meninggalkan akar lebih kering daripada yang terlihat. Menjaga kelembapan lebih merata membantu menjaga kualitas daun. Bila banyak daun pucat, cek cahaya, drainase, akar dan pemakaian pupuk terakhir sebelum menambah hara. Untuk rencana pupuk, gunakan kesuburan tanah, kandungan awal media dan petunjuk sesuai jenis produk, serta bahan organik yang diolah dengan baik. Angka pupuk bedeng lapangan tidak langsung berlaku pada pot atau larutan hidroponik. [KB-T04-R02] [KB-T03-R01] [KB-T03-R10] [KB-T02-R07]
+
+## Selada hidroponik — tandon, larutan dan oksigen akar
+
+Selada hidroponik menggunakan larutan nutrisi dengan sistem berbeda seperti aliran tipis melalui saluran atau rakit dengan zona akar beroksigen. Untuk persiapan, gunakan wadah yang sesuai, air layak, nutrisi khusus hidroponik, serta alat cek yang diperlukan oleh sistem. Periksa tandon, ketersediaan larutan, suhu larutan, aliran atau aerasi sesuai desain dan kondisi akar. pH menggambarkan keasaman. EC menunjukkan daya hantar listrik larutan sebagai petunjuk total ion terlarut. EC tidak menunjukkan berapa kadar setiap unsur. Ikuti target pH dan EC sistem serta varietas, berdasarkan pengukuran yang benar. Jika tandon kecil terpapar panas, lindungi tandon sambil mempertahankan cahaya cukup bagi daun. Jangan salin angka ppm atau jadwal dari sistem lain tanpa mengetahui alat ukur, jenis larutan, fase dan desain instalasi. [KB-T04-R03] [KB-T04-R08] [KB-T04-R10]
+
+## Selada — pengamatan, kebersihan dan pencatatan
+
+Periksa daun baru, tepi bagian dalam krop, pangkal, dan akar yang terlihat. Pada instalasi yang berbagi satu tandon, amati apakah gangguan hanya pada posisi tertentu, misalnya ujung saluran, atau muncul pada banyak tanaman sekaligus. Pada satu pot, bandingkan catatan kelembapan dan paparan panas dari hari ke hari. Bila Pet mewakili kelompok, catat lokasi, jumlah, serta masalah yang umumnya terjadi. Bersihkan baki, alat dan sistem sesuai panduan sebelum penanaman berikutnya. Jauhkan hewan dan percikan dari sumber kotor. Pastikan tangan dan alat panen bersih, terutama bila daun akan dimakan mentah. [KB-T02-R07] [KB-T04-R02] [KB-T04-R10]
+
+## Selada — panen menurut tipe dan siapkan dengan aman
+
+Selada daun dapat dipanen saat helaian cukup besar dan masih baik, dengan memetik daun luar bila sesuai metode, atau dengan memanen rumpun. Selada berkrop dipanen ketika bentuk dan ukuran sesuai tipe, sebelum tangkai bunga berkembang. Sertakan ukuran dan kondisi daun bersama catatan varietas, sistem, dan umur. Gunakan pisau atau gunting bersih. Pisahkan daun yang busuk dan tempatkan hasil sehat dalam wadah bersih dan sejuk. Gunakan air layak minum yang mengalir saat mencuci untuk konsumsi. Jauhkan dari alat yang dipakai untuk daging mentah. Cuci tidak menjamin pangan dari sumber tercemar menjadi aman. [KB-T04-R02] [KB-T03-R01] [KB-T04-R07] [KB-T02-R07]
+
+## Selada — pertanyaan perawatan
+
+**Selada tidak membulat, perlu pupuk lagi?** Lihat jenis benih. Selada daun lepas memang tidak membentuk krop. Pada tipe krop, periksa umur, panas, ruang, dan kelembapan.
+
+**Apakah saat panas saya harus menambah nutrisi hidroponik?** Periksa suhu dan volume larutan, aliran dan pengukuran pH/EC. Satu perubahan cuaca tidak menentukan takaran pupuk. Ikuti rancangan instalasi dan catatan pengukuran.
+
+**Benih apa yang cocok untuk pekarangan panas?** Cari varietas yang dijelaskan sesuai kondisi setempat atau lebih lambat berbunga. Uji di beberapa posisi dan catat keberhasilan pembentukan daun saat kondisi panas. [KB-T04-R02] [KB-T04-R03] [KB-T04-R10]
+
+## Selada — referensi
+
+- [KB-T02-R07] Five Keys to Growing Safer Fruits and Vegetables. World Health Organization, 2012. Bagian: Bagian 2, kunci 1–5, terutama pengolahan kotoran, air, dan kebersihan peralatan. Cakupan: Prinsip keamanan mikrobiologis umum; tidak menyatakan hasil suatu lokasi aman. Diakses 3 Desember 2026. https://iris.who.int/bitstream/handle/10665/75196/9789241504003_eng.pdf
+- [KB-T03-R01] Petunjuk Teknis Prima Tani: Budidaya Tanaman Sayuran. W. Setiawati, R. Murtiningsih, G.A. Sopha, T. Handayati; Balai Penelitian Tanaman Sayuran, 2007. Bagian: Caisin hlm. 39–42, Pakchoi hlm. 98–101, Selada hlm. 111–113, Kangkung hlm. 62–64. Cakupan: Contoh produksi lapangan; taksonomi historis dan anjuran pestisida lama perlu verifikasi terkini. Diakses 3 Desember 2026. https://repository.pertanian.go.id/server/api/core/bitstreams/aee784d8-9a8f-4757-9047-cad00feb3094/content
+- [KB-T03-R09] How to Prevent Seedling Damping Off. University of Minnesota Extension, Tanpa tanggal terverifikasi. Bagian: Symptoms; prevention. Cakupan: Prinsip persemaian dan gejala umum; tidak memastikan penyebab tanpa pemeriksaan. Diakses 3 Desember 2026. https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/yard-and-garden-problems/how-to-prevent-seedling-damping-off
+- [KB-T03-R10] Watering the Vegetable Garden. University of Minnesota Extension, Tanpa tanggal terverifikasi. Bagian: Praktik penyiraman, jenis tanah, cuaca, pengecekan kelembapan. Cakupan: Prinsip irigasi saja; volume dan interval Minnesota tidak diadopsi. Diakses 3 Desember 2026. https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/watering-the-vegetable-garden
+- [KB-T04-R01] Lactuca sativa L.. Plants of the World Online, Royal Botanic Gardens, Kew, Tanpa tanggal publikasi tunggal. Bagian: Nama spesies diterima. Cakupan: Identitas botani saja. Diakses 3 Desember 2026. https://powo.science.kew.org/taxon/228239-1
+- [KB-T04-R02] Growing Lettuce, Endive and Radicchio in Home Gardens. University of Minnesota Extension, Tanpa tanggal terverifikasi. Bagian: Tipe, kondisi tumbuh, bolting, penyiraman dan panen selada. Cakupan: Prinsip pekarangan; kalender dan angka Minnesota tidak dijadikan rekomendasi Indonesia. Diakses 3 Desember 2026. https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-lettuce-endive-and-radicchio
+- [KB-T04-R03] Standar Minimal Greenhouse. Direktorat Sayuran dan Tanaman Obat; Ditjen Hortikultura, Tanpa tanggal terverifikasi. Bagian: Perawatan selada hidroponik, hlm. 57–58. Cakupan: Contoh tandon dan perawatan; angka nutrisi/umur panen spesifik metode tidak ditransfer. Diakses 3 Desember 2026. https://hortikultura.pertanian.go.id/wp-content/uploads/2022/12/STANDAR-MINIMAL-GREENHOUSE-2.pdf
+- [KB-T04-R07] Selecting and Serving Produce Safely. U.S. Food and Drug Administration, Tanpa tanggal terverifikasi. Bagian: Preparation, washing and avoiding cross-contamination. Cakupan: Penanganan aman di rumah, bukan penilaian keamanan panen setempat. Diakses 3 Desember 2026. https://www.fda.gov/food/buy-store-serve-safe-food/selecting-and-serving-produce-safely
+- [KB-T04-R08] Sukses Bertani Hidroponik di Dataran Tinggi. UPLAND Project, Kementerian Pertanian, 2023-10-02. Bagian: Hidroponik, pemilihan varietas, pH/nutrisi dan kebersihan. Cakupan: Sistem dataran tinggi; tidak menentukan formula larutan untuk seluruh instalasi. Diakses 3 Desember 2026. https://upland.psp.pertanian.go.id/artikel/1697273604/sukses-bertani-hidroponik-di-dataran-tinggi
+- [KB-T04-R10] Small-scale Hydroponics. University of Minnesota Extension, Tanpa tanggal terverifikasi. Bagian: Deep water culture; nutrient film technique; pest and water management. Cakupan: Prinsip pH, EC, oksigen dan kebersihan; angka sistem riset Minnesota tidak diterapkan. Diakses 3 Desember 2026. https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/small-scale-hydroponics

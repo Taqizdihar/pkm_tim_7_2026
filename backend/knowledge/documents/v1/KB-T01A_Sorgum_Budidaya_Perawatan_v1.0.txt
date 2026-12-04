@@ -1,0 +1,53 @@
+# Dewi Sri — Panduan Budidaya dan Perawatan Sorgum
+
+Kode dokumen: KB-T01A
+Kode induk: KB-T01
+Versi: 1.0
+Bahasa: Indonesia
+Kategori: Tanaman
+Spesies: Sorgum
+Ruang lingkup: Sorgum biji (Sorghum bicolor) pada lahan terbuka skala kecil. Tujuan pakan dan nira membutuhkan panduan tersendiri.
+Status validasi: Draf terkurasi berbasis referensi. Menunggu peninjauan penyuluh pertanian, tim PKM, dan KWT.
+Tanggal penyusunan: 2026-12-03
+
+## Sorgum — memilih varietas sesuai tujuan
+
+Sorgum budidaya adalah *Sorghum bicolor* (L.) Moench. Malai ialah kumpulan bunga dan kemudian biji di ujung batang. Varietas untuk biji pangan, hijauan pakan, dan batang penghasil nira memiliki sifat dan sasaran panen berbeda. Tentukan dulu bagian yang akan dipanen. Untuk kebun pangan KWT, pilih benih varietas biji yang tujuan penggunaannya jelas dan sesuai kondisi setempat. Catat varietas, asal benih, tanggal semai atau tanam, dan petak. Untuk pemanfaatan sebagai pakan, minta panduan khusus peternakan setempat mengenai varietas dan bahan yang dipanen. Panduan ini berfokus pada sorgum biji di lahan kecil. [KB-T01-R01] [KB-T01-R03]
+
+## Sorgum — benih, lokasi, dan drainase
+
+Siapkan benih bermutu, penanda barisan, alat tugal atau alat pembuat lubang kecil, alat siang, dan sumber air yang dapat dipakai saat fase peka. Pilih benih berlabel jelas dari sumber tepercaya, dengan kondisi kering dan bebas dari kerusakan yang terlihat. Jangan gunakan biji konsumsi tanpa mengetahui mutu benihnya. Petakan sinar matahari, sumber air, bekas genangan dan jalur keluarnya limpasan. Tanah gembur dan drainase yang baik membantu penanaman dan pertumbuhan akar. Petak yang sering terendam perlu perbaikan aliran air atau pilihan lokasi lain. Bukaan saluran sebaiknya dapat diperiksa kembali setelah hujan. Sorgum dapat hidup pada lingkungan yang relatif kering, tetapi keberhasilan panen tetap bergantung pada tanah, air pada fase penting, varietas, dan persaingan gulma. [KB-T01-R01]
+
+## Sorgum — tanam dan pertumbuhan awal
+
+Gunakan penanda agar barisan mudah diperiksa serta disiangi. Tanam saat lapisan tempat benih berada cukup lembap. Tutup lubang dengan tanah gembur sehingga kecambah bisa menembus permukaan. Jarak dan jumlah tanaman yang dipertahankan mengikuti tujuan panen, sifat varietas, dan ketersediaan air. Bila benih tumbuh terlalu rapat, lakukan penjarangan setelah tegakan bisa dinilai dan pilih tanaman yang tumbuh baik. Amati bagian baris yang kosong, kecambah patah atau terpotong, serta tanah yang berkerak setelah hujan. Bila muncul masalah, periksa benih, kelembapan, kedalaman tutup, atau gigitan sebelum memutuskan menyulam. Siangi gulma sejak pertumbuhan awal karena laju pertumbuhan awal sorgum memberi waktu bagi gulma untuk bersaing. Hindari mencangkul terlalu dekat batang muda. [KB-T01-R01]
+
+## Sorgum — periksa air dari fase daun hingga isi biji
+
+Pada awal pertumbuhan, termasuk sekitar fase empat daun dalam panduan sorgum lapangan Indonesia, perhatian pada kecukupan air membantu tegakan tumbuh. Amati air kembali ketika bakal malai muncul, bunga membuka, dan terutama saat pengisian biji sampai biji mulai keras. Bila sering hujan, cek kelembapan di sekitar akar dan singkirkan hambatan drainase sebelum menyiram. Saat cuaca panas dan kering, cek tanah di beberapa titik karena tepi petak dan bagian berpasir dapat mengering dahulu. Tambah air bila zona akar mulai kering dan air dapat meresap. Setelah angin kencang, periksa barisan yang miring, batang retak, serta akar terangkat. Toleransi kekeringan bervariasi dan tidak membenarkan menunda pemeriksaan ketika biji sedang terbentuk. [KB-T01-R01]
+
+## Sorgum — pemupukan dengan dasar kondisi petak
+
+Susun pemupukan berdasarkan kesuburan tanah, riwayat pengelolaan, air yang tersedia, dan hasil yang diinginkan. Nitrogen mendukung pertumbuhan daun, sementara kebutuhan fosfor dan kalium juga bergantung pada kandungan tanah dan sasaran produksi. Monograf sorgum membandingkan hasil percobaan dari beberapa tanah dan varietas, sehingga angka percobaan perlu dipertahankan dalam konteks asalnya. Gunakan hasil uji tanah dan pendampingan penyuluh untuk keputusan dosis. Jika penggunaan pupuk granular ditetapkan, tempatkan sesuai petunjuk yang berlaku, jauh dari kontak langsung dengan benih atau pangkal muda. Pertumbuhan pucat atau kerdil dapat berkaitan dengan drainase buruk, gulma, atau gangguan akar. Periksa penyebab tersebut sebelum menambah pupuk. [KB-T01-R01]
+
+## Sorgum — malai, pengamatan rutin, dan kebersihan
+
+Sorgum berubah dari fase daun dan batang menuju kemunculan malai, berbunga, isi biji, lalu pemasakan. Catat tanggal ketika malai terlihat pada beberapa titik petak. Saat sebagian malai masih berbunga dan sebagian sudah berbiji, amati keduanya agar keputusan air dan panen sesuai perkembangan. Periksa daun bawah dan pucuk untuk mencari bercak baru, pangkal batang untuk kerusakan, serta malai untuk biji rusak atau hilang. Bersihkan alat saat berpindah dari petak bermasalah. Untuk Pet yang mewakili satu tanaman, catat tahap dan keadaan tanaman itu. Untuk Pet yang mewakili petak, periksa beberapa titik termasuk area basah, tepi dan bagian tengah, lalu tulis berapa yang menunjukkan masalah. [KB-T01-R01] [KB-T01-R02]
+
+## Sorgum — panen biji dan simpan dengan kering
+
+Periksa gabungan tanda pada beberapa malai: perkembangan malai lengkap, biji berisi dan mengeras, serta perubahan warna daun yang sesuai dengan akhir musim. Monograf menyebut lapisan gelap di dasar biji sebagai petunjuk kematangan fisiologis. Kekeringan atau gangguan batang juga dapat membuat tanaman menguning, sehingga keputusan panen perlu memeriksa bijinya. Potong malai dengan alat bersih, kumpulkan dalam wadah bersih, dan jaga agar bebas dari tanah, hujan, serta kelembapan ulang. Keringkan di alas bersih terlindung, rontokkan dan sortir. Sebagai konteks, monograf mencatat 12–14% kadar air dalam alur pengeringan dan perontokan biji. Untuk penyimpanan, ukur dengan alat sesuai komoditas dan verifikasi target menurut lama simpan, fasilitas, dan tujuan penggunaan. Pisahkan hasil berjamur atau berbau tidak wajar dan minta arahan saat penyebab atau keamanan meragukan. [KB-T01-R01]
+
+## Sorgum — pertanyaan yang sering muncul
+
+**Pet mengingatkan siram, tetapi tadi malam hujan.** Cek media di bawah lapisan permukaan dan lihat saluran. Bila zona akar cukup lembap, catat pengamatan dan periksa lagi saat kondisi berubah. Bila tergenang, lancarkan pembuangan air.
+
+**Bolehkah panen semua malai sekaligus?** Ambil sampel dari beberapa titik. Bila kematangannya berbeda nyata dan skala memungkinkan, panen bertahap memudahkan pemilahan.
+
+**Bolehkah menyalin jarak tanam jagung atau dosis petak tetangga?** Gunakan sasaran panen, panduan varietas, tekstur tanah dan konsultasi setempat. Kesalahan awal yang sering merugikan ialah membiarkan gulma mendominasi, mengabaikan genangan, dan menunggu gejala kering berat ketika biji sedang terisi. [KB-T01-R01]
+
+## Sorgum — referensi
+
+- [KB-T01-R01] Teknologi Budidaya Tanaman Sorgum Unggul Bebas Limbah. Azrai dkk. (penyusun); Balitsereal dan Puslitbang Tanaman Pangan (editor); BRMP Tanaman Pangan (hosting), 2021-01. Bagian: Bab III hlm. 15–24; Bab IV–VI hlm. 35–64. Cakupan: Pertanaman sorgum lapangan; angka uji varietas, dosis dan lokasi tidak berlaku otomatis. Diakses 3 Desember 2026. https://tanamanpangan.brmp.pertanian.go.id/informasi-publik/download/teknologi-budi-daya/teknologi-budi-daya-tanaman-sorgum-unggul-bebas-limbah
+- [KB-T01-R02] Kenali Hama dan Penyakit: Kunci Sorgum Sehat, Panen Hebat. BBPPLP Kementerian Pertanian, 2026-09-29. Bagian: Hama yang Mengintai Sorgum; Penyakit yang Perlu Diwaspadai. Cakupan: Deskripsi gejala lapangan; nama organisme dan saran kimia lama tidak diadopsi sebagai diagnosis atau resep. Diakses 3 Desember 2026. https://pustaka.bppsdmp.pertanian.go.id/info-literasi/info-literasi-kenali-hama-dan-penyakit-kunci-sorgum-sehat-panen-hebat
+- [KB-T01-R03] Sorghum bicolor (L.) Moench. Plants of the World Online, Royal Botanic Gardens, Kew, Tanpa tanggal publikasi tunggal. Bagian: Nama diterima; takson di bawah spesies. Cakupan: Taksonomi, tidak menetapkan praktik budidaya. Diakses 3 Desember 2026. https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:422090-1

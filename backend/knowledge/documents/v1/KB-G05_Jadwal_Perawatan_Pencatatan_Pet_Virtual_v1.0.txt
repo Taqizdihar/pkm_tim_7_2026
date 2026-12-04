@@ -1,0 +1,98 @@
+# Dewi Sri — Jadwal Perawatan dan Pencatatan Pet Virtual
+
+Kode dokumen: KB-G05
+Kode induk: KB-G05
+Versi: 1.0
+Bahasa: Indonesia
+Kategori: Pengetahuan Umum
+Spesies: Lintas spesies
+Ruang lingkup: Cara membaca pengingat, mencatat kegiatan nyata dan memahami kondisi Pet Dewi Sri.
+Status validasi: Draf terkurasi berbasis referensi, menunggu peninjauan ahli dan KWT.
+Tanggal penyusunan: 3 Desember 2026
+
+## Pet Virtual — Budidaya Nyata yang Diwakili
+
+Pet Dewi Sri adalah catatan virtual tentang tanaman atau hewan yang dimiliki atau dirawat anggota. Katalog Pet menunjukkan jenis, seperti kangkung, lele atau ayam petelur. Pet Saya menunjukkan unit budidaya anggota. Mode individual mewakili satu tanaman atau satu ekor. Mode kelompok dapat mewakili satu bedeng, isi satu kolam, atau satu kelompok ayam yang dirawat bersama. Dua kolam lele dengan pengelolaan air terpisah dapat dibuat sebagai dua Pet supaya jadwal dan catatan masing-masing mudah diperiksa. Catat jumlah yang mewakili unit fisik dan perbarui ketika jumlah berubah. [KB-G05-R01] [KB-G05-R02]
+
+Pilih nama yang membedakan unit, misalnya “Kangkung pot depan” dan “Kangkung bedeng belakang”. Pastikan Pet terpilih sesuai yang benar-benar diperiksa. Rawat Bersama dipakai untuk satu tindakan nyata yang sama pada Pet sejenis yang dipilih dan dikonfirmasi. Jika dua kolam mendapat tindakan berbeda, catat terpisah. Jumlah tanaman atau ekor menunjukkan besarnya kelompok dan tidak menggandakan catatan, pengaruh virtual, atau poin. Saat Pet diarsipkan, jadwal dinonaktifkan dan riwayat tersimpan. Tinjau jadwal lagi bila Pet dipulihkan. [KB-G05-R01] [KB-G05-R02]
+
+## Jadwal Perawatan — Pengingat dan Keputusan di Lokasi
+
+Jadwal membantu mengingat kapan suatu unit perlu diperiksa atau dirawat. Aplikasi mendokumentasikan jadwal harian, hari tertentu, dan interval. Apabila profil yang sudah terbit tersedia, anggota dapat meninjau lalu memakai rekomendasi, mengatur sendiri atau menundanya. Jenis budidaya, zona waktu, tahap tumbuh dan metode yang dipakai membantu memilih pengingat yang masuk akal. Jam dan pengulangan pada draf aplikasi merupakan konteks pengingat yang perlu ditinjau, misalnya jam pemeriksaan kelembapan atau respons ikan terhadap pakan. [KB-G05-R01] [KB-G05-R03] [KB-G05-R04]
+
+Ketika pengingat berbunyi, lihat keadaan fisik sebelum memutuskan pemberian air, pakan, pupuk atau perubahan air. Sesudah hujan, satu pot mungkin lembap dan pot di bawah atap mungkin kering. Jika respons makan ikan turun, cek aerasi dan air sebelum menambah pakan. Air minum ayam perlu tersedia di antara waktu pengingat. Revisi jadwal bila kondisi musim, jenis wadah, fase, atau pembagian kerja KWT berubah. Bila pemeriksaan menunjukkan kondisi gawat, tangani saat itu sesuai keahlian dan hubungi petugas yang sesuai. [KB-G05-R03] [KB-G05-R04] [KB-G02-R05] [KB-G02-R06]
+
+## Pencatatan — Bedakan Pemeriksaan dan Perawatan Fisik
+
+Pemeriksaan adalah melihat atau mengukur keadaan, misalnya mengecek kelembapan tanah, ketersediaan air minum, respons pakan atau kebersihan kolam. Perawatan fisik adalah tindakan yang benar-benar dilakukan, seperti menyiram, memberi makan atau membersihkan wadah. Dalam pelacakan kegiatan yang tersedia, pemeriksaan dapat dicatat sebagai cukup diperiksa, perlu perhatian, atau dengan penegasan bahwa tindakan fisik terkait juga dilakukan. Hanya opsi tindakan fisik membuat log perawatan. Riwayat pemeriksaan disimpan terpisah dan laporan perhatian dapat ditangani melalui konfirmasi tersendiri. Ketersediaan alur ini mengikuti versi dan kesiapan fitur aplikasi. [KB-G05-R05] [KB-G05-R06]
+
+Catat Pet, waktu pelaksanaan, apa yang terlihat, dan tindakan yang sudah dilakukan. Jika jumlah atau ukuran membantu, tulis satuan dan cara mengukurnya. Contoh catatan: “07.10, kangkung pot depan, media masih lembap, lubang dasar lancar, diperiksa saja”. Contoh lain: “15.20, kolam nila belakang, pakan sebelumnya tersisa, tidak menambah pakan, cek aerator bekerja, hubungi penyuluh jika perilaku bertambah buruk”. Tulis waktu pelaksanaan jika baru mencatat belakangan, sesuai opsi yang tersedia. Catatan membantu anggota lain membandingkan perubahan dan mencegah tindakan yang terulang karena komunikasi terputus. [KB-G05-R05] [KB-G05-R06]
+
+## Status Virtual — Arti Indikator dan Pemeriksaan Nyata
+
+Status Pet virtual Dewi Sri bukan diagnosis medis, hasil pembacaan sensor biologis, atau bukti kesehatan nyata. Label seperti Terawat, Waktunya merawat, Perlu dirawat atau Perlu perhatian mencerminkan catatan kegiatan, jadwal efektif, waktu toleransi, atau laporan perhatian anggota. Kondisi belum diketahui dapat muncul ketika informasi rutinitas belum cukup. Pose dan persentase menggambarkan catatan di aplikasi. Jika Pet terlihat layu atau sakit di layar, cek alasan yang tercatat lalu amati unit fisik: media dan pangkal tanaman, air dan perilaku ikan, atau pakan, air minum dan napas ayam. [KB-G05-R05]
+
+Menyelesaikan tugas di aplikasi tidak memberi makan hewan, menyiram tanaman, atau memperbaiki kualitas air secara fisik. Lakukan perawatan karena pengamatan dan kebutuhan unit nyata. Poin serta animasi tidak memberi dasar untuk menyiram lagi, menambah pakan, mencampur bahan ke kolam atau mengulang perlakuan yang telah dilakukan. Sebaliknya, bila Pet berlabel Terawat tetapi beberapa ikan megap-megap, tanaman layu dengan cepat, atau ayam mengalami gangguan napas, utamakan inspeksi nyata dan hubungi penyuluh pertanian, petugas kesehatan ikan, atau dokter hewan/Puskeswan sesuai kasus. [KB-G05-R02] [KB-G05-R05] [KB-V02-R01] [KB-G02-R06]
+
+## Tanya Tani — Kapan Membawa Catatan dan Foto
+
+Saat kondisi berubah, sebutkan Pet yang dimaksud, apa yang diamati langsung, kapan terlihat, berapa unit terdampak, dan tindakan terakhir yang benar-benar dilakukan. Foto yang jelas dapat menambah konteks, tetapi ambil hanya jika keadaan aman. Pertanyaan singkat seperti “tiga dari dua belas ayam tidak mau makan sejak pagi, tempat minum berfungsi, satu ekor bernapas dengan paruh terbuka” memberi informasi lebih banyak daripada “Pet saya sakit”. Untuk tanda berat, hubungi petugas setempat sambil menyiapkan catatan. [KB-G05-R07] [KB-G02-R06] [KB-V02-R01]
+
+Jika prakiraan berbeda dari keadaan yang dilihat, tulis pengamatan setempat pada catatan. Pada implementasi Phase 9E, Cuaca Tani menggunakan Open-Meteo melalui backend setelah lokasi kebun dikonfirmasi. Prakiraan saat ini, per jam, dan hingga tujuh hari tersedia jika layanan diaktifkan dan berhasil diakses. Data cuaca hanya dibagikan ke Tanya Tani jika anggota memilihnya untuk pertanyaan terkait. Prakiraan bukan pengukuran langsung kelembapan tanah, kualitas air atau kondisi hewan. Jika data tidak tersedia, cek prakiraan resmi secara langsung bila diperlukan. Penanda aplikasi membantu mengingat pekerjaan, sedangkan data yang bisa diperiksa di lokasi membantu menentukan apakah perawatan fisik diperlukan sekarang. [KB-G05-R01] [KB-G02-R01]
+
+## Referensi
+
+- [KB-G02-R01] Data Prakiraan Cuaca Terbuka BMKG. BMKG. Tidak tercantum pada halaman.
+  Bagian diperiksa: Cakupan kelurahan/desa, interval dan definisi unsur. Prakiraan wilayah dan waktu, bukan pengukuran budidaya.
+  URL: https://data.bmkg.go.id/prakiraan-cuaca/
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-G02-R05] SPO Budidaya Ikan Nila/Lele di Bak Bulat. Balai Perikanan Budidaya Air Tawar Sungai Gelam, Ditjen Perikanan Budidaya, KKP. 2025.
+  Bagian diperiksa: Uraian Bioflok; Proses Sortir; Masalah Umum dan Solusinya, hlm. PDF 18–20. Bak bulat nila/lele bioflok, terutama dukungan konsep aerasi, pemeriksaan saat gangguan dan risiko perubahan air.
+  URL: https://kkp.go.id/storage/Materi/panduan-budi-daya-ikan-nilalele-di-bak-bulat-bioflok6982e9ada5a67/materi-6982e9adaa327.pdf
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-G02-R06] Pedoman Kesejahteraan Hewan pada Peternakan Ayam Petelur (Layer). Tim Direktorat Kesehatan Masyarakat Veteriner, Pertanian Press. Mei 2023.
+  Bagian diperiksa: Persyaratan suhu, ventilasi, air minum dan pemeriksaan harian. Prinsip kesejahteraan petelur. Kandang, fase dan strain beragam.
+  URL: https://epublikasi.pertanian.go.id/index.php/pertanianpress/catalog/download/48/45/292?inline=1
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-G05-R01] Dewi Sri, README.md. Tim PKM 7 Dewi Sri. Cabang main pada tanggal akses.
+  Bagian diperiksa: Multi-Pet, jadwal, cakupan fitur termasuk panel cuaca. Versi repositori diperiksa secara otorisasi baca; fitur aktif dapat berbeda menurut penyebaran.
+  URL: https://github.com/Taqizdihar/pkm_tim_7_2026/blob/main/README.md
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-G05-R02] Multi-Pet implementation and verification. Tim PKM 7 Dewi Sri. 27 November 2026.
+  Bagian diperiksa: Implemented behavior, batas care dan Rawat Bersama, arsip dan riwayat. Rujukan perilaku aplikasi, bukan saran unit budidaya komersial.
+  URL: https://github.com/Taqizdihar/pkm_tim_7_2026/blob/main/docs/multi-pet-verification.md
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-G05-R03] Resolusi jadwal perawatan. Tim PKM 7 Dewi Sri. Cabang main pada tanggal akses.
+  Bagian diperiksa: Penerimaan jadwal, mode tindakan, penyelesaian dan batas Phase 9B. 9B menjelaskan definisi; hasil dan pemeriksaan terbaru dilengkapi Phase 9C.
+  URL: https://github.com/Taqizdihar/pkm_tim_7_2026/blob/main/docs/care-planning/effective-scheduling.md
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-G05-R04] Rujukan dan batas penerapan. Tim PKM 7 Dewi Sri. Cabang main pada tanggal akses.
+  Bagian diperiksa: Pengingat draf dan batas bukti. Jam, toleransi atau pengulangan di aplikasi adalah draf pengamatan untuk tinjauan KWT.
+  URL: https://github.com/Taqizdihar/pkm_tim_7_2026/blob/main/docs/care-planning/agricultural-references.md
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-G05-R05] Kebijakan kondisi 9c-v1. Tim PKM 7 Dewi Sri. Cabang main pada tanggal akses.
+  Bagian diperiksa: Tabel kondisi, pose, persentase, rentang evaluasi. Status digital berdasarkan catatan; pemeriksaan nyata diperlukan.
+  URL: https://github.com/Taqizdihar/pkm_tim_7_2026/blob/main/docs/care-condition/condition-policy.md
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-G05-R06] Mencatat kegiatan perawatan. Tim PKM 7 Dewi Sri. Cabang main pada tanggal akses.
+  Bagian diperiksa: Opsi pemeriksaan, perawatan fisik, riwayat dan waktu pencatatan. Perilaku dokumentasi Phase 9C, mengikuti kesiapan fitur.
+  URL: https://github.com/Taqizdihar/pkm_tim_7_2026/blob/main/docs/care-condition/care-completion.md
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-G05-R07] Phase 10E · Tanya Tani dan Uji Tanya Tani. Tim PKM 7 Dewi Sri. Cabang main pada tanggal akses.
+  Bagian diperiksa: Pembuka, dukungan foto, dan Uji Tanya Tani. Penjelasan jalur foto dan input, bukan validasi diagnosis aplikasi.
+  URL: https://github.com/Taqizdihar/pkm_tim_7_2026/blob/main/docs/phase-10e-ai-playground-and-consultation-refinement.md
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-V02-R01] Introduction to Fish Health Management (CIR921). Ruth Francis-Floyd, Natalie K. Stilwell dan Roy P.E. Yanong, UF/IFAS Extension. 1990, direvisi Juni 2025.
+  Bagian diperiksa: Determining If Your Fish Are Sick, What to Do If Your Fish Are Sick, hlm. 1–2. Diferensial dan pemeriksaan dasar, tanpa tata cara pengiriman spesimen atau penggunaan obat dari AS.
+  URL: https://edis.ifas.ufl.edu/publication/FA004/pdf
+  Tanggal akses: 3 Desember 2026.

@@ -69,10 +69,11 @@ export interface ConsultationMetadata {
   refused?: boolean;
   latencyMs?: number;
   weatherContextUsed?: boolean;
-  generationMode?: 'aiones_full' | 'hybrid_rag' | 'gemini_only' | 'local';
+  generationMode?: 'aiones_full' | 'hybrid_rag' | 'local_rag' | 'gemini_only' | 'local';
   ragStatus?: 'active' | 'disabled' | 'not_selected';
   fullRag?: { status: string };
   retrieval?: { status: string };
+  localRetrieval?: {status:string};
   sources?: string[];
   sourceAttribution?: 'provider_reported' | 'supplied_context' | 'model_referenced_context';
   performance?: { totalMs: number };

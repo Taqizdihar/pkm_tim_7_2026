@@ -1,0 +1,54 @@
+# Dewi Sri — Gejala, Hama, Penyakit, dan Penanganan Awal Sawi
+
+Kode dokumen: KB-T03B
+Kode induk: KB-T03
+Versi: 1.0
+Bahasa: Indonesia
+Kategori: Tanaman
+Spesies: Sawi
+Ruang lingkup: Sawi hijau/caisim untuk daun pada tanah atau wadah, dengan pakcoy sebagai kelompok pembanding. Varietas lokal perlu dikonfirmasi.
+Status validasi: Draf terkurasi berbasis referensi. Menunggu peninjauan penyuluh pertanian, tim PKM, dan KWT.
+Tanggal penyusunan: 2026-12-03
+
+## Sawi — bedakan pertumbuhan normal dari gangguan
+
+Sawi daun yang tampak baik membentuk daun baru dengan tangkai yang tegak sesuai tipenya. Tangkai pakcoy yang tebal dan warna khas varietas bisa normal. Amati apakah tanaman lebih kecil daripada tanaman sejenis yang ditanam bersamaan. Satu daun tua yang rusak tidak memberi informasi yang sama dengan banyak daun muda berubah, pucuk terhambat, atau seluruh kelompok semai rebah. Catat umur, jenis, wadah, cuaca, pembagian gejala dalam bedeng, dan tindakan terakhir sebelum mencari penyebab. [KB-T03-R01] [KB-T03-R11]
+
+## Sawi — daun berlubang karena pemakan daun atau sobekan
+
+Ulat daun kubis (*Plutella xylostella*) adalah salah satu hama yang dicatat pada caisim. Larva dapat membuat kerusakan tipis seperti jendela dan lubang. Ulat pemakan daun lain juga mungkin ada. Lubang kecil seperti bekas tembakan pada bibit cocok dengan kemungkinan kumbang loncat, terutama bila terlihat kumbang kecil melompat saat daun diganggu. Cek bawah daun, bagian tengah rumpun, dan adanya ulat, kotoran, atau kerusakan pada daun paling muda. Setelah angin dan hujan, sobekan mekanis juga mungkin terutama bila searah. Bila terlihat ulat pada sedikit tanaman, pungut secara aman dan pantau daun baru. Dokumentasikan bila kerusakan bertambah cepat. [KB-T03-R01] [KB-T03-R05] [KB-T03-R06]
+
+## Sawi — daun muda berubah bentuk dan kutu pengisap
+
+Daun mengerut atau pucuk terhambat dapat berkaitan dengan kelompok kutu pengisap, terutama bila terlihat koloni pada pucuk atau bawah daun. Sebagian koloni kutu daun kubis dilapisi tampilan lilin dan berkumpul di bagian yang terlindung. Periksa juga apakah beberapa tanaman serentak berubah setelah pemupukan, cuaca ekstrem, atau produk semprot. Pola mosaik atau belang bersama daun berubah bentuk perlu dibedakan dari gangguan nutrisi dan kondisi akar. Foto satu daun keriting belum cukup untuk menentukan kutunya atau menyatakan infeksi virus. Periksa tanaman tetangga, pisahkan wadah yang sangat bergejala bila memungkinkan, dan jangan gunakan sebagai sumber bahan tanam. Hubungi penyuluh bila masalah terus meluas. [KB-T03-R07] [KB-T03-R11]
+
+## Sawi — bercak daun, bagian basah, dan pembusukan
+
+Bercak bulat gelap dengan garis sepusat merupakan salah satu pola yang dapat dijumpai pada bercak Alternaria. Penyebab lain bisa muncul dengan pola serupa. Bila tepi bercak tampak basah, jaringan menjadi lunak, atau sebagian rumpun cepat membusuk, periksa pangkal, drainase dan sebaran masalah. Amati apakah hujan, percikan tanah, atau daun basah berkepanjangan mendahului penyebaran. Dengan alat bersih, pisahkan hasil yang busuk, periksa dan perbaiki drainase, dan siram ke media bila air tambahan diperlukan. Bila gejala baru terus muncul, minta pemeriksaan penyuluh dan berikan foto serta riwayat semai dan pembasahan daun. Jangan gunakan pola bercak saja untuk memilih fungisida. [KB-T03-R01] [KB-T03-R08] [KB-T03-R11] [KB-T02-R07]
+
+## Sawi — layu, pangkal semai melemah, atau akar membengkak
+
+Bibit yang roboh dengan pangkal sempit, lembek atau basah perlu diperiksa untuk gangguan rebah semai. Sawi lebih besar mudah layu bila media kering atau akar rusak karena jenuh. Pada akar gada, akar bisa membesar tidak beraturan dan tanaman kerdil, kuning, serta mudah layu. Tanaman layu pada tanah lembap perlu dibedakan berdasarkan pangkal dan akar, bukan warna daun saja. Bila mengangkat satu sampel, tampung tanahnya agar tidak tersebar. Pisahkan wadah yang terdampak, cek aliran air, dan bersihkan alat sebelum pindah petak. Jangan memindahkan tanah dari area yang dicurigai mengalami akar gada. Minta penyuluh memeriksa sampel dan sejarah tanaman keluarga Brassicaceae di petak itu. [KB-T03-R04] [KB-T03-R09] [KB-T03-R10]
+
+## Sawi — pencegahan, foto, dan kapan perlu bantuan
+
+Gunakan bibit sehat, wadah bersih, drainase baik dan jarak yang mudah diperiksa. Cek bagian bawah daun dan pucuk secara berkala. Bila terjadi masalah, foto hamparan, tanaman utuh, atas dan bawah daun serta pangkal. Untuk dugaan masalah akar, foto akar dari sampel terbatas dengan tanah ditampung. Cantumkan varietas, umur, ukuran wadah, keadaan media, cuaca, pupuk terakhir, dan banyaknya tanaman yang terkena. Foto tidak cukup untuk memastikan kadar hara, identitas patogen, atau status keamanan pangan. Bila banyak bibit roboh, ada akar bengkak, daun baru terserang luas, atau banyak rumpun membusuk dengan cepat, hubungi penyuluh pertanian. Gunakan produk pengendalian terdaftar hanya bila sesuai label, jenis tanaman dan sasaran, dengan memperhatikan masa tunggu panen yang tercantum. [KB-T03-R01] [KB-T03-R04] [KB-T03-R05] [KB-T03-R09]
+
+## Sawi — pertanyaan penanganan
+
+**Daun sawi bolong kecil banyak. Pasti ulat?** Cek ulat dan kotoran, serta amati kumbang kecil yang melompat. Bila tidak terlihat hama, lihat apakah lubang baru muncul pada daun muda dan cari pola setelah cuaca buruk.
+
+**Sawi layu walau basah. Apa perlu pupuk atau air?** Cek pangkal, saluran dan akar sampel. Hentikan penambahan air selama media jenuh. Bila akar membengkak atau banyak tanaman layu, minta pemeriksaan sebelum memindahkan media atau menanam ulang. [KB-T03-R04] [KB-T03-R05] [KB-T03-R06] [KB-T03-R10]
+
+## Sawi — referensi
+
+- [KB-T02-R07] Five Keys to Growing Safer Fruits and Vegetables. World Health Organization, 2012. Bagian: Bagian 2, kunci 1–5, terutama pengolahan kotoran, air, dan kebersihan peralatan. Cakupan: Prinsip keamanan mikrobiologis umum; tidak menyatakan hasil suatu lokasi aman. Diakses 3 Desember 2026. https://iris.who.int/bitstream/handle/10665/75196/9789241504003_eng.pdf
+- [KB-T03-R01] Petunjuk Teknis Prima Tani: Budidaya Tanaman Sayuran. W. Setiawati, R. Murtiningsih, G.A. Sopha, T. Handayati; Balai Penelitian Tanaman Sayuran, 2007. Bagian: Caisin hlm. 39–42, Pakchoi hlm. 98–101, Selada hlm. 111–113, Kangkung hlm. 62–64. Cakupan: Contoh produksi lapangan; taksonomi historis dan anjuran pestisida lama perlu verifikasi terkini. Diakses 3 Desember 2026. https://repository.pertanian.go.id/server/api/core/bitstreams/aee784d8-9a8f-4757-9047-cad00feb3094/content
+- [KB-T03-R04] Clubroot. University of Minnesota Extension, Tanpa tanggal terverifikasi. Bagian: Identifikasi, perpindahan tanah dan pencegahan. Cakupan: Keluarga Brassicaceae di Minnesota; tidak menentukan umur rotasi atau prevalensi di Indonesia. Diakses 3 Desember 2026. https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/yard-and-garden-problems/clubroot
+- [KB-T03-R05] Diamondback Moth. UC Statewide IPM Program, Tanpa tanggal terverifikasi. Bagian: Description, damage and management. Cakupan: Gejala tanaman Brassica; ambang dan produk California tidak ditransfer. Diakses 3 Desember 2026. https://ipm.ucanr.edu/agriculture/cole-crops/diamondback-moth/
+- [KB-T03-R06] Flea Beetles. UC Statewide IPM Program, Tanpa tanggal terverifikasi. Bagian: Description, damage and management. Cakupan: Pembanding pola lubang pada Brassica; tidak menentukan spesies setempat. Diakses 3 Desember 2026. https://ipm.ucanr.edu/agriculture/cole-crops/flea-beetles/
+- [KB-T03-R07] Cabbage Aphid. UC Statewide IPM Program, Tanpa tanggal terverifikasi. Bagian: Description and damage. Cakupan: Pembanding untuk kutu pengisap pada Brassica; bukan rekomendasi produk. Diakses 3 Desember 2026. https://ipm.ucanr.edu/agriculture/cole-crops/cabbage-aphid/
+- [KB-T03-R08] Alternaria Leafspot. UC Statewide IPM Program, Tanpa tanggal terverifikasi. Bagian: Symptoms, comments and management. Cakupan: Pembanding gejala bercak pada Brassica; penyebab lokal tetap perlu diperiksa. Diakses 3 Desember 2026. https://ipm.ucanr.edu/agriculture/cole-crops/alternaria-leafspot/
+- [KB-T03-R09] How to Prevent Seedling Damping Off. University of Minnesota Extension, Tanpa tanggal terverifikasi. Bagian: Symptoms; prevention. Cakupan: Prinsip persemaian dan gejala umum; tidak memastikan penyebab tanpa pemeriksaan. Diakses 3 Desember 2026. https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/yard-and-garden-problems/how-to-prevent-seedling-damping-off
+- [KB-T03-R10] Watering the Vegetable Garden. University of Minnesota Extension, Tanpa tanggal terverifikasi. Bagian: Praktik penyiraman, jenis tanah, cuaca, pengecekan kelembapan. Cakupan: Prinsip irigasi saja; volume dan interval Minnesota tidak diadopsi. Diakses 3 Desember 2026. https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/watering-the-vegetable-garden
+- [KB-T03-R11] Morfologi dan Klasifikasi Tanaman Sawi dan Sawi Packcoy. BRMP Papua (hosting), Tanpa tanggal terverifikasi. Bagian: Morfologi, klasifikasi, panen, gangguan tanaman. Cakupan: Pembedaan tipe dan morfologi perbandingan; klasifikasi lama dan rincian pestisida tidak diadopsi. Diakses 3 Desember 2026. https://papua.brmp.pertanian.go.id/storage/assets/uploads/publikasi/4P3UEn1L6OOvzsR4pqjyag8L621KclWu3slK4HPu.pdf

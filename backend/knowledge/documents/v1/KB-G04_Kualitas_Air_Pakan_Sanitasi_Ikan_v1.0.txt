@@ -1,0 +1,65 @@
+# Dewi Sri — Kualitas Air, Pakan, dan Sanitasi Ikan
+
+Kode dokumen: KB-G04
+Kode induk: KB-G04
+Versi: 1.0
+Bahasa: Indonesia
+Kategori: Pengetahuan Umum
+Spesies: Lele, Nila, Ikan Mas
+Ruang lingkup: Budidaya ikan air tawar skala kecil pada kolam tanah, bak, kolam terpal, dan sistem bioflok dengan parameter sesuai spesies serta fase.
+Status validasi: Draf terkurasi berbasis referensi. Menunggu peninjauan penyuluh perikanan atau petugas kesehatan ikan, tim PKM, dan KWT.
+Tanggal penyusunan: 2026-12-03
+
+## Kualitas Air Kolam Ikan — Pengamatan dan Pengukuran
+
+Amati warna dan bau air, busa yang menetap, sisa pakan, kotoran, aliran masuk dan keluar, serta perilaku ikan. Air yang jernih masih dapat memiliki oksigen rendah atau senyawa nitrogen berlebih. Air hijau pada kolam tanah dan air kecokelatan pada bioflok dapat memiliki arti yang berbeda. Catat perubahan dibanding keadaan biasanya dan hubungkan dengan ukurannya, misalnya suhu, oksigen terlarut, pH, amonia, dan nitrit. Pengukuran membantu menentukan apakah masalah ada pada air atau perlu pemeriksaan kesehatan ikan. [KB-G04-R01] [KB-G04-R02] [KB-G04-R03] [KB-G04-R04]
+
+Catat jam dan lokasi ambil sampel, misalnya sebelum memberi pakan atau setelah hujan, serta kedalaman jika alat mendukung. Periksa alat dan ikuti petunjuk pengukuran. Saat harus membandingkan angka, gunakan jenis satuan dan metode uji yang sama. Pilih target menurut spesies, umur ikan, sistem, dan rujukan yang dipakai pendamping budidaya. Angka pH tidak bersatuan. Suhu ditulis dalam derajat Celsius dan oksigen terlarut umumnya ditulis dalam mg/L. [KB-G04-R01] [KB-G04-R02] [KB-G04-R03]
+
+## Oksigen Terlarut dan Suhu — Risiko Pagi, Panas, dan Aerasi Mati
+
+Oksigen terlarut (DO) adalah oksigen dalam air yang dipakai ikan untuk bernapas. DO berubah karena suhu, respirasi ikan dan mikroorganisme, fotosintesis, aerasi, dan banyaknya bahan organik. Pada kolam yang banyak plankton, oksigen bisa lebih rendah menjelang pagi karena sepanjang malam terjadi respirasi tanpa fotosintesis. Air yang menghangat dapat menahan lebih sedikit oksigen, sementara kebutuhan ikan dapat meningkat. Ukur DO dan suhu saat masalah muncul. Pengamatan sore yang baik tidak menjamin keadaan subuh. [KB-G04-R01] [KB-G04-R02]
+
+Banyak ikan megap-megap, berkumpul di aliran masuk, atau berenang tidak seperti biasanya merupakan alasan untuk bertindak cepat. Cek sumber listrik, aerator, selang, dan sumbatan. Tingkatkan aerasi yang aman dan tunda pakan bila ikan menunjukkan kesulitan bernapas atau DO terukur rendah. Hubungi petugas jika kejadian berat, meluas, atau ikan mulai mati, sekalipun ukurannya belum lengkap. Lele Afrika (Clarias gariepinus) dapat mengambil udara di permukaan. Napas berulang pada banyak ikan atau perubahan dari pola biasa tetap perlu diperiksa. [KB-G04-R01] [KB-G04-R02] [KB-G04-R04] [KB-G04-R06]
+
+## pH, Amonia, Nitrit, dan Alkalinitas Kolam Ikan
+
+pH menunjukkan seberapa asam atau basa air. pH kolam dapat turun pada malam hari dan naik ketika fotosintesis meningkat. Alkalinitas adalah kemampuan air menahan perubahan pH. Pada sistem dengan pH yang sering berubah atau petunjuk pengelolaan alkalinitas yang khusus, bawa catatan hasil ukur ke penyuluh sebelum mengoreksi air. Bau dan penampilan air saja tidak cukup untuk menilai pH, amonia, maupun nitrit. [KB-G04-R01] [KB-G04-R02] [KB-G04-R03]
+
+Amonia berasal dari ekskresi ikan dan penguraian bahan organik. Bagian amonia yang tidak terionisasi (NH₃) lebih beracun, dan bagiannya meningkat ketika pH dan suhu naik. Hasil **TAN** (total nitrogen amonia) dan hasil **NH₃** memiliki arti berbeda. Nitrit adalah senyawa antara dalam perubahan amonia menjadi nitrat dan dapat membahayakan ikan ketika menumpuk. Berikan jenis hasil, nilai, satuan pada kemasan alat, pH, serta suhu kepada petugas. Hindari menetapkan dosis garam, kapur, atau bahan koreksi dari tebakan atau resep untuk spesies lain. [KB-G04-R02] [KB-G04-R03] [KB-G04-R05]
+
+## Pakan Ikan — Respons Makan dan Penyesuaian Jumlah
+
+Pilih pakan menurut spesies, fase, dan ukuran mulut. Perkiraan biomassa dihitung dari jumlah ikan yang masih hidup dan bobot rata-rata contoh yang mewakili. Dalam sistem dengan ransum terencana, gunakan perkiraan itu bersama petunjuk pakan dan kondisi air. Amati ikan mendekat, mengambil pakan, atau meninggalkan sisa. Bila ikan mendadak tidak mau makan, cek oksigen, suhu, pH, perubahan pakan, dan riwayat pemeliharaan. Hentikan tambahan pakan saat ikan menunjukkan stres berat atau DO rendah, dan evaluasi kondisi sebelum melanjutkan pakan. [KB-G04-R01] [KB-G04-R02] [KB-G04-R04]
+
+Sisa pakan meningkatkan beban organik dan limbah nitrogen. Bersihkan sisa yang dapat dijangkau tanpa mengaduk endapan berlebihan. Simpan pakan di tempat kering. Catatan penting mencakup waktu, jumlah pakan yang diberikan, respons ikan, dan kondisi air. Kebutuhan pakan berubah setelah kematian, sortir, atau panen sebagian. Pedoman untuk satu ukuran benih atau satu bak intensif perlu diperiksa sebelum diterapkan di kolam lain. [KB-G04-R01] [KB-G04-R02] [KB-G04-R04]
+
+## Sanitasi dan Pengelolaan Air — Kolam Konvensional serta Bioflok
+
+Pada kolam konvensional, jenis sumber air, kemampuan drainase, volume, dan mutu air menentukan kapan penambahan atau pergantian sebagian air layak dilakukan. Ukur kondisi kolam dan air pengganti, termasuk suhu dan pH, serta tinjau keamanan sumber. Perubahan mendadak dapat membuat ikan stres. Hindari memasukkan air yang berisiko membawa limbah, hama, atau kontaminasi. Cegah luapan ke kolam lain dan bersihkan peralatan sebelum berpindah antarkolam. [KB-G04-R01] [KB-G04-R02]
+
+Pada bioflok, periksa aerasi dan pencampuran air secara terus-menerus, serta siapkan cadangan listrik yang aman. Flok merupakan kumpulan mikroorganisme dan partikel di air yang membantu mengolah limbah. Kelebihan padatan atau perubahan mendadak dapat meningkatkan risiko. Pengeluaran endapan dan penambahan air perlu mengikuti panduan sistem serta pemantauan kualitas air. Kolam berbahan terpal atau berbentuk bulat dapat dikelola secara konvensional maupun bioflok. Jangan menganggap semua bak bulat memakai cara yang sama. Pergantian total tanpa pertimbangan dapat menghilangkan flok dan menyebabkan perubahan kualitas air yang mendadak. [KB-G04-R03] [KB-G04-R04]
+
+## Kolam Ikan — Catatan dan Kapan Meminta Bantuan
+
+Catat spesies, perkiraan ukuran ikan, sistem kolam, waktu perubahan terakhir, respons makan, ikan yang terdampak, gejala, dan data ukur. Bila ada kematian berulang, banyak ikan kehilangan keseimbangan, atau kondisi memburuk meski aerasi telah diperbaiki, hubungi penyuluh perikanan atau petugas kesehatan ikan. Tahan perpindahan ikan, alat, dan air dari kolam bermasalah sampai mendapat arahan. Foto dan video dapat menunjukkan pola, sedangkan pengukuran dan pemeriksaan ikan diperlukan untuk menentukan penyebab. [KB-G04-R01] [KB-G04-R02] [KB-G04-R04]
+
+## Referensi
+
+[KB-G04-R01] Management for freshwater fish culture — Chapter 16: Management. FAO. Tanpa tanggal pada bab HTML. Bagian yang diperiksa: §16.1–16.4, monitoring kolam, biomassa, dan pencatatan mutu air. Akses: 2026-12-03. Cakupan: Kolam air tawar skala kecil. Contoh interval dan tabel bergantung nursery, kolam, dan metode pengukuran.
+https://www.fao.org/fishery/docs/CDrom/FAO_Training/FAO_Training/General/x6709e/x6709e16.htm
+
+[KB-G04-R02] Practical Management of Bacterial Diseases in Finfish Aquaculture to Minimise Antimicrobial Resistance. Larry A. Hanson, Asian Fisheries Science; salinan kompilasi pada FAO. 2020. Bagian yang diperiksa: Asian Fisheries Science 33.S1, hlm. 55–61; Disease Prevention by Managing the Environment. Akses: 2026-12-03. Cakupan: Prinsip kualitas air ikan bersirip. Contoh bahan koreksi dan terapi tidak dialihkan ke KWT.
+https://www.fao.org/fileadmin/user_upload/remesa/library/Undestanding%20Antimicrobial%20resistance%20in%20Aquaculturen.pdf#page=62
+
+[KB-G04-R03] Biofloc Production Systems for Aquaculture (SRAC 4503). John A. Hargreaves, Southern Regional Aquaculture Center; salinan University of Kentucky. 2013-04. Bagian yang diperiksa: Composition and nutritional value; Mixing and aeration; management of biofloc solids. Akses: 2026-12-03. Cakupan: Contoh teknis intensif dari beberapa spesies; gunakan konsep pemantauan dan aerasi, sesuai sistem lokal.
+https://aquaculture.ca.uky.edu/sites/aquaculture.ca.uky.edu/files/srac_4503_biofloc_production_systems_for_aquaculture.pdf
+
+[KB-G04-R04] SPO Budidaya Ikan Nila/Lele di Bak Bulat. Balai Perikanan Budidaya Air Tawar Sungai Gelam / DJPB, Kementerian Kelautan dan Perikanan. 2025 (sampul); 2026 (laman DJPB). Bagian yang diperiksa: Jenis wadah; Apa Itu Budidaya Sistem Bioflok; Tahap Persiapan Wadah dan Air; pengelolaan pakan dan pemeliharaan. Akses: 2026-12-03. Cakupan: Bak bulat bioflok nila dan lele; contoh kepadatan, perawatan air, dan input tidak dialihkan ke semua sistem.
+https://kkp.go.id/storage/Materi/panduan-budi-daya-ikan-nilalele-di-bak-bulat-bioflok6982e9ada5a67/materi-6982e9adaa327.pdf
+
+[KB-G04-R05] Ammonia in Aquatic Systems. Ruth Francis-Floyd dkk., University of Florida IFAS Extension. 2022-06 (revisi). Bagian yang diperiksa: hlm. 1–3, bentuk amonia, dampak suhu/pH, pengukuran, dan nitrifikasi. Akses: 2026-12-03. Cakupan: Dasar interpretasi TAN dan amonia; ambang dan tindakan bergantung spesies, sistem dan metode uji.
+https://edis.ifas.ufl.edu/publication/FA031/pdf
+
+[KB-G04-R06] Selected Aspects of Warmwater Fish Culture — Biology and Culture of African Catfish. FAO; bab berdasarkan bahan J. Janssen. Tanpa tanggal pada bab HTML. Bagian yang diperiksa: §1.1–1.2 habitat dan pernapasan tambahan Clarias Afrika. Akses: 2026-12-03. Cakupan: Clarias Afrika, termasuk C. gariepinus; penerapan utama pada pembanding perilaku, tanpa rekomendasi padat tebar atau pengukuran lainnya.
+https://www.fao.org/4/t8389e/T8389E12.htm

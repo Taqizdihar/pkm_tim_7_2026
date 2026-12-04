@@ -1,0 +1,97 @@
+# Dewi Sri — Panduan Budidaya dan Perawatan Ayam Petelur
+
+Kode dokumen: KB-A01A
+Kode induk: KB-A01
+Versi: 1.0
+Bahasa: Indonesia
+Kategori: Ayam
+Spesies: Ayam petelur
+Ruang lingkup: Ayam betina domestik untuk telur konsumsi, terutama kandang pekarangan dan kelompok kecil. Kebutuhan spesifik mengikuti umur, galur, dan sistem kandang.
+Status validasi: Draf terkurasi berbasis referensi. Menunggu peninjauan dokter hewan atau penyuluh peternakan, tim PKM, dan KWT.
+Tanggal penyusunan: 2026-12-03
+Riwayat: Bersama KB-A01B menggantikan KB-A01_Ayam_Petelur_v0.1.txt.
+
+## Ayam Petelur — Identitas, Galur, dan Fase Pemeliharaan
+
+Ayam petelur adalah ayam betina domestik yang dipelihara untuk menghasilkan telur. Ayam domestik termasuk Gallus gallus dan lazim disebut Gallus gallus domesticus. Sebutan layer berarti ayam yang sudah berada pada fase produksi. Galur komersial, persilangan lokal, dan ayam dwiguna yang dipelihara untuk telur dapat berbeda dalam bobot, umur mulai bertelur, dan jumlah telur. Warna bulu atau kerabang tidak cukup untuk mengenali galur atau memperkirakan produksi. Ayam jantan diperlukan untuk menghasilkan telur fertil. Ayam betina dapat bertelur untuk konsumsi tanpa dipelihara bersama jantan. [KB-A01-R01] [KB-A01-R03] [KB-A01-R06]
+
+Starter adalah fase anak ayam. Grower adalah fase pembesaran, termasuk ayam dara atau pullet yang belum bertelur. Layer adalah fase produksi. Ada program yang memisahkan fase transisi prapetelur. Periksa umur, bobot sasaran galur, keseragaman, dan pakan sebelumnya sebelum berpindah fase. Dokumen ini menggunakan fase biologis karena kalender pakan dan pembesaran dapat berbeda antara galur dan sistem. [KB-A01-R01] [KB-A01-R02] [KB-A01-R11]
+
+## Ayam Petelur — Kandang Pekarangan dan Perlengkapan Dasar
+
+Pilih tempat yang tidak tergenang dan terlindung dari hujan, matahari menyengat, serta predator. Siapkan atap, ventilasi, tempat pakan dan minum yang mudah dibersihkan, alas kering untuk kandang lantai, serta sarang bertelur yang mudah dijangkau. Sediakan tempat bertengger yang kokoh dan sesuai kemampuan ayam. Kandang sebaiknya memungkinkan ayam bergerak, beristirahat, mengais, dan mencapai pakan dan air tanpa desakan. Letakkan sarang di area tenang dan hindarkan tempat minum dari posisi yang membuat alas terus basah. [KB-A01-R01] [KB-A01-R02] [KB-A01-R04]
+
+Periksa ventilasi pada ketinggian ayam. Penutup hujan sebaiknya tetap menyisakan pertukaran udara. Cek ujung tajam, celah tempat kaki bisa terjepit, alat yang mudah terguling, dan akses burung liar ke pakan. Jumlah ayam yang layak bergantung pada luas yang sungguh dapat digunakan, bentuk kandang, jumlah titik pakan dan minum, panas, dan aliran udara. Kepadatan perlu ditinjau ulang bila ayam berdesakan, sering saling mematuk, atau bagian kandang terus lembap. [KB-A01-R01] [KB-A01-R02]
+
+## Ayam Petelur — Starter, Grower, dan Peralihan ke Layer
+
+Siapkan induk buatan (brooder) yang aman sebelum anak ayam tiba. Pastikan anak ayam dapat mendekati dan menjauhi sumber hangat. Penyebaran anak ayam memberi petunjuk awal. Berkumpul rapat di satu titik dapat menandakan kedinginan, aliran angin, atau kebiasaan berkumpul pada satu sumber daya. Menjauh dari pemanas dan terengah dapat menjadi tanda kepanasan. Amati beberapa kali, periksa suhu pada posisi anak ayam, dan gunakan panduan galur atau penetasan untuk pengaturan suhu. Sediakan pakan starter dan air yang terjangkau. [KB-A01-R01] [KB-A01-R03]
+
+Dalam fase grower, pantau pertumbuhan dan apakah ayam kecil tersisih dari alat pakan. Bila menimbang, gunakan hasil berulang pada kondisi yang sebanding untuk dibandingkan dengan target galur. Menjelang bertelur, siapkan sarang lebih awal, pertahankan lingkungan yang stabil, dan ikuti program pakan transisi yang sesuai. Catat serah terima jika membeli ayam dara, termasuk umur, jenis pakan, asal, dan riwayat kesehatan yang tersedia. [KB-A01-R01] [KB-A01-R02]
+
+## Ayam Petelur — Pakan Lengkap, Kalsium, dan Akses Minum
+
+Pakan lengkap sesuai fase memasok energi, protein dan asam amino, vitamin, serta mineral. Pakan starter mendukung pertumbuhan awal. Pakan grower mendukung pembesaran. Ayam yang sedang bertelur memerlukan pakan layer yang menyediakan lebih banyak kalsium untuk pembentukan kerabang. Gunakan petunjuk pakan yang sesuai dengan fase dan galur. Jagung, dedak, dan sisa dapur dapat mengencerkan kandungan gizi bila menggantikan pakan lengkap dalam jumlah besar. Ransum racikan perlu ditinjau oleh penyuluh atau tenaga nutrisi unggas. Simpan pakan di tempat kering dan terlindung dari tikus. Sisihkan pakan apek, berjamur, atau tercemar. [KB-A01-R01] [KB-A01-R02] [KB-A01-R03]
+
+Air minum bersih harus selalu dapat dijangkau. Cek isi dan fungsi tempat minum setiap hari, lebih sering saat panas atau setelah peralatan dipindah. Pada tempat minum bertipe nipple, tabung dapat terlihat berisi sementara ujung penyalur tersumbat. Lihat apakah air benar-benar keluar dan apakah semua ayam bisa mendapat giliran. Segera ganti air yang kotor dan bersihkan wadah. Catat perubahan konsumsi untuk memisahkan gangguan alat dari perubahan perilaku ayam. [KB-A01-R01] [KB-A01-R03] [KB-A01-R05]
+
+## Ayam Petelur — Observasi Harian dan Pencatatan Kelompok
+
+Amati dari luar sebelum masuk. Perhatikan apakah ayam mendekat seperti biasa saat diberi pakan, berjalan dengan mantap, dan berinteraksi dengan kelompok. Periksa ketersediaan minum, pakan, alas, serta telur yang kotor atau pecah. Catat jumlah ayam hidup, jumlah yang bergejala, jumlah telur utuh dan telur bermasalah, perubahan pakan atau cuaca, dan waktu kejadian. Pedoman kesejahteraan Kementan menggunakan pemeriksaan setiap ayam setidaknya sekali sehari. Tambah frekuensi pengamatan saat terjadi panas, gangguan kandang, atau gejala. [KB-A01-R01] [KB-A01-R03] [KB-A01-R08]
+
+Jika satu Pet mewakili satu kelompok ayam, catatan telur dan konsumsi kelompok dapat menutupi masalah satu individu. Tandai ayam yang terus menyendiri, tidak ikut makan, atau sulit berjalan. Saat jumlah ayam berubah, bandingkan jumlah telur dengan jumlah betina yang sedang berproduksi agar perubahan populasi tidak dibaca sebagai penurunan produktivitas setiap ayam. Pemeriksaan langsung dan catatan kandang membantu menentukan kapan perlu meminta penilaian dokter hewan. [KB-A01-R01] [KB-A01-R02] [KB-A01-R08]
+
+## Ayam Petelur — Sanitasi, Litter, dan Biosekuriti
+
+Litter adalah bahan alas penyerap, misalnya sekam kering pada kandang lantai. Periksa titik lembap, terutama di bawah alat minum dan pada sisi kandang yang terkena tampias. Perbaiki kebocoran, ganti bagian alas yang basah atau menggumpal, dan bersihkan kotoran dengan perlengkapan khusus. Pisahkan pakan dan alat kandang dari area dapur dan penanganan telur. Tampung kotoran rutin di tempat yang tidak mengalir ke sumur, saluran, kolam, atau area panen sayur. Jika ada kematian mendadak atau dugaan wabah, tunggu instruksi petugas mengenai bahan dari kandang tersebut. [KB-A01-R01] [KB-A01-R02] [KB-A01-R04] [KB-A01-R07]
+
+Biosekuriti berarti mencegah penyakit masuk dan keluar. Batasi pengunjung, gunakan alas kaki khusus kandang, cuci tangan dengan sabun setelah merawat ayam atau telur, lindungi pakan dan air dari burung liar, serta kelola tikus. Ayam baru sebaiknya dipisahkan sebelum dicampur, dengan alat terpisah dan rencana pemeriksaan yang disepakati dengan dokter hewan setempat. Bersihkan bahan organik sebelum desinfeksi rutin dan ikuti label produk yang sesuai untuk peralatan kandang. Program vaksinasi mengikuti risiko daerah dan arahan dokter hewan. [KB-A01-R01] [KB-A01-R04]
+
+## Ayam Petelur — Penyesuaian Saat Panas dan Hujan
+
+Saat siang terik atau udara lembap, periksa aliran udara setinggi ayam, naungan, dan fungsi tempat minum. Tingkatkan ventilasi dan pastikan air bersih tersedia. Tunda pekerjaan yang membuat ayam berdesakan, ditangkap, atau dipindahkan sampai kondisi lebih sejuk. Terengah dengan paruh terbuka dan sayap direnggangkan dapat terjadi saat panas. Bila pernapasan tetap berat setelah perbaikan lingkungan, atau ayam roboh, segera hubungi dokter hewan. [KB-A01-R01] [KB-A01-R05] [KB-A01-R08]
+
+Saat hujan, cek tampias, rembesan, atap, genangan, dan kualitas alas. Lindungi pakan dari lembap. Bau tajam, debu, atau iritasi mata pada ayam mendukung kebutuhan mengecek sirkulasi dan penumpukan kotoran. Bau hanya petunjuk awal. Pantau respons ayam sesudah memperbaiki kondisi kandang. [KB-A01-R01] [KB-A01-R02]
+
+## Ayam Petelur — Pengumpulan, Pemilahan, dan Penyimpanan Telur
+
+Kumpulkan telur dengan tangan dan wadah bersih, prioritaskan sarang yang sering digunakan. Pedoman Kementan dan UMN Extension memberi contoh pengumpulan dua kali sehari. Jam dan frekuensi disesuaikan dengan kondisi sarang, cuaca, dan jumlah ayam. Pisahkan telur retak, bocor, atau dengan kontaminasi berat dari telur konsumsi. Simpan telur utuh dalam wadah bersih dan sejuk, gunakan yang lebih dahulu dikumpulkan terlebih dulu, serta simpan dingin bila tersedia. Hindari merendam atau mencuci telur hangat dengan air yang lebih dingin. Cuci tangan setelah bekerja di kandang dan masak telur hingga putih dan kuningnya matang. Ketentuan penjualan mengikuti arahan otoritas setempat. [KB-A01-R01] [KB-A01-R03] [KB-A01-R04]
+
+## Ayam Petelur — Kesalahan Pemula dan Pertanyaan Umum
+
+**Ayam belum bertelur. Perlu segera diberi pakan layer?** Cari informasi umur dan galurnya, periksa apakah pertumbuhan sesuai, serta cocokkan label dengan fase. Tanggal saja tidak cukup untuk menetapkan waktu perubahan pakan. [KB-A01-R01] [KB-A01-R02]
+
+**Telur beberapa kali berkerabang tipis. Apa perlu menambah kalsium?** Periksa apakah kelompok produksi memakai pakan layer lengkap dan bisa makan serta minum tanpa berebut. Catat panas, usia, dan gejala lain. Kerabang tipis sendiri belum cukup untuk menilai kekurangan kalsium. Hubungi tenaga ahli kalau berulang atau terjadi pada banyak ayam. [KB-A01-R01] [KB-A01-R04] [KB-A01-R05]
+
+**Ayam belum terlihat minum. Boleh tunggu jadwal?** Uji fungsi wadah sekarang dan sediakan air bersih yang dapat dijangkau. Untuk ayam yang lemas, sulit berdiri, atau sulit bernapas, hubungi dokter hewan. [KB-A01-R01] [KB-A01-R08]
+
+**Kenapa telur lebih sedikit saat beberapa ayam berganti bulu?** Pergantian bulu dapat disertai penurunan bertelur. Periksa juga perubahan jumlah ayam, akses pakan dan air, cahaya, panas, serta tanda sakit. Hindari memicu pergantian bulu dengan mengurangi pakan. [KB-A01-R01] [KB-A01-R03] [KB-A01-R05]
+
+## Referensi
+
+[KB-A01-R01] Pedoman Kesejahteraan Hewan pada Peternakan Ayam Petelur (Layer). Tim Direktorat Kesehatan Masyarakat Veteriner, Kementerian Pertanian / Pertanian Press. 2023. Bagian yang diperiksa: Bab 2, §2.2–2.7; khususnya §2.5.1–2.5.3, §2.6.1–2.6.2, §2.7.1. Akses: 2026-12-03. Cakupan: Mencakup kandang bebas sangkar terbuka dan tertutup. Contoh komersial, target galur, dan jam koleksi tidak otomatis berlaku pada kawanan kecil.
+https://epublikasi.pertanian.go.id/index.php/pertanianpress/catalog/download/48/45/292?inline=1
+
+[KB-A01-R02] Permentan 31/Permentan/OT.140/2/2014 tentang Pedoman Budi Daya Ayam Pedaging dan Ayam Petelur yang Baik. Kementerian Pertanian RI, naskah melalui JDIH BPK. 2014-02-24. Bagian yang diperiksa: Lampiran II, Bab I–IV dan VI, hlm. 13–21. Akses: 2026-12-03. Cakupan: Pedoman usaha, diadaptasi pada prinsip perawatan dan pencatatan saja; bukan penetapan kewajiban izin bagi KWT.
+https://peraturan.bpk.go.id/Home/Download/192274/Permentan%20Nomor%2031%20Tahun%202014.pdf#page=13
+
+[KB-A01-R03] Raising chickens for eggs. University of Minnesota Extension. 2025 (ditinjau). Bagian yang diperiksa: Breeds; Feeding; Housing; Daily care; Health; Egg production. Akses: 2026-12-03. Cakupan: Kawanan kecil Amerika Serikat; kalender musim, sasaran produksi, rancangan kandang, dan pengaturan lampu perlu adaptasi.
+https://extension.umn.edu/agriculture/animals-and-livestock/poultry/raising-chickens-for-eggs
+
+[KB-A01-R04] Backyard Poultry. Centers for Disease Control and Prevention. 2025-07-18. Bagian yang diperiksa: Handle eggs safely; How to keep backyard poultry healthy; If your poultry becomes sick or dies. Akses: 2026-12-03. Cakupan: Prinsip kebersihan dan keamanan telur rumah tangga; persyaratan pasar dan prosedur penanganan komersial mengikuti arahan Indonesia.
+https://www.cdc.gov/healthy-pets/about/backyard-poultry.html
+
+[KB-A01-R05] Preventing heat stress in poultry. Sally Noll dan Sabrina Florentino, University of Minnesota Extension. 2026 (ditinjau). Bagian yang diperiksa: When does heat stress occur?; Signs of heat stress; Ventilation; Water; Other practices. Akses: 2026-12-03. Cakupan: Ambang dan tata laksana kandang dalam sumber mencakup spesies serta skala berbeda; hanya prinsip observasi, naungan, ventilasi, dan akses air diadaptasi.
+https://extension.umn.edu/agriculture/animals-and-livestock/poultry/preventing-heat-stress-in-poultry
+
+[KB-A01-R06] Chickens — MeSH Descriptor Data. National Library of Medicine / NCBI. Tanpa tanggal publikasi tetap. Bagian yang diperiksa: Scope Note and Entry Term. Akses: 2026-12-03. Cakupan: Memverifikasi nama ayam domestik; tanpa identifikasi galur komersial.
+https://www.ncbi.nlm.nih.gov/mesh/68002645
+
+[KB-A01-R07] Permentan 50/Permentan/OT.140/10/2006 tentang Pedoman Pemeliharaan Unggas di Pemukiman. Kementerian Pertanian RI, JDIH. 2006-10-17. Bagian yang diperiksa: Lampiran, Bab II–III, terutama III.B Penanggulangan apabila terjadi kasus AI. Akses: 2026-12-03. Cakupan: Digunakan untuk triase, lapor, dan hindari kontak. Penanganan bangkai, risiko wilayah, dan keputusan klinis mengikuti petugas setempat.
+https://jdih.pertanian.go.id/sources/files/Pert-50-061.pdf#page=9
+
+[KB-A01-R08] Physical Examination of Backyard Poultry. Yuko Sato, MSD Veterinary Manual. 2024-11 (ditinjau). Bagian yang diperiksa: Observation of the Flock and Individual Bird; tanda kegawatan dan penilaian dari jarak aman. Akses: 2026-12-03. Cakupan: Pemeriksaan klinis dan restrain ditujukan untuk tenaga veteriner; hanya ciri yang dapat diamati dan batas kajian foto yang digunakan.
+https://www.msdvetmanual.com/exotic-and-laboratory-animals/backyard-poultry/physical-examination-of-backyard-poultry
+
+[KB-A01-R11] Info Literasi: Rahasia Sukses Beternak Ayam Petelur. Perpustakaan Pertanian, Kementerian Pertanian RI. 2025-09-12. Bagian yang diperiksa: Jenis ayam petelur; kandang; prinsip penyesuaian pakan menurut fase. Akses: 2026-12-03. Cakupan: Ringkasan bercakup komersial; angka pakan dan campuran pada artikel tidak digunakan sebagai acuan universal.
+https://pustaka.bppsdmp.pertanian.go.id/info-literasi/info-literasi-rahasia-sukses-beternak-ayam-petelur

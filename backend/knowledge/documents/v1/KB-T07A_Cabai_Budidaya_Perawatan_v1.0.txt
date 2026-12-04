@@ -1,0 +1,83 @@
+# Dewi Sri — Panduan Budidaya dan Perawatan Cabai
+
+Kode dokumen: KB-T07A
+Kode induk: KB-T07
+Versi: 1.0
+Bahasa: Indonesia
+Kategori: Tanaman
+Spesies: Cabai
+Ruang lingkup: Cabai merah (Capsicum annuum L.) serta rawit (C. annuum atau C. frutescens L.) pada pot, polybag, atau bedengan.
+Status validasi: Draf terkurasi berbasis referensi, menunggu peninjauan penyuluh, KWT, dan tim PKM.
+Tanggal penyusunan: 3 Desember 2026
+
+## Cabai — Identitas rawit, merah, dan ruang lingkup
+
+Cabai merah besar dan merah keriting yang umum dibudidayakan termasuk Capsicum annuum L. Istilah cabai rawit di Indonesia dapat mencakup genotipe C. annuum maupun Capsicum frutescens L. Warna buah, arah buah, ukuran, dan rasa pedas sendiri belum cukup untuk memastikan spesies atau identitas kultivar. Catat label benih dan bentuk buah yang diharapkan. Uji genotipe di Bogor menunjukkan respons terhadap naungan beragam, sehingga satu hasil percobaan tidak langsung berlaku untuk semua rawit. [KB-T07-R01] [KB-T07-R04] [KB-T07-R05] [KB-T07-R06]
+
+Panduan ini mencakup cabai pekarangan di pot, polybag, dan bedengan tanah. Sediakan tempat terang, sirkulasi udara, media yang dapat menyimpan lembap tanpa menggenang, dan penopang bila batang mudah rebah. Atur ruang menurut besar tajuk serta kemudahan melihat bawah daun. Budidaya hidroponik dan pemupukan komersial memerlukan data yang lebih khusus. [KB-T07-R01] [KB-T07-R07]
+
+## Cabai — Alat, media, dan semai
+
+Siapkan benih berlabel, wadah semai berlubang, media semai bersih dan gembur, alat siram halus, dan tempat terlindung dari hujan deras. Jaga media lembap sambil mempertahankan drainase. Cabai yang siap dipindah umumnya sudah memiliki beberapa daun sejati. Daun sejati tumbuh setelah daun awal berkecambah. Periksa bahwa pangkal tidak roboh atau membusuk, dan tanaman tidak terlalu memanjang karena kekurangan cahaya. Umur kalender saja kurang membantu bila suhu dan cahaya berbeda. [KB-T07-R01] [KB-T07-R07]
+
+Untuk pot atau polybag akhir, pilih wadah sesuai besar kultivar dan cek semua lubang drainase. Contoh komponen media adalah tanah gembur, kompos matang, dan arang sekam bila perlu. Proporsi bergantung pada media yang tersedia dan cara penyiraman. Gunakan sarung tangan bila perlu saat mengolah media dan hindari wadah yang pernah menampung bahan berbahaya. [KB-T07-R01]
+
+## Cabai — Pindah tanam dan pertumbuhan daun
+
+Pindahkan bibit cabai bersama gumpalan media di akar, terutama bila bibit berasal dari sesi persemaian bersama. Kerjakan saat terik berkurang. Siram di sekitar akar sesuai kelembapan media. Bila bibit semula berada di tempat teduh, tingkatkan paparan cahaya bertahap sambil memperhatikan daun yang layu atau terbakar. Pucuk yang melanjutkan pertumbuhan menunjukkan bibit sedang beradaptasi. Ajir longgar membantu bila batang rentan roboh atau berat oleh buah. [KB-T07-R01] [KB-T07-R07]
+
+Fase umum setelah semai dan pindah tanam ialah pertumbuhan akar dan tajuk, pembungaan, pembentukan buah, pembesaran, lalu pemetikan berulang. Atur pemangkasan menurut tipe cabai dan kondisi tanaman. Pangkas hanya jika punya alasan budidaya yang jelas, karena pengurangan daun berlebihan mengurangi pelindung buah dari terik. [KB-T07-R01] [KB-T05-R07]
+
+## Cabai — Keputusan penyiraman setelah panas atau hujan
+
+Periksa lapisan di bawah permukaan media dengan jari atau perhatikan bobot pot kecil yang dikenal. Siram perlahan di zona akar ketika media mulai mengering. Air perlu membasahi akar dan kelebihannya mengalir. Media yang selalu jenuh atau ruang bawah pot yang menahan air bisa mengganggu akar. Cabai di bawah atap, di bawah mulsa, atau di sisi terlindung mungkin tetap kering meskipun hujan turun di sekitar. Cabai yang langsung terkena hujan bisa sebaliknya. [KB-T07-R01] [KB-T07-R07]
+
+Saat kering dan panas, cek lebih sering, terutama pot kecil dan cabai yang membawa buah. Jika media masih lembap dan tanaman hanya sedikit lemas saat terik, nilai lagi ketika lebih sejuk. Kelembapan stabil membantu mengurangi rontok bunga atau buah kecil dan risiko gangguan pada ujung buah. Hindari mengulang jadwal yang sama saat kondisi pot dan cuaca berubah. [KB-T07-R03] [KB-T07-R07] [KB-T06-R05]
+
+## Cabai — Nutrisi, berbunga, dan buah tumbuh
+
+Gunakan kompos matang jika sesuai dengan media awal. Bila memakai pupuk, catat jenis, konsentrasi produk, ukuran wadah, dan pemberian sebelumnya. Pupuk berimbang mendukung pertumbuhan, tetapi gelombang pupuk nitrogen saat bunga mulai muncul dapat berhubungan dengan pembentukan buah yang buruk. Daun kuning atau rontok bunga juga bisa disebabkan masalah air, akar, suhu, atau hama. Cek faktor-faktor tersebut sebelum menambah pupuk. [KB-T07-R01] [KB-T07-R03] [KB-T07-R07]
+
+Cabai umumnya dapat menyerbuk sendiri, meski serangga membantu perpindahan serbuk sari. Bunga dan bakal buah bisa rontok bila media lama terlalu kering atau terlalu basah, cahaya kurang, atau cuaca terlalu panas. Pantau bunga beberapa hari, perubahan kelembapan, dan tanda hama di pucuk. Pertahankan cukup cahaya serta udara, dan hindari menyalin anjuran naungan dari varietas lain. Untuk kelompok, amati apakah pola rontok mengikuti posisi pot yang lebih teduh, panas, atau basah. [KB-T07-R03] [KB-T07-R06] [KB-T07-R07]
+
+## Cabai — Pengamatan, sanitasi, dan pengendalian hama terpadu
+
+Pada satu pot, periksa pucuk, bawah daun, pangkal, lubang drainase, bunga, dan buah. Untuk kelompok KWT, pilih contoh di tepi, tengah, bagian teduh serta lokasi yang sering basah. Bandingkan dengan tanaman seumur yang tampak sehat. Catat sejak kapan gejala muncul dan apa yang berubah. Bersihkan alat, jaga jarak tajuk agar tidak lama basah, dan pisahkan buah yang rusak. Penataan gulma dan sisa pertanaman membantu pengamatan dan sanitasi. [KB-T07-R01] [KB-T07-R02]
+
+Dalam pengendalian hama terpadu, padukan pemantauan dan pencegahan sebelum memilih tindakan. Bila gangguan ringan dan bisa dikenali, pemungutan bagian rusak atau buah jatuh dapat membantu sanitasi. Perangkap dapat menjadi alat pemantauan bila sesuai dengan hama setempat. Jangan menyemprot berdasarkan keriting daun semata. Untuk kerusakan yang bertambah atau tindakan khusus, konsultasikan dengan penyuluh atau petugas POPT. [KB-T07-R02]
+
+## Cabai — Panen, sortasi, dan penanganan
+
+Petik pada tingkat kematangan yang sesuai kebutuhan rumah tangga atau pembeli serta karakter kultivar. Cabai ada yang dikonsumsi hijau atau menunggu warna matang seperti merah. Perubahan warna pada cabai merah dapat menjadi indikator penting, tetapi varietas lain mempunyai warna dan ukuran panen berbeda. Pilih waktu buah tidak basah bila memungkinkan dan gunakan tangan atau gunting yang bersih. Angkat cabang dengan hati-hati ketika mengambil buah. [KB-T07-R01] [KB-T07-R07]
+
+Pisahkan cabai yang memiliki bagian busuk, berair, atau menunjukkan luka yang membesar. Buang buah busuk, dan gunakan wadah panen bersih. Cuci buah yang akan diolah dengan air bersih mengalir. Bersihkan tangan dan alat setelah menangani cabai pedas serta hindari menyentuh mata. Pencucian tidak menggantikan jarak waktu panen yang tertulis pada label produk bila memakai pestisida. [KB-T07-R02] [KB-T05-R09]
+
+## Cabai — Pertanyaan umum pekarangan
+
+**Habis hujan, cabai masih perlu disiram?** Cek media di bagian yang terjangkau akar. Tunda jika masih lembap atau basah dan pastikan tidak ada air bertahan di bawah wadah. [KB-T07-R01] [KB-T07-R07]
+
+**Berapa pupuk untuk satu polybag?** Cocokkan ukuran wadah, fase, label produk, dan catatan pemberian. Satuan sendok dari contoh lain belum menentukan jumlah yang cocok. [KB-T07-R01] [KB-T07-R07]
+
+**Cabai rawit saya sehat tetapi lambat berbuah di tempat teduh. Dipangkas?** Cek umur, cahaya, riwayat air, dan kondisi bunga. Respons terhadap naungan berbeda di antara genotipe. Mengurangi tajuk sehat tanpa menilai masalah dapat merugikan. [KB-T07-R03] [KB-T07-R06]
+
+## Referensi
+
+[KB-T05-R07] University of Maryland Extension. 2023-02-20. Cracking of Vegetables. Bagian: Uneven soil moisture/dew dan Solutions. Cakupan: Prinsip retak karena perubahan kelembapan. Umur petik perlu data kultivar. https://www.extension.umd.edu/resource/cracking-vegetables Diakses 3 Desember 2026.
+
+[KB-T05-R09] U.S. Food and Drug Administration. Tanpa tanggal pada bagian yang ditinjau. Selecting and Serving Produce Safely. Bagian: Storage, prevent cross contamination, preparing produce. Cakupan: Rujukan rumah tangga untuk produk segar. Aturan Indonesia dan persyaratan penjualan setempat dinilai terpisah. https://www.fda.gov/food/buy-store-serve-safe-food/selecting-and-serving-produce-safely Diakses 3 Desember 2026.
+
+[KB-T06-R05] University of Maryland Extension. 2024-06-27. Blossom End Rot on Vegetables. Bagian: About blossom-end rot, factors dan managing. Cakupan: Gangguan fisiologis pada beberapa sayuran termasuk semangka dan cabai. Angka amendemen tidak diambil. https://extension.umd.edu/resource/blossom-end-rot-vegetables Diakses 3 Desember 2026.
+
+[KB-T07-R01] Perpustakaan Kementerian Pertanian RI, Info Literasi Pertanian. 2025-06-23. Info Literasi: Budi Daya Cabai di Pekarangan: Solusi Gampang, Untung Menjanjikan!. Bagian: Penyemaian, penyiapan media, pemindahan, pemeliharaan, pemanenan. Cakupan: Budidaya pekarangan. Takaran sendok, interval, dan warna pasar tidak digeneralisasi. https://pustaka.bppsdmp.pertanian.go.id/info-literasi/info-literasi-budi-daya-cabai-di-pekarangan-solusi-gampang-untung-menjanjikan Diakses 3 Desember 2026.
+
+[KB-T07-R02] Araz Meilin, BPTP Jambi, Kementan RI. 2014. Hama dan Penyakit pada Tanaman Cabai serta Pengendaliannya. Bagian: Bab I–II, hlm. 1–19. Cakupan: Ciri visual dan sanitasi. Daftar produk, ambang lama, dan diagnosis definitif dari foto dikecualikan. https://hortikultura.pertanian.go.id/wp-content/uploads/2024/11/14bookcabe_watermark.pdf Diakses 3 Desember 2026.
+
+[KB-T07-R03] University of Maryland Extension. 2023-02-20. Poor Blossom and Fruit Set of Vegetables. Bagian: Causes dan peppers. Cakupan: Prinsip faktor rontok bunga dan bakal buah. Suhu numerik dan praktik setempat tidak ditransfer otomatis. https://extension.umd.edu/resource/poor-blossom-and-fruit-set-vegetables Diakses 3 Desember 2026.
+
+[KB-T07-R04] Royal Botanic Gardens, Kew (Plants of the World Online). Tanpa tanggal pada entri. Capsicum annuum L.. Bagian: Nama diterima. Cakupan: Taksonomi, tidak mengidentifikasi tipe pasar atau kultivar. https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:316944-2 Diakses 3 Desember 2026.
+
+[KB-T07-R05] Royal Botanic Gardens, Kew (Plants of the World Online). Tanpa tanggal pada entri. Capsicum frutescens L.. Bagian: Nama diterima. Cakupan: Taksonomi, tidak mengidentifikasi tipe pasar atau kultivar. https://powo.science.kew.org/taxon/316959-2 Diakses 3 Desember 2026.
+
+[KB-T07-R06] Gretty Febriola Siahaan, Muhamad Achmad Chozin, Muhamad Syukur, Arya Widura Ritonga, Jurnal Agronomi Indonesia. 2022-04. Perbedaan Respon Pertumbuhan, Fisiologi dan Produksi 20 Genotipe Cabai Rawit terhadap Berbagai Tingkat Naungan. Bagian: 50(1):73–79; bahan genetik, hasil dan pembahasan, DOI 10.24831/jai.v50i1.38832. Cakupan: Dua spesies rawit dalam genotipe uji di Bogor. Tingkat toleransi khusus genotipe. https://journal.ipb.ac.id/jurnalagronomi/article/download/38832/23363 Diakses 3 Desember 2026.
+
+[KB-T07-R07] University of Maryland Extension. 2024-07-22. Growing Peppers in a Home Garden. Bagian: Planting, cultivation, fertilizing, harvesting. Cakupan: Cabai/paprika kebun iklim sedang. Gunakan prinsip budidaya umum dan pertahankan ruang lingkup varietas. https://www.extension.umd.edu/resource/growing-peppers-home-garden Diakses 3 Desember 2026.

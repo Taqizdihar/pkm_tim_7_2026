@@ -1,0 +1,100 @@
+# Dewi Sri — Observasi Visual Ikan
+
+Kode dokumen: KB-V02
+Kode induk: KB-V02
+Versi: 1.0
+Bahasa: Indonesia
+Kategori: Observasi Visual
+Spesies: Lele, Nila, Ikan Mas
+Ruang lingkup: Dokumentasi foto dan video untuk lele, nila dan ikan mas pada budidaya ikan air tawar.
+Status validasi: Draf terkurasi berbasis referensi, menunggu peninjauan ahli dan KWT.
+Tanggal penyusunan: 3 Desember 2026
+
+## Ikan — Rekam Kolam, Gerak dan Perubahan dari Kebiasaan
+
+Ambil foto kolam dari tempat aman untuk menunjukkan persebaran ikan, kondisi air, aerator, saluran masuk dan tampungan. Tambahkan foto lebih dekat dari atas atau sisi tempat aman. Bila perilaku yang dikeluhkan berupa renang miring, menggesek, megap-megap atau tidak merespons pakan, video pendek lebih informatif daripada satu bingkai. Ambil dengan cahaya merata dan kurangi pantulan tanpa memakai filter warna. Jangan mengejar, menangkap atau mengeluarkan ikan hanya demi foto karena penanganan dapat menambah stres serta merusak kulit atau sisik. [KB-V02-R01] [KB-G02-R05]
+
+Sebutkan apakah ikan lele, nila atau ikan mas, ukuran atau tahapnya, jenis kolam, kapan mulai terlihat, jumlah ikan yang terkena, dan perubahan pakan, air, cuaca atau listrik. Bandingkan terhadap pola ikan tersebut saat sehat di kolam yang sama, termasuk perilaku sebelum dan saat diberi pakan. Sertakan waktu dan tempat pengukuran jika ada hasil oksigen terlarut (DO), suhu, pH, amonia atau nitrit. Laporan warna, bau dan perubahan perilaku membantu menentukan apa yang harus diperiksa. Foto atau video tidak mengukur parameter air, tidak memastikan fungsi insang, dan tidak menentukan agen penyakit. [KB-V02-R01] [KB-G02-R04] [KB-G02-R05]
+
+## Lele, Nila atau Ikan Mas — Berkumpul di Permukaan dan Megap-megap
+
+Kode observasi: VIS-I-AIR-001
+Spesies: Lele, nila atau ikan mas.
+Gejala tampak: Banyak ikan berkumpul di permukaan, dekat air masuk, atau berulang kali membuka mulut di luar waktu makan.
+Kemungkinan penyebab: Oksigen terlarut rendah, gangguan kualitas air lain, atau masalah insang. Lele memiliki organ bantu pernapasan dan dapat sesekali mengambil udara di permukaan.
+Kondisi pembanding: Ikan berkumpul ketika pakan baru diberi berbeda dengan kelompok yang terus megap-megap, lemah, atau tampak tidak responsif.
+Pemeriksaan tambahan: Cek aerasi dan listrik dari posisi aman, ukur DO dan suhu, catat waktu serta kapan perilaku mulai terjadi.
+Tindakan awal yang aman: Apabila aerasi berhenti, segera pulihkan secara aman. Hentikan penambahan pakan saat ikan tidak merespons, minta bantuan petugas bila banyak ikan terdampak.
+Tingkat urgensi: Segera bila banyak ikan tampak sesak, gangguan memburuk atau ada kematian.
+Keterbatasan observasi foto: Posisi mulut dalam satu gambar tidak menunjukkan frekuensi bernapas atau nilai DO.
+Sumber: [KB-V02-R01] [KB-V02-R02] [KB-G02-R04] [KB-G02-R05]
+
+## Lele, Nila atau Ikan Mas — Renang Tidak Seimbang atau Menggesek
+
+Kode observasi: VIS-I-REN-002
+Spesies: Lele, nila atau ikan mas.
+Gejala tampak: Seekor atau beberapa ikan miring, berenang tidak teratur, diam tidak seperti biasanya, atau berulang kali menggesek permukaan.
+Kemungkinan penyebab: Perubahan kondisi air, iritasi, stres sesudah penanganan, cedera atau gangguan kesehatan.
+Kondisi pembanding: Satu gerakan sesaat berbeda dengan pola yang berulang tanpa gangguan dari orang atau alat. Bandingkan perubahan perilaku antarkolam.
+Pemeriksaan tambahan: Rekam video dari tepi, catat waktu ganti air atau sortir, sebaran ikan terdampak, respons saat waktu makan berikutnya, dan hasil uji air.
+Tindakan awal yang aman: Periksa kualitas air, hindari penanganan berulang dan jangan memindahkan ikan terdampak ke kolam lain tanpa arahan.
+Tingkat urgensi: Segera jika banyak ikan kehilangan keseimbangan, ada sesak atau kematian.
+Keterbatasan observasi foto: Foto diam tidak membedakan renang miring yang menetap dari posisi tubuh sesaat.
+Sumber: [KB-V02-R01] [KB-G02-R05]
+
+## Lele, Nila atau Ikan Mas — Luka, Sirip Rusak atau Perubahan Mata
+
+Kode observasi: VIS-I-TUB-003
+Spesies: Lele, nila atau ikan mas.
+Gejala tampak: Bercak, sirip tampak compang-camping, kulit lecet, luka, mata tampak menonjol atau badan menggembung.
+Kemungkinan penyebab: Gesekan, luka saat sortir, gangguan air, atau kondisi infeksius yang perlu dinilai petugas.
+Kondisi pembanding: Warna tubuh dan corak normal bervariasi menurut jenis, umur, strain dan cahaya. Perhatikan apakah ciri baru muncul pada satu sisi dan baru terlihat setelah pemindahan.
+Pemeriksaan tambahan: Foto sisi dan area yang terkena jika ikan terlihat tanpa diangkat. Catat jumlah dan apakah kerusakan bertambah, serta perubahan kualitas air atau kepadatan penanganan.
+Tindakan awal yang aman: Kurangi gangguan penanganan, periksa air, dan minta pemeriksaan jika luka meluas atau ada ikan lemas. Hubungi petugas sebelum membawa sampel.
+Tingkat urgensi: Cepat bila luka baru bertambah atau beberapa ikan menunjukkan tanda serupa. Segera bila ada kematian mendadak.
+Keterbatasan observasi foto: Bercak merah, lendir atau sirip rusak tidak menetapkan penyebab bakteri, parasit, jamur atau virus.
+Sumber: [KB-V02-R01] [KB-V02-R03] [KB-G02-R05]
+
+## Kolam Ikan — Air Tampak Berubah dan Pakan Tersisa
+
+Kode observasi: VIS-I-KOL-004
+Spesies: Lele, nila atau ikan mas.
+Gejala tampak: Pakan terlihat tersisa, warna kolam berubah, atau permukaan tampak berbeda dari keadaan biasa.
+Kemungkinan penyebab: Perubahan respons makan, sisa organik, perubahan alga atau kondisi khas sistem. Warna juga berubah menurut pantulan langit, cahaya dan sudut.
+Kondisi pembanding: Bandingkan foto yang diambil pada waktu dan posisi serupa, serta kebiasaan kolam yang sama. Air bioflok mempunyai tampilan berbeda menurut kondisi sistem.
+Pemeriksaan tambahan: Catat bau, limpasan hujan, perubahan sumber air, riwayat pakan serta jam pengukuran DO, suhu, pH, amonia atau nitrit.
+Tindakan awal yang aman: Jangan menambah pakan pada ikan yang tidak merespons. Cek aerasi dan kualitas air. Pilih perbaikan berdasarkan sistem, hasil pemeriksaan dan saran penyuluh.
+Tingkat urgensi: Segera bila perubahan air bersamaan dengan stres berat atau kematian.
+Keterbatasan observasi foto: Warna air atau busa tidak membuktikan kualitas air aman atau mengukur amonia. Satu foto tidak menjadi dasar mengganti seluruh air.
+Sumber: [KB-V02-R01] [KB-G02-R04] [KB-G02-R05]
+
+## Kematian Mendadak — Informasi untuk Petugas Kesehatan Ikan
+
+Kematian yang bertambah cepat atau terjadi di lebih dari satu kolam perlu diteruskan segera kepada petugas kesehatan ikan, penyuluh perikanan atau dinas setempat. Siapkan urutan kejadian, jumlah mati dan jumlah bergejala, perubahan cuaca, air, pakan serta listrik, dan hasil ukur yang ada. Periksa aerasi serta pertahankan lokasi aman bagi orang yang membantu. Jangan memindahkan ikan, berbagi alat antarkolam, atau membuang air dan bangkai ke perairan umum tanpa arahan. Mintalah petugas menetapkan cara pengambilan dan pengiriman sampel bila diperlukan. [KB-V02-R01] [KB-V02-R03] [KB-G02-R05]
+
+## Referensi
+
+- [KB-G02-R04] Dissolved Oxygen for Fish Production. Ruth Francis-Floyd, UF/IFAS Extension. 1992, ditinjau Oktober 2020.
+  Bagian diperiksa: Hlm. 2–3, Penyebab keterbatasan oksigen dan Preventing Oxygen Depletion. Kolam dalam konteks AS, utamanya sistem berfotosintesis. Nilai ambang dan operasi aerator tidak digeneralisasi.
+  URL: https://edis.ifas.ufl.edu/publication/FA002/pdf
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-G02-R05] SPO Budidaya Ikan Nila/Lele di Bak Bulat. Balai Perikanan Budidaya Air Tawar Sungai Gelam, Ditjen Perikanan Budidaya, KKP. 2025.
+  Bagian diperiksa: Uraian Bioflok; Proses Sortir; Masalah Umum dan Solusinya, hlm. PDF 18–20. Bak bulat nila/lele bioflok, terutama dukungan konsep aerasi, pemeriksaan saat gangguan dan risiko perubahan air.
+  URL: https://kkp.go.id/storage/Materi/panduan-budi-daya-ikan-nilalele-di-bak-bulat-bioflok6982e9ada5a67/materi-6982e9adaa327.pdf
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-V02-R01] Introduction to Fish Health Management (CIR921). Ruth Francis-Floyd, Natalie K. Stilwell dan Roy P.E. Yanong, UF/IFAS Extension. 1990, direvisi Juni 2025.
+  Bagian diperiksa: Determining If Your Fish Are Sick, What to Do If Your Fish Are Sick, hlm. 1–2. Diferensial dan pemeriksaan dasar, tanpa tata cara pengiriman spesimen atau penggunaan obat dari AS.
+  URL: https://edis.ifas.ufl.edu/publication/FA004/pdf
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-V02-R02] Dissolved Oxygen, Oksigennya Organisme Akuatik. Iwan M. Al Wazzan, KKP. 3 April 2020.
+  Bagian diperiksa: Paragraf pernapasan lele dan konsep aerasi. Gunakan keterangan organ bantu lele, bukan angka oksigen tambak udang pada artikel yang sama.
+  URL: https://kkp.go.id/bppsdmkp/dissolved-oxygen-oksigennya-organisme-akuatik65fa46397ea9f/detail.html
+  Tanggal akses: 3 Desember 2026.
+
+- [KB-V02-R03] Kamus Hukum KKP: jabatan fungsional perikanan. JDIH Kementerian Kelautan dan Perikanan. Tidak tercantum pada halaman.
+  Bagian diperiksa: Entri Pengelola Kesehatan Ikan, PHPI dan Penyuluh Perikanan. Jenis profesi yang relevan. Kontak dan tata laksana mengikuti dinas setempat.
+  URL: https://jdih.kkp.go.id/Homedev/KamusHukum/1952
+  Tanggal akses: 3 Desember 2026.
