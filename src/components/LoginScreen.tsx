@@ -15,6 +15,6 @@ export function LoginScreen({onLoginSuccess}:{onLoginSuccess:(member:MemberSessi
       <div className="field"><label htmlFor="member-identifier">Nomor HP, username, atau email</label><input id="member-identifier" name="identifier" autoComplete="username" required maxLength={191} aria-describedby="phone-help" /><p id="phone-help" className="sc-field-help">Gunakan nomor HP dengan awalan 0, bukan +62. Contoh: 0812xxxxxxxx.</p></div>
       <div className="field"><label htmlFor="member-password">Kata sandi</label><div className="member-password"><input id="member-password" name="password" type={show?'text':'password'} autoComplete="current-password" required maxLength={200} /><button type="button" aria-label={show?'Sembunyikan kata sandi':'Tampilkan kata sandi'} aria-pressed={show} onClick={()=>setShow(!show)}>{show?<EyeOff size={20}/>:<Eye size={20}/>}</button></div></div>
       {error&&<p className="field-error" role="alert">{error}</p>}<button className="app-button app-button--wide" disabled={busy}>{busy?'Memeriksa akun…':'Masuk'}</button>
-    </form><p className="member-assistance">Belum memiliki akun atau lupa kata sandi? Hubungi pengelola KWT Dewi Sri.</p>
+    </form>
   </main></div>;
 }

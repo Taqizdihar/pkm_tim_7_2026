@@ -23,6 +23,13 @@ for(const [width,height] of sizes)test(`AI consultation reflows safely at ${widt
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
   const f=await fixture(page);await page.setViewportSize({width,height});await page.goto('/?screen=chat_ai');
   await expect(page.getByRole('heading',{name:'Ada yang bisa dibantu?'})).toBeVisible();
+  const header=page.locator('.consultation-header');
+  const history=header.getByRole('button',{name:'Riwayat',exact:true});
+  await expect(history.getByText('Riwayat',{exact:true})).toBeVisible();
+  await expect(header.getByRole('button')).toHaveCount(1);
+  const historyBounds=(await history.boundingBox())!;
+  expect(historyBounds.height).toBeGreaterThanOrEqual(44);
+  expect(historyBounds.width).toBeGreaterThan(historyBounds.height);
   if([341,768,1440].includes(width))await page.screenshot({path:`.artifacts/tanya-tani-review/empty-${width}.png`});
   await expect(page.getByRole('checkbox')).toHaveCount(0);
   await page.getByLabel('Tulis pertanyaan',{exact:true}).fill('Mengapa daun sorgum saya menguning?\nDaun bawah mulai berubah sejak kemarin.');

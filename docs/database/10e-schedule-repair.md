@@ -2,6 +2,8 @@
 
 Prosedur ini berlaku untuk MySQL 8.0.30 dengan kontrak lama Phase 9C dan 9G yang kosong. Tabel notifikasi Phase 9D diarsipkan bersama tabel terkait karena memiliki dependensi ke occurrence dan menjadi induk antrean Web Push. Definisi Phase 9B, jadwal kustom, log, Pet, akun, poin, dan percakapan tetap di tabel asal.
 
+**Status instalasi aktif, 3 Desember 2026 WIB.** Phase 9B, 9C, 9D, dan penyimpanan 9G sudah siap. Keenam arsip tersedia sehingga prosedur perbaikan ini tidak perlu dijalankan kembali. Layanan Web Push masih nonaktif melalui konfigurasi. Skema standar perawatan siap dan jadwal kustom dapat digunakan. Rekomendasi berbasis standar masih menunggu profil terbit di CMS.
+
 ## Sebelum menjalankan SQL
 
 1. Ekspor cadangan struktur dan data lengkap `dewi_sri` melalui phpMyAdmin. Pastikan cadangan dapat dibaca.
@@ -30,6 +32,6 @@ Jika tahap pertama ditolak, periksa pesan pengaman sebelum melakukan perubahan a
 
 ## Bukti pemeriksaan
 
-Pada 3 Desember 2026 WIB, keenam tabel live berisi nol baris dan nama arsip belum dipakai. Phase 9B siap. Pemeriksaan tabel notifikasi lolos, sementara kesiapan layanan notifikasi mewarisi status Phase 9C yang tidak kompatibel. Kontrak penyimpanan Phase 9G juga tidak kompatibel dan layanan Web Push berstatus nonaktif.
+Sebelum perbaikan, pemeriksaan menemukan ketidakcocokan pada kontrak 9C dan 9G. Kedua skrip diuji pada skema terisolasi. Pemeriksaan lanjutan mengonfirmasi kesiapan pada MySQL aktif.
 
-Kedua skrip diuji pada skema MySQL 8.0.30 terisolasi dengan salinan struktur tanpa data. Enam arsip dipertahankan, pengulangan tahap instalasi berhasil, dan pemeriksa Phase 9B, 9C, 9D, serta 9G melaporkan siap. Penerapan dan verifikasi mutasi pada database utama menunggu eksekusi manual pemilik.
+Daftar kolom serta nama indeks dan foreign key pada enam tabel aktif cocok dengan ekspor phpMyAdmin yang diperiksa. File ekspor itu tidak memuat deklarasi `CHECK`, sementara MySQL aktif memiliki constraint yang diwajibkan. Setelah memulihkan ekspor, jalankan kembali pemeriksa kesiapan dan cocokkan constraint dengan DDL kanonik sebelum mengaktifkan penulisan.

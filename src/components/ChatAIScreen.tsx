@@ -473,7 +473,6 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
 
       <main className="consultation-main">
         {capabilities&&!capabilities.externalEnabled&&<aside className="consultation-mode-note"><Info size={16} /><p>{capabilities.localFallback===false?'Konsultasi sedang tidak tersedia':'Panduan lokal'}</p></aside>}
-        {cultivationContext&&<p className="pet-help">Pet yang dibuka: {cultivationContext}. Nama Pet hanya ditampilkan di aplikasi.</p>}
 
         {!hasUserMessages && !photoDraft && !isProcessingPhoto && <div className="consultation-start">
           <div className="consultation-intro"><div><h2>Ada yang bisa dibantu?</h2><p>Tanyakan cara merawat tanaman atau ternak Anda.</p></div><img src="/assets/generated/kangkung.webp" alt="" width="94" height="108" /></div>

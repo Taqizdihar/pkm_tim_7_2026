@@ -29,7 +29,7 @@ async function separate(page: Page, selectors: string[]) {
   expect(intersections).toEqual([]);
 }
 async function checkComposer(page: Page, width: number) {
-  await separate(page, ['.consultation-heading', '.consultation-header-actions']);
+  await separate(page, ['.consultation-heading', '.consultation-history-button']);
   await separate(page, ['.consultation-composer-photo', '#consultation-question', '.consultation-send']);
   await separate(page, ['.consultation-composer', '.app-nav', '.consultation-header']);
   const field = page.getByRole('textbox', { name: 'Tulis pertanyaan', exact: true });

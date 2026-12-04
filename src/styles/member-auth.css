@@ -7,7 +7,6 @@
 .member-password { display:flex; align-items:center; position:relative; }
 .member-password input { padding-right:56px!important; }
 .member-password button { position:absolute; right:2px; min-width:44px; min-height:44px; display:grid; place-items:center; color:#006a3e; background:transparent; border:0; border-radius:8px; }
-.member-assistance { padding:16px; background:#e8f4e9; border-radius:12px; color:#2b1704; }
 .member-checkbox { display:flex; gap:12px; align-items:center; min-height:44px; }
 .member-checkbox input { width:20px; height:20px; }
 .member-load { max-width:480px; margin:10vh auto; padding:24px; color:#2b1704; }

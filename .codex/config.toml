@@ -19,3 +19,6 @@ enabled_tools = [
   "check_index_coverage",
   "detect_changes",
 ]
+
+[mcp_servers.figma]
+url = "https://mcp.figma.com/mcp"

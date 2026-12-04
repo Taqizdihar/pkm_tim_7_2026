@@ -9,6 +9,8 @@ import './styles/pets.css';
 
 const isAdmin = window.location.pathname.startsWith('/admin');
 const AdminApp = lazy(()=>import('./admin/AdminApp.tsx'));
+const favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+if (favicon) favicon.href = isAdmin ? '/favicon-admin.svg' : '/favicon.svg';
 
 createRoot(document.getElementById('root')!).render(isAdmin
   ? <Suspense fallback={<main className="admin-loading"><p role="status">Memeriksa sesi…</p></main>}><AdminApp/></Suspense>

@@ -15,6 +15,7 @@ import {inspectPushSchema} from '../push/schema.js';
 import {inspectConditionSchema} from '../care-condition/schema.js';
 import {inspectNotificationSchema} from '../notifications/schema.js';
 import {planningReady} from '../care-planning/schema.js';
+import {rows} from '../member/shared.js';
 
 export function adminRouter(pool: Pool, uploadRoot: string,ai:AIService=createAI(),playground=createPlayground(pool,ai),push?:PushConfig) {
   const router = Router();
@@ -25,7 +26,17 @@ export function adminRouter(pool: Pool, uploadRoot: string,ai:AIService=createAI
     const [planning, condition, notifications, push]=await Promise.all([
       planningReady(pool),inspectConditionSchema(pool),inspectNotificationSchema(pool),inspectPushSchema(pool),
     ]);
-    res.json({success:true,data:{planning,condition,notifications,push}});
+    let publishedCareProfiles: number | null = null;
+    if (planning) {
+      try {
+        const [result] = await rows(pool, "SELECT COUNT(*) AS total FROM species_care_profiles WHERE status='published'");
+        publishedCareProfiles = Number(result.total);
+      } catch (error) {
+        const code = (error as {code?: string}).code;
+        if (code !== 'ER_NO_SUCH_TABLE' && code !== 'ER_BAD_FIELD_ERROR') throw error;
+      }
+    }
+    res.json({success:true,data:{planning,publishedCareProfiles,condition,notifications,push}});
   });
   router.get('/ai/status',(_req,res)=>res.json({success:true,data:ai.diagnostics()}));
   router.post('/ai/test',rateLimit({windowMs:60000,limit:2,keyGenerator:(_req,res)=>String(res.locals.admin.id),standardHeaders:'draft-8',legacyHeaders:false,

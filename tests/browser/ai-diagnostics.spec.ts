@@ -1,5 +1,28 @@
 import {test,expect} from '@playwright/test';
 
+test('schedule readiness distinguishes the schema from published care profiles', async ({page})=>{
+  const ready={status:'ready',issues:[]};
+  await page.route('**/api/v1/admin/**', route=>{
+    const path=new URL(route.request().url()).pathname;
+    const data=path.endsWith('/auth/me')?{id:'fixture',name:'Admin Uji',csrfToken:'fixture'}:
+      path.endsWith('/settings')?{app_name:'Dewi Sri',welcome_message:''}:
+      path.endsWith('/ai/status')?{enabled:false,externalMode:'off',localFallback:true,effectiveMode:'local',
+        gemini:{configured:false,state:'not_configured',model:'fixture',keys:[]},
+        rag:{configured:false,enabled:false,mode:'full_first',knowledgeBaseId:'kb_dewi_sri'}}:
+      {planning:true,publishedCareProfiles:0,condition:ready,notifications:ready,push:ready};
+    return route.fulfill({json:{success:true,data}});
+  });
+  for(const width of [390,1440]){
+    await page.setViewportSize({width,height:850});
+    await page.goto('/admin/settings');
+    const panel=page.getByRole('region',{name:'Kesiapan jadwal dan pengingat'});
+    await panel.getByRole('button',{name:'Periksa kesiapan basis data'}).press('Enter');
+    await expect(panel.getByText('Skema standar perawatan · Siap',{exact:true})).toBeVisible();
+    await expect(panel.getByText('Belum ada standar perawatan terbit.',{exact:true})).toBeVisible();
+    await expect(panel.getByText('Kondisi dan jadwal · Siap',{exact:true})).toBeVisible();
+  }
+});
+
 test('CMS AI diagnostics stays read-only until an explicit quota-consuming test',async({page})=>{
   const calls:string[]=[];
   const status={enabled:true,effectiveMode:'full_first',localFallback:true,externalMode:'demo',
