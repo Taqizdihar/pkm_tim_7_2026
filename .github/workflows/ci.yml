@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+      - run: npm ci
+      - run: npm --prefix backend ci
+      - name: Frontend types and tests (including animation manifests)
+        run: npm run lint && npm test
+      - name: Backend types and tests (including corpus integrity)
+        run: npm --prefix backend run typecheck && npm --prefix backend test
+      - name: Build deployment artifacts
+        run: npm run build && npm --prefix backend run build
+      - name: Verify production packaging
+        run: npm run test:artifacts

@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readdir, readFile } from 'node:fs/promises';
+import { readdir, readFile, unlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { build } from 'esbuild';
 import type { Plugin, ResolvedConfig } from 'vite';
@@ -13,19 +13,32 @@ const commonPaths = [
 const publicMedia = /^(?:\/assets\/(?:environment|generated|pets)\/[a-z0-9_.\/-]+\.(?:webp|png|jpe?g|svg)|\/assets\/pets\/[a-z0-9-]+\/v\d+(?:\.\d+)*\/manifest\.json|\/assets\/kebun_rumahan\.jpg|\/fonts\/[a-z0-9_.-]+\.woff2?)$/i;
 const maxPublicAssetBytes = 4 * 1024 * 1024;
 const coreLimit = 5 * 1024 * 1024;
+const developmentMedia = new Set([
+  'ayam-petelur', 'cabai', 'care-tools-v1', 'daily-calendar-v2', 'garden', 'ikan-mas', 'kandang',
+  'kangkung', 'lele', 'melon', 'nila', 'pet-chicken', 'pet-fish', 'pet-plant', 'photo-leaf-v1', 'pond',
+  'sawi', 'selada', 'semangka', 'sky-morning-v1', 'sorgum', 'sorgum-wilted',
+].map(name => `assets/generated/${name}.png`).concat('assets/generated/prompts.json'));
+
+function isDevelopmentMedia(path: string) {
+  return developmentMedia.has(path) || path.startsWith('assets/aistudio/');
+}
+
+async function relativeFiles(directory: string, paths: string[]) {
+  const candidates = await Promise.all(paths.map(path =>
+    readdir(join(directory, path), {recursive: true, withFileTypes: true}).catch(error => {
+      if (error.code === 'ENOENT') return [];
+      throw error;
+    })));
+  return candidates.flat().filter(entry => entry.isFile())
+    .map(entry => join(entry.parentPath, entry.name).slice(directory.length + 1).replaceAll('\\', '/'));
+}
 
 function describe(path: string, contents: Uint8Array | string): BuildAsset {
   return {path, bytes: Buffer.byteLength(contents), digest: createHash('sha256').update(contents).digest('hex')};
 }
 
 async function listMedia(directory: string) {
-  const candidates = await Promise.all(['assets', 'fonts'].map(path =>
-    readdir(join(directory, path), {recursive: true, withFileTypes: true}).catch(error => {
-      if (error.code === 'ENOENT') return [];
-      throw error;
-    })));
-  const paths = candidates.flat().filter(entry => entry.isFile()).map(entry =>
-    '/' + join(entry.parentPath, entry.name).slice(directory.length + 1).replaceAll('\\', '/'));
+  const paths = (await relativeFiles(directory, ['assets', 'fonts'])).filter(path => !isDevelopmentMedia(path)).map(path => `/${path}`);
   return (await Promise.all(paths.filter(path => publicMedia.test(path)).sort().map(async path =>
     describe(path, await readFile(join(directory, path)))))).filter(asset => asset.bytes <= maxPublicAssetBytes);
 }
@@ -70,6 +83,11 @@ export function pwaBuild(): Plugin {
       const release = createHash('sha256').update(code).digest('hex').slice(0, 16);
       this.emitFile({type: 'asset', fileName: 'service-worker.js', source: `const __PWA_RELEASE__='${release}';\n${code}`});
       this.info(`Member PWA shell ${release} has ${core.length} entries and ${bytes} bytes.`);
+    }},
+    writeBundle: {order: 'post', async handler(options) {
+      if (!options.dir) return;
+      const files = await relativeFiles(options.dir, ['assets/generated', 'assets/aistudio']);
+      await Promise.all(files.filter(isDevelopmentMedia).map(path => unlink(join(options.dir!, path))));
     }},
   };
 }

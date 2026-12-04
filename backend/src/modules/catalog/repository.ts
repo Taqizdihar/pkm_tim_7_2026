@@ -41,6 +41,15 @@ export function createCatalogRepository(pool: Pool) {
         ORDER BY s.sort_order, s.id`);
       return rows;
     },
+    async publishedSpeciesWithNormalMedia() {
+      const [rows] = await pool.execute<(RowDataPacket & {slug: string; normal: string | null})[]>(`${activeTree}
+        SELECT s.slug, (SELECT ma.storage_path FROM species_media sm JOIN media_assets ma ON ma.id=sm.media_asset_id
+          WHERE sm.species_id=s.id AND sm.state_key='normal' AND ma.visibility='public'
+          ORDER BY sm.sort_order,sm.id LIMIT 1) AS normal
+        FROM species s WHERE s.status='published' AND s.category_id IN (SELECT id FROM active_categories)
+        ORDER BY s.sort_order,s.id`);
+      return rows;
+    },
     speciesBySlug: (slug: string) => publishedSpeciesBySlug(pool, slug),
     async media(speciesId: string): Promise<Media[]> {
       const [rows] = await pool.execute<Media[]>(`SELECT ma.id, sm.state_key AS stateKey,

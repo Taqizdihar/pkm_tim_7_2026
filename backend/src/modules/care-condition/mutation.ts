@@ -3,6 +3,15 @@ import {HttpError} from '../../utils/http.js';
 import {conditionSchemaStatus} from './schema.js';
 import {materializeCare} from './materialization.js';
 
+export async function retryCareDeadlock<T>(runTransaction:()=>Promise<T>):Promise<T> {
+  try {return await runTransaction();}
+  catch (error) {
+    if ((error as {code?:string}|null)?.code!=='ER_LOCK_DEADLOCK') throw error;
+  }
+  // The first transaction has rolled back. Start a new one for the single retry.
+  return runTransaction();
+}
+
 export async function synchronizeConditionMutation<T>(
   db:PoolConnection,userId:string,cultivationIds:string[],
   mutate:(now:Date)=>Promise<T>, now=new Date(),

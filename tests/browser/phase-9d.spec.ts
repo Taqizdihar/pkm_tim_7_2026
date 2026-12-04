@@ -1,5 +1,5 @@
 import {expect,test,type Page} from '@playwright/test';
-import {writeFile} from 'node:fs/promises';
+import {mkdir,writeFile} from 'node:fs/promises';
 import {fixturePet,memberFixture} from './memberFixture';
 
 const evidence='.artifacts/phase-9d';
@@ -238,5 +238,9 @@ for(const [width,height] of viewports)test(`calendar, timeline and picker fit an
   await page.getByRole('combobox',{name:'Pet',exact:true}).selectOption('2');
   await expect(page.locator('[data-tour="schedule.progress"]')).toContainText('Tidak ada jadwal pada tanggal ini');
   await expect(selected).toHaveAttribute('data-date','2026-12-03');
-  if(width===390)await writeFile(`${evidence}/test-results/agenda-requests.json`,JSON.stringify(activityRequests,null,2));
+  if(width===390){
+    const results=`${evidence}/test-results`;
+    await mkdir(results,{recursive:true});
+    await writeFile(`${results}/agenda-requests.json`,JSON.stringify(activityRequests,null,2));
+  }
 });

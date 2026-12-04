@@ -4,6 +4,8 @@
 
 `src/features/tutorial/targets.ts` menjadi daftar ID semantik dan menyediakan `TutorialTarget` serta `tutorialTargetSelector`. Atribut `data-tour` menempel pada fungsi antarmuka yang sebenarnya. ID tetap sama saat CSS mengubah posisi komponen.
 
+Phase 11C memakai target `cultivation.*` pada daftar Tutorial Budidaya, pengantar tanaman, tombol putar/jeda/ulang, petunjuk, bilah posisi, navigasi, dan penyelesaian. `cultivation.species` menunjuk satu tanaman terbit sebagai contoh. Ketika pengurangan gerak aktif atau adegan gagal dimuat, target gerak memakai keterangan pada area yang sama. Target `pet-list.tutorial-item` memisahkan satu contoh Pet aktif atau arsip dari daftar normal. Target lain yang ditambahkan mencakup `journal.records`, `journey.*`, dan tindakan Profil.
+
 | Kelompok | Target | Ketersediaan |
 | --- | --- | --- |
 | Kepala Beranda | home.header, home.notifications, home.sound, home.profile | Beranda sesudah bootstrap anggota |
@@ -14,7 +16,7 @@
 | Pengelolaan | home.my-pets, home.bulk-care | Beranda, Rawat Bersama dapat disabled |
 | Kegiatan | home.care, home.photo-condition, home.schedule | Beranda, Rawat dapat disabled |
 | Agenda | home.today-agenda | Ringkasan Beranda termasuk keadaan kosong |
-| Panduan | home.cultivation-guide, home.care-journal, home.consultation-history, home.weather | Beranda, panduan dapat disabled ketika Pet kosong |
+| Panduan | home.cultivation-guide, home.care-journal, home.consultation-history, home.weather | Beranda. Tutorial Budidaya dapat dibuka tanpa Pet |
 | Daftar | pet-list.add-pet, pet-list.pet-item | Pet Saya ketika fitur siap, item mengikuti hasil filter |
 | Tambah | add-pet.category, add-pet.species | Sheet Tambah Pet, katalog dapat masih dimuat |
 | Pratinjau | add-pet.preview | Sheet dengan jenis yang sudah tersedia |

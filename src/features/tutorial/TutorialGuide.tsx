@@ -84,7 +84,8 @@ export function TutorialGuide({memberId, available, home, busy, onScene, onHome,
   const entryFor = (chapter: ChapterId) => chapter === 'intro' ? progress?.intro : progress?.chapters[chapter];
   const makeRun = (chapter: ChapterId, steps: TutorialStep[], index: number, calendarOffset: number, offsets?: Map<number, number>): Run => {
     const step = steps[index];
-    const scene = {screen:step.screen, panel:step.panel, calendarOffset, stepId:step.id};
+    const scene: TutorialScene = {screen:step.screen, panel:step.panel, calendarOffset, stepId:step.id,
+      cultivationView:step.cultivationView, archivedList:step.archivedList};
     return {chapter,steps,index,scene,expectsDialog:onScene(scene),offsets:new Map(offsets).set(index,calendarOffset)};
   };
 
@@ -196,7 +197,7 @@ export function TutorialGuide({memberId, available, home, busy, onScene, onHome,
       {loadFailed && <p className="tutorial-menu-status" role="alert">Panduan belum dapat dibuka. Coba lagi.</p>}
       {loadingTour && <p role="status">Menyiapkan panduan…</p>}
       {menu==='start' && <>
-        <p>{intro?.status==='in-progress'?'Lanjutkan dari langkah terakhir atau mulai dari awal.':intro?.status==='completed'?'Ulangi panduan awal atau pilih cara memakai satu fitur.':'Ikuti panduan untuk mengenal Pet, jadwal, cuaca, dan Tanya Tani. Data kebun dan catatan perawatan tetap utuh selama belajar.'}</p>
+        <p>{intro?.status==='in-progress'?'Lanjutkan dari langkah terakhir atau mulai dari awal.':intro?.status==='completed'?'Ulangi panduan awal atau pilih cara memakai satu fitur.':'Kenali Pet, Tutorial Budidaya, jadwal, cuaca, dan Tanya Tani. Selama panduan, Anda bisa mencoba tanpa mengubah data kebun.'}</p>
         <div className="tutorial-menu-actions">
           <button type="button" className="app-button" data-tour="tutorial.start" disabled={loadingTour} onClick={()=>void start('intro',intro?.status==='in-progress')}>{intro?.status==='in-progress'?'Lanjutkan':intro?.status==='completed'?'Ulangi panduan awal':'Mulai panduan'}</button>
           {intro?.status==='in-progress' && <button type="button" className="app-button app-button--secondary" disabled={loadingTour} onClick={()=>void start('intro')}>Mulai dari awal</button>}

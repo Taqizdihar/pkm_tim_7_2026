@@ -11,13 +11,16 @@ export { TUTORIAL_CONTENT_VERSION, type TutorialChapterId, type TutorialStepId }
 export type TutorialPanel =
   | 'add' | 'add-group' | 'detail' | 'care' | 'care-confirmation' | 'bulk' | 'plan'
   | 'notifications' | 'schedule-editor' | 'schedule-options' | 'calendar' | 'weather' | 'location' | 'chat-photo'
-  | 'install-app' | 'push-devices';
+  | 'install-app' | 'push-devices' | 'edit-pet' | 'archive-pet' | 'archived-pet';
 
 export type TutorialAction =
   | 'open-pets' | 'open-add' | 'open-detail' | 'open-care' | 'open-bulk' | 'open-plan'
   | 'open-schedule' | 'open-calendar' | 'previous-week' | 'select-calendar-day' | 'open-schedule-editor' | 'open-notifications'
   | 'open-weather' | 'open-location' | 'open-chat' | 'open-photo' | 'open-history' | 'open-profile' | 'go-home'
-  | 'open-install-help' | 'open-push-devices';
+  | 'open-install-help' | 'open-push-devices' | 'open-edit-pet' | 'open-archive-pet' | 'open-archived-list'
+  | 'open-archived-pet' | 'open-journal' | 'open-journey' | 'open-profile-editor' | 'open-cultivation' | 'advance-cultivation';
+
+export type CultivationDemoView = 'library' | 'intro' | 'playing' | 'paused' | 'replaying' | 'second' | 'last' | 'complete';
 
 export type TutorialPlacement = 'auto' | 'top' | 'bottom' | 'left' | 'right' | 'center';
 
@@ -33,9 +36,10 @@ export interface TutorialAvailability {
   conditionReady?: boolean;
   planningReady?: boolean;
   scheduleEditorReady?: boolean;
+  hasArchivedPet?: boolean;
 }
 
-type AvailabilityRule = keyof TutorialAvailability | 'empty-garden' | 'no-pet-management' | 'no-care' | 'no-plan' | 'no-agenda';
+type AvailabilityRule = keyof TutorialAvailability | 'empty-garden' | 'no-pet-management' | 'no-care' | 'no-plan' | 'no-agenda' | 'no-archived-pet';
 
 export interface TutorialStep {
   id: TutorialStepId;
@@ -50,6 +54,8 @@ export interface TutorialStep {
   fallback?: string;
   optional?: boolean;
   when?: AvailabilityRule;
+  cultivationView?: CultivationDemoView;
+  archivedList?: boolean;
 }
 
 type StepContent = Omit<TutorialStep, 'id' | 'chapterId'>;
@@ -68,16 +74,17 @@ function step(
 }
 
 export const TUTORIAL_CHAPTERS: ReadonlyArray<{id: TutorialChapterId; title: string; description: string}> = [
-  { id: 'intro', title: 'Panduan awal', description: 'Kenali Pet, perawatan, jadwal, pengingat, cuaca, dan Tanya Tani.' },
+  { id: 'intro', title: 'Panduan awal', description: 'Kenali Pet, perawatan, Tutorial Budidaya, jadwal, dan Tanya Tani.' },
   { id: 'introduction', title: 'Mengenal Dewi Sri', description: 'Temukan Pet dan informasi perawatan di Beranda.' },
-  { id: 'pet-management', title: 'Menambah dan mengelola Pet', description: 'Lihat cara memilih jenis, memberi nama, dan mencatat jumlah.' },
-  { id: 'pet-care', title: 'Merawat Pet', description: 'Periksa kondisi dan lihat cara mencatat perawatan sendiri atau bersama.' },
+  { id: 'pet-management', title: 'Menambah dan mengelola Pet', description: 'Pelajari cara menambah, mengubah, mengarsipkan, dan memulihkan Pet.' },
+  { id: 'pet-care', title: 'Merawat Pet', description: 'Periksa kondisi Pet, lihat jurnal, dan kenali Perjalanan Tani.' },
+  { id: 'cultivation-tutorial', title: 'Belajar Tutorial Budidaya', description: 'Coba panduan menanam dengan animasi, tips, dan langkah yang dapat diulang.' },
   { id: 'care-planning', title: 'Mengatur rencana perawatan', description: 'Baca saran perawatan dan kenali pilihan pengulangan jadwal.' },
   { id: 'schedule', title: 'Menggunakan jadwal', description: 'Pilih tanggal dan lihat kegiatan yang perlu dicatat.' },
   { id: 'notifications', title: 'Melihat pengingat', description: 'Kenali pengingat yang muncul saat Anda membuka Dewi Sri.' },
   { id: 'weather', title: 'Melihat cuaca kebun', description: 'Temukan pilihan lokasi dan baca prakiraan untuk tempat budidaya.' },
   { id: 'consultation', title: 'Bertanya kepada Tanya Tani', description: 'Temukan kolom pertanyaan, pilihan foto, dan riwayat percakapan.' },
-  { id: 'profile', title: 'Mengatur aplikasi', description: 'Temukan ukuran tulisan, suara, zona waktu, dan panduan ini.' },
+  { id: 'profile', title: 'Mengatur aplikasi', description: 'Temukan pengaturan profil, foto, kata sandi, dan bantuan.' },
   { id: 'app-installation', title: 'Memasang Dewi Sri', description: 'Lihat pilihan untuk membuka aplikasi dari layar utama.' },
   { id: 'device-notifications', title: 'Mengaktifkan notifikasi perangkat', description: 'Kenali izin dan cara mengelola pengingat pada perangkat.' },
 ];
@@ -87,6 +94,7 @@ const missingPlan = 'Rencana perawatan tersedia untuk Pet aktif yang sudah dikon
 const missingEvents = 'Belum ada kegiatan yang bisa ditampilkan pada tanggal ini. Pilih tanggal lain setelah memiliki jadwal.';
 const missingForecast = 'Prakiraan muncul setelah lokasi budidaya dipilih dan data cuaca tersedia.';
 const missingReminder = 'Bagian ini muncul jika ada pengingat yang sesuai. Pengaturan pengingat tersedia di Profil.';
+const missingLesson = 'Contoh pelajaran belum bisa ditampilkan. Anda dapat membaca petunjuk ini dan melanjutkan.';
 
 const content: Record<TutorialStepId, StepContent> = {
   welcome: step('beranda', 'home.header', 'Selamat datang di Dewi Sri',
@@ -143,6 +151,33 @@ const content: Record<TutorialStepId, StepContent> = {
   'pet.save': step('pet_saya', 'add-pet.submit', 'Periksa sebelum menambah',
     'Saat menambah Pet, periksa kembali jenis, nama, dan jumlah. Gunakan Tambahkan Pet setelah semuanya sesuai.',
     { when: 'petManagementReady', panel: 'add' }),
+  'pet.manage-active': step('pet_saya', 'pet-list.tutorial-item', 'Buka Pet yang sudah ada',
+    'Pilih Pet dari daftar Aktif untuk melihat detail dan pilihan pengelolaannya.',
+    { when: 'hasPet', action: 'open-detail' }),
+  'pet.edit': step('pet_saya', 'pet-detail.edit', 'Ubah Pet',
+    'Pilih Ubah Pet untuk membuka formulir. Panduan hanya menampilkan isinya.',
+    { when: 'hasPet', panel: 'detail', action: 'open-edit-pet' }),
+  'pet.edit-fields': step('pet_saya', 'add-pet.name', 'Nama dan jumlah Pet',
+    'Ubah nama agar Pet mudah dikenali. Untuk Pet kelompok, sesuaikan jumlah tanaman atau hewan sebelum menyimpan.',
+    { when: 'hasPet', panel: 'edit-pet' }),
+  'pet.archive': step('pet_saya', 'pet-detail.archive', 'Arsipkan Pet',
+    'Arsipkan Pet yang sudah dipanen atau tidak lagi dirawat. Riwayatnya tetap dapat dibuka.',
+    { when: 'hasPet', panel: 'detail', action: 'open-archive-pet' }),
+  'pet.archive-review': step('pet_saya', 'pet-archive.review', 'Periksa sebelum mengarsipkan',
+    'Pilih alasan pengarsipan. Saat Pet benar-benar diarsipkan, jadwalnya dinonaktifkan dan catatannya tetap tersimpan.',
+    { when: 'hasPet', panel: 'archive-pet' }),
+  'pet.archived': step('pet_saya', 'pet-list.archived', 'Temukan Pet yang diarsipkan',
+    'Pilih tab Arsip untuk melihat Pet yang sudah dipindahkan dari daftar Aktif.',
+    { when: 'petManagementReady', action: 'open-archived-list' }),
+  'pet.archived-item': step('pet_saya', 'pet-list.tutorial-item', 'Buka Pet di arsip',
+    'Pilih satu Pet untuk melihat alasan pengarsipan dan pilihan untuk memulihkannya.',
+    { when: 'hasArchivedPet', archivedList: true, action: 'open-archived-pet' }),
+  'pet.restore': step('pet_saya', 'pet-detail.restore', 'Pulihkan Pet',
+    'Saat mulai merawat Pet ini lagi, pilih Pulihkan Pet. Setelah itu, periksa jadwal yang masih diperlukan.',
+    { when: 'hasArchivedPet', panel: 'archived-pet', archivedList: true }),
+  'pet.archive-empty': step('pet_saya', 'pet-list.archived', 'Pulihkan dari tab Arsip',
+    'Jika ada Pet di Arsip, buka detailnya dan pilih Pulihkan Pet. Saat ini, belum ada Pet yang diarsipkan.',
+    { when: 'no-archived-pet', archivedList: true }),
   'care.home-condition': step('beranda', 'home.pet-condition', 'Pet perlu perhatian?',
     'Ringkasan ini membantu Anda melihat apakah ada kegiatan yang belum tercatat.',
     { when: 'hasPet', optional: true, fallback: 'Ringkasan kondisi muncul setelah pencatatan dan jadwal untuk Pet tersedia.' }),
@@ -351,8 +386,76 @@ const content: Record<TutorialStepId, StepContent> = {
   'profile.sky': step('pengaturan', 'profile.weather-sky-mode', 'Tampilan langit Beranda',
     'Pilih apakah tampilan langit mengikuti waktu saja atau juga mengikuti kondisi cuaca.',
     { optional: true }),
+  'profile.edit': step('pengaturan', 'profile.edit', 'Ubah profil',
+    'Buka Ubah profil untuk memeriksa nama panggilan dan informasi kebun Anda.', {action:'open-profile-editor'}),
+  'profile.edit-fields': step('edit_profile', 'profile.edit-fields', 'Informasi profil',
+    'Sesuaikan nama panggilan, kota atau kabupaten, dan jenis budidaya yang Anda minati. Hubungi pengelola untuk mengubah identitas masuk.'),
+  'profile.avatar': step('edit_profile', 'profile.avatar', 'Foto profil',
+    'Di luar panduan, pilih Ganti foto dan simpan perubahan setelah pratinjau sesuai.'),
+  'profile.password': step('pengaturan', 'profile.password', 'Ubah kata sandi',
+    'Buka Ubah Kata Sandi dari Profil saat perlu mengganti kata sandi akun. Gunakan kata sandi yang hanya Anda ketahui.'),
   'profile.guide': step('pengaturan', 'profile.tutorial', 'Buka kembali panduan',
-    'Cara memakai Dewi Sri membuka panduan awal, panduan per fitur, dan petunjuk tertulis.'),
+    'Buka Cara memakai Dewi Sri saat perlu bantuan. Anda dapat membaca petunjuk tertulis atau mengulang satu panduan.'),
+  'journal.open': step('beranda', 'home.care-journal', 'Buka Jurnal Perawatan',
+    'Di bagian Panduan & catatan pada Beranda, buka Jurnal perawatan untuk membaca kegiatan yang sudah tercatat.',
+    {action:'open-journal'}),
+  'journal.records': step('jurnal', 'journal.records', 'Baca catatan perawatan',
+    'Jurnal memuat nama Pet, kegiatan, dan waktunya. Kondisi Pet virtual mengikuti catatan ini. Periksa langsung tanaman atau hewan untuk mengetahui kesehatannya.'),
+  'journey.open': step('beranda', 'home.farm-journey', 'Buka Perjalanan Tani',
+    'Pilih Perjalanan tani di Beranda untuk melihat perkembangan kebiasaan perawatan di aplikasi.',
+    {action:'open-journey'}),
+  'journey.rank': step('rank_petani', 'journey.rank', 'Jenjang perawatan',
+    'Jenjang naik seiring bertambahnya catatan perawatan. Gunakan catatan tersebut sebagai pengingat kebiasaan merawat.'),
+  'journey.points': step('rank_petani', 'journey.points', 'Poin aplikasi',
+    'Poin harian mencatat aktivitas di Dewi Sri. Untuk menilai hasil budidaya, lihat kondisi tanaman, hewan, atau hasil panen secara langsung.'),
+  'cultivation.discovery': step('beranda', 'home.cultivation-guide', 'Belajar cara budidaya',
+    'Tutorial Budidaya berisi contoh cara menanam hingga memanen. Anda dapat belajar kapan saja, termasuk sebelum punya Pet.'),
+  'cultivation.open': step('beranda', 'home.cultivation-guide', 'Temukan Tutorial Budidaya',
+    'Pilih Tutorial Budidaya di bagian Panduan & catatan pada Beranda.', {action:'open-cultivation'}),
+  'cultivation.library': step('tutorial_budidaya', 'cultivation.library', 'Daftar Tutorial Budidaya',
+    'Di sini ada tutorial tanaman dan panduan tertulis. Anda dapat membukanya meski belum memiliki Pet.',
+    {cultivationView:'library',fallback:missingLesson}),
+  'cultivation.select': step('tutorial_budidaya', 'cultivation.species', 'Pilih tanaman',
+    'Setiap tanaman punya langkah budidayanya sendiri. Pilih tanaman yang disorot untuk melihat satu contoh.',
+    {cultivationView:'library',action:'advance-cultivation',fallback:missingLesson}),
+  'cultivation.intro': step('tutorial_budidaya', 'cultivation.intro', 'Baca pengantar tanaman',
+    'Bagian atas menampilkan nama tanaman dan cara budidaya yang akan dipelajari.',
+    {cultivationView:'intro',fallback:missingLesson}),
+  'cultivation.play': step('tutorial_budidaya', 'cultivation.playback', 'Putar contoh budidaya',
+    'Sentuh Putar animasi untuk melihat contoh kegiatan. Jika Kurangi Gerak aktif, perhatikan ilustrasi diam.',
+    {cultivationView:'intro',action:'advance-cultivation',fallback:missingLesson}),
+  'cultivation.pause': step('tutorial_budidaya', 'cultivation.pause', 'Jeda animasi',
+    'Pilih Jeda animasi untuk berhenti sejenak dan melihat bagian yang sedang dipraktikkan.',
+    {cultivationView:'playing',action:'advance-cultivation',optional:true,fallback:missingLesson}),
+  'cultivation.replay': step('tutorial_budidaya', 'cultivation.replay', 'Putar ulang animasi',
+    'Pilih Ulangi animasi untuk melihat lagi kegiatan dari awal.',
+    {cultivationView:'paused',action:'advance-cultivation',optional:true,fallback:missingLesson}),
+  'cultivation.instructions': step('tutorial_budidaya', 'cultivation.instructions', 'Baca petunjuk dan Tips Tani',
+    'Baca cara melakukan kegiatan di bawah atau di samping animasi. Tips Tani memberi saran tambahan untuk langkah tersebut.',
+    {cultivationView:'replaying',fallback:missingLesson}),
+  'cultivation.next': step('tutorial_budidaya', 'cultivation.next', 'Pindah langkah budidaya',
+    'Pilih Lanjut untuk membuka langkah berikutnya. Tombol Kembali membuka langkah sebelumnya.',
+    {cultivationView:'replaying',action:'advance-cultivation',fallback:missingLesson}),
+  'cultivation.progress': step('tutorial_budidaya', 'cultivation.progress', 'Lihat posisi belajar',
+    'Angka dan bilah menunjukkan posisi Anda dalam tutorial tanaman ini. Posisi belajar tersimpan saat memakai tutorial di luar panduan.',
+    {cultivationView:'second',fallback:missingLesson}),
+  'cultivation.finish': step('tutorial_budidaya', 'cultivation.finish', 'Selesaikan tutorial tanaman',
+    'Setelah semua langkah dibuka, pilih Selesaikan tutorial. Coba tombolnya di contoh ini.',
+    {cultivationView:'last',action:'advance-cultivation',fallback:missingLesson}),
+  'cultivation.complete': step('tutorial_budidaya', 'cultivation.complete', 'Tutorial selesai',
+    'Halaman selesai muncul setelah semua langkah dibuka. Latihan dalam panduan ini tidak mengubah progres tanaman Anda.',
+    {cultivationView:'complete',fallback:missingLesson}),
+  'cultivation.actions': step('tutorial_budidaya', 'cultivation.actions', 'Pilihan setelah belajar',
+    'Jika mulai menanam, pilih Tambah Pet untuk mencatat tanaman. Pilih Tanya Tani jika ada hal budidaya yang ingin ditanyakan.',
+    {cultivationView:'complete',fallback:missingLesson}),
+  'cultivation.back': step('tutorial_budidaya', 'cultivation.back', 'Kembali ke daftar tutorial',
+    'Buka daftar lagi untuk belajar tanaman lain atau mengulang tutorial yang sudah selesai.',
+    {cultivationView:'complete',action:'advance-cultivation',fallback:missingLesson}),
+  'cultivation.home': step('tutorial_budidaya', 'cultivation.home', 'Kembali ke Beranda',
+    'Pilih Beranda di atas daftar tutorial untuk kembali ke kebun Anda.',
+    {cultivationView:'library',action:'go-home',fallback:missingLesson}),
+  'cultivation.return': step('beranda', 'home.cultivation-guide', 'Belajar kapan saja',
+    'Buka Tutorial Budidaya lagi dari Beranda saat siap mencoba langkah budidaya sendiri.'),
   'install.entry': step('pengaturan', 'profile.install-app', 'Pasang Dewi Sri',
     'Buka petunjuk pemasangan agar Dewi Sri mudah ditemukan di layar utama perangkat.',{action:'open-install-help'}),
   'install.icon': step('pengaturan', 'pwa.install-icon', 'Ikon Dewi Sri',
@@ -392,6 +495,7 @@ function available(rule: AvailabilityRule | undefined, state: TutorialAvailabili
     case 'no-care': return !state.hasCare;
     case 'no-plan': return !state.hasPlan;
     case 'no-agenda': return !state.agendaReady;
+    case 'no-archived-pet': return state.petManagementReady !== false && !state.hasArchivedPet;
     case 'conditionReady': return state.hasPet && (state.conditionReady ?? state.agendaReady);
     case 'scheduleEditorReady': return state.scheduleEditorReady ?? state.hasCare;
     case 'planningReady': return (state.planningReady ?? state.hasPlan) && (state.scheduleEditorReady ?? state.hasCare);
@@ -406,6 +510,7 @@ export function tutorialSteps(chapterId: TutorialChapterId, state: TutorialAvail
   return ids.flatMap(id => {
     const entry = content[id];
     if (!available(entry.when, state)) return [];
+    if (chapterId === 'pet-management' && state.petManagementReady === false && id !== 'pet.unavailable') return [];
     if (id === 'care.confirmation' && !(state.conditionReady ?? state.agendaReady)) return [];
     if (chapterId === 'intro') {
       if (state.hasPet && introFormDetails.has(id)) return [];

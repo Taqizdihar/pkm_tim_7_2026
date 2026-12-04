@@ -26,6 +26,6 @@ try {
   }
 } catch (error) {
   const message = error instanceof Error ? error.message : '';
-  console.error(/^(Email sudah|Administrator |Kata sandi |Konfirmasi |Role admin)/.test(message) ? message : 'Operasi gagal. Periksa masukan, koneksi MySQL, dan skrip 03_admin_sessions.sql.');
+  console.error(/^(Email sudah|Administrator |Kata sandi |Konfirmasi |Role admin)/.test(message) ? message : 'Operasi gagal. Periksa masukan, koneksi MySQL, dan kesiapan skema administrator.');
   process.exitCode = 1;
 } finally { await pool.end(); }

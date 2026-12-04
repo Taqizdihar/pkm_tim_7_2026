@@ -3,27 +3,25 @@ import { findCultivationTutorial, findWrittenCultivationGuide, type CultivationP
 import { memberApi } from '../../api/memberApi.ts';
 import type { Cultivation } from '../../api/memberTypes.ts';
 import type { Catalog } from '../../data/catalog.ts';
+import type { CultivationDemoView } from '../tutorial/tutorialRegistry.ts';
 import { speciesThumbnail, TutorialLibrary, WrittenCultivation, type LessonSpecies } from './TutorialLibrary.tsx';
 import { TutorialPlayer } from './TutorialPlayer.tsx';
 import { useCultivationProgress } from './useCultivationProgress.ts';
 
 export interface CultivationLocation {slug: string; step: string}
 
-export function MemberCultivation({location, pets, ready, suspended, onOpen, onStep, onHome, onAdd, onPet, onChat}: {
+interface MemberCultivationProps {
   location: CultivationLocation; pets: Cultivation[]; ready: boolean; suspended: boolean;
+  demoView?: CultivationDemoView;
   onOpen: (slug: string) => void; onStep: (step: string) => void; onHome: () => void;
   onAdd: (slug: string) => void; onPet: (pet: Cultivation) => void;
   onChat: (species: LessonSpecies, pet?: Cultivation) => void;
-}) {
+}
+
+export function MemberCultivation({demoView, ...props}: MemberCultivationProps) {
   const [catalog, setCatalog] = useState<LessonSpecies[]>();
   const [catalogError, setCatalogError] = useState('');
   const [attempt, retryCatalog] = useState(0);
-  const {progress, message, retry, record} = useCultivationProgress();
-  const current = catalog?.find(item => item.slug === location.slug);
-  const tutorial = current && findCultivationTutorial(current.slug);
-  const entry = tutorial && progress?.tutorials[tutorial.id];
-  const activePets = pets.filter(item => item.status === 'active');
-  const owned = activePets.find(item => item.species.slug === current?.slug);
   useEffect(() => {
     let active = true;
     setCatalogError('');
@@ -32,15 +30,29 @@ export function MemberCultivation({location, pets, ready, suspended, onOpen, onS
     }).catch(error => {if (active) setCatalogError(error.message);});
     return () => {active = false;};
   }, [attempt]);
-  const saveMessage = message && <div className="cultivation-notice" role="status">
-    <p>Kemajuan tutorial belum tersimpan. {message}</p>
-    <button type="button" className="cultivation-back" onClick={() => void retry()}>Coba simpan lagi</button>
-  </div>;
   return <main className="app-content cultivation">
     {catalogError && <div className="cultivation-notice" role="alert">
       <p>{catalogError}</p><button type="button" className="app-button" onClick={() => retryCatalog(value => value + 1)}>Muat katalog lagi</button>
     </div>}
     {!catalog && !catalogError && <p role="status">Memuat tutorial budidaya…</p>}
+    {demoView ? catalog && <CultivationDemo view={demoView} catalog={catalog} ready={props.ready}/> :
+      <SavedMemberCultivation catalog={catalog} {...props}/>}
+  </main>;
+}
+
+function SavedMemberCultivation({catalog, location, pets, ready, suspended, onOpen, onStep, onHome, onAdd, onPet, onChat}:
+  MemberCultivationProps & {catalog?: LessonSpecies[]}) {
+  const {progress, message, retry, record} = useCultivationProgress();
+  const current = catalog?.find(item => item.slug === location.slug);
+  const tutorial = current && findCultivationTutorial(current.slug);
+  const entry = tutorial && progress?.tutorials[tutorial.id];
+  const activePets = pets.filter(item => item.status === 'active');
+  const owned = activePets.find(item => item.species.slug === current?.slug);
+  const saveMessage = message && <div className="cultivation-notice" role="status">
+    <p>Kemajuan tutorial belum tersimpan. {message}</p>
+    <button type="button" className="cultivation-back" onClick={() => void retry()}>Coba simpan lagi</button>
+  </div>;
+  return <>
     {catalog && !location.slug && <>
       {saveMessage}
       <TutorialLibrary species={catalog} owned={new Set(activePets.map(pet => pet.species.slug))} progress={progress} onOpen={onOpen} onBack={onHome}/>
@@ -57,7 +69,29 @@ export function MemberCultivation({location, pets, ready, suspended, onOpen, onS
       <WrittenCultivation species={current} onBack={() => onOpen('')}/>}
     {catalog && location.slug && !tutorial && (!current || (!current.guides?.length && !findWrittenCultivationGuide(current.slug))) &&
       <><h1>Tutorial tidak tersedia</h1><button type="button" className="app-button" onClick={() => onOpen('')}>Kembali ke daftar tutorial</button></>}
-  </main>;
+  </>;
+}
+
+function CultivationDemo({view, catalog, ready}: {
+  view: CultivationDemoView; catalog: LessonSpecies[]; ready: boolean;
+}) {
+  // Guided controls advance the tutorial scene. This branch never mounts the progress store.
+  const firstSpecies = catalog.find(item => findCultivationTutorial(item.slug));
+  const lesson = firstSpecies && findCultivationTutorial(firstSpecies.slug);
+  const ignore = () => {};
+  if (view === 'library') return <TutorialLibrary species={catalog} owned={new Set()} onOpen={ignore} onBack={ignore}
+    exampleSpecies={firstSpecies?.slug}/>;
+  if (!lesson || !firstSpecies) return <p role="status">Belum ada contoh tanaman yang tersedia.</p>;
+
+  const lastIndex = lesson.steps.length - 1;
+  const index = view === 'second' ? 1 : view === 'last' || view === 'complete' ? lastIndex : 0;
+  return <TutorialPlayer tutorial={lesson} thumbnail={speciesThumbnail(firstSpecies)} index={index}
+    visited={lesson.steps.slice(0, index + 1).map(item => item.id)}
+    complete={view === 'complete'} guided={view} onBack={ignore} onStep={ignore} onComplete={ignore} onRestart={ignore}
+    completionActions={<>
+      {ready && <button type="button" className="app-button app-button--secondary" disabled>Tambah Pet</button>}
+      <button type="button" className="app-button app-button--secondary" disabled>Tanya Tani</button>
+    </>}/>;
 }
 
 function MemberLesson({current, tutorial, entry, requested, onStep, onBack, record, completionActions, saveMessage, suspended}: {

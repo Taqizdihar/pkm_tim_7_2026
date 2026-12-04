@@ -1,8 +1,13 @@
 import mysql from 'mysql2/promise';
+import { readFileSync } from 'node:fs';
 import type { Pool, RowDataPacket } from 'mysql2/promise';
 import type { Env } from './env.js';
 
 export function createDatabase(env: Env): Pool {
+  const ssl = env.DB_TLS ? {
+    rejectUnauthorized: true, verifyIdentity: true,
+    ...(env.DB_TLS_CA_FILE ? {ca:readFileSync(env.DB_TLS_CA_FILE)} : {}),
+  } : undefined;
   return mysql.createPool({
     host: env.DB_HOST,
     port: env.DB_PORT,
@@ -15,6 +20,7 @@ export function createDatabase(env: Env): Pool {
     supportBigNumbers: true,
     bigNumberStrings: true,
     charset: 'utf8mb4',
+    ssl,
   });
 }
 

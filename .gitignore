@@ -8,6 +8,7 @@ coverage/
 *.log
 .env*
 !.env.example
+!backend/.env.production.example
 
 backend/storage/
 playwright-report/

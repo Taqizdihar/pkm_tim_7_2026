@@ -10,12 +10,18 @@ import {GeminiProvider} from '../src/integrations/ai/gemini.js';
 import {loadEnv} from '../src/config/env.js';
 
 test('new AI routes use the existing member and admin authorization boundaries',async()=>{
-  const pool={execute:async()=>[[]]} as any;
+  const pool={execute:async(sql:string)=>[sql.includes('JOIN member_sessions')?[
+    {id:'7',name:'Anggota Uji',must_change_password:0},
+  ]:[]]} as any;
   const catalog={categories:async()=>[],species:async()=>[]} as any;
   const app=createApp({pool,frontendOrigin:'http://localhost:3000',checkDatabase:async()=>{},catalog});
   for(const path of ['/api/v1/member/chat/capabilities','/api/v1/member/chat/conversations/1','/api/v1/admin/ai/status'])assert.equal((await request(app).get(path)).status,401);
   assert.equal((await request(app).post('/api/v1/admin/ai/test').send({})).status,401);
   assert.equal((await request(app).post('/api/v1/member/chat/conversations/1/messages').send({})).status,401);
+  const memberCookie=`dewi_member=${'a'.repeat(64)}`;
+  await request(app).get('/api/v1/member/chat/capabilities').set('Cookie',memberCookie).expect(200);
+  await request(app).get('/api/v1/admin/ai/playground/knowledge').set('Cookie',memberCookie).expect(401);
+  await request(app).get('/api/v1/admin/members').set('Cookie',memberCookie).expect(401);
 });
 
 test('CMS diagnostics are safe, never auto-call Gemini, and rate-limit manual real-provider tests',async()=>{

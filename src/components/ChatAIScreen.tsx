@@ -115,6 +115,7 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
   }));
   const [input, setInput] = useState(initialQuestion ?? '');
   const [showAttachDialog, setShowAttachDialog] = useState(false);
+  const [showPrivacy, setShowPrivacy] = useState(false);
   const tutorial = useTutorialScene();
   const [isSending, setIsSending] = useState(false);
   const [isProcessingPhoto, setIsProcessingPhoto] = useState(false);
@@ -457,6 +458,9 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
         <div className="consultation-header-inner">
           <div className="consultation-heading"><span className="consultation-mark"><Leaf size={24} aria-hidden="true" /></span><div><h1>Tanya Tani</h1><p>Panduan tanaman & ternak</p></div></div>
           <div className="consultation-header-actions consultation-header-tools">
+            <button type="button" onClick={() => setShowPrivacy(true)} aria-label="Privasi Tanya Tani" title="Privasi Tanya Tani">
+              <Info size={20} aria-hidden="true" />
+            </button>
             <button type="button" className="consultation-history-button care-chat-history" data-tour="chat.history" onClick={onOpenHistory} aria-label="Riwayat">
               <History size={20} aria-hidden="true"/><span>Riwayat</span>
             </button>
@@ -472,7 +476,7 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
         {cultivationContext&&<p className="pet-help">Pet yang dibuka: {cultivationContext}. Nama Pet hanya ditampilkan di aplikasi.</p>}
 
         {!hasUserMessages && !photoDraft && !isProcessingPhoto && <div className="consultation-start">
-          <div className="consultation-intro"><div><h2>Ada yang bisa dibantu?</h2><p>Tanyakan cara merawat tanaman atau ternak Anda.{capabilities?.externalEnabled && ' Pertanyaan dapat diproses layanan AI eksternal.'}</p></div><img src="/assets/generated/kangkung.webp" alt="" width="94" height="108" /></div>
+          <div className="consultation-intro"><div><h2>Ada yang bisa dibantu?</h2><p>Tanyakan cara merawat tanaman atau ternak Anda.</p></div><img src="/assets/generated/kangkung.webp" alt="" width="94" height="108" /></div>
           <div className="consultation-entry-actions">
             <button type="button" onClick={() => setShowAttachDialog(true)}><span><Camera size={25} /></span><div><strong>Foto kondisi</strong><small>Kamera atau galeri</small></div><ChevronRight size={20} /></button>
           </div>
@@ -541,6 +545,14 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
         <p className="consultation-dialog-note">Maksimal 12 MB. Foto disiapkan di perangkat ini.{capabilities?.imageAnalysis && ' Foto yang dikirim dapat diproses layanan AI.'}</p>
       </Dialog>}
       {feedback && <div className="consultation-feedback" role="status"><Check size={18} />{feedback}</div>}
+      {showPrivacy&&<Dialog onClose={() => setShowPrivacy(false)} labelledBy="consultation-privacy-title" className="consultation-dialog">
+        <div className="consultation-dialog-heading">
+          <h2 id="consultation-privacy-title">Privasi Tanya Tani</h2>
+          <button type="button" onClick={() => setShowPrivacy(false)} aria-label="Tutup informasi privasi"><X size={22} aria-hidden="true" /></button>
+        </div>
+        <p>Pertanyaan dan foto Anda dapat diproses oleh layanan AI eksternal. Hindari mengirim kata sandi, nomor identitas, atau informasi pribadi yang tidak diperlukan.</p>
+        <p>Gunakan jawaban sebagai informasi pendamping. Tetap amati kondisi langsung dan mintalah bantuan penyuluh pertanian, petugas perikanan, atau dokter hewan bila diperlukan.</p>
+      </Dialog>}
       {preview&&<Dialog onClose={()=>setPreview(null)} labelledBy="consultation-preview-title" className="consultation-dialog"><div className="consultation-dialog-heading"><h2 id="consultation-preview-title">Foto konsultasi</h2><button type="button" onClick={()=>setPreview(null)} aria-label="Tutup foto"><X size={22}/></button></div><img className="consultation-expanded-photo" src={preview} alt="Foto konsultasi yang diperbesar"/></Dialog>}
     </section>
   );

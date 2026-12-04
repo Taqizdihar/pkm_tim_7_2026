@@ -3,6 +3,7 @@ import {mkdir, writeFile} from 'node:fs/promises';
 import {expect, test, type Locator, type Page} from '@playwright/test';
 import type {PetAnimationManifest, Point} from '../../src/features/pets/animation/types.ts';
 import {fixtureCatalog, fixturePet, memberFixture} from './memberFixture.ts';
+import {advanceFrames, controlFrames} from './animationFrameFixture.ts';
 
 test.use({reducedMotion: 'no-preference'});
 
@@ -54,12 +55,6 @@ async function nilaFixture(page: Page, extra: Record<string, unknown> = {}) {
   return states.a;
 }
 
-async function freezeClock(page: Page) {
-  const origin = Date.now();
-  await page.clock.install({time: origin});
-  await page.clock.pauseAt(origin + 1000);
-}
-
 async function seek(page: Page, time: number) {
   const timeline = page.getByRole('slider', {name: 'Posisi klip'});
   await timeline.evaluate((input: HTMLInputElement, ms) => {
@@ -88,7 +83,7 @@ async function samplePlayback(page: Page, visual: Locator, steps: number[]) {
   await expect(visual).toHaveAttribute('data-pet-motion', 'playing');
   const poses = [];
   for (const step of steps) {
-    await page.clock.runFor(step);
+    await advanceFrames(page, step);
     poses.push(await sample(visual));
   }
   return poses;
@@ -98,7 +93,7 @@ test('Nila V1.0 inspection shows all clips and displays its measured aquatic con
   test.setTimeout(60_000);
   await page.setViewportSize({width: 390, height: 844});
   await adminFixture(page);
-  await freezeClock(page);
+  await controlFrames(page);
   await page.goto(preview);
   const species = page.getByRole('combobox', {name: 'Jenis Pet'});
   await expect(species).toHaveValue('nila');
@@ -166,10 +161,10 @@ test('Nila V1.0 inspection shows all clips and displays its measured aquatic con
   await page.getByRole('button', {name: 'Putar ulang'}).click();
   await animated.scrollIntoViewIfNeeded();
   await expect(animated).toHaveAttribute('data-pet-motion', 'playing');
-  await page.clock.runFor(800);
+  await advanceFrames(page, 800);
   await page.getByRole('button', {name: 'Jeda', exact: true}).click();
   const paused = await sample(animated);
-  await page.clock.runFor(500);
+  await advanceFrames(page, 500);
   expect(await sample(animated)).toEqual(paused);
 
   let releaseManifest!: () => void;
@@ -197,7 +192,7 @@ test('Nila production preview matches member habitat, focused detail and confirm
   await page.setViewportSize({width: 390, height: 844});
   await adminFixture(page);
   const member = await nilaFixture(page);
-  await freezeClock(page);
+  await controlFrames(page);
   await mkdir(evidence, {recursive: true});
   const ambientSteps = [16, 512, 2016, 2400, 160, 800, 2016, 2560];
   const feedSteps = [16, 512, 816, 256, 704, 736, 1152];
@@ -273,7 +268,7 @@ test('the same opt-in Web Audio bite plays at the pellet contact in preview and 
       return oscillator;
     };
   });
-  await freezeClock(page);
+  await controlFrames(page);
   const biteTime = manifest.clips.feed.cues!.find(cue => cue.id === 'lele-feed-bite')!.at;
   const recordedBites = async () => {
     const values = await page.locator('html').getAttribute('data-oscillator-frequencies');
@@ -284,10 +279,10 @@ test('the same opt-in Web Audio bite plays at the pellet contact in preview and 
     await scene.scrollIntoViewIfNeeded();
     await expect(scene).toHaveAttribute('data-pet-motion', 'playing');
     const pellet = scene.locator('[data-rig-layer="feed-pellet-a"]');
-    await page.clock.runFor(biteTime - 32);
+    await advanceFrames(page, biteTime - 32);
     await expect(pellet).not.toHaveAttribute('opacity', '0');
     expect(await recordedBites()).toHaveLength(0);
-    await page.clock.runFor(96);
+    await advanceFrames(page, 96);
     await expect(pellet).toHaveAttribute('opacity', '0');
     await expect.poll(recordedBites).toEqual(['435']);
   };
@@ -316,34 +311,34 @@ test('the same opt-in Web Audio bite plays at the pellet contact in preview and 
 
 test('member Nila pauses while hidden, stays still under reduced motion and pets without saving data', async ({page}) => {
   await page.setViewportSize({width: 390, height: 844});
-  await freezeClock(page);
+  await controlFrames(page);
   const member = await nilaFixture(page, {visualState: 'sick'});
   await page.goto('/?screen=beranda');
   const habitat = activeHabitat(page);
   await expect(habitat).toHaveAttribute('data-pet-clip', 'needs-care', {timeout: 12_000});
   await expect(habitat).toHaveAttribute('data-pet-motion', 'playing');
-  await page.clock.runFor(4100);
+  await advanceFrames(page, 4100);
   await page.evaluate(() => {
     Object.defineProperty(document, 'visibilityState', {value: 'hidden', configurable: true});
     document.dispatchEvent(new Event('visibilitychange'));
   });
   await expect(habitat).toHaveAttribute('data-pet-motion', 'paused');
   const paused = await sample(habitat);
-  await page.clock.runFor(3000);
+  await advanceFrames(page, 3000);
   expect(await sample(habitat)).toEqual(paused);
   await page.evaluate(() => {
     Reflect.deleteProperty(document, 'visibilityState');
     document.dispatchEvent(new Event('visibilitychange'));
   });
-  await page.clock.runFor(1056);
+  await advanceFrames(page, 1056);
   await expect(habitat).toHaveAttribute('data-pet-clip', 'needs-care-hover');
-  await page.clock.runFor(10_000);
+  await advanceFrames(page, 10_000);
   await expect(habitat).toHaveAttribute('data-pet-clip', 'needs-care-swim');
   const petting = page.getByRole('button', {name: 'Elus Nila'});
   await petting.focus();
   await page.keyboard.press('Enter');
   await expect(habitat).toHaveAttribute('data-pet-clip', 'petting');
-  await page.clock.runFor(manifest.clips.petting.durationMs + 50);
+  await advanceFrames(page, manifest.clips.petting.durationMs + 50);
   await expect(habitat).toHaveAttribute('data-pet-clip', 'needs-care');
   expect(member.careRecords).toHaveLength(0);
   expect(member.totalPoints).toBe(0);
@@ -360,7 +355,7 @@ test('member Nila pauses while hidden, stays still under reduced motion and pets
 test('member Nila reacts to confirmed care only and retains the retry token after an error', async ({page}) => {
   const member = await nilaFixture(page, {visualState: 'sick'});
   await page.setViewportSize({width: 390, height: 844});
-  await freezeClock(page);
+  await controlFrames(page);
   const ids: string[] = [];
   await page.route('**/api/v1/member/cultivations/7/care-actions', route => {
     ids.push(route.request().postDataJSON().client_event_id);
@@ -385,7 +380,7 @@ test('member Nila reacts to confirmed care only and retains the retry token afte
     await dialog.getByRole('button', {name: new RegExp(`^Sudah ${name}`)}).click();
     await expect(rig).toHaveAttribute('data-pet-clip', clip);
   }
-  await page.clock.runFor(manifest.clips.clean.durationMs + 50);
+  await advanceFrames(page, manifest.clips.clean.durationMs + 50);
   await expect(rig).toHaveAttribute('data-pet-clip', 'needs-care');
   expect(member.careRecords).toHaveLength(3);
 });

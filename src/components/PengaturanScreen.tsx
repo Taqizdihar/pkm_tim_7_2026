@@ -72,7 +72,7 @@ export function PengaturanScreen({ userProfile, memberId, farmerRank, onOpenEdit
         <section className="sc-profile-card" aria-label="Profil Anda">
           <img className="sc-profile-avatar" src={userProfile.avatarUrl || '/assets/generated/avatar-penyuluh.png'} alt="" width="68" height="68" onError={(event) => { event.currentTarget.src = '/assets/generated/avatar-penyuluh.png'; }} />
           <div className="sc-profile-copy"><h2>{userProfile.name || 'Sobat Tani'}</h2><p>{userProfile.region || 'Lokasi belum diatur'}</p><span>Anggota KWT Dewi Sri</span></div>
-          <button className="sc-button sc-button-light sc-profile-edit" type="button" onClick={onOpenEditProfile}>Ubah profil<ChevronRight size={17} /></button>
+          <button className="sc-button sc-button-light sc-profile-edit" type="button" data-tour="profile.edit" onClick={onOpenEditProfile}>Ubah profil<ChevronRight size={17} /></button>
         </section>
 
         <div className="sc-settings-columns">
@@ -122,7 +122,7 @@ export function PengaturanScreen({ userProfile, memberId, farmerRank, onOpenEdit
             <section className="sc-section" aria-labelledby="sc-help-title">
               <h2 id="sc-help-title">Profil dan bantuan</h2>
               <div className="sc-card sc-link-list">
-                <a href="/change-password"><ShieldCheck size={21} /><span><strong>Ubah Kata Sandi</strong><small>Kelola akses akun Anda</small></span><ChevronRight size={18} /></a>
+                <a href="/change-password" data-tour="profile.password"><ShieldCheck size={21} /><span><strong>Ubah Kata Sandi</strong><small>Kelola akses akun Anda</small></span><ChevronRight size={18} /></a>
                 <button type="button" onClick={() => setDialog('language')}><Languages size={21} /><span><strong>Bahasa</strong><small>Bahasa Indonesia</small></span><ChevronRight size={18} /></button>
                 <button type="button" data-tour="profile.tutorial" onClick={event=>onTutorial(event.currentTarget)}><CircleHelp size={21} /><span><strong>Cara memakai Dewi Sri</strong><small>Panduan awal dan panduan per fitur</small></span><ChevronRight size={18} /></button>
                 <button type="button" onClick={() => setDialog('about')}><Leaf size={21} /><span><strong>Tentang Dewi Sri</strong><small>Teman merawat kebun dan ternak</small></span><ChevronRight size={18} /></button>

@@ -30,7 +30,7 @@ export function RankPetaniScreen({ farmerRank, onBack, onClaimDailyReward, daily
     <div className="ob-screen rank-screen">
       <header className="rank-header page-heading"><button type="button" className="icon-button" onClick={onBack} aria-label="Kembali ke pengaturan"><ArrowLeft size={22} /></button><div><h1>Perjalanan merawat</h1><p>Catatan kecil, kebiasaan baik</p></div></header>
       <main className="rank-main">
-        <section className="rank-current" aria-labelledby="rank-current-title">
+        <section className="rank-current" aria-labelledby="rank-current-title" data-tour="journey.rank">
           <div className="rank-current-top"><span className="rank-current-icon" aria-hidden="true"><Trophy size={31} /></span><span className="rank-level">Level {level} dari 5</span></div>
           <p className="rank-kicker">Peringkat Anda saat ini</p><h2 id="rank-current-title">{farmerRank.title}</h2>
           <div className="rank-care-total"><strong>{totalCare}</strong><span>catatan perawatan</span></div>
@@ -39,7 +39,7 @@ export function RankPetaniScreen({ farmerRank, onBack, onClaimDailyReward, daily
           <p className="rank-current-note">{nextStep ? `${remaining} catatan perawatan lagi menuju level ${nextStep.level}.` : 'Tetap lanjutkan perawatan sesuai kebutuhan tanaman dan ternak.'}</p>
         </section>
 
-        <section className="rank-daily" aria-labelledby="rank-daily-title">
+        <section className="rank-daily" aria-labelledby="rank-daily-title" data-tour="journey.points">
           <div className="rank-daily-art"><img src="/assets/generated/daily-calendar-v2.webp" alt="" /></div>
           <div className="rank-daily-copy"><span className="section-label">Poin harian</span><h2 id="rank-daily-title">{Math.max(0, totalPoints)} poin terkumpul</h2><p>Poin harian dicatat terpisah dari jumlah perawatan.</p></div>
           {onClaimDailyReward && <button type="button" className={`app-button app-button--wide ${dailyClaimed ? 'app-button--secondary' : ''}`} disabled={dailyClaimed} onClick={onClaimDailyReward}>{dailyClaimed ? <Check size={20} /> : <Gift size={20} />}{dailyClaimed ? 'Poin hari ini sudah dicatat' : 'Ambil 5 poin hari ini'}</button>}

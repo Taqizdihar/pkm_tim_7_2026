@@ -3,6 +3,7 @@ import {mkdir, writeFile} from 'node:fs/promises';
 import {expect, test, type Locator, type Page} from '@playwright/test';
 import type {PetAnimationManifest, Point} from '../../src/features/pets/animation/types.ts';
 import {fixtureCatalog, fixturePet, memberFixture} from './memberFixture.ts';
+import {advanceFrames, controlFrames} from './animationFrameFixture.ts';
 
 test.use({reducedMotion: 'no-preference'});
 
@@ -55,12 +56,6 @@ async function masFixture(page: Page, extra: Record<string, unknown> = {}) {
   return states.a;
 }
 
-async function freezeClock(page: Page) {
-  const origin = Date.now();
-  await page.clock.install({time: origin});
-  await page.clock.pauseAt(origin + 1000);
-}
-
 async function seek(page: Page, ms: number) {
   const timeline = page.getByRole('slider', {name: 'Posisi klip'});
   await timeline.evaluate((input: HTMLInputElement, time) => {
@@ -89,7 +84,7 @@ async function samplePlayback(page: Page, visual: Locator, steps: number[]) {
   await expect(visual).toHaveAttribute('data-pet-motion', 'playing');
   const poses = [];
   for (const step of steps) {
-    await page.clock.runFor(step);
+    await advanceFrames(page, step);
     poses.push(await sample(visual));
   }
   return poses;
@@ -99,7 +94,7 @@ test('the fourth species uses carp artwork, all 18 clips and measured aquatic gu
   test.setTimeout(60_000);
   await page.setViewportSize({width: 390, height: 844});
   await adminFixture(page);
-  await freezeClock(page);
+  await controlFrames(page);
   await page.goto(preview);
   const species = page.getByRole('combobox', {name: 'Jenis Pet'});
   await expect(species).toHaveValue('mas');
@@ -186,7 +181,7 @@ test('admin and member render the same ambient turn, forage, and confirmed feedi
   await page.setViewportSize({width: 390, height: 844});
   await adminFixture(page);
   const member = await masFixture(page);
-  await freezeClock(page);
+  await controlFrames(page);
   await mkdir(evidence, {recursive: true});
   const ambientSteps = [16, 512, 4704, 31040, 1408, 49008, 1808, 2112];
   const feedSteps = [16, 512, 816, 256, 704, 736, 1152];
@@ -264,7 +259,7 @@ test('the same aquatic bite oscillator sounds at the first actual pellet contact
       return oscillator;
     };
   });
-  await freezeClock(page);
+  await controlFrames(page);
   const cue = manifest.clips.feed.cues!.find(sound => sound.id === 'lele-feed-bite')!;
   const bites = async () => (await page.locator('html').getAttribute('data-oscillator-frequencies'))
     ?.split(',').filter(value => value === '435') ?? [];
@@ -273,10 +268,10 @@ test('the same aquatic bite oscillator sounds at the first actual pellet contact
     await scene.scrollIntoViewIfNeeded();
     await expect(scene).toHaveAttribute('data-pet-motion', 'playing');
     const pellet = scene.locator('[data-rig-layer="feed-pellet-a"]');
-    await page.clock.runFor(cue.at - 32);
+    await advanceFrames(page, cue.at - 32);
     await expect(pellet).not.toHaveAttribute('opacity', '0');
     expect(await bites()).toHaveLength(0);
-    await page.clock.runFor(96);
+    await advanceFrames(page, 96);
     await expect(pellet).toHaveAttribute('opacity', '0');
     await expect.poll(bites).toEqual(['435']);
   };
@@ -304,7 +299,7 @@ test('the same aquatic bite oscillator sounds at the first actual pellet contact
 test('hidden time does not advance the needs-care sequence and keyboard petting leaves records unchanged', async ({page}) => {
   await page.setViewportSize({width: 390, height: 844});
   const member = await masFixture(page, {visualState: 'sick'});
-  await freezeClock(page);
+  await controlFrames(page);
   const writes: string[] = [];
   page.on('request', request => {
     if (request.url().includes('/api/v1/member/') && request.method() !== 'GET') writes.push(request.url());
@@ -313,27 +308,27 @@ test('hidden time does not advance the needs-care sequence and keyboard petting 
   const habitat = home(page);
   await expect(habitat).toHaveAttribute('data-pet-clip', 'needs-care', {timeout: 12_000});
   await expect(habitat).toHaveAttribute('data-pet-motion', 'playing');
-  await page.clock.runFor(4100);
+  await advanceFrames(page, 4100);
   await page.evaluate(() => {
     Object.defineProperty(document, 'visibilityState', {value: 'hidden', configurable: true});
     document.dispatchEvent(new Event('visibilitychange'));
   });
   await expect(habitat).toHaveAttribute('data-pet-motion', 'paused');
   const atPause = await sample(habitat);
-  await page.clock.runFor(4200);
+  await advanceFrames(page, 4200);
   expect(await sample(habitat)).toEqual(atPause);
   await page.evaluate(() => {
     Reflect.deleteProperty(document, 'visibilityState');
     document.dispatchEvent(new Event('visibilitychange'));
   });
-  await page.clock.runFor(1056);
+  await advanceFrames(page, 1056);
   await expect(habitat).toHaveAttribute('data-pet-clip', 'needs-care-hover');
-  await page.clock.runFor(10_000);
+  await advanceFrames(page, 10_000);
   await expect(habitat).toHaveAttribute('data-pet-clip', 'needs-care-swim');
   await page.getByRole('button', {name: 'Elus Ikan Mas'}).focus();
   await page.keyboard.press('Enter');
   await expect(habitat).toHaveAttribute('data-pet-clip', 'petting');
-  await page.clock.runFor(manifest.clips.petting.durationMs + 80);
+  await advanceFrames(page, manifest.clips.petting.durationMs + 80);
   await expect(habitat).toHaveAttribute('data-pet-clip', 'needs-care');
   expect(writes).toEqual([]);
   expect(member.careRecords).toHaveLength(0);
@@ -351,7 +346,7 @@ test('hidden time does not advance the needs-care sequence and keyboard petting 
 test('failed care is silent, retry keeps its event ID, and duplicate confirmation has no second reaction', async ({page}) => {
   await page.setViewportSize({width: 390, height: 844});
   const member = await masFixture(page, {visualState: 'sick'});
-  await freezeClock(page);
+  await controlFrames(page);
   const ids: string[] = [];
   await page.route('**/api/v1/member/cultivations/7/care-actions', route => {
     const payload = route.request().postDataJSON();
@@ -378,7 +373,7 @@ test('failed care is silent, retry keeps its event ID, and duplicate confirmatio
   await feed.click();
   await expect(rig).toHaveAttribute('data-pet-clip', 'feed');
   expect(ids[0]).toBe(ids[1]);
-  await page.clock.runFor(manifest.clips.feed.durationMs + 80);
+  await advanceFrames(page, manifest.clips.feed.durationMs + 80);
   await expect(rig).toHaveAttribute('data-pet-clip', 'needs-care');
   await newCare.click();
   await feed.click();
@@ -391,7 +386,7 @@ test('failed care is silent, retry keeps its event ID, and duplicate confirmatio
     await careButton(dialog, action).click();
     await expect(rig).toHaveAttribute('data-pet-clip', clip);
   }
-  await page.clock.runFor(manifest.clips.clean.durationMs + 80);
+  await advanceFrames(page, manifest.clips.clean.durationMs + 80);
   await expect(rig).toHaveAttribute('data-pet-clip', 'needs-care');
   expect(member.careRecords).toHaveLength(3);
 });

@@ -170,7 +170,8 @@ export function MemberGarden({memberId,onLogout,connectionProblem,notificationIn
   const availability={hasPet:!!pet,hasCare:!!carePet,hasBulk:!!data.multiPetReady&&!!carePet,hasPlan:!!data.carePlanningReady&&!!planPet,
     multiCategory:new Set(activePets.map(item=>item.species.type)).size>1,multiPet:activePets.filter(item=>item.species.type===type).length>1,
     agendaReady:!!data.conditionEngineReady&&!!data.multiPetReady,conditionReady:!!data.conditionEngineReady,scheduleEditorReady,
-    planningReady:!!data.carePlanningReady,petManagementReady:!!data.multiPetReady};
+    planningReady:!!data.carePlanningReady,petManagementReady:!!data.multiPetReady,
+    hasArchivedPet:pets.some(item=>item.status==='archived')};
   const setTutorialScene=(scene:TutorialScene|null):boolean=>{
     tutorialActive.current=!!scene;
     if(!scene){setTutorial(null);return false;}
@@ -179,7 +180,14 @@ export function MemberGarden({memberId,onLogout,connectionProblem,notificationIn
     switch(scene.panel){
       case 'add': case 'add-group': if(data.multiPetReady)demonstration={kind:'add'};break;
       case 'detail': {
-        const target=scene.stepId==='plan.open'?planPet:pet;
+        const target=scene.screen==='pet_saya'?activePets[0]:scene.stepId==='plan.open'?planPet:pet;
+        if(target)demonstration={kind:'detail',id:target.id};
+        break;
+      }
+      case 'edit-pet': if(activePets[0])demonstration={kind:'edit',id:activePets[0].id};break;
+      case 'archive-pet': if(activePets[0])demonstration={kind:'archive',id:activePets[0].id};break;
+      case 'archived-pet': {
+        const target=pets.find(item=>item.status==='archived');
         if(target)demonstration={kind:'detail',id:target.id};
         break;
       }
@@ -279,7 +287,7 @@ export function MemberGarden({memberId,onLogout,connectionProblem,notificationIn
         onSound={()=>run(()=>updateProfile({soundEnabled:!sound}))} onReward={reward} onTutorial={open}
         onCultivationTutorial={()=>openLesson()} tutorialInvitation={invitation}/>}
       {activeScreen==='tutorial_budidaya'&&<Suspense fallback={<main className="app-content" role="status">Memuat Tutorial Budidaya…</main>}>
-        <MemberCultivation location={lessonLocation} pets={pets} ready={data.multiPetReady} suspended={!!panel||!!linkedNotification} onOpen={openLesson} onStep={setLessonStep}
+        <MemberCultivation location={lessonLocation} demoView={tutorial?.scene.cultivationView} pets={pets} ready={data.multiPetReady} suspended={!!panel||!!linkedNotification} onOpen={openLesson} onStep={setLessonStep}
           onHome={()=>navigate('beranda')} onAdd={species=>setPanel({kind:'add',species})}
           onPet={target=>{navigate('pet_saya');detail(target);}}
           onChat={(species,target)=>{

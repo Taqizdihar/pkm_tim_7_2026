@@ -7,3 +7,7 @@ Kontrol selain target yang diizinkan dinonaktifkan bagi pointer, keyboard, dan a
 Selama belajar, tidak ada perubahan pilihan Pet, kepemilikan, perawatan, jadwal, tanda notifikasi, poin, lokasi, preferensi biasa, percakapan, unggahan, atau izin perangkat. Operasi pemeliharaan server yang sudah terjadi pada bacaan biasa masih berjalan sesuai kebijakan masing-masing fase. Backend tetap memakai autentikasi dan CSRF yang sama.
 
 Contoh nama Pet dijelaskan dalam teks. Mode kelompok, formulir konfirmasi, dan pilihan jadwal hanya memakai state lokal komponen asli. Pengujian menggunakan data sintetis. Uji HTTP MySQL membandingkan tabel domain sebelum dan sesudah progres tutorial, dan uji browser memasukkan aktivasi paksa serta submit pada kontrol yang disorot.
+
+Bab **Belajar Tutorial Budidaya** memakai daftar tanaman terbit dan pemutar asli dalam sesi contoh. Pengontrol panduan menentukan tanaman contoh, status pemutaran, posisi langkah, dan layar selesai. Sesi contoh melewatkan pemuatan dan penyimpanan progres Tutorial Budidaya. Tombol Tambah Pet dan Tanya Tani ditampilkan dalam keadaan nonaktif saat menjelaskan layar selesai. Anggota dapat melakukan tindakan tersebut setelah keluar dan membuka pelajaran biasa.
+
+Pada bab pengelolaan Pet dan Profil, panduan dapat membuka formulir asli untuk menunjukkan kolom. Menyimpan perubahan, mengarsipkan, memulihkan, memilih foto, dan membuka perubahan kata sandi dilakukan setelah keluar. Anggota dapat membaca jurnal dan melihat jenjang perawatan selama panduan.

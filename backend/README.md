@@ -1,6 +1,6 @@
 # Dewi Sri API and internal CMS
 
-Multi-Pet implementation and verification: [`../docs/multi-pet-verification.md`](../docs/multi-pet-verification.md). Apply `06_multi_pet_management.sql` once manually to the existing schema before using Pet mutations. `npm run schema:multi-pet` inspects metadata only; it never applies DDL, inserts records, or logs environment secrets. The 27 November 2026 local inspection reports 21 tables and missing SQL 06 fields/constraints. The feature reports unavailable until ready. Do not overwrite an existing `.env` or rerun schema/seed.
+Use Node.js 24 LTS. Use the production SQL package for a fresh MySQL installation. Start with read-only verification for an existing schema. The Phase 11C.2 development schema passed its readiness checks. `npm run schema:multi-pet` inspects metadata. [Production SQL package](../docs/database/production/README.md) · [Production runbook](../docs/deployment/deployment-runbook.md)
 
 `BULK_CARE_MAX_PETS=50` is optional server configuration (1–100). Physical group quantities accept integers 1–1,000,000; individual quantity is exactly one. All owned IDs are string BIGINTs. Catalog species and owned cultivations are separate resources. No default Pets are provisioned. A Pet ownership checkbox is required for creation/legacy review; Tanya Tani has no AI consent checkbox or demo member allowlist.
 
@@ -9,12 +9,12 @@ Express 5 + TypeScript extends the existing MySQL database. Authentication uses 
 ## First-time setup (Windows PowerShell)
 
 1. Start MySQL in Laragon. Keep the existing `dewi_sri` database and records.
-2. In phpMyAdmin choose `dewi_sri`, open **SQL**, paste the contents of `docs/database/03_admin_sessions.sql`, and click **Go**. This adds **one supplementary table** to the original 19. The application never executes this script. Do not rerun the original schema or seed.
+2. Check that the selected MySQL database is ready. For a new empty database, follow the consolidated installation package. The scripts from phases 01–10E are historical references for installations with older contracts.
 3. Open a terminal at the repository root:
 
    ```powershell
    cd backend
-   npm install
+   npm ci
    # Only if backend/.env does not already exist:
    Copy-Item .env.example .env
    ```
@@ -37,7 +37,7 @@ Express 5 + TypeScript extends the existing MySQL database. Authentication uses 
 6. In another terminal at the repository root:
 
    ```powershell
-   npm install
+   npm ci
    npm run dev
    ```
 
@@ -175,7 +175,7 @@ Open `http://localhost:3000/admin/settings` and use **Integrasi AI & RAG** with 
 
 The backup key is used after an eligible primary-key failure, including invalid/revoked primary credentials. Invalid credentials are excluded until restart, and invalid model configuration blocks Gemini until restart. Transient key failures cool down for 15 seconds. A 429 cools down Gemini as a whole using at least the API retry delay (or 60 seconds); recognized daily exhaustion uses at least 24 hours. No repeated quota retry or key rotation is attempted. [Google rate limits](https://ai.google.dev/gemini-api/docs/rate-limits) are per project, so two keys in one project share quota. These are application cooldown policies, not assumed Google quota amounts.
 
-Set `AI_PRIMARY_PROVIDER=rag`, `AI_FALLBACK_PROVIDER=gemini`, `RAG_ENABLED=true`, and `RAG_MODE=full_first` to select the Aiones-first route. With relevant context, the order is Full RAG, Aiones retrieval with Gemini, local retrieval with Gemini, Gemini standalone, and deterministic local guidance. Only Gemini receives the image. The Aiones integration uses the existing API and `kb_dewi_sri`.
+The [production template](.env.production.example) sets `AI_PRIMARY_PROVIDER=rag`, `AI_FALLBACK_PROVIDER=local`, `RAG_ENABLED=true`, `RAG_MODE=full_first`, and enables both RAG fallback flags. The order is Full RAG, Aiones retrieval with Gemini, local retrieval with Gemini, Gemini standalone, and deterministic local guidance as eligible. Only Gemini receives image bytes. Aiones uses the existing API and `kb_dewi_sri`.
 
 Phase 11B enables local knowledge by default. The repository contains 30 audited TXT files in `knowledge/documents/v1/` and their SHA-256 manifest. It also indexes the Phase 11A content and eligible published CMS guides. Build with `npm run build` from this directory to copy the bundled knowledge into `dist/knowledge/` for deployable backend packages. No new secrets or SQL migration are required. [Configuration, administration and corpus updates](../docs/phase-11b-local-knowledge-and-ai-resilience.md)
 
@@ -190,6 +190,8 @@ The initial short authenticated transaction locks the conversation, checks owner
 The unique `(conversation_id, role, client_request_id)` index, conversation lock, payload hash and lease prevent duplicate persisted responses and changed-payload reuse. An in-flight duplicate receives `CHAT_PENDING`. Another turn is blocked until the pending/failed turn is resolved; the history screen can reopen it with a **Coba lagi** action. The lease lasts the total timeout plus 30 seconds and can be reclaimed after expiry, including after restart. A revoked session or deleted conversation cannot save/return a generated answer. A lost response after commit is recovered by retrying the same UUID. Cancellation cannot guarantee cancellation of an already accepted Google request; external exactly-once billing is **not** guaranteed.
 
 Member authentication, ownership checks and global AI switches control external access. The owner removed both the account-ID allowlist and per-turn consent prompts for the presentation. Provider payloads exclude member IDs, profiles, sessions, phone/email columns and unrelated conversations. Bounded completed context from the same owned conversation is included without consulting legacy consent flags; refused assistant responses and unfinished turns are excluded. Old photos are not resent. Common phone/email/identity/secret patterns and known account name/identifier values are redacted from text. This cannot guarantee arbitrary text or photos are free of sensitive data. AI/provider labels remain, and [Google's unpaid-service terms](https://ai.google.dev/gemini-api/terms#unpaid-services) still apply. No billing or production certification is enabled by this access change.
+
+Tanya Tani offers **Privasi Tanya Tani** from its information button. Before onboarding real accounts, the project owner needs to approve service terms, where media and conversations are retained, who can access them, and how members can request removal. [Release checklist](../docs/deployment/release-checklist.md)
 
 Photo uploads stay under `UPLOAD_DIR/private`. Server Sharp decoding enforces 5 MB, static JPEG/PNG/WebP, at most 4096 per dimension/16 million decoded pixels; rotation, 1600 px maximum (no upscaling), WebP quality 85 and metadata stripping are retained. The browser prepares at most 1600 px JPEG quality .88 rather than 720 px, preserving more visible detail; this is not a claim of measured diagnostic accuracy. The server checks consultation purpose, owner, visibility, current avatar exclusion, filename, real path, file existence, actual WebP and output bounds before reading bytes for inline input. No arbitrary URL fetch or external file-upload retention is used. Bytes are not stored in MySQL. Camera capture depends on browser support/trusted localhost or HTTPS; gallery selection remains available. Deleted conversations stop authorizing their photo URLs; private orphan files are retained for later reviewed cleanup.
 
@@ -258,15 +260,17 @@ Original tables used: `users`, `roles`, `user_roles`, `cultivation_categories`, 
 
 ## Phase 9B care planning
 
-Apply the [manual database migration](../docs/database/09b-migration.md) after Multi-Pet. Admin routes under `/api/v1/admin/care-profiles` use the existing admin session and mutation CSRF checks. Member routes under `/api/v1/member/cultivations/:id/care-plan` expose the accepted plan, recommendation, context, and per-action preferences. The sibling `effective-schedules` route returns confirmed definitions. Custom rules extend `/api/v1/member/schedules`; existing daily requests remain valid.
+The Phase 9B migration documents the historical upgrade from Multi-Pet. Admin routes under `/api/v1/admin/care-profiles` use the existing admin session and mutation CSRF checks. Member routes under `/api/v1/member/cultivations/:id/care-plan` expose the accepted plan, recommendation, context, and per-action preferences. The sibling `effective-schedules` route returns confirmed definitions. `/api/v1/member/schedules` accepts both custom rules and existing daily requests. [Phase 9B migration](../docs/database/09b-migration.md)
 
 The backend tests include a MySQL lifecycle case. Set `PHASE9B_TEST_SCHEMA` to an isolated, seeded schema with a name beginning with `dewi_sri_phase9b_` before running `npm test`. For a test instance, replace database selectors in copies of the installation scripts, including fully qualified table references in SQL 06. The test inserts synthetic accounts, a catalog species and activity records. Connection overrides are `PHASE9B_TEST_PORT`, `PHASE9B_TEST_USER` and `PHASE9B_TEST_PASSWORD`. The integration case is skipped when the schema variable is absent.
 
 ## Phase 9C condition engine
 
-Apply the [Phase 9C migration](../docs/database/09c-migration.md). Check `GET /api/v1/health/care-condition-schema` before enabling the condition workflow. Member routes serve current conditions and a bounded date-specific agenda, with protected occurrence completion, concern resolution, and inspection history. [Architecture](../docs/care-condition/architecture.md) · [Agenda contract](../docs/care-condition/phase-9d-contract.md)
+The [Phase 9C migration](../docs/database/09c-migration.md) describes the historical schema. Check `GET /api/v1/health/care-condition-schema` for the canonical contract before enabling the condition workflow. Member routes serve current conditions and a bounded date-specific agenda, with protected occurrence completion, concern resolution, and inspection history. [Architecture](../docs/care-condition/architecture.md) · [Agenda contract](../docs/care-condition/phase-9d-contract.md)
 
 Set `PHASE9C_TEST_SCHEMA` and `PHASE9C_GENERATION_TEST_SCHEMA` to isolated schemas beginning with `dewi_sri_phase9c_` to include MySQL tests. For the browser acceptance test, set `PHASE9C_BROWSER_SCHEMA` to another isolated schema with all migrations through 09C. From the backend directory run `npx tsx tests/phase9c-browser-fixture.ts`. Set the emitted `PHASE9C_BROWSER_SUFFIX` when running `npx playwright test phase-9c` from the workspace root. The fixture binds to localhost on port 3111 and creates synthetic accounts and a reviewed test profile in the isolated schema. Each full browser run needs a fresh fixture process.
+
+The fixture accepts requests from `http://localhost:3000` by default. To test a compiled frontend on another loopback port, set `PHASE9C_BROWSER_ORIGIN` for the fixture process and `PHASE9G_PREVIEW_URL` for Playwright to that same frontend origin. Origin and CSRF checks stay enabled.
 
 ## Verification
 

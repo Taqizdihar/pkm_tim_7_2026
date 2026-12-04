@@ -56,7 +56,8 @@ export function memberRouter(pool:Pool,auth:MemberAuth,root:string,ai:AIService=
       AND (EXISTS(SELECT 1 FROM users u WHERE u.id=? AND u.avatar_url=a.storage_path)
         OR EXISTS(SELECT 1 FROM chat_messages m JOIN chat_conversations c ON c.id=m.conversation_id WHERE m.media_asset_id=a.id AND c.user_id=?))`,
       [`/api/v1/member/media/${filename}`,user(res),user(res),user(res)]);
-    if(!assets.length) throw new HttpError(404,'Gambar tidak ditemukan.');res.sendFile(path.resolve(root,'private',filename));
+    if(!assets.length) throw new HttpError(404,'Gambar tidak ditemukan.');
+    res.sendFile(filename,{root:path.resolve(root,'private')});
   });
   router.get('/preferences',async(_req,res)=>res.json({success:true,data:await profile(pool,user(res))}));
   router.patch('/preferences',async(req,res)=>{

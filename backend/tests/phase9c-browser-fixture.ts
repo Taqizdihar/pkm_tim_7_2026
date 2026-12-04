@@ -10,6 +10,10 @@ import {rows} from '../src/modules/member/shared.js';
 const phase9d=Boolean(process.env.PHASE9D_BROWSER_SCHEMA);
 const schema=process.env.PHASE9D_BROWSER_SCHEMA??process.env.PHASE9C_BROWSER_SCHEMA;
 if(!schema||!/^dewi_sri_phase9[cd]_[a-z0-9_]+$/.test(schema))throw Error('A disposable Phase 9C or 9D schema is required.');
+const frontend=new URL(process.env.PHASE9C_BROWSER_ORIGIN??'http://localhost:3000');
+if(!['localhost','127.0.0.1'].includes(frontend.hostname)||!['http:','https:'].includes(frontend.protocol)){
+  throw Error('The browser fixture requires a loopback frontend origin.');
+}
 const pool=mysql.createPool({host:'127.0.0.1',user:process.env.PHASE9C_TEST_USER??'root',
   password:process.env.PHASE9C_TEST_PASSWORD??'',database:schema,port:Number(process.env.PHASE9C_TEST_PORT??3306),
   supportBigNumbers:true,bigNumberStrings:true});
@@ -57,6 +61,6 @@ harness.post('/fixture-clock',express.json(),(req,res)=>{
   clock=new Date(time);
   res.json({at:clock.toISOString()});
 });
-harness.use(createApp({frontendOrigin:'http://localhost:3000',catalog:createCatalogRepository(pool),checkDatabase:async()=>{},
+harness.use(createApp({frontendOrigin:frontend.origin,catalog:createCatalogRepository(pool),checkDatabase:async()=>{},
   pool,clock:()=>new Date(clock)}));
 harness.listen(phase9d?3112:3111,'127.0.0.1',()=>process.stdout.write(`PHASE9${phase9d?'D':'C'}_BROWSER_SUFFIX=${suffix}\n`));

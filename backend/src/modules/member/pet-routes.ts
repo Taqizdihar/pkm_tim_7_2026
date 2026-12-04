@@ -14,13 +14,14 @@ import {completeOccurrence,concernResolutionInput,occurrenceCompletionInput,reso
 import {conditionSchemaStatus} from '../care-condition/schema.js';
 import {materializeCare} from '../care-condition/materialization.js';
 import {mountConditionReads} from '../care-condition/read-routes.js';
-import {synchronizeConditionMutation} from '../care-condition/mutation.js';
+import {retryCareDeadlock,synchronizeConditionMutation} from '../care-condition/mutation.js';
 import {loadMemberConditions} from '../care-condition/reader.js';
 
 export function petRouter(pool:Pool,auth:MemberAuth,bulkLimit=50,clock=()=>new Date()){
   const router=Router(),event=z.string().uuid();
   const user=(res:Response):string=>res.locals.member.id;
-  const mutate=<T>(res:Response,action:(db:PoolConnection)=>Promise<T>)=>auth.mutate(user(res),res.locals.memberToken,action);
+  const mutate=<T>(res:Response,action:(db:PoolConnection)=>Promise<T>)=>
+    retryCareDeadlock(()=>auth.mutate(user(res),res.locals.memberToken,action));
   const change=<T>(res:Response,petId:string,action:(db:PoolConnection,now:Date)=>Promise<T>)=>
     mutate(res,db=>synchronizeConditionMutation(db,user(res),[petId],now=>action(db,now),clock()));
   const result=async(res:Response,extra:Record<string,unknown>={})=>{

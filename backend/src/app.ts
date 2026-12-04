@@ -3,6 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import { z, ZodError } from 'zod';
 import cookieParser from 'cookie-parser';
+import multer from 'multer';
 import path from 'node:path';
 import type { Pool, RowDataPacket } from 'mysql2/promise';
 import { authRouter } from './modules/auth/routes.js';
@@ -29,6 +30,7 @@ import type {PushTransport} from './modules/push/transport.js';
 
 export interface AppDependencies {
   frontendOrigin: string;
+  trustedProxies?: false | string[];
   pool?: Pool; uploadRoot?: string; secureCookies?: boolean; sessionHours?: number; memberSessionHours?: number;
   checkDatabase: () => Promise<void>;
   catalog: CatalogRepository;
@@ -49,6 +51,7 @@ export function createApp(deps: AppDependencies) {
   const revokeConsent=deps.push?revokePushConsent:undefined;
   const app = express();
   app.disable('x-powered-by');
+  app.set('trust proxy', deps.trustedProxies ?? false);
   app.use(helmet());
   app.use(cors({ origin: deps.frontendOrigin, credentials: true }));
   app.use(express.json({ limit: '200kb' }));
@@ -56,7 +59,7 @@ export function createApp(deps: AppDependencies) {
   if (deps.pool) {
     const auth = createAuthService(deps.pool, deps.sessionHours ?? 8);
     const playground = createPlayground(deps.pool,ai);
-    app.use('/api/v1/admin', authRouter(auth, deps.frontendOrigin, deps.secureCookies ?? false, playground.clear), adminRouter(deps.pool, deps.uploadRoot ?? 'storage/uploads',ai,playground));
+    app.use('/api/v1/admin', authRouter(auth, deps.frontendOrigin, deps.secureCookies ?? false, playground.clear), adminRouter(deps.pool, deps.uploadRoot ?? 'storage/uploads',ai,playground,push));
     app.use('/api/v1/admin/members', membersRouter(deps.pool,revokeConsent));
     const memberAuth = createMemberAuth(deps.pool,deps.memberSessionHours ?? 24,revokeConsent);
     app.use('/api/v1',memberAuthRouter(memberAuth,deps.frontendOrigin,deps.secureCookies ?? false));
@@ -84,7 +87,7 @@ export function createApp(deps: AppDependencies) {
       if (!/^[a-f0-9-]{36}\.webp$/.test(req.params.filename)) throw new HttpError(404,'Gambar tidak ditemukan.');
       const [rows] = await deps.pool!.execute<RowDataPacket[]>("SELECT id FROM media_assets WHERE storage_path=? AND visibility='public'", [`/api/v1/media/${req.params.filename}`]);
       if (!rows.length) throw new HttpError(404,'Gambar tidak ditemukan.');
-      res.sendFile(path.resolve(deps.uploadRoot ?? 'storage/uploads',req.params.filename));
+      res.sendFile(req.params.filename,{root:path.resolve(deps.uploadRoot ?? 'storage/uploads')});
     });
   }
   app.get('/api/v1/catalog', async (_req,res) => {
@@ -106,7 +109,7 @@ export function createApp(deps: AppDependencies) {
     res.set('Cache-Control','no-store').json({success:true,data});
   });
   app.get('/api/v1/health/web-push',async(_req,res)=>{
-    const readiness=deps.pool?await pushReadiness(deps.pool,push,deps.clock??(()=>new Date()))
+    const readiness=deps.pool?await pushReadiness(deps.pool,push,deps.clock??(()=>new Date()),false)
       :{ready:false,status:push.status==='configured'?'schema-not-ready':push.status,worker:{workerStatus:'unknown' as const,degraded:false}};
     const {ready,status,worker}=readiness;
     const operationalStatus=!ready?status:worker.workerStatus==='stopped'?'worker-stopped'
@@ -150,7 +153,7 @@ export function createApp(deps: AppDependencies) {
     res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Route not found' } });
   });
   app.use((error: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
-    const err = error as { code?: string; status?: number };
+    const err = (error ?? {}) as { code?: string; type?: string; status?: number };
     let status = error instanceof HttpError ? error.status : error instanceof ZodError ? 422 : 500;
     let message = error instanceof HttpError ? error.message : error instanceof ZodError ? 'Masukan tidak valid. Periksa isian formulir.' : 'Layanan tidak dapat memproses permintaan.';
     let code = error instanceof HttpError ? error.code : error instanceof ZodError ? 'VALIDATION_ERROR' : `HTTP_${status}`;
@@ -159,8 +162,14 @@ export function createApp(deps: AppDependencies) {
     if (err.code === 'ER_NO_REFERENCED_ROW_2' || err.code === 'ER_ROW_IS_REFERENCED_2') { status=409; message='Data masih memiliki hubungan atau referensi tidak ditemukan.'; }
     if (err.code === 'ER_NO_SUCH_TABLE' || err.code === 'ER_BAD_FIELD_ERROR') { status=503; code='SCHEMA_NOT_READY'; message='Fitur belum siap. Hubungi pengelola untuk melengkapi skema database.'; }
     if (['ECONNREFUSED','ETIMEDOUT','PROTOCOL_CONNECTION_LOST','ER_ACCESS_DENIED_ERROR','ER_BAD_DB_ERROR'].includes(err.code || '')) { status=503; code='DATABASE_UNAVAILABLE'; message='Database belum tersedia. Hubungi pengelola atau coba lagi nanti.'; }
-    if (err.code === 'LIMIT_FILE_SIZE') { status=413; message='Ukuran gambar maksimal 5 MB.'; }
-    if (error instanceof SyntaxError) { status=400; message='JSON tidak valid.'; }
+    if (err.code === 'ENOENT' && err.status === 404) { status=404; code='NOT_FOUND'; message='Berkas tidak ditemukan.'; }
+    if (err.type === 'entity.too.large') { status=413; code='PAYLOAD_TOO_LARGE'; message='Ukuran permintaan terlalu besar.'; }
+    if (err.type === 'entity.parse.failed') { status=400; code='INVALID_JSON'; message='JSON tidak valid.'; }
+    if (error instanceof multer.MulterError) {
+      status=error.code==='LIMIT_FILE_SIZE'?413:400;
+      code=status===413?'PAYLOAD_TOO_LARGE':'INVALID_UPLOAD';
+      message=status===413?'Ukuran gambar maksimal 5 MB.':'Berkas atau isian unggahan tidak sesuai.';
+    }
     res.status(status).json({ success: false, error: { code, message } });
   });
   return app;

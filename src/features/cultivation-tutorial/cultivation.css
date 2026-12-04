@@ -162,7 +162,7 @@ html:has(.garden-app--tutorial_budidaya) {
 .cultivation-playback p, .cultivation-scene-note { color: var(--lesson-muted); font-size: .87rem; }
 .cultivation p.cultivation-scene-note { margin-top: .4rem; }
 .cultivation-instructions h2 { font-size: clamp(1.25rem, 3.5vw, 1.78rem); line-height: 1.2; }
-.cultivation-instructions > p { margin-top: .55rem; line-height: 1.56; }
+.cultivation-instructions-copy > p { margin-top: .55rem; line-height: 1.56; }
 .cultivation-tip {
   display: flex;
   align-items: start;

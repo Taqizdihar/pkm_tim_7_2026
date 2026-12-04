@@ -9,12 +9,14 @@ import rateLimit from 'express-rate-limit';
 import {petSummary} from './member-pets.js';
 import {careProfileRouter} from '../care-planning/admin-routes.js';
 import {createPlayground} from './ai-playground.js';
+import {dashboardReadiness} from './dashboard-readiness.js';
+import type {PushConfig} from '../push/config.js';
 import {inspectPushSchema} from '../push/schema.js';
 import {inspectConditionSchema} from '../care-condition/schema.js';
 import {inspectNotificationSchema} from '../notifications/schema.js';
 import {planningReady} from '../care-planning/schema.js';
 
-export function adminRouter(pool: Pool, uploadRoot: string,ai:AIService=createAI(),playground=createPlayground(pool,ai)) {
+export function adminRouter(pool: Pool, uploadRoot: string,ai:AIService=createAI(),playground=createPlayground(pool,ai),push?:PushConfig) {
   const router = Router();
   const catalog = adminCatalog(pool);
   router.use('/care-profiles',careProfileRouter(pool));
@@ -31,7 +33,12 @@ export function adminRouter(pool: Pool, uploadRoot: string,ai:AIService=createAI
     const { target } = z.object({ target: z.enum(diagnosticTargets).default('gemini') }).strict().parse(req.body);
     res.json({success:true,data:await ai.testConnection(target)});
   });
-  router.get('/dashboard', async (_req,res) => res.json({ success: true, data: {...await catalog.dashboard(),memberPets:await petSummary(pool)} }));
+  router.get('/dashboard', async (_req,res) => {
+    const [counts, memberPets, readiness] = await Promise.all([
+      catalog.dashboard(), petSummary(pool), dashboardReadiness(pool,ai,push),
+    ]);
+    res.set('Cache-Control','no-store').json({success:true,data:{...counts,memberPets,readiness}});
+  });
   for (const resource of resources) {
     router.get(`/${resource}`, async (req,res) => {
       z.object({}).strict().parse(req.query);

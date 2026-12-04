@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { HttpError } from '../../utils/http.js';
 import type { MemberAuth } from '../member-auth/service.js';
 import { careNotes, rows, type DB } from './shared.js';
-import { TUTORIAL_CHAPTER_STEPS, TUTORIAL_WRITABLE_VERSIONS, type TutorialChapterId } from './tutorial-catalog.js';
+import { supportsTutorialStep, TUTORIAL_CHAPTER_STEPS, TUTORIAL_WRITABLE_VERSIONS, type TutorialChapterId } from './tutorial-catalog.js';
 import {
   chapterProgress, emptyTutorialProgress, withChapterProgress,
   type TutorialChapterProgress, type TutorialProgress, type TutorialProgressUpdate,
@@ -22,12 +22,8 @@ const updateInput = z.discriminatedUnion('operation', [
   z.object({ operation: z.literal('dismiss-invitation'), contentVersion: version }).strict(),
   z.object({ operation: z.enum(['start', 'resume']), ...step, expected: checkpoint.nullable() }).strict(),
   z.object({ operation: z.enum(['checkpoint', 'complete']), ...step, sequence: sequence.min(1) }).strict(),
-]).refine(input => {
-  if (input.operation === 'dismiss-invitation') return true;
-  if(input.contentVersion==='9f-v1'&&(input.chapterId==='app-installation'||input.chapterId==='device-notifications'))return false;
-  const allowedSteps: readonly string[] = TUTORIAL_CHAPTER_STEPS[input.chapterId];
-  return allowedSteps.includes(input.stepId);
-}, 'Langkah panduan tidak tersedia.');
+]).refine(input => input.operation === 'dismiss-invitation' ||
+  supportsTutorialStep(input.contentVersion, input.chapterId, input.stepId), 'Langkah panduan tidak tersedia.');
 
 const entrySchema = checkpoint.extend({
   status: z.enum(['in-progress', 'completed']),

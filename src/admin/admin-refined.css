@@ -51,6 +51,11 @@
   .admin-ai-checks { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 .admin-dashboard-grid { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(270px,.8fr); gap:18px; align-items:start; }
+.admin-readiness dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr)); gap:12px 20px; margin:8px 0 0; }
+.admin-readiness dl > div { padding-block:6px; border-top:1px solid var(--admin-line); }
+.admin-readiness dt a { display:inline-flex; min-height:44px; align-items:center; font-weight:700; text-decoration:underline; text-underline-offset:.18em; }
+.admin-readiness dd { margin:0; }
+.admin-readiness small { display:block; margin-top:4px; color:#526a58; }
 .admin-panel, .admin-editor, .admin-shell main > form { padding:23px; border:1px solid var(--admin-line); border-radius:19px; background:#fff; }
 .admin-section-heading { display:flex; align-items:end; justify-content:space-between; gap:12px; flex-wrap:wrap; }
 .admin-section-heading > div { flex:1 1 12rem; min-width:0; }

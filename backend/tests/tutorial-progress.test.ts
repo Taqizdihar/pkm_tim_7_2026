@@ -66,7 +66,7 @@ test('tutorial progress handles out-of-order checkpoints, replay, resume and rem
   assert.equal(resumed.intro?.completedAt, timestamp);
 });
 
-test('Phase 9G chapters preserve Phase 9F completion and old chapter writes', () => {
+test('11C chapters preserve existing completions and Phase 9F and 9G writes', () => {
   const old=emptyTutorialProgress();
   const legacyRun=randomUUID();
   const legacyStart=parseTutorialUpdate({...intro,contentVersion:'9f-v1',operation:'start',stepId:startStep,runId:legacyRun,expected:null});
@@ -76,11 +76,23 @@ test('Phase 9G chapters preserve Phase 9F completion and old chapter writes', ()
   const install={contentVersion,chapterId:'app-installation',stepId:'install.entry',runId:randomUUID(),
     operation:'start',expected:null} as const;
   assert.throws(()=>parseTutorialUpdate({...install,contentVersion:'9f-v1'}));
-  const expanded=advanceTutorialProgress(readTutorialProgress(finished),parseTutorialUpdate(install),timestamp);
+  const installing=advanceTutorialProgress(readTutorialProgress(finished),
+    parseTutorialUpdate({...install,contentVersion:'9g-v1'}),timestamp);
+  const installed=advanceTutorialProgress(installing,parseTutorialUpdate({chapterId:install.chapterId,runId:install.runId,
+    contentVersion:'9g-v1',operation:'complete',sequence:1,stepId:'install.offline'}),timestamp);
+  const cultivation={contentVersion,chapterId:'cultivation-tutorial',stepId:'cultivation.open',runId:randomUUID(),
+    operation:'start',expected:null} as const;
+  assert.throws(()=>parseTutorialUpdate({...cultivation,contentVersion:'9g-v1'}));
+  assert.throws(()=>parseTutorialUpdate({...intro,contentVersion:'9g-v1',operation:'start',stepId:'cultivation.discovery',
+    runId:randomUUID(),expected:null}));
+  const expanded=advanceTutorialProgress(readTutorialProgress({...installed,contentVersion:'9g-v1'}),
+    parseTutorialUpdate(cultivation),timestamp);
   assert.equal(expanded.intro?.status,'completed');
   assert.equal(expanded.intro?.completedContentVersion,'9f-v1');
-  assert.equal(expanded.chapters['app-installation']?.status,'in-progress');
-  assert.equal(expanded.contentVersion,'9g-v1');
+  assert.equal(expanded.chapters['app-installation']?.status,'completed');
+  assert.equal(expanded.chapters['app-installation']?.completedContentVersion,'9g-v1');
+  assert.equal(expanded.chapters['cultivation-tutorial']?.status,'in-progress');
+  assert.equal(expanded.contentVersion,contentVersion);
 });
 
 const schema = process.env.PHASE9F_TEST_SCHEMA;

@@ -247,7 +247,7 @@ export function PetsHome({pet, pets, type, ready, profile, now, schedules,agenda
           </div>
         </section>
         <section className="gh-journey" aria-label="Perjalanan tani">
-          <button type="button" className="gh-journey-link" onClick={() => onNavigate('rank_petani')}><span className="gh-journey-icon"><Trophy size={22}/></span><span><strong>Perjalanan tani</strong><small>{totalCareCount} kegiatan · {totalPoints} poin{streakDays ? ` · ${streakDays} hari rutin` : ''}</small></span><ChevronRight size={18}/></button>
+          <button type="button" className="gh-journey-link" data-tour="home.farm-journey" onClick={() => onNavigate('rank_petani')}><span className="gh-journey-icon"><Trophy size={22}/></span><span><strong>Perjalanan tani</strong><small>{totalCareCount} kegiatan · {totalPoints} poin{streakDays ? ` · ${streakDays} hari rutin` : ''}</small></span><ChevronRight size={18}/></button>
           <button type="button" className={`gh-checkin ${dailyClaimed ? 'is-done' : ''}`} disabled={dailyClaimed} onClick={onReward}>{dailyClaimed ? <><Check size={17}/>Kunjungan hari ini tercatat</> : <>Catat kunjungan hari ini <span>+5 poin</span></>}</button>
         </section>
       </div>

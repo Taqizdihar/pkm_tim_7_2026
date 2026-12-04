@@ -20,8 +20,8 @@ function Thumb({species}: {species: LessonSpecies}) {
   </span>;
 }
 
-export function TutorialLibrary({species, owned, progress, onOpen, onBack}: {
-  species: LessonSpecies[]; owned: Set<string>; progress?: CultivationProgress;
+export function TutorialLibrary({species, owned, progress, onOpen, onBack, exampleSpecies}: {
+  species: LessonSpecies[]; owned: Set<string>; progress?: CultivationProgress; exampleSpecies?: string;
   onOpen: (slug: string) => void; onBack: () => void;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
@@ -44,8 +44,8 @@ export function TutorialLibrary({species, owned, progress, onOpen, onBack}: {
     return hasWritten && !findCultivationTutorial(item.slug) && matches(item, guide?.aliases ?? []);
   });
   return <>
-    <button className="cultivation-back" type="button" onClick={onBack}><ArrowLeft size={19} aria-hidden="true"/> Beranda</button>
-    <header className="cultivation-page-heading">
+    <button className="cultivation-back" type="button" data-tour="cultivation.home" onClick={onBack}><ArrowLeft size={19} aria-hidden="true"/> Beranda</button>
+    <header className="cultivation-page-heading" data-tour="cultivation.library">
       <h1 ref={heading} tabIndex={-1}>Tutorial Budidaya</h1>
       <p>Lihat cara menanam, merawat, dan memanen di pekarangan.</p>
     </header>
@@ -70,7 +70,8 @@ export function TutorialLibrary({species, owned, progress, onOpen, onBack}: {
     {!!visible.length && <section className="cultivation-list-section" aria-labelledby="cultivation-plants">
       <h2 id="cultivation-plants">Tutorial tanaman</h2>
       <div className="cultivation-list">
-        {visible.map(({item, tutorial, entry}) => <button key={item.slug} type="button" className="cultivation-item" onClick={() => onOpen(item.slug)}>
+        {visible.map(({item, tutorial, entry}) => <button key={item.slug} type="button" className="cultivation-item"
+          data-tour={item.slug === exampleSpecies ? 'cultivation.species' : undefined} onClick={() => onOpen(item.slug)}>
           <Thumb species={item}/>
           <span className="cultivation-item__copy"><strong>{item.name}</strong><span>{tutorial.summary}</span>
             <span className="cultivation-item__status" data-started={!!entry}>{entry?.completed ? 'Selesai' : entry ? 'Sedang dipelajari' : 'Belum dimulai'} · {tutorial.steps.length} langkah</span>

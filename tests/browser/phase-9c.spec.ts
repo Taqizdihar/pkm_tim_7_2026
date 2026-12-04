@@ -1,10 +1,12 @@
-import {expect,test,type Page} from '@playwright/test';
+import {expect,test,type Locator,type Page} from '@playwright/test';
 import {memberFixture,fixturePet} from './memberFixture';
 
 const evidence='.artifacts/phase-9c';
 const suffix=process.env.PHASE9C_BROWSER_SUFFIX;
 const signedInFixture='http://127.0.0.1:3111';
 const careDay='2026-12-01';
+
+test.use({serviceWorkers:'block'});
 
 async function connect(page:Page) {
   await page.route('**/api/v1/**',async route=>{
@@ -19,6 +21,16 @@ async function advance(page:Page,utc:string) {
   });
   expect(response.ok()).toBe(true);
   await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+}
+async function confirmFixtureMutation(page:Page,control:Locator,path:RegExp) {
+  const [response]=await Promise.all([
+    fixtureResponse(page,'POST',path),
+    control.click(),
+  ]);
+  expect(response.ok()).toBe(true);
+}
+function fixtureResponse(page:Page,method:'POST'|'GET',path:RegExp) {
+  return page.waitForResponse(response=>response.request().method()===method&&path.test(new URL(response.url()).pathname),{timeout:15_000});
 }
 async function closeSheet(page:Page) {
   const dialog=page.getByRole('dialog');
@@ -48,7 +60,7 @@ test('real MySQL browser workflow follows tracked expectations through inspectio
   await page.goto('/login');
   await page.getByLabel('Nomor HP, username, atau email').fill(`phase9c-member-${suffix}@example.test`);
   await page.getByLabel('Kata sandi',{exact:true}).fill('synthetic Phase 9C browser fixture');
-  await page.getByRole('button',{name:'Masuk',exact:true}).click();
+  await confirmFixtureMutation(page,page.getByRole('button',{name:'Masuk',exact:true}),/\/auth\/login$/);
 
   const summary=page.locator('[data-tour="home.pet-condition"]');
   const rig=page.locator('.gh-subject svg.layered-pet');
@@ -60,7 +72,7 @@ test('real MySQL browser workflow follows tracked expectations through inspectio
     await page.locator('[data-tour="home.pet-information"]').click();
     await page.locator('[data-tour="pet-detail.care-plan"]').click();
     await page.getByRole('checkbox',{name:/Gunakan versi/}).check();
-    await page.locator('[data-tour="pet-detail.accept-plan"]').click();
+    await confirmFixtureMutation(page,page.locator('[data-tour="pet-detail.accept-plan"]'),/\/care-plan\/accept$/);
     await expect(page.getByRole('heading',{name:/Jadwal bawaan · Versi/})).toBeVisible();
     await expect(page.getByRole('button',{name:/Tutup rencana perawatan/})).toBeEnabled();
     await page.keyboard.press('Escape');
@@ -102,7 +114,7 @@ test('real MySQL browser workflow follows tracked expectations through inspectio
   await dialog.getByRole('radio',{name:'Air bersih masih tersedia'}).check();
   await dialog.getByRole('checkbox',{name:/sudah melakukan pemeriksaan/}).check();
   await page.screenshot({path:`${evidence}/inspection/checked-ok-form.png`});
-  await dialog.getByRole('button',{name:'Catat pemeriksaan',exact:true}).click();
+  await confirmFixtureMutation(page,dialog.getByRole('button',{name:'Catat pemeriksaan',exact:true}),/\/care-occurrences\/\d+\/complete$/);
   await expect(dialog.getByText('Pemeriksaan tercatat.',{exact:true})).toBeVisible();
   await expect(dialog.locator('svg.layered-pet')).toHaveCount(0);
   await dialog.getByRole('button',{name:'Selesai',exact:true}).click();
@@ -117,7 +129,7 @@ test('real MySQL browser workflow follows tracked expectations through inspectio
   await dialog.getByLabel('Jam setempat').fill('07:10');
   await dialog.getByRole('checkbox',{name:/sudah melakukan perawatan/}).check();
   await page.screenshot({path:`${evidence}/individual-care/retrospective-form.png`});
-  await dialog.getByRole('button',{name:'Sudah, catat perawatan'}).click();
+  await confirmFixtureMutation(page,dialog.getByRole('button',{name:'Sudah, catat perawatan'}),/\/care-occurrences\/\d+\/complete$/);
   await expect(dialog.getByText('Perawatan tercatat.',{exact:true})).toBeVisible();
   await expect(dialog.locator('svg.layered-pet')).toHaveAttribute('data-pet-clip',/feed/i,{timeout:12000});
   await page.screenshot({path:`${evidence}/animation/feeding.png`});
@@ -135,7 +147,7 @@ test('real MySQL browser workflow follows tracked expectations through inspectio
   await dialog.getByRole('radio',{name:'Perlu perhatian',exact:true}).check();
   await dialog.getByLabel('Catatan (opsional)').fill('Wadah air perlu diperiksa kembali.');
   await dialog.getByRole('checkbox',{name:/sudah melakukan pemeriksaan/}).check();
-  await dialog.getByRole('button',{name:'Catat pemeriksaan',exact:true}).click();
+  await confirmFixtureMutation(page,dialog.getByRole('button',{name:'Catat pemeriksaan',exact:true}),/\/care-occurrences\/\d+\/complete$/);
   await expect(dialog.getByText('Hasil pemeriksaan dan perhatian tercatat.',{exact:true})).toBeVisible();
   await dialog.getByRole('button',{name:'Selesai',exact:true}).click();
   await page.locator('[data-tour="navigation.home"]').click();
@@ -148,7 +160,7 @@ test('real MySQL browser workflow follows tracked expectations through inspectio
   await page.getByRole('button',{name:'Tinjau laporan',exact:true}).click();
   dialog=page.getByRole('dialog');
   await dialog.getByRole('checkbox',{name:/sudah menangani/}).check();
-  await dialog.getByRole('button',{name:'Tandai sudah ditangani'}).click();
+  await confirmFixtureMutation(page,dialog.getByRole('button',{name:'Tandai sudah ditangani'}),/\/resolve-concern$/);
   await expect(dialog.getByText('Laporan ditandai sudah ditangani.',{exact:true})).toBeVisible();
   await page.screenshot({path:`${evidence}/inspection/concern-resolved.png`});
   await dialog.getByRole('button',{name:'Selesai',exact:true}).click();
@@ -160,7 +172,7 @@ test('real MySQL browser workflow follows tracked expectations through inspectio
   await dialog.getByRole('button',{name:'Pilih semua jenis ini'}).click();
   await dialog.getByRole('checkbox',{name:/sudah melakukan/}).check();
   const bulkRequest=page.waitForRequest(request=>request.method()==='POST'&&request.url().endsWith('/cultivations/bulk-care'));
-  await dialog.getByRole('button',{name:/Catat beri makan bersama/}).click();
+  await confirmFixtureMutation(page,dialog.getByRole('button',{name:/Catat beri makan bersama/}),/\/cultivations\/bulk-care$/);
   await expect(dialog.getByText(/2 kegiatan terjadwal selesai/)).toBeVisible();
   await page.screenshot({path:`${evidence}/bulk-care/matched.png`});
   await dialog.getByRole('button',{name:'Selesai',exact:true}).click();
@@ -200,11 +212,15 @@ test('real MySQL browser workflow follows tracked expectations through inspectio
     expect.objectContaining({label:'Pemeriksaan air',state:'cancelled'}),
   ]));
 
-  const travel=await browser.newContext({timezoneId:'America/New_York',storageState:await page.context().storageState()});
+  const travel=await browser.newContext({timezoneId:'America/New_York',serviceWorkers:'block',storageState:await page.context().storageState()});
   const other=await travel.newPage();
   try{
     await connect(other);
-    await other.goto('http://localhost:3000/?screen=jadwal');
+    const [response]=await Promise.all([
+      fixtureResponse(other,'GET',/\/care-occurrences$/),
+      other.goto(new URL('/?screen=jadwal',page.url()).href),
+    ]);
+    expect(response.ok()).toBe(true);
     await expect(other.locator('[data-tour="schedule.occurrence-list"]').getByText('WIB',{exact:true}).first()).toBeVisible();
   }finally{
     await other.unrouteAll({behavior:'wait'});await travel.close();await page.unrouteAll({behavior:'wait'});

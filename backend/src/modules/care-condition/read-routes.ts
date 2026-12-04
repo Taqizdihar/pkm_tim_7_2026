@@ -7,6 +7,7 @@ import {id} from '../member-auth/validation.js';
 import {HttpError} from '../../utils/http.js';
 import {DAY_MS,MAX_AGENDA_DAYS} from './policy.js';
 import {loadMemberConditions,readInspections} from './reader.js';
+import {retryCareDeadlock} from './mutation.js';
 import {requireConditionSchema} from './schema.js';
 import {planningReady} from '../care-planning/schema.js';
 
@@ -26,7 +27,8 @@ export function mountConditionReads(router:Router,pool:Pool,auth:MemberAuth,cloc
     if(!await planningReady(pool))throw new HttpError(503,'Skema perencanaan perlu diperiksa pengelola.','CARE_CONDITION_SCHEMA_INCOMPATIBLE');
   };
   const read=(res:Response,options:{cultivationId?:string;from?:string;to?:string})=>
-    auth.mutate(user(res),res.locals.memberToken,db=>loadMemberConditions(db,user(res),clock(),{...options,schemaStatus:'ready'}));
+    retryCareDeadlock(()=>auth.mutate(user(res),res.locals.memberToken,db=>
+      loadMemberConditions(db,user(res),clock(),{...options,schemaStatus:'ready'})));
   router.get('/cultivations/:id/condition',async(req,res)=>{
     const key=id.parse(req.params.id);
     await requireReady();

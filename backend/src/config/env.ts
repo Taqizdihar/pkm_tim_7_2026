@@ -1,8 +1,18 @@
 import 'dotenv/config';
+import { isIP } from 'node:net';
 import { z } from 'zod';
 import { weatherEnvFields } from '../modules/weather/config.js';
 
 const boolean = z.enum(['true', 'false']).transform(value => value === 'true');
+const proxyPeer = z.string().refine(value => {
+  const [address, prefix, extra] = value.split('/');
+  const family = address.includes('%') ? 0 : isIP(address);
+  return family !== 0 && extra === undefined && (prefix === undefined ||
+    (/^[1-9]\d{0,2}$/.test(prefix) && Number(prefix) <= (family === 4 ? 32 : 128)));
+});
+const trustedProxies = z.string().trim().transform(value => value === '' || value === 'false'
+  ? false as const
+  : value.split(',').map(peer => peer.trim())).pipe(z.union([z.literal(false), z.array(proxyPeer).max(32)]));
 const localRagPath = (path: string) => path.replace(/^\/api\/v1\//, '/');
 const ragPath = z.string().regex(/^\/[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*$/)
   .refine(path => !/\/api\/v1(?:\/|$)/.test(localRagPath(path)));
@@ -18,11 +28,14 @@ const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   HOST: z.string().min(1).default('127.0.0.1'),
   PORT: z.coerce.number().int().min(1).max(65535).default(3001),
+  TRUST_PROXY: trustedProxies.prefault('false'),
   DB_HOST: z.string().min(1),
   DB_PORT: z.coerce.number().int().min(1).max(65535),
   DB_USER: z.string().min(1),
   DB_PASSWORD: z.string(),
   DB_NAME: z.string().min(1),
+  DB_TLS: boolean.default(false),
+  DB_TLS_CA_FILE: z.string().trim().default(''),
   FRONTEND_ORIGIN: z.string().url(),
   SESSION_HOURS: z.coerce.number().int().min(1).max(24).default(8),
   MEMBER_SESSION_HOURS: z.coerce.number().int().min(1).max(168).default(24),
@@ -86,6 +99,10 @@ const schema = z.object({
   path: ['WEATHER_STALE_MAX_AGE_SECONDS'],
 }).refine(value => localRagPath(value.RAG_QUERY_ENDPOINT) !== localRagPath(value.RAG_RETRIEVAL_ENDPOINT), {
   path: ['RAG_RETRIEVAL_ENDPOINT'],
+}).refine(value => !value.DB_TLS || !isIP(value.DB_HOST), {
+  path: ['DB_HOST'],
+}).refine(value => value.DB_TLS || !value.DB_TLS_CA_FILE, {
+  path: ['DB_TLS_CA_FILE'],
 });
 
 export type Env = z.infer<typeof schema>;

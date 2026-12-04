@@ -1,5 +1,6 @@
 import {mkdir, writeFile} from 'node:fs/promises';
 import {expect, test, type Locator, type Page} from '@playwright/test';
+import {advanceFrames, controlFrames} from './animationFrameFixture.ts';
 import {fixtureCatalog, memberFixture} from './memberFixture.ts';
 
 const preview = '/admin/pet-animation-preview';
@@ -158,7 +159,7 @@ async function capturePlayback(page: Page, visual: Locator, steps = [16, 512, 20
   await expect(visual).toHaveAttribute('data-pet-motion', 'playing');
   const samples = [];
   for (const duration of steps) {
-    await page.clock.runFor(duration);
+    await advanceFrames(page, duration);
     samples.push(await visual.evaluate(svg => ({
       clip: svg.getAttribute('data-pet-clip'),
       layers: [...svg.querySelectorAll('[data-rig-layer]')].map(layer => ({
@@ -178,9 +179,7 @@ test('production preview and member scenes sample the same rig through segment b
   const {states} = await memberFixture(page);
   states.a.activePetType = 'kuning';
   await page.route('**/api/v1/catalog', route => route.fulfill({json: {data: fixtureCatalog}}));
-  const now = Date.now();
-  await page.clock.install({time: now});
-  await page.clock.pauseAt(now + 1000);
+  await controlFrames(page);
 
   await page.goto(preview);
   const admin = page.locator('.admin-animation-canvas-production svg');
@@ -209,9 +208,7 @@ test('a confirmed member care action and its administrator simulation play the s
   const {states} = await memberFixture(page);
   states.a.activePetType = 'kuning';
   await page.route('**/api/v1/catalog', route => route.fulfill({json: {data: fixtureCatalog}}));
-  const now = Date.now();
-  await page.clock.install({time: now});
-  await page.clock.pauseAt(now + 1000);
+  await controlFrames(page);
   const steps = [16, 240, 368, 352, 416, 464, 1376];
 
   await page.goto(preview);
@@ -515,9 +512,7 @@ test('Lele member habitat and focused detail match production preview swimming p
   const {states} = await memberFixture(page);
   states.a.activePetType = 'koki';
   await page.route('**/api/v1/catalog', route => route.fulfill({json: {data: fixtureCatalog}}));
-  const now = Date.now();
-  await page.clock.install({time: now});
-  await page.clock.pauseAt(now + 1000);
+  await controlFrames(page);
   const steps = [16, 512, 2016, 2400, 160, 800, 2016, 2560];
 
   await page.goto(`${preview}?species=lele`);
@@ -550,9 +545,7 @@ test('Lele water-change response matches a confirmed care action and failure kee
   const {states} = await memberFixture(page);
   states.a.activePetType = 'koki';
   await page.route('**/api/v1/catalog', route => route.fulfill({json: {data: fixtureCatalog}}));
-  const now = Date.now();
-  await page.clock.install({time: now});
-  await page.clock.pauseAt(now + 1000);
+  await controlFrames(page);
   const steps = [16, 240, 368, 608, 928, 1760];
 
   await page.goto(`${preview}?species=lele`);
@@ -591,9 +584,7 @@ test('Lele production preview switches care and resting profiles at the smallest
   test.setTimeout(60_000);
   await page.setViewportSize({width: 320, height: 568});
   await previewSession(page);
-  const now = Date.now();
-  await page.clock.install({time: now});
-  await page.clock.pauseAt(now + 1000);
+  await controlFrames(page);
   await page.goto(`${preview}?species=lele`);
   const rig = page.locator('.admin-animation-canvas-production svg');
   await expect(rig).toHaveAttribute('data-pet-motion', 'playing', {timeout: 12_000});
@@ -605,14 +596,14 @@ test('Lele production preview switches care and resting profiles at the smallest
   const state = page.getByLabel('Kondisi visual');
   await state.selectOption('sick');
   await expect(rig).toHaveAttribute('data-pet-clip', 'needs-care');
-  await page.clock.runFor(5200);
+  await advanceFrames(page, 5200);
   await expect(rig).toHaveAttribute('data-pet-clip', 'needs-care-hover');
   await rig.screenshot({path: `${leleScreenshots}/admin-needs-care-hover.png`});
-  await page.clock.runFor(10000);
+  await advanceFrames(page, 10000);
   await expect(rig).toHaveAttribute('data-pet-clip', 'needs-care-swim');
   await state.selectOption('resting');
   await expect(rig).toHaveAttribute('data-pet-clip', 'rest');
-  await page.clock.runFor(1500);
+  await advanceFrames(page, 1500);
   await rig.screenshot({path: `${leleScreenshots}/admin-rest.png`});
   await page.getByRole('button', {name: 'Jeda', exact: true}).click();
   await rig.scrollIntoViewIfNeeded();

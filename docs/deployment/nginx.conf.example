@@ -1,0 +1,60 @@
+# Include inside http {} with the server names, certificate paths and root adapted to the host.
+server {
+    listen 80;
+    server_name app.example;
+    return 308 https://app.example$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    server_name app.example;
+    ssl_certificate /etc/ssl/dewi-sri/fullchain.pem;
+    ssl_certificate_key /etc/ssl/dewi-sri/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    root /srv/dewi-sri/frontend/dist;
+    index index.html;
+    include mime.types;
+    default_type application/octet-stream;
+    client_max_body_size 6m;
+
+    location ~ ^/api(?:/|$) {
+        proxy_pass http://127.0.0.1:3001;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header Forwarded "";
+        proxy_read_timeout 105s;
+    }
+
+    location ~ /\. { return 404; }
+    location ~ ^/(?:storage|uploads)(?:/|$) { return 404; }
+
+    location = /index.html {
+        add_header Cache-Control "no-cache";
+        try_files $uri =404;
+    }
+    location = /service-worker.js {
+        types { application/javascript js; }
+        add_header Cache-Control "no-cache";
+        try_files $uri =404;
+    }
+    location = /manifest.webmanifest {
+        types { application/manifest+json webmanifest; }
+        add_header Cache-Control "no-cache";
+        try_files $uri =404;
+    }
+    location ~ "^/assets/[^/]+-[A-Za-z0-9_-]{8}\.(?:js|css)$" {
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        try_files $uri =404;
+    }
+    location ~ ^/(?:assets|fonts|icons)/ {
+        add_header Cache-Control "public, max-age=3600";
+        try_files $uri =404;
+    }
+    location / {
+        try_files $uri /index.html;
+    }
+}

@@ -3,6 +3,9 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=24.11.0 <25"
+  },
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
@@ -10,7 +13,8 @@
     "preview:pwa": "vite preview --host localhost --port 3010 --strictPort",
     "lint": "tsc --noEmit",
     "test": "tsx --test src/utils/*.test.ts",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "test:artifacts": "tsx --test scripts/production-artifacts.test.ts"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
@@ -26,7 +30,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10.4.21",
-    "esbuild": "^0.25.0",
+    "esbuild": "^0.28.2",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
     "typescript": "^7.0.2"

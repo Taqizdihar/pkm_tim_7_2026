@@ -1,5 +1,7 @@
 # Dewi Sri
 
+Aplikasi kebun anggota KWT Dewi Sri menyediakan animasi Pet 11 jenis, Tutorial Budidaya, Tanya Tani dengan pengetahuan lokal, dan CMS internal. Gunakan Node.js 24 LTS dan `npm ci` dari root serta folder `backend`. Untuk database baru, gunakan paket SQL produksi. Untuk rilis melalui HTTPS, ikuti runbook dan template konfigurasi. [Laporan Phase 11C.2](docs/phase-11c2-final-mvp-readiness.md) · [Paket database](docs/database/production/README.md) · [Kesiapan produksi](docs/deployment/production-readiness.md)
+
 ## Beranda adaptif Phase 9A
 
 Beranda menampilkan tanggal dan sapaan menurut zona perangkat, lima fase langit, serta habitat bersama untuk Tanaman, Ikan, dan Ayam. Kategori dan Pilih Pet mengikuti budidaya aktif anggota. Sentuh ilustrasi untuk Elus, lalu gunakan Informasi Pet untuk detail serta jeda animasi. Tambah Pet menyediakan pilihan jenis bergambar dan satu preview animasi senyap. Jadwal memakai satu tombol tambah dan filter yang tersusun responsif.
@@ -14,7 +16,7 @@ Buka **Beranda → Pet Saya** (`/?screen=pet_saya`) untuk menambah, meninjau, me
 
 **Rawat Bersama** mencatat satu tindakan untuk Pet sejenis yang dipilih dan dikonfirmasi. Tiga Pet (kelompok 12 ayam dan dua ayam individual) mewakili 14 ekor, menghasilkan tiga log dan satu kegiatan untuk peringkat. Jumlah fisik tidak menggandakan efek atau poin. Jurnal menyimpan nama/jumlah saat perawatan, mengelompokkan batch lengkap, dan memuat 20 kegiatan per halaman. Jadwal terikat ID Pet, bukan slug jenis. Arsip menonaktifkan jadwal tanpa menghapus riwayat; pemulihan tidak mengaktifkan jadwal otomatis.
 
-**Aktivasi database lokal:** pemeriksaan baca-saja pada 27 November 2026 menemukan 21 tabel, tetapi kolom/index/constraint Multi-Pet belum tersedia. Terapkan **sekali secara manual** [`06_multi_pet_management.sql`](docs/database/06_multi_pet_management.sql) melalui **phpMyAdmin → dewi_sri → SQL → tempel isi berkas → Go**. Jangan jalankan ulang schema/seed atau skrip 03–05 yang sudah diterapkan. Tidak ada migrasi yang dijalankan otomatis. Untuk memeriksa lagi:
+Pemeriksaan Phase 11C.2 menemukan kontrak Multi-Pet siap pada database pengembangan. Untuk database lama lain, periksa skema sebelum mempertimbangkan migrasi manual. Aplikasi tidak menjalankan migrasi otomatis. Gunakan perintah baca-saja ini dari root untuk memeriksa ulang.
 
 ```powershell
 Set-Location backend
@@ -35,10 +37,10 @@ Profil, preferensi, pilihan jenis dan progres Pet, jadwal, jurnal, hadiah harian
 
 ### Menjalankan Tanya Tani dengan Gemini dan Aiones
 
-1. Terapkan **sekali secara manual** [`05_ai_consultation.sql`](docs/database/05_ai_consultation.sql) melalui phpMyAdmin pada database yang sudah memiliki skrip 04. Skrip 05 hanya menambah kolom/index deduplikasi; jumlah tabel tetap 21. Tidak dijalankan otomatis dan belum diterapkan oleh perubahan kode ini.
+1. Gunakan database yang sudah lolos verifikasi. Paket SQL produksi mencakup kolom dan indeks konsultasi Phase 05.
 2. Simpan kedua kunci hanya di **`backend/.env`**: `GEMINI_API_KEY` untuk utama dan `GEMINI_API_KEY_FALLBACK` untuk cadangan. Contoh aman ada di [`backend/.env.example`](backend/.env.example). Pertahankan konfigurasi database lokal Anda.
 3. Pertahankan `GEMINI_MODEL` yang sudah dikonfigurasi serta gunakan `AI_ENABLED=true` dan `AI_EXTERNAL_MODE=demo`.
-4. Untuk mengaktifkan Aiones, simpan `RAG_API_KEY` di `backend/.env`, set `AI_PRIMARY_PROVIDER=rag`, `AI_FALLBACK_PROVIDER=gemini`, `AI_LOCAL_FALLBACK_ENABLED=true`, `RAG_ENABLED=true`, dan `RAG_MODE=full_first`. Mulai ulang backend. CMS **Pengaturan → Integrasi AI & RAG** punya uji manual Full RAG, pencarian Aiones, Hybrid RAG, dan Gemini.
+4. Untuk mengaktifkan Aiones, simpan `RAG_API_KEY` di environment backend lalu gunakan pengaturan Full RAG First pada [template produksi](backend/.env.production.example). Mulai ulang backend. CMS **Pengaturan → Integrasi AI & RAG** punya uji manual Full RAG, pencarian Aiones, Hybrid RAG, dan Gemini.
 
 Konfigurasi Full RAG First mencoba **Aiones Full RAG → Aiones Hybrid RAG → Local RAG + Gemini → Gemini tanpa referensi → panduan lokal tanpa AI** sesuai ketersediaan dan relevansi. Gemini dapat menerima foto dan cuplikan pengetahuan. Pencarian Aiones dan indeks lokal hanya memakai teks dan konteks jenis. Gunakan `RAG_MODE=hybrid_first` untuk melewati Full RAG, `local_first` untuk memulai dari indeks lokal, atau `gemini_only` untuk generasi Gemini tanpa pencarian. Perubahan mode berlaku setelah backend dimulai ulang.
 
@@ -56,7 +58,7 @@ Backend Express/TypeScript tersedia di [`backend/`](backend/README.md), dengan a
 
 Tabel sesi admin berasal dari [`docs/database/03_admin_sessions.sql`](docs/database/03_admin_sessions.sql). Jangan ulangi pemasangan pada database yang sudah lengkap. Pelengkap anggota dan pemeriksaan kesiapan dijelaskan di atas; aplikasi tidak menjalankan DDL/seed atau membuat administrator otomatis.
 
-Dari `backend`, jalankan `npm install`, sesuaikan `.env` lokal yang sudah ada, lalu `npm run admin:create` untuk membuat akun melalui terminal dan `npm run dev` untuk API di port 3001. Jalankan `npm install` dan `npm run dev` dari root dalam terminal lain untuk frontend di port 3000. Gunakan **http://localhost:3000/admin/login** untuk masuk. Perintah pengelolaan lain: `npm run admin:list`, `npm run admin:reset-password`, dan `npm run admin:disable`.
+Dari `backend`, jalankan `npm ci`, sesuaikan `.env` lokal yang sudah ada, lalu `npm run admin:create` untuk membuat akun melalui terminal dan `npm run dev` untuk API di port 3001. Jalankan `npm ci` dan `npm run dev` dari root dalam terminal lain untuk frontend di port 3000. Gunakan **http://localhost:3000/admin/login** untuk masuk. Perintah pengelolaan lain mencakup `npm run admin:list`, `npm run admin:reset-password`, dan `npm run admin:disable`.
 
 Katalog publik memuat kategori, Pet terbit, ilustrasi, tindakan, dan panduan dari MySQL melalui `/api/v1/catalog`. Jenis baru dapat muncul tanpa perubahan konstanta TypeScript. Cache katalog publik menjadi fallback dengan pemberitahuan jika katalog server tidak tersedia; akses pribadi tetap memerlukan sesi server. Ilustrasi bawaan berada di `public/assets/generated`; unggahan berada di `backend/storage/uploads` yang tidak ikut Git dan memerlukan penyimpanan persisten saat hosting.
 
@@ -101,7 +103,7 @@ Frontend React dan TypeScript untuk merawat tanaman, ikan, dan ayam. Profil dan 
 ## Menjalankan
 
 ```sh
-npm install
+npm ci
 npm run dev
 ```
 
@@ -152,42 +154,15 @@ Arsitektur responsif aplikasi anggota dan CMS, matriks ukuran layar, hasil uji b
 
 ---
 
-## Rancangan backend dan database MySQL (tahap pengembangan)
+## Rancangan backend dan database MySQL
 
-> API katalog publik, CMS, autentikasi admin dan anggota, serta persistensi pribadi tersedia. Skrip 03–09D adalah perluasan manual. Untuk database terisi, periksa [migrasi Phase 9B](docs/database/09b-migration.md), [migrasi Phase 9C](docs/database/09c-migration.md), dan [verifikasi kompatibilitas serta migrasi Phase 9D](docs/database/09d-migration.md).
+API katalog publik, CMS, autentikasi admin dan anggota, serta persistensi pribadi tersedia. [Paket SQL konsolidasi](docs/database/production/README.md) menyiapkan 32 tabel kanonis pada database kosong dan diuji di MySQL 8.0.30. Untuk database terisi, mulai dari verifikasi baca-saja. Phase 10E sudah diterapkan di database pengembangan yang diverifikasi pada Phase 11C.2.
 
 Anggota KWT Dewi Sri dapat mencatat budidaya dan membuka riwayatnya. Admin dapat menambah kategori atau jenis, mengganti gambar sesuai kondisi, dan mengelola tindakan serta panduan. Tanya Tani mengakses Aiones dan Gemini melalui backend. Kunci API dan kata sandi dikelola di luar repository dan pengaturan publik.
 
-### Skrip SQL untuk phpMyAdmin (tanpa fitur Import)
+### Instalasi SQL melalui phpMyAdmin
 
-Database **`dewi_sri` sudah dibuat secara manual** melalui phpMyAdmin. Karena itu kedua skrip di bawah memakai `USE dewi_sri;` dan **tidak** menjalankan `CREATE DATABASE`.
-
-| Urutan | Skrip | Isi |
-| --- | --- | --- |
-| 1 | [`docs/database/01_schema.sql`](docs/database/01_schema.sql) | **DDL:** 19 tabel, foreign key, unique key, indeks, dan tipe data |
-| 2 | [`docs/database/02_seed.sql`](docs/database/02_seed.sql) | **DML:** 3 role, 6 kategori, 11 jenis budidaya, 8 tindakan, 33 hubungan tindakan per jenis, dan referensi 12 aset |
-| 3 | [`docs/database/03_admin_sessions.sql`](docs/database/03_admin_sessions.sql) | Sesi admin; total 20 tabel |
-| 4 | [`docs/database/04_member_auth.sql`](docs/database/04_member_auth.sql) | Identitas dan sesi anggota; total 21 tabel |
-| 5 | [`docs/database/05_ai_consultation.sql`](docs/database/05_ai_consultation.sql) | Kolom/index konsultasi AI; tetap 21 tabel |
-| 6 | [`docs/database/06_multi_pet_management.sql`](docs/database/06_multi_pet_management.sql) | Identitas individual/kelompok, kepemilikan dan snapshot batch; tetap 21 tabel |
-| 7 | [`docs/database/09b_species_care_profiles_ddl.sql`](docs/database/09b_species_care_profiles_ddl.sql) | Lima tabel standar dan jadwal hibrida; total 26 tabel |
-| 8 | [`docs/database/09b_species_care_profiles_seed.sql`](docs/database/09b_species_care_profiles_seed.sql) | 11 draf, 38 template pemeriksaan untuk ditinjau |
-| 9 | [`docs/database/09c_condition_engine_ddl.sql`](docs/database/09c_condition_engine_ddl.sql) | Pelacakan Pet, revisi jadwal dan kegiatan bertanggal. Total 29 tabel. |
-| 10 | [`docs/database/09d_member_notifications_ddl.sql`](docs/database/09d_member_notifications_ddl.sql) | Notifikasi persisten anggota. Total 30 tabel aplikasi. |
-
-**Cara menjalankan:**
-
-1. Jalankan Laragon, lalu buka **phpMyAdmin**. Pilih database kosong bernama **`dewi_sri`** pada panel sebelah kiri.
-2. Buka file **`01_schema.sql`** dari tautan di atas, **salin isi SQL-nya** (bukan URL atau tampilan HTML GitHub), lalu buka tab **SQL** di phpMyAdmin. Tempel seluruh skrip dan tekan **Go/Kirim**.
-3. Pastikan **19 tabel** terdaftar di tab **Structure/Struktur**. Skrip DDL juga mengakhiri proses dengan `SHOW TABLES;`.
-4. Buka file **`02_seed.sql`**, salin seluruh isinya, lalu tempel pada tab **SQL** di database yang sama dan tekan **Go/Kirim**.
-5. Hasil awal yang diharapkan: **6 kategori, 11 jenis Pet, 8 tindakan dasar, 33 hubungan jenis–tindakan, 12 referensi media, 12 hubungan jenis–media**. Tabel aktivitas pengguna dan percakapan masih kosong, begitu pula konten panduan hingga dimigrasikan/ditambahkan.
-6. Jika muncul kesalahan, **catat pesan kesalahan dan perintah yang gagal**, kemudian perbaiki perintah tersebut; jangan langsung melakukan reset database.
-7. Jalankan perluasan 03–06 sesuai urutan sebelum DDL dan seed Phase 9B, lalu DDL Phase 9C dan Phase 9D. Jika tabel lama sudah ada, periksa [panduan kompatibilitas](docs/database/09d-migration.md) sebelum mengimpor DDL.
-
-Skrip ditujukan untuk **MySQL 8.0+/8.4, InnoDB, UTF-8 (`utf8mb4`)**. Laragon dapat menggunakan mesin/versi database berbeda (misalnya MariaDB); cek versinya dengan `SELECT VERSION();` dan uji kompatibilitas bila berbeda. SQL disediakan agar **di-copy–paste dari tab SQL**, bukan melalui menu **Import**.
-
-Kedua skrip **tidak** menjalankan `DROP TABLE`, `DELETE`, atau `TRUNCATE`. DDL menggunakan `CREATE TABLE IF NOT EXISTS`; seed bersifat **no-op pada kunci unik yang sudah ada**, sehingga pengulangan tidak otomatis mengubah data CMS yang telah diedit. **Catatan:** `IF NOT EXISTS` tidak mengubah struktur tabel yang telanjur ada, dan bukan mekanisme migrasi skema.
+Pilih database kosong yang disediakan operator, buka tab **SQL**, dan jalankan berkas `00_preflight.sql`, `01_production_schema.sql`, `02_production_seed.sql`, lalu `03_verify_production.sql` sesuai petunjuk paket produksi. Buat administrator dengan CLI setelah verifikasi. Skrip fase 01 hingga 10E tetap tersedia sebagai referensi migrasi historis untuk database dengan kontrak lama yang cocok. [Petunjuk dan batas paket produksi](docs/database/production/README.md)
 
 ### ERD — A. Katalog budidaya dan CMS
 
@@ -303,9 +278,9 @@ Backend mengaktifkan Open-Meteo dengan konfigurasi nonkomersial melalui [contoh 
 - Data lama `localStorage` dipertahankan tanpa dimuat ke akun; verifikasi pemilik diperlukan sebelum migrasi yang dibantu pengembang. Akun administrator diprovisi melalui CLI; **tidak ada password atau akun admin dummy di seed**.
 - Jenis CMS dibaca melalui katalog dinamis. Slug hanya mengidentifikasi jenis; progres pribadi dan jadwal menggunakan ID cultivation. Jenis katalog arsip tidak ditawarkan untuk pembuatan baru; identitas Pet lama, referensi media dan riwayatnya tetap tersimpan.
 
-## Panduan interaktif Phase 9F
+## Panduan interaktif
 
-Buka **Panduan** di Beranda atau **Cara memakai Dewi Sri** di Profil. Anggota dapat mengikuti panduan awal, memilih satu dari sembilan bab fitur, atau membaca panduan tertulis. Sorotan mengikuti layar dan dialog aplikasi yang digunakan sehari-hari. Formulir latihan dan interaksi penjelasan menjaga catatan budidaya tetap utuh.
+Buka **Panduan** di Beranda atau **Cara memakai Dewi Sri** di Profil. Anggota dapat mengikuti Panduan Awal atau memilih bab fitur, termasuk **Belajar Tutorial Budidaya** pada `11c-v1`. Sorotan mengikuti layar dan dialog aplikasi. Latihan pemutar berjalan terpisah dari kemajuan pelajaran dan catatan budidaya.
 
 Progres tersimpan pada akun dalam `user_preferences.preferences_json.guidedTutorial`. Anggota dapat melanjutkan, mengulang, atau menutup panduan kapan saja. Fitur ini menggunakan tabel preferensi yang sudah ada. [Arsitektur](docs/tutorial/architecture.md) · [Bab](docs/tutorial/chapter-registry.md) · [Penyimpanan](docs/database/09f-tutorial-progress.md) · [UI Phase 9F](docs/ui-refinement/phase-9f.md)
 

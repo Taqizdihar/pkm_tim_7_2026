@@ -3,6 +3,7 @@ import {mkdir, writeFile} from 'node:fs/promises';
 import {expect, test, type Locator, type Page} from '@playwright/test';
 import type {PetAnimationManifest, Point} from '../../src/features/pets/animation/types.ts';
 import {fixtureCatalog, fixturePet, memberFixture} from './memberFixture.ts';
+import {advanceFrames, controlFrames} from './animationFrameFixture.ts';
 
 type Species = keyof typeof plants;
 type Geometry = {
@@ -52,12 +53,6 @@ async function plantFixture(page: Page, slug: Species) {
   states.a.cultivations.push(plant);
   states.a.selectedCultivations.tunas = plant.id;
   return {plant, member: states.a};
-}
-
-async function freezeClock(page: Page) {
-  const origin = Date.now();
-  await page.clock.install({time: origin});
-  await page.clock.pauseAt(origin + 1000);
 }
 
 async function seek(page: Page, ms: number) {
@@ -127,7 +122,7 @@ async function samplePlayback(page: Page, visual: Locator, slug: Species, steps:
   await expect(visual).toHaveAttribute('data-pet-motion', 'playing');
   const poses = [];
   for (const step of steps) {
-    await page.clock.runFor(step);
+    await advanceFrames(page, step);
     poses.push(await visual.evaluate(svg => ({
       clip: svg.getAttribute('data-pet-clip'),
       layers: [...svg.querySelectorAll('[data-rig-layer]')].map(layer => ({
@@ -145,7 +140,6 @@ for (const slug of slugs) {
     test.setTimeout(60_000);
     await page.setViewportSize({width: 390, height: 844});
     await adminFixture(page);
-    await freezeClock(page);
     await page.goto(preview(slug));
     await expect(page.getByRole('combobox', {name: 'Jenis Pet'})).toHaveValue(slug);
     await page.getByRole('button', {name: 'Inspeksi Animasi', exact: true}).click();
@@ -268,7 +262,7 @@ for (const slug of slugs) {
     await page.setViewportSize({width: 390, height: 844});
     await adminFixture(page);
     const {member, plant} = await plantFixture(page, slug);
-    await freezeClock(page);
+    await controlFrames(page);
     await mkdir(review(slug), {recursive: true});
     const ambient = [16, 512, 1792, 2784, 1328, 3408];
     const watering = [16, 512, 896, 832, 864, 1392];
@@ -285,7 +279,7 @@ for (const slug of slugs) {
     await expect(admin).toHaveAttribute('data-pet-clip', 'needs-care');
     await admin.scrollIntoViewIfNeeded();
     await expect(admin).toHaveAttribute('data-pet-motion', 'playing');
-    await page.clock.runFor(512);
+    await advanceFrames(page, 512);
     await page.getByLabel('Pulih setelah tindakan').check();
     await page.getByLabel('Representasi').selectOption('group');
     await expect(page.getByText('Kelompok · 12 tanaman')).toBeVisible();
@@ -319,7 +313,7 @@ for (const slug of slugs) {
     const care = dialog.locator(drawing(slug));
     await expect(care).toHaveAttribute('data-pet-clip', 'needs-care');
     await expect(care).toHaveAttribute('data-pet-motion', 'playing');
-    await page.clock.runFor(512);
+    await advanceFrames(page, 512);
     await dialog.getByRole('button', {name: /^Sudah siram/i}).click();
     await expect(care).toHaveAttribute('data-pet-clip', 'water-recover');
     const memberWater = await samplePlayback(page, care, slug, watering);
@@ -336,7 +330,7 @@ for (const slug of reviewedSpecies) {
     test.setTimeout(60_000);
     await page.setViewportSize({width: 390, height: 844});
     await adminFixture(page);
-    await freezeClock(page);
+    await controlFrames(page);
     await page.goto(preview(slug));
     const visual = scene(page, slug);
     await samplePlayback(page, visual, slug, [512]);
@@ -344,7 +338,7 @@ for (const slug of reviewedSpecies) {
     const paused = await pose();
     await page.getByRole('button', {name: 'Jeda', exact: true}).click();
     await expect(visual).toHaveAttribute('data-pet-motion', 'paused');
-    await page.clock.runFor(1024);
+    await advanceFrames(page, 1024);
     expect(await pose()).toEqual(paused);
     await page.getByRole('button', {name: 'Lanjutkan', exact: true}).click();
     await samplePlayback(page, visual, slug, [512]);
@@ -356,7 +350,7 @@ for (const slug of reviewedSpecies) {
     });
     await expect(visual).toHaveAttribute('data-pet-motion', 'paused');
     const hidden = await pose();
-    await page.clock.runFor(1024);
+    await advanceFrames(page, 1024);
     expect(await pose()).toEqual(hidden);
     await page.evaluate(() => {
       Reflect.deleteProperty(document, 'visibilityState');
@@ -369,7 +363,7 @@ for (const slug of reviewedSpecies) {
     await container.evaluate(element => {element.style.transform = 'translateX(120vw)';});
     await expect(visual).toHaveAttribute('data-pet-motion', 'paused');
     const offscreen = await pose();
-    await page.clock.runFor(1024);
+    await advanceFrames(page, 1024);
     expect(await pose()).toEqual(offscreen);
     await container.evaluate(element => {element.style.transform = '';});
     await samplePlayback(page, visual, slug, [512]);

@@ -3,15 +3,17 @@ import {randomUUID} from 'node:crypto';
 import {test} from 'node:test';
 import cookieParser from 'cookie-parser';
 import express, {type ErrorRequestHandler} from 'express';
-import mysql from 'mysql2/promise';
+import mysql, {type Pool} from 'mysql2/promise';
 import request from 'supertest';
 import {ZodError} from 'zod';
+import {transaction} from '../src/modules/admin/provision.js';
 import {hashPassword} from '../src/modules/auth/service.js';
 import {careAdherence} from '../src/modules/care-condition/adherence.js';
 import {evaluateCondition, occurrenceStatus, presentOccurrences} from '../src/modules/care-condition/condition-engine.js';
 import type {StoredOccurrence} from '../src/modules/care-condition/condition-types.js';
 import {POLICY_VERSION,parseUtc,sqlUtc} from '../src/modules/care-condition/policy.js';
 import {mountConditionReads} from '../src/modules/care-condition/read-routes.js';
+import {retryCareDeadlock} from '../src/modules/care-condition/mutation.js';
 import {memberAuthRouter} from '../src/modules/member-auth/routes.js';
 import {createMemberAuth} from '../src/modules/member-auth/service.js';
 import {rows} from '../src/modules/member/shared.js';
@@ -30,6 +32,31 @@ function sample(id:string, options:Partial<StoredOccurrence>={}):StoredOccurrenc
 }
 const at=(occurrences:StoredOccurrence[], instant:string, category='kuning',trackingStartedAt=start)=>
   evaluateCondition({trackingStartedAt,policyVersion:POLICY_VERSION,category,occurrences,now:new Date(instant)});
+
+test('care operations retry one deadlock after rollback and release',async()=>{
+  const deadlock=Object.assign(new Error('deadlock'),{code:'ER_LOCK_DEADLOCK'});
+  const lockTimeout=Object.assign(new Error('timeout'),{code:'ER_LOCK_WAIT_TIMEOUT'});
+  for (const errors of [[deadlock,undefined],[deadlock,deadlock],[lockTimeout]]) {
+    const calls:string[]=[];
+    let attempts=0;
+    const pool={async getConnection(){
+      const id=++attempts;
+      const record=(action:string)=>calls.push(`${id}:${action}`);
+      return {async beginTransaction(){record('begin');},async commit(){record('commit');},
+        async rollback(){record('rollback');},release(){record('release');}};
+    }} as unknown as Pool;
+    const result=retryCareDeadlock(()=>transaction(pool,async()=>{
+      calls.push(`${attempts}:write`);
+      const error=errors[attempts-1];
+      if(error)throw error;
+      return 'committed';
+    }));
+    if(errors.at(-1))await assert.rejects(result,error=>error===errors.at(-1));
+    else assert.equal(await result,'committed');
+    assert.deepEqual(calls,errors.flatMap((error,index)=>
+      ['begin','write',error?'rollback':'commit','release'].map(action=>`${index+1}:${action}`)));
+  }
+});
 
 test('server clock and grace deadline use exact inclusive millisecond boundaries',()=>{
   const schedule=sample('1');

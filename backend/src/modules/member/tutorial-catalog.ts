@@ -1,11 +1,24 @@
-export const TUTORIAL_CONTENT_VERSION = '9g-v1';
-export const TUTORIAL_WRITABLE_VERSIONS = ['9f-v1', TUTORIAL_CONTENT_VERSION] as const;
+export const TUTORIAL_CONTENT_VERSION = '11c-v1';
+export const TUTORIAL_WRITABLE_VERSIONS = ['9f-v1', '9g-v1', TUTORIAL_CONTENT_VERSION] as const;
+
+const cultivationSteps = [
+  'cultivation.open', 'cultivation.library', 'cultivation.select', 'cultivation.intro',
+  'cultivation.play', 'cultivation.pause', 'cultivation.replay', 'cultivation.instructions',
+  'cultivation.next', 'cultivation.progress', 'cultivation.finish', 'cultivation.complete',
+  'cultivation.actions', 'cultivation.back', 'cultivation.home', 'cultivation.return',
+] as const;
+const petManagementSteps = [
+  'pet.manage-active', 'pet.edit', 'pet.edit-fields', 'pet.archive', 'pet.archive-review',
+  'pet.archived', 'pet.archived-item', 'pet.restore', 'pet.archive-empty',
+] as const;
+const journalSteps = ['journal.open', 'journal.records', 'journey.open', 'journey.rank', 'journey.points'] as const;
+const profileSteps = ['profile.edit', 'profile.edit-fields', 'profile.avatar', 'profile.password'] as const;
 
 export const TUTORIAL_CHAPTER_STEPS = {
   intro: [
     'welcome', 'pet.focus', 'pet.empty', 'pet.unavailable', 'pet.info', 'pet.condition', 'care.record',
     'pet.library', 'pet.add', 'pet.category', 'pet.species', 'pet.name', 'pet.mode', 'pet.save',
-    'schedule.open', 'schedule.week', 'schedule.empty', 'schedule.progress', 'schedule.add',
+    'cultivation.discovery', 'schedule.open', 'schedule.week', 'schedule.empty', 'schedule.progress', 'schedule.add',
     'notifications.open', 'notifications.inbox', 'weather.location', 'chat.question', 'profile.guide',
   ],
   introduction: [
@@ -14,12 +27,14 @@ export const TUTORIAL_CHAPTER_STEPS = {
   ],
   'pet-management': [
     'pet.unavailable', 'pet.library', 'pet.add', 'pet.category', 'pet.species', 'pet.preview', 'pet.name',
-    'pet.mode', 'pet.quantity', 'pet.save',
+    'pet.mode', 'pet.quantity', 'pet.save', ...petManagementSteps,
   ],
   'pet-care': [
     'care.home-condition', 'care.record', 'care.empty', 'care.actions', 'care.confirmation', 'pet.condition', 'care.summary',
     'care.reasons', 'care.next', 'care.adherence', 'care.bulk', 'care.bulk-selection', 'care.bulk-confirmation',
+    ...journalSteps,
   ],
+  'cultivation-tutorial': cultivationSteps,
   'care-planning': [
     'plan.open', 'plan.unavailable', 'plan.recommended', 'plan.accept', 'plan.custom', 'plan.schedule',
     'plan.recurrence', 'plan.weekdays', 'plan.interval', 'plan.timezone', 'plan.grace', 'plan.save',
@@ -43,7 +58,7 @@ export const TUTORIAL_CHAPTER_STEPS = {
   ],
   profile: [
     'profile.open', 'profile.text', 'profile.sound', 'profile.reminders', 'profile.location',
-    'profile.timezone', 'profile.sky', 'profile.guide',
+    'profile.timezone', 'profile.sky', ...profileSteps, 'profile.guide',
   ],
   'app-installation': [
     'install.entry', 'install.icon', 'install.instructions', 'install.action', 'install.offline',
@@ -56,3 +71,16 @@ export const TUTORIAL_CHAPTER_STEPS = {
 
 export type TutorialChapterId = keyof typeof TUTORIAL_CHAPTER_STEPS;
 export type TutorialStepId = typeof TUTORIAL_CHAPTER_STEPS[TutorialChapterId][number];
+
+const currentOnlyStepIds = new Set<string>([
+  'cultivation.discovery', ...cultivationSteps, ...petManagementSteps, ...journalSteps, ...profileSteps,
+]);
+
+export function supportsTutorialStep(
+  version: (typeof TUTORIAL_WRITABLE_VERSIONS)[number], chapter: TutorialChapterId, stepId: string,
+) {
+  if (version === '9f-v1' && (chapter === 'app-installation' || chapter === 'device-notifications')) return false;
+  if (version !== TUTORIAL_CONTENT_VERSION && currentOnlyStepIds.has(stepId)) return false;
+  const steps: readonly string[] = TUTORIAL_CHAPTER_STEPS[chapter];
+  return steps.includes(stepId);
+}

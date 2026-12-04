@@ -15,6 +15,7 @@ const knowledge = createKnowledgeService(env,catalog.knowledgeGuides);
 void knowledge.warm();
 const app = createApp({
   frontendOrigin: env.FRONTEND_ORIGIN,
+  trustedProxies: env.TRUST_PROXY,
   pool, uploadRoot: env.UPLOAD_DIR, secureCookies: env.NODE_ENV === 'production', sessionHours: env.SESSION_HOURS, memberSessionHours: env.MEMBER_SESSION_HOURS,
   checkDatabase: () => checkDatabase(pool, env.DB_NAME),
   catalog,

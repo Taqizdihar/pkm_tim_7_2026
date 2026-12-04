@@ -6,6 +6,7 @@ import {owned, rows, typeMap, type DB} from '../member/shared.js';
 import {evaluateCondition, presentOccurrences} from './condition-engine.js';
 import type {CareOccurrence, PetCareCondition, StoredOccurrence} from './condition-types.js';
 import {materializeCare} from './materialization.js';
+import {retryCareDeadlock} from './mutation.js';
 import {ADHERENCE_WINDOW_DAYS, CURRENT_LOOKBACK_DAYS, DAY_MS, FUTURE_HORIZON_DAYS,
   parseUtc, resolveClock, sqlUtc, type ConditionClock} from './policy.js';
 import {conditionSchemaStatus} from './schema.js';
@@ -151,10 +152,10 @@ export function unavailableConditionData(status: Exclude<SchemaStatus,'ready'>):
 export async function loadMemberConditions(db:DB,user:string,clock?:ConditionClock,options:ConditionOptions={}):Promise<MemberConditionData> {
   const status=options.schemaStatus??await conditionSchemaStatus(db);
   if(status!=='ready')return unavailableConditionData(status);
-  if('getConnection'in db)return transaction(db as Pool,async connection=>{
+  if('getConnection'in db)return retryCareDeadlock(()=>transaction(db as Pool,async connection=>{
     await lockMember(connection,user);
     return readWithin(connection,user,resolveClock(clock),options);
-  });
+  }));
   return readWithin(db as PoolConnection,user,resolveClock(clock),options);
 }
 

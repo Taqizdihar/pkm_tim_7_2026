@@ -15,16 +15,17 @@ const establishedAccount: TutorialAvailability = {
 
 test('the introductory tour covers a real empty account without requiring creation of a Pet', () => {
   const steps = tutorialSteps('intro', emptyAccount);
-  assert.equal(steps.length, 16);
+  assert.equal(steps.length, 17);
   assert.ok(steps.some(step => step.target === 'home.add-pet-empty-state'));
   assert.ok(steps.some(step => step.target === 'schedule.progress'));
+  assert.ok(steps.some(step => step.id === 'cultivation.discovery' && !step.interaction));
   assert.ok(steps.some(step => step.target === 'add-pet.submit' && !step.interaction));
   assert.ok(steps.every(step => !['detail', 'care', 'schedule-editor'].includes(step.panel ?? '')));
 });
 
 test('the introductory tour on an established account covers real condition and care', () => {
   const steps = tutorialSteps('intro', establishedAccount);
-  assert.equal(steps.length, 15);
+  assert.equal(steps.length, 16);
   assert.ok(steps.some(step => step.target === 'pet-detail.condition'));
   assert.ok(steps.some(step => step.target === 'home.care' && !step.interaction));
   assert.ok(!steps.some(step => step.target === 'home.add-pet-empty-state'));
@@ -34,7 +35,8 @@ test('chapters explain missing features without opening panels that require unav
   const legacy = { ...emptyAccount, petManagementReady: false, agendaReady: false, conditionReady: false, planningReady: false };
   assert.deepEqual(tutorialSteps('pet-management', legacy).map(step => step.id), ['pet.unavailable']);
   assert.ok(tutorialSteps('intro', legacy).every(step => !step.target?.startsWith('add-pet.')));
-  assert.deepEqual(tutorialSteps('pet-care', legacy).map(step => step.id), ['care.empty']);
+  assert.deepEqual(tutorialSteps('pet-care', legacy).map(step => step.id),
+    ['care.empty','journal.open','journal.records','journey.open','journey.rank','journey.points']);
   assert.deepEqual(tutorialSteps('care-planning', legacy).map(step => step.id), ['plan.unavailable']);
   const schedule = tutorialSteps('schedule', legacy);
   assert.ok(schedule.some(step => step.id === 'schedule.empty'));
@@ -48,7 +50,8 @@ test('chapter IDs match persistence and each safe action leads to the next tutor
   for (const chapter of TUTORIAL_CHAPTERS) {
     const catalog: readonly string[] = TUTORIAL_CHAPTER_STEPS[chapter.id];
     assert.equal(new Set(catalog).size, catalog.length, chapter.id);
-    for (const state of [emptyAccount, establishedAccount, { ...emptyAccount, agendaReady: false, petManagementReady: false }]) {
+    for (const state of [emptyAccount, establishedAccount, {...establishedAccount, hasArchivedPet:true},
+      { ...emptyAccount, agendaReady: false, petManagementReady: false }]) {
       const steps = tutorialSteps(chapter.id, state);
       assert.ok(steps.length > 0, chapter.id);
       steps.forEach((step, index) => {
@@ -59,7 +62,16 @@ test('chapter IDs match persistence and each safe action leads to the next tutor
         const destination = tutorialActionScene(step.interaction.action, step, 0);
         assert.equal(steps[index + 1]?.screen, destination.screen, step.id);
         assert.equal(steps[index + 1]?.panel, destination.panel, step.id);
+        if (destination.archivedList) assert.ok(steps[index + 1]?.archivedList, step.id);
+        if (destination.cultivationView) assert.equal(steps[index + 1]?.cultivationView, destination.cultivationView, step.id);
       });
     }
   }
+});
+
+test('the cultivation tour is optional and follows a local playback and completion sequence', () => {
+  const steps = tutorialSteps('cultivation-tutorial', emptyAccount);
+  assert.deepEqual(steps.flatMap(step => step.cultivationView ?? []),
+    ['library','library','intro','intro','playing','paused','replaying','replaying','second','last','complete','complete','complete','library']);
+  assert.equal(steps.at(-1)?.screen,'beranda');
 });
