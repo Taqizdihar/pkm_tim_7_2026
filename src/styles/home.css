@@ -32,7 +32,7 @@
 .gh-greeting {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
+  align-items: end;
   gap: 4px 12px;
 }
 .gh-greeting p { grid-column: 1 / -1; font-size: 1rem; overflow-wrap: anywhere; }

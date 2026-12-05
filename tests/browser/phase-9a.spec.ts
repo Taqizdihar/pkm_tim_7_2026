@@ -34,7 +34,7 @@ for (const [width, height] of sizes) test(`adaptive Home and semantic targets at
   const headerBox = (await header.boundingBox())!;
   const contentBox = (await page.locator('.gh-columns').boundingBox())!;
   expect(guideBox.x).toBeGreaterThan(dateBox.x + dateBox.width);
-  expect(Math.abs(dateBox.y + dateBox.height / 2 - (guideBox.y + guideBox.height / 2))).toBeLessThan(1);
+  expect(dateBox.y + dateBox.height).toBeCloseTo(guideBox.y + guideBox.height, 0);
   expect(guideBox.height).toBeGreaterThanOrEqual(44);
   expect(contentBox.y).toBeGreaterThan(headerBox.y + headerBox.height);
   await expect(page.getByRole('heading', {name: 'Kebun hari ini'})).toHaveCount(0);
