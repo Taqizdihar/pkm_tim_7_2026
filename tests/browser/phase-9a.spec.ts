@@ -29,10 +29,12 @@ for (const [width, height] of sizes) test(`adaptive Home and semantic targets at
   const guide = header.getByRole('button', {name: 'Panduan Aplikasi'});
   await expect(date).toHaveText('Rabu, 30 September');
   await expect(guide).toBeVisible();
+  const greetingBox = (await header.locator('.gh-greeting p').boundingBox())!;
   const dateBox = (await date.boundingBox())!;
   const guideBox = (await guide.boundingBox())!;
   const headerBox = (await header.boundingBox())!;
   const contentBox = (await page.locator('.gh-columns').boundingBox())!;
+  expect(dateBox.y - (greetingBox.y + greetingBox.height)).toBeCloseTo(4, 0);
   expect(guideBox.x).toBeGreaterThan(dateBox.x + dateBox.width);
   expect(dateBox.y + dateBox.height).toBeCloseTo(guideBox.y + guideBox.height, 0);
   expect(guideBox.height).toBeGreaterThanOrEqual(44);
