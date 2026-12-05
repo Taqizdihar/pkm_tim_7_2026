@@ -175,7 +175,8 @@ export function PetsHome({pet, pets, type, ready, profile, now, schedules,agenda
         </div>
       </div>
       <div className="gh-greeting">
-        <div><p>{environment.greeting}{firstName ? `, ${firstName}` : ''}.</p><h1>{environment.dateLabel}</h1></div>
+        <p>{environment.greeting}{firstName ? `, ${firstName}` : ''}.</p>
+        <h1>{environment.dateLabel}</h1>
         <button type="button" className="tutorial-launcher" data-tour="home.tutorial" aria-label="Panduan Aplikasi" onClick={event=>onTutorial(event.currentTarget)}>
           <CircleHelp size={18} aria-hidden="true"/>Panduan
         </button>

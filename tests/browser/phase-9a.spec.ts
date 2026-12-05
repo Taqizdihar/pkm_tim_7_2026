@@ -20,11 +20,23 @@ async function noOverflow(page: Page) {
 
 for (const [width, height] of sizes) test(`adaptive Home and semantic targets at ${width}×${height}`, async ({page}) => {
   const fixture = await setup(page);
-  fixture.states.a.profile.textSize = width === 341 || width === 1440 ? 'large' : 'medium';
+  fixture.states.a.profile.textSize = width === 320 || width === 341 || width === 1440 ? 'large' : 'medium';
+  await page.clock.setFixedTime(new Date('2026-09-30T10:00:00+07:00'));
   await page.setViewportSize({width, height});
   await page.goto('/?screen=beranda');
   const header = page.locator(tutorialTargetSelector('home.header'));
-  await expect(header.locator('h1')).toBeVisible();
+  const date = header.locator('h1');
+  const guide = header.getByRole('button', {name: 'Panduan Aplikasi'});
+  await expect(date).toHaveText('Rabu, 30 September');
+  await expect(guide).toBeVisible();
+  const dateBox = (await date.boundingBox())!;
+  const guideBox = (await guide.boundingBox())!;
+  const headerBox = (await header.boundingBox())!;
+  const contentBox = (await page.locator('.gh-columns').boundingBox())!;
+  expect(guideBox.x).toBeGreaterThan(dateBox.x + dateBox.width);
+  expect(Math.abs(dateBox.y + dateBox.height / 2 - (guideBox.y + guideBox.height / 2))).toBeLessThan(1);
+  expect(guideBox.height).toBeGreaterThanOrEqual(44);
+  expect(contentBox.y).toBeGreaterThan(headerBox.y + headerBox.height);
   await expect(page.getByRole('heading', {name: 'Kebun hari ini'})).toHaveCount(0);
   await expect(page.locator('[data-tour="home.category-navigation"] button')).toHaveCount(3);
   await expect(page.locator(tutorialTargetSelector('home.select-pet'))).toHaveCount(0);
