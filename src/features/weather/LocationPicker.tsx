@@ -46,7 +46,9 @@ export function LocationPicker({ onDone, onCancel, onBusy }: {
         setCandidate(undefined);
         setSearchOpen(true);
       }
-      setError((problem as Error).message);
+      setError(candidate && problem instanceof MemberApiError && problem.code === 'WEATHER_UNAVAILABLE'
+        ? 'Lokasi belum tersimpan. Layanan cuaca sedang terganggu. Coba lagi beberapa saat.'
+        : (problem as Error).message);
     } finally {
       if (active.current) setBusy(false);
       onBusy(false);
@@ -164,7 +166,11 @@ function LocationSearch({ offline, onSelect }: { offline: boolean; onSelect: (re
         const { results } = await searchWeatherLocation(query);
         if (active) setSearch({ query, results });
       } catch (error) {
-        if (active && (error as Error).name !== 'AbortError') setSearch({ query, error: (error as Error).message });
+        if (!active || (error instanceof Error && error.name === 'AbortError')) return;
+        const message = error instanceof MemberApiError &&
+          (error.status < 500 || error.code === 'WEATHER_DISABLED' || error.code === 'OFFLINE')
+          ? error.message : 'Pencarian lokasi sedang terganggu. Coba lagi beberapa saat.';
+        setSearch({ query, error: message });
       }
     }, 400);
     return () => { active = false; window.clearTimeout(timer); };
@@ -182,12 +188,16 @@ function LocationSearch({ offline, onSelect }: { offline: boolean; onSelect: (re
     <div role="status" className="weather-muted">
       {query.length < 2 && 'Ketik minimal 2 karakter.'}
       {eligible && !matching && 'Mencari lokasi…'}
-      {matching?.results?.length === 0 && 'Lokasi belum ditemukan. Coba nama kota atau kecamatan terdekat.'}
-      {matching?.results && matching.results.length > 0 && `${matching.results.length} lokasi ditemukan.`}
+      {matching?.results?.length === 0 && <>Lokasi belum ditemukan. Coba nama kota atau kecamatan terdekat, atau pilih <strong>Gunakan lokasi saya</strong>.</>}
+      {matching?.results && matching.results.length > 0 && `${matching.results.length} lokasi ditemukan. Pilih lokasi yang sesuai.`}
     </div>
     {matching?.error && <div className="weather-search-error">
       <p className="status-note status-note--warning" role="alert">{matching.error}</p>
-      <button type="button" className="text-button" onClick={() => { setSearch(undefined); setAttempt(previous => previous + 1); }}>Coba cari lagi</button>
+      <button type="button" className="text-button" onClick={() => {
+        input.current?.focus();
+        setSearch(undefined);
+        setAttempt(previous => previous + 1);
+      }}>Coba cari lagi</button>
     </div>}
     {matching?.results && matching.results.length > 0 && <>
       <ul className="weather-search-results" data-tour="location.results" aria-label="Hasil pencarian lokasi">

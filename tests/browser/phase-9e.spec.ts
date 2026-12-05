@@ -119,7 +119,9 @@ test('manual search, GPS denial, explicit save, agenda context, stale forecast a
   await page.getByRole('searchbox').fill('Bandung');
   await expect(target(page,'location.results').getByRole('button')).toHaveCount(2);
   await page.screenshot({path:`${evidence}/location/indonesian-search.png`});
-  await target(page,'location.results').getByRole('button',{name:/Kota Bandung/}).click();
+  await page.keyboard.press('Tab');
+  await expect(target(page,'location.results').getByRole('button',{name:/Kota Bandung/})).toBeFocused();
+  await page.keyboard.press('Enter');
   await expect(target(page,'location.confirm')).toBeVisible();
   expect(fixture.saves()).toBe(0);
   expect(fixture.requests()).toBe(0);
@@ -190,11 +192,67 @@ test('manual search, GPS denial, explicit save, agenda context, stale forecast a
   await expect(target(page,'home.pet-interaction')).toBeVisible();
 });
 
+test('location search distinguishes an empty result from a temporary outage and retries the same query', async ({page, context}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  await context.grantPermissions(['geolocation']);
+  await context.setGeolocation({latitude: -6.9721, longitude: 107.6491});
+  const fixture = await setup(page, {saved: false});
+  const queries: string[] = [];
+  await page.route('**/api/v1/member/weather/location/search', async route => {
+    const {query} = route.request().postDataJSON();
+    queries.push(query);
+    if (query === 'Tempat tidak dikenal') return route.fulfill({json: {success: true, data: {results: []}}});
+    expect(query).toBe('Bojongsoang');
+    if (queries.length === 2) return route.fulfill({status: 503, json: {success: false, error: {
+      code: 'WEATHER_UNAVAILABLE', message: 'Layanan cuaca belum dapat dihubungi.',
+    }}});
+    return route.fulfill({json: {success: true, data: {results: [{
+      locationId: '42', name: 'Bojongsoang', label: 'Bojongsoang, Kabupaten Bandung, Jawa Barat',
+      administrativeArea: 'Kabupaten Bandung, Jawa Barat', timezone: 'Asia/Jakarta', countryCode: 'ID',
+    }]}}});
+  });
+  await page.goto('/?screen=beranda');
+  await openWeather(page);
+  await target(page, 'weather.change-location').click();
+  await target(page, 'location.search').click();
+  const search = page.getByRole('searchbox', {name: 'Nama kota atau kecamatan'});
+  await search.fill('Tempat tidak dikenal');
+  const empty = page.getByText('Lokasi belum ditemukan.', {exact: false});
+  await expect(empty).toContainText('Gunakan lokasi saya');
+  await expect(target(page, 'location.results')).toHaveCount(0);
+  await target(page, 'location.device').click();
+  await expect(page.getByText('Area lokasi perangkat', {exact: true})).toBeVisible();
+  await page.getByRole('button', {name: 'Cari lokasi lain'}).click();
+  expect(fixture.writes).toEqual([]);
+
+  await search.fill('Bojongsoang');
+  await expect(page.getByRole('alert')).toHaveText('Pencarian lokasi sedang terganggu. Coba lagi beberapa saat.');
+  await expect(empty).toHaveCount(0);
+  await page.getByRole('button', {name: 'Coba cari lagi'}).click();
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue('Bojongsoang');
+  const result = target(page, 'location.results').getByRole('button', {name: /Bojongsoang.*Kabupaten Bandung/});
+  await result.click();
+  await expect(page.getByText('Bojongsoang, Kabupaten Bandung, Jawa Barat', {exact: true})).toBeVisible();
+  expect(fixture.writes).toEqual([]);
+  await target(page, 'location.confirm').click();
+  await expect(target(page, 'weather.current')).toBeVisible();
+  expect(queries).toEqual(['Tempat tidak dikenal', 'Bojongsoang', 'Bojongsoang']);
+  expect(fixture.writes).toEqual([{source: 'manual', locationId: '42'}]);
+});
+
 test('device location is rounded, discarded on cancel, and sent only after confirmation',async({page})=>{
   await page.addInitScript(()=>{
     navigator.geolocation.getCurrentPosition=ok=>ok({coords:{latitude:-6.91567,longitude:107.62497},timestamp:Date.now()} as GeolocationPosition);
   });
   const fixture=await setup(page,{saved:false});
+  let saveAttempts = 0;
+  await page.route('**/api/v1/member/weather/location', route => {
+    if (route.request().method() === 'PUT' && ++saveAttempts === 1) {
+      return route.fulfill({status: 503, json: {success: false, error: {code: 'WEATHER_UNAVAILABLE'}}});
+    }
+    return route.fallback();
+  });
   await page.goto('/?screen=beranda');
   await openWeather(page);
   await target(page,'weather.change-location').click();
@@ -210,6 +268,10 @@ test('device location is rounded, discarded on cancel, and sent only after confi
   }
   await target(page,'location.device').click();
   await page.getByLabel('Nama lokasi (opsional)').fill('Kebun uji');
+  await target(page,'location.confirm').click();
+  await expect(page.getByRole('alert')).toContainText('Lokasi belum tersimpan.');
+  await expect(page.getByLabel('Nama lokasi (opsional)')).toHaveValue('Kebun uji');
+  expect(fixture.writes).toEqual([]);
   await target(page,'location.confirm').click();
   await expect(target(page,'weather.location')).toContainText('Kebun uji');
   expect(fixture.writes).toEqual([{source:'device',latitude:-6.92,longitude:107.62,label:'Kebun uji',confirmed:true}]);

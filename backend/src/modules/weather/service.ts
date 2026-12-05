@@ -53,6 +53,12 @@ interface ForecastEntry {
   refreshFailed: boolean;
 }
 
+interface ProviderEndpointState {
+  status: 'configured' | 'available' | 'degraded';
+  blockedUntil: number;
+  blockStatus?: number;
+}
+
 const categoryTypes: Readonly<Partial<Record<string, OwnedWeatherCategory>>> = { tunas: 'plant', koki: 'fish', kuning: 'poultry' };
 async function ownedContext(pool: Pool, user: string) {
   const active = await rows(pool, `SELECT DISTINCT s.category_id FROM user_cultivations c JOIN species s ON s.id=c.species_id
@@ -100,18 +106,22 @@ export function createWeatherService(config: WeatherConfig = defaultWeatherConfi
   const cache = new BoundedCache<ForecastEntry>(config.cacheMaxEntries);
   const localities = new BoundedCache<{ location: ProviderLocation; expiresAt: number }>(config.cacheMaxEntries);
   const inFlight = new Map<string, Promise<ForecastEntry>>();
-  let providerState: 'configured' | 'available' | 'degraded' = 'configured';
-  let blockedUntil = 0;
-  let blockStatus: number | undefined;
+  const endpoints: Record<'forecast' | 'geocoding', ProviderEndpointState> = {
+    forecast: { status: 'configured', blockedUntil: 0 },
+    geocoding: { status: 'configured', blockedUntil: 0 },
+  };
+  let rateLimitedUntil = 0;
   const minuteBudget = rollingBudget(config.maxRequestsPerMinute, minute);
   const hourBudget = rollingBudget(hourlyUnitLimit, hour);
   const dayBudget = rollingBudget(dailyUnitLimit, day);
   const now = () => clock().getTime();
   const key = ({ latitude, longitude }: Coordinates) => `${provider.id}:${latitude.toFixed(2)}:${longitude.toFixed(2)}:${config.forecastDays}`;
 
-  async function providerRequest<T>(units: number, request: () => Promise<T>): Promise<T> {
+  async function providerRequest<T>(endpoint: keyof typeof endpoints, units: number, request: () => Promise<T>): Promise<T> {
     const time = now();
-    if (time < blockedUntil) throw new WeatherProviderError(blockStatus, Math.ceil((blockedUntil - time) / 1000));
+    const state = endpoints[endpoint];
+    if (time < rateLimitedUntil) throw new WeatherProviderError(429, Math.ceil((rateLimitedUntil - time) / 1000));
+    if (time < state.blockedUntil) throw new WeatherProviderError(state.blockStatus, Math.ceil((state.blockedUntil - time) / 1000));
     const retryAfter = Math.max(minuteBudget.retryAfter(time, 1), hourBudget.retryAfter(time, units), dayBudget.retryAfter(time, units));
     if (retryAfter) throw new WeatherProviderError(429, retryAfter);
     minuteBudget.consume(time, 1);
@@ -119,16 +129,18 @@ export function createWeatherService(config: WeatherConfig = defaultWeatherConfi
     dayBudget.consume(time, units);
     try {
       const response = await request();
-      if (now() >= blockedUntil) providerState = 'available';
+      if (now() >= Math.max(state.blockedUntil, rateLimitedUntil)) state.status = 'available';
       return response;
     } catch (error) {
       const failure = error instanceof WeatherProviderError ? error : new WeatherProviderError();
-      providerState = 'degraded';
+      state.status = 'degraded';
       const wait = failure.retryAfterSeconds ?? (failure.status === 429 ? 60 : 30);
       const until = now() + wait * 1000;
-      if (until > blockedUntil) {
-        blockedUntil = until;
-        blockStatus = failure.status;
+      if (failure.status === 429) {
+        rateLimitedUntil = Math.max(rateLimitedUntil, until);
+      } else if (until > state.blockedUntil) {
+        state.blockedUntil = until;
+        state.blockStatus = failure.status;
       }
       throw new WeatherProviderError(failure.status, wait);
     }
@@ -138,7 +150,7 @@ export function createWeatherService(config: WeatherConfig = defaultWeatherConfi
     const cacheKey = key(coordinates);
     const pending = inFlight.get(cacheKey);
     if (pending) return pending;
-    const loading = providerRequest(forecastUnits, () => provider.forecast(roundWeatherCoordinates(coordinates), config.forecastDays))
+    const loading = providerRequest('forecast', forecastUnits, () => provider.forecast(roundWeatherCoordinates(coordinates), config.forecastDays))
       .then(forecast => {
         const entry = { forecast, fetchedAt: now(), refreshFailed: false };
         cache.set(cacheKey, entry);
@@ -187,11 +199,16 @@ export function createWeatherService(config: WeatherConfig = defaultWeatherConfi
   return {
     enabled: config.enabled,
     rateLimit: config.maxRequestsPerMinute,
-    health: () => config.enabled ? { provider: provider.id, status: providerState } : { status: 'disabled' as const },
+    health: () => {
+      if (!config.enabled) return { status: 'disabled' as const };
+      const statuses = [endpoints.forecast.status, endpoints.geocoding.status];
+      const status = statuses.includes('degraded') ? 'degraded' : statuses.includes('available') ? 'available' : 'configured';
+      return { provider: provider.id, status };
+    },
     async search(query: string): Promise<WeatherLocationCandidate[]> {
       requireEnabled();
       try {
-        const results = await providerRequest(1, () => provider.search(query, config.country, config.searchLimit));
+        const results = await providerRequest('geocoding', 1, () => provider.search(query, config.country, config.searchLimit));
         const expiresAt = now() + searchResultAge;
         return results.map(location => {
           const { latitude: _latitude, longitude: _longitude, ...summary } = location;
@@ -206,7 +223,7 @@ export function createWeatherService(config: WeatherConfig = defaultWeatherConfi
       let location = result && now() < result.expiresAt ? result.location : undefined;
       if (!location) {
         try {
-          location = await providerRequest(1, () => provider.findLocation(locationId, config.country)) ?? undefined;
+          location = await providerRequest('geocoding', 1, () => provider.findLocation(locationId, config.country)) ?? undefined;
         } catch (error) { throw new WeatherRequestError(error); }
       }
       if (!location) throw new HttpError(409, 'Lokasi belum dapat dikonfirmasi. Cari dan pilih lokasi lagi.', 'WEATHER_LOCATION_UNVERIFIED');

@@ -171,6 +171,7 @@ test('service deduplicates shared forecasts, uses fresh cache, serves bounded st
   assert.equal(stale.status === 'stale' && stale.weather.freshness, 'stale');
   assert.deepEqual(stale.status === 'stale' && stale.advisories, []);
   assert.equal(weather.health().status, 'degraded');
+  await assert.rejects(weather.search('Bandung'), { status: 429, retryAfterSeconds: 90 });
   assert.equal((await weather.get(pool, 'alice')).status, 'stale');
   assert.equal(calls, 2);
   now = start + defaultWeatherConfig.staleMaxAgeMs + 100;
@@ -179,6 +180,41 @@ test('service deduplicates shared forecasts, uses fresh cache, serves bounded st
   failing = false;
   assert.equal((await weather.get(pool, 'alice')).status, 'ready');
   assert.equal(calls, 4);
+});
+
+test('forecast and geocoding outages have independent cooldowns', async () => {
+  let now = start;
+  let forecastDown = true;
+  let geocodingDown = false;
+  const provider: WeatherProvider = {
+    ...forecastingWith(async () => {
+      if (forecastDown) throw new WeatherProviderError(503);
+      return forecastFixture;
+    }),
+    async search() {
+      if (geocodingDown) throw new WeatherProviderError(503);
+      return [{ ...coordinates, locationId: '1648084', name: 'Bandung', label: 'Bandung, Jawa Barat',
+        administrativeArea: 'Jawa Barat', timezone: 'Asia/Jakarta', countryCode: 'ID' }];
+    },
+  };
+  const weather = createWeatherService(defaultWeatherConfig, provider, () => new Date(now));
+
+  await assert.rejects(weather.deviceLocation(coordinates), { status: 503 });
+  const [candidate] = await weather.search('Bandung');
+  assert.equal((await weather.manualLocation(candidate.locationId)).label, candidate.label);
+  assert.equal(weather.health().status, 'degraded');
+
+  now += 30_000;
+  forecastDown = false;
+  geocodingDown = true;
+  await assert.rejects(weather.search('Bandung'), { status: 503 });
+  assert.equal((await weather.deviceLocation(coordinates)).source, 'device');
+  assert.equal(weather.health().status, 'degraded');
+
+  now += 30_000;
+  geocodingDown = false;
+  assert.deepEqual(await weather.search('Bandung'), [candidate]);
+  assert.equal(weather.health().status, 'available');
 });
 
 test('cache eviction and per-process budget prevent repeated unbounded provider requests', async () => {
