@@ -77,6 +77,30 @@ test('turn persistence is ordered, metadata is actual, duplicate IDs deduplicate
   assert.doesNotMatch(JSON.stringify(seen),/Anggota Rahasia|rahasia@example|081234567890|"userId"/);
 });
 
+test('reopening and following up on a conversation cleans legacy assistant text only',async()=>{
+  const db=store();
+  const savedQuestion='Apa arti [R1]?';
+  const storedAnswer='Periksa media [[R1], [R2]], .';
+  db.messages.push(
+    {id:'1',role:'user',content:savedQuestion,request_state:'completed',created_at:new Date()},
+    {id:'2',role:'assistant',content:storedAnswer,created_at:new Date()},
+  );
+  const reopened=await conversation(db.pool,'7','1');
+  assert.deepEqual(reopened.messages.map(message=>message.text),[savedQuestion,'Periksa media.']);
+  assert.equal(reopened.snippet,'Periksa media.');
+  assert.equal(db.messages[1].content,storedAnswer);
+  const config=env({LOCAL_KB_ENABLED:'false',AI_LOCAL_FALLBACK_ENABLED:'false'});
+  const provider=new GeminiProvider(config,()=>({models:{async generateContent(payload){
+    const history=payload.contents as {parts:{text:string}[]}[];
+    assert.equal(history[0].parts[0].text,savedQuestion);
+    assert.equal(history[1].parts[0].text,'Periksa media.');
+    return {text:'Lanjutkan pemeriksaan [R3].'} as any;
+  }}}));
+  const input=messageInput.parse({content:'Apa langkah berikutnya?',client_request_id:randomUUID()});
+  await generateTurn(db.pool,db.auth,createAI(config,provider),'unused',member,'token','1',input);
+  assert.equal(db.messages.at(-1).content,'Lanjutkan pemeriksaan.');
+});
+
 test('simultaneous sends do not overlap; failed and stale turns recover with the original identity',async()=>{
   const db=store();let release!:()=>void,calls=0,signalStart!:()=>void;
   const started=new Promise<void>(resolve=>signalStart=resolve);
@@ -163,7 +187,7 @@ for(const interruption of ['delete','revoke'])test(`a conversation ${interruptio
 test('Local RAG persists provenance without exposing technical metadata to members by default',async()=>{
   const db=store();
   const config=env();
-  const provider=new GeminiProvider(config,()=>({models:{generateContent:async()=>({text:'Siapkan media gembur. [[R1]]'} as any)}}));
+  const provider=new GeminiProvider(config,()=>({models:{generateContent:async()=>({text:'Siapkan media gembur [R1] ,.'} as any)}}));
   const ai=createAI(config,provider);
   await ai.knowledge.warm();
   const body=messageInput.parse({content:'Bagaimana menyiapkan media kangkung darat di polybag?',client_request_id:randomUUID()});
@@ -171,6 +195,8 @@ test('Local RAG persists provenance without exposing technical metadata to membe
   const saved=(await conversation(db.pool,'7','1')).messages.at(-1)?.providerMetadata;
   assert.equal(saved?.generationMode,'local_rag');
   assert.equal(saved?.provider,'gemini');
+  assert.equal(saved?.sourceAttribution,'model_referenced_context');
+  assert.match(db.messages[1].content,/\n\nSiapkan media gembur\.$/);
   assert.equal(saved?.localRetrieval?.provider,'local_kb');
   assert.match(saved?.localRetrieval?.references?.[0]?.documentId??'',/^KB-T02A$/);
   assert.equal(saved?.localRetrieval?.chunksUsed,saved?.localRetrieval?.references?.length);

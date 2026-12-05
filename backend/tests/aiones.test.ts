@@ -27,7 +27,7 @@ const question: ConsultationRequest = {
   context: [], intent: 'grow', retrievalScope: 'member-a',
 };
 const local = localProvider(async () => 'Panduan terbatas dari aplikasi.');
-const success = { text: 'Gunakan tanah dan sekam. [[R1]] [[R999]]' } as GenerateContentResponse;
+const success = { text: 'Gunakan tanah dan sekam [[R1], [R999]], .' } as GenerateContentResponse;
 const response = (body: unknown = fixture, status = 200, headers?: HeadersInit) => Response.json(body, { status, headers });
 function setup(
   transport: (route: string, signal?: AbortSignal | null) => Response | Promise<Response>,
@@ -62,17 +62,19 @@ test('Aiones configuration restricts scope and rejects malformed or off-origin e
 
 test('Full RAG accepts a verified answer and only returned sources without invoking Gemini', async () => {
   const { ai, requests, geminiRequests } = setup(() => response({ data: {
-    answer: 'Gunakan media tanam yang gembur.',
+    answer: 'Gunakan media tanam yang gembur [R1], .',
     sources: [{ document_name: 'Panduan Kangkung' }, 'doc-internal-id', {}, 'https://example.test/source'],
   } }), { RAG_QUERY_ENDPOINT: '/api/v1/query', RAG_API_URL: 'https://rag.aiones.app/api/v1/' });
   const result = await ai.generate(question, local);
   assert.equal(result.generationMode, 'aiones_full');
+  assert.equal(result.text, 'Gunakan media tanam yang gembur.');
   assert.equal(result.fullRag.status, 'success');
   assert.deepEqual(result.sources, ['Panduan Kangkung']);
   assert.equal(result.sourceAttribution, 'provider_reported');
   assert.equal(geminiRequests.length, 0);
   assert.deepEqual(requests.map(item => item.path), ['/api/v1/query']);
   assert.equal(requests[0].body.knowledge_base_id, 'kb_dewi_sri');
+  assert.match(String(requests[0].body.query), /Hindari penanda sitasi internal/);
 });
 
 const failures = [
@@ -81,6 +83,7 @@ const failures = [
   ['HTTP 403', 'forbidden', () => response({ error: 'hidden' }, 403)],
   ['HTTP 429', 'rate_limited', () => response({ error: 'hidden' }, 429, { 'Retry-After': '120' })],
   ['empty answer', 'invalid_response', () => response({ success: true, data: { answer: ' ' } })],
+  ['only reference markers', 'invalid_response', () => response({ success: true, data: { answer: '[[R1], [R2]], .' } })],
   ['missing answer', 'invalid_response', () => response({ success: true, data: {} })],
   ['malformed JSON', 'invalid_response', () => new Response('Invalid{JSON', { headers: { 'Content-Type': 'application/json' } })],
   ['application-level failure', 'upstream_error', () => response({ success: false, error: { message: 'internal explanation' } })],
@@ -95,11 +98,13 @@ for (const [name, code, fail] of failures) test(`Full RAG recovers through indep
   assert.equal(result.retrieval.serverRetrievalMs, 1098.24);
   assert.equal(result.retrieval.chunksUsed, 2);
   assert.equal(result.sourceAttribution, 'model_referenced_context');
-  assert.doesNotMatch(result.text, /R1|R999/);
+  assert.equal(result.text, 'Gunakan tanah dan sekam.');
+  assert.deepEqual(result.citedReferenceIds, ['R1']);
   assert.deepEqual(result.sources, ['KB-T02_Kangkung_v0.1.txt']);
   assert.deepEqual(requests.map(r => r.path), ['/api/v1/query', '/api/v1/search']);
   assert.deepEqual(requests[1].body, { query: question.question, knowledge_base_id: 'kb_dewi_sri', top_k: 10 });
   assert.equal(geminiRequests.length, 1);
+  assert.match(String(geminiRequests[0].config?.systemInstruction), /setelah tanda akhir kalimat/);
   const prompt = JSON.stringify(geminiRequests[0].contents);
   assert.match(prompt, /tanah, pupuk kandang matang, dan sekam/);
   assert.doesNotMatch(prompt, /Info Project|KB-I01|aiones-test-credential/);

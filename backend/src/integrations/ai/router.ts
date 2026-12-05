@@ -8,7 +8,7 @@ import { deterministicAnswer } from './knowledge/index.js';
 import { unrelated } from './knowledge/language.js';
 import { createKnowledgeService, referenceFrom } from './knowledge/service.js';
 import type { SearchResult } from './knowledge/types.js';
-import { formatReply } from './style.js';
+import { cleanReply, formatReply } from './style.js';
 import type {
   AIResponsePerformance, ConsultationProvider, ConsultationRequest, ConsultationResponse,
   Attempt, ConsultationTrace, DiagnosticDisplay, GenerationMode, KnowledgeExcerpt, LocalRetrievalMetadata, ProviderResponse, RetrievalMetadata,
@@ -99,13 +99,15 @@ export function createAI(config?: Env, geminiOverride?: GeminiProvider, ragOverr
     }
 
     function finish(response: ProviderResponse, generationMode: GenerationMode): ConsultationResponse {
+      const text = response.refused ? cleanReply(response.text) : formatReply(response.text, request);
+      if (!text) throw new ProviderError('invalid_response');
       if (generationMode === 'hybrid_rag') {
         retrieval.status = 'success';
         retrieval.chunksUsed = retrieval.chunksSelected;
         lastHybridSuccess = new Date().toISOString();
       }
       return {
-        ...response, text: response.refused ? response.text : formatReply(response.text, request), generationMode,
+        ...response, text, generationMode,
         ragStatus: externalEnabled() ? useRag ? 'active' : strategy ? 'not_selected' : ragStatus : 'disabled',
         mode: response.imageAnalyzed ? 'image_understanding' : 'text',
         fallbackUsed: Boolean(firstFallback) || response.keySlot === 'fallback',

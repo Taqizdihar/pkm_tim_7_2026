@@ -42,6 +42,23 @@ test('consultation rate limit is keyed by member and cannot be bypassed with cli
   assert.equal((await request(app).post('/chat/conversations/1/messages').send({content:'another invalid'})).status,429);
 });
 
+test('chat history previews clean old assistant replies and preserve member text',async()=>{
+  const content='Periksa media [R1], .';
+  const pool={query:async(_sql:string, params:unknown[])=>{
+    assert.deepEqual(params,['7',0]);
+    return [[
+      {id:1,title:'Jawaban lama',updated_at:'2026-12-02T12:00:00Z',snippet:content,snippet_role:'assistant'},
+      {id:2,title:'Pertanyaan anggota',updated_at:'2026-12-02T11:00:00Z',snippet:content,snippet_role:'user'},
+    ]];
+  }} as any;
+  const app=express();
+  app.use((_req,res,next)=>{res.locals.member={id:'7'};next();});
+  app.use(memberRouter(pool,{} as any,'unused'));
+  const {body}=await request(app).get('/chat/conversations').expect(200);
+  assert.deepEqual(body.data.map((item:{snippet:string})=>item.snippet), ['Periksa media.',content]);
+  assert.ok(body.data.every((item:object)=>!('snippet_role' in item)));
+});
+
 test('all authenticated members receive AI capabilities regardless of the retired demo ID setting',async()=>{
   const env=loadEnv({DB_HOST:'fixture',DB_PORT:'3306',DB_USER:'fixture',DB_PASSWORD:'',DB_NAME:'fixture',FRONTEND_ORIGIN:'http://localhost:3000',GEMINI_API_KEY:'fixture',AI_DEMO_MEMBER_IDS:'7'});
   let calls=0;

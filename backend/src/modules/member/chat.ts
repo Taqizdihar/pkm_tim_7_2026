@@ -10,7 +10,7 @@ import { localProvider } from '../../integrations/ai/local.js';
 import { namedSpecies } from '../../integrations/ai/knowledge/language.js';
 import { redact } from '../../integrations/ai/prompts.js';
 import { failureCodes, ProviderError } from '../../integrations/ai/errors.js';
-import { photoQuestion } from '../../integrations/ai/style.js';
+import { cleanReply, photoQuestion } from '../../integrations/ai/style.js';
 import type { DiagnosticDisplay } from '../../integrations/ai/types.js';
 import { timezonePreference } from '../care-planning/custom-data.js';
 import { HttpError } from '../../utils/http.js';
@@ -22,12 +22,12 @@ export async function conversation(db:DB,user:string,key:string,offset=0,display
   const c=await owned(db,'chat_conversations',key,user);
   const messages=await rows(db,`SELECT m.*,a.storage_path FROM chat_messages m LEFT JOIN media_assets a ON a.id=m.media_asset_id
     AND a.uploaded_by=? AND a.visibility='private' WHERE m.conversation_id=? ORDER BY m.id DESC LIMIT 100 OFFSET ?`,[user,key,offset]);
-  messages.reverse();
-  return {id:String(c.id),title:c.title,snippet:messages.at(-1)?.content||'',updatedAt:iso(c.updated_at),timestamp:'',dateCategory:'hari_ini',dateLabel:'',
-    messages:messages.map(m=>({id:String(m.id),sender:m.role,text:m.content,timestamp:new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit'}).format(new Date(iso(m.created_at))),
+  const history=messages.reverse().map(m=>({id:String(m.id),sender:m.role,text:m.role==='assistant'?cleanReply(m.content):m.content,
+      timestamp:new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit'}).format(new Date(iso(m.created_at))),
       ...(m.role==='assistant'?{providerMetadata:display ? memberMetadata(m.rag_metadata_json,display) : publicMetadata(m.rag_metadata_json)}:{}),
       ...(m.role==='user'&&m.client_request_id?{request:{...json<Record<string,unknown>>(m.rag_metadata_json,{}),client_request_id:m.client_request_id,state:m.request_state,media_id:m.media_asset_id?String(m.media_asset_id):undefined}}:{}),
-      ...(m.storage_path?{photoUrl:m.storage_path,photoName:'Foto konsultasi'}:{})}))};
+      ...(m.storage_path?{photoUrl:m.storage_path,photoName:'Foto konsultasi'}:{})}));
+  return {id:String(c.id),title:c.title,snippet:history.at(-1)?.text||'',updatedAt:iso(c.updated_at),timestamp:'',dateCategory:'hari_ini',dateLabel:'',messages:history};
 }
 export function memberMetadata(value: unknown, display: DiagnosticDisplay) {
   const metadata = publicMetadata(value);
@@ -176,7 +176,8 @@ export async function generateTurn(pool:Pool,auth:MemberAuth,ai:AIService,root:s
       const metadata=json<Record<string,unknown>>(m.rag_metadata_json,{});
       return ['user','assistant'].includes(m.role)&&metadata.refused!==true&&metadata.weatherContextUsed!==true;
     })
-      .map(m=>({role:m.role as 'user'|'assistant',text:redact(String(m.content).slice(0,4000),personal)}));
+      .map(m=>({role:m.role as 'user'|'assistant',text:redact(
+        (m.role==='assistant'?cleanReply(m.content):String(m.content)).slice(0,4000),personal)}));
     const [species, timezone] = await Promise.all([consultationSpecies(pool,input.species),
       reserved.firstAssistantTurn ? timezonePreference(pool,user) : undefined]);
     const image=input.media_id ? await consultationImage(pool,root,user,input.media_id,key,true) : undefined;

@@ -4,7 +4,7 @@ import type { ConsultationProvider, ConsultationRequest, ProviderResponse } from
 import { bounded, normalizeError, ProviderError, type FailureCode } from './errors.js';
 import { KNOWLEDGE_INSTRUCTION, KNOWLEDGE_UNAVAILABLE_INSTRUCTION, redact, SYSTEM_INSTRUCTION } from './prompts.js';
 import { CircuitBreaker } from './circuit.js';
-import { replyStyle } from './style.js';
+import { cleanReply, replyStyle } from './style.js';
 
 export type GeminiClient = { models: { generateContent(input: GenerateContentParameters): Promise<GenerateContentResponse> } };
 export class GeminiProvider implements ConsultationProvider {
@@ -81,9 +81,8 @@ export class GeminiProvider implements ConsultationProvider {
         const raw = refused ? 'Permintaan ini belum dapat dijawab oleh layanan AI. Ajukan pertanyaan budidaya yang aman dengan keterangan yang sesuai.' : response.text?.trim();
         if (!raw || raw.length > 20000) throw new ProviderError('invalid_response');
         const cited = new Set<string>();
-        const withoutMarkers = raw.replace(/\[\[\s*(R\d+)\s*\]\]/gi, (_, id: string) => {
-          if (references.some(reference => reference.id === id.toUpperCase())) cited.add(id.toUpperCase());
-          return '';
+        const withoutMarkers = cleanReply(raw, id => {
+          if (references.some(reference => reference.id === id)) cited.add(id);
         });
         const citedText = references.length || request.knowledgeUnavailable
           ? withoutMarkers.replace(/\bKB[-_][A-Z]\d{2,}[A-Z]?(?:-R\d{2,}|_[\w.-]+)?\b/gi, code =>

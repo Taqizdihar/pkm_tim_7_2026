@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { formatReply, replyStyle } from '../src/integrations/ai/style.js';
+import { cleanReply, formatReply, replyStyle } from '../src/integrations/ai/style.js';
 import type { ConsultationRequest } from '../src/integrations/ai/types.js';
 
 const request: ConsultationRequest = {
@@ -27,4 +27,28 @@ test('known ceremonial openings and species salutations are removed without trim
   assert.equal(formatReply(`Halo, Kangkung!\n\n${advice}`,followup),advice);
   assert.equal(formatReply(`Periksa daun terlebih dahulu.\n\n${advice}`,followup),`Periksa daun terlebih dahulu.\n\n${advice}`);
   assert.match(replyStyle,/Jenis budidaya adalah subjek/);
+});
+
+test('removes grouped references and stray punctuation while keeping paragraphs and lists',()=>{
+  const text='Periksa daun tua [[R1], [R2], [r4]].\r\n\r\n' +
+    '- **Media:** Hindari genangan [R2], . Pastikan drainase [[R3]] .\r\n' +
+    '- [R1],.\r\n- Jangan langsung menambah pupuk ,.\r\n\r\n' +
+    'Periksa akar. [[R1]]..\r\nPeriksa kembali ([R2,\nR3]).';
+  const expected='Periksa daun tua.\n\n' +
+    '- **Media:** Hindari genangan. Pastikan drainase.\n' +
+    '- Jangan langsung menambah pupuk.\n\n' +
+    'Periksa akar.\nPeriksa kembali.';
+  const ids = new Set<string>();
+  assert.equal(cleanReply(text,id=>ids.add(id)),expected);
+  assert.deepEqual([...ids],['R1','R2','R4','R3']);
+  assert.equal(cleanReply(expected),expected);
+  assert.equal(cleanReply('[[R1], [R2]], .'), '');
+  assert.equal(cleanReply('Periksa media \\[R1\\],.Periksa akar.'), 'Periksa media. Periksa akar.');
+});
+
+test('preserves verified document codes, measurements, and meaningful punctuation',()=>{
+  const text='Lihat [KB-T02], versi 0.1, untuk media tanam.\n\n' +
+    '1. Periksa 0,5 cm dan rasio 2:1.\n2. Cek varietas R1 dan biarkan media mengering ...\n\n' +
+    'Pakailah panduan lokal jika ragu. [email dihapus]';
+  assert.equal(cleanReply(text),text);
 });

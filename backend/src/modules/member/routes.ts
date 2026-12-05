@@ -13,6 +13,7 @@ import {petRouter} from './pet-routes.js';
 import { privateImage } from './media.js';
 import { conversation,generateTurn,newConversation,messageInput } from './chat.js';
 import { createAI, type AIService } from '../../integrations/ai/router.js';
+import { cleanReply } from '../../integrations/ai/style.js';
 import {timezoneInput} from '../care-planning/validation.js';
 import {careNotes} from './shared.js';
 import {mountNotificationRoutes} from '../notifications/routes.js';
@@ -91,9 +92,13 @@ export function memberRouter(pool:Pool,auth:MemberAuth,root:string,ai:AIService=
     message:{success:false,error:{code:'RATE_LIMIT',message:'Terlalu banyak pertanyaan. Coba lagi satu menit kemudian.'}}});
   router.get('/chat/conversations',async(req,res)=>{
     const offset=page.parse(req.query).offset;
-    const list=await rows(pool,`SELECT c.id,c.title,c.updated_at,(SELECT content FROM chat_messages m WHERE m.conversation_id=c.id ORDER BY m.id DESC LIMIT 1) AS snippet
-      FROM chat_conversations c WHERE c.user_id=? ORDER BY c.updated_at DESC,c.id DESC LIMIT 20 OFFSET ?`,[user(res),offset]);
-    res.json({success:true,data:list.map(c=>({...c,id:String(c.id),updatedAt:c.updated_at instanceof Date?new Date(c.updated_at.getTime()-c.updated_at.getTimezoneOffset()*60000).toISOString():c.updated_at,messages:[]}))});
+    const list=await rows(pool,`SELECT c.id,c.title,c.updated_at,last_message.content AS snippet,last_message.role AS snippet_role
+      FROM chat_conversations c LEFT JOIN chat_messages last_message
+        ON last_message.id=(SELECT m.id FROM chat_messages m WHERE m.conversation_id=c.id ORDER BY m.id DESC LIMIT 1)
+      WHERE c.user_id=? ORDER BY c.updated_at DESC,c.id DESC LIMIT 20 OFFSET ?`,[user(res),offset]);
+    res.json({success:true,data:list.map(({snippet_role,...c})=>({...c,id:String(c.id),
+      snippet:snippet_role==='assistant'?cleanReply(c.snippet):c.snippet,
+      updatedAt:c.updated_at instanceof Date?new Date(c.updated_at.getTime()-c.updated_at.getTimezoneOffset()*60000).toISOString():c.updated_at,messages:[]}))});
   });
   router.post('/chat/conversations',async(req,res)=>{
     const b=z.object({title:z.string().trim().min(1).max(200).default('Percakapan baru'),client_request_id:z.string().uuid().optional()}).strict().parse(req.body);
