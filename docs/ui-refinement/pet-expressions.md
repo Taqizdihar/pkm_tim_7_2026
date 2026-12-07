@@ -29,12 +29,12 @@ Interaksi dekoratif tidak memanggil endpoint perawatan. Suara mengikuti preferen
 
 `IntersectionObserver`, `visibilitychange`, state modal, dan pilihan jeda manual menentukan apakah Home aktif. Saat permukaan berhenti aktif, event petting dibersihkan dan timeout ekspresi dibatalkan. Pergantian Pet memakai key ID budidaya sehingga renderer dan callback Pet lama dilepas. Logout melepas seluruh MemberGarden.
 
-Kontrol Jeda animasi tersedia di detail Pet yang kompatibel. State jeda disimpan per ID Pet selama sesi MemberGarden dan dipertahankan ketika sheet lain dibuka atau ditutup. Preferensi reduced motion mengikuti renderer yang sudah tersedia serta menghilangkan transform/transisi bubble.
+Kontrol Jeda animasi tersedia di detail Pet yang kompatibel. State jeda disimpan per ID Pet selama sesi MemberGarden. Di **Profil → Aplikasi di perangkat → Animasi Pet**, anggota dapat mengikuti pengaturan perangkat, mengaktifkan animasi Pet meski perangkat meminta pengurangan gerak, atau memilih pose statis. Pilihan ini disimpan di peramban per akun. Pengurangan gerak perangkat tetap menghilangkan transisi dekoratif gelembung.
 
 ## Posisi dan biaya render
 
-Bubble memakai anchor persentase terpisah untuk sebelas slug produksi. Anchor relatif terhadap adegan, dengan ruang di sisi atas tanaman atau dekat kepala ikan/ayam. Bubble tidak mengikuti koordinat rig pada setiap frame. Konten tidak menerima pointer, dan posisi dibatasi di dalam permukaan habitat.
+Registri paket menyimpan titik ekspresi dalam koordinat kanvas masing-masing rig. Ayam Petelur, Lele, Nila, dan Ikan Mas mengikuti lapisan kepala. Sorgum, Kangkung, Sawi, Selada, Melon, Semangka, dan Cabai mengikuti malai, daun atas, atau cabang atas. Pasangan lapisan normal dan layu mengikuti lapisan yang lebih terlihat saat pose berganti. Gelembung kembali ke posisi statis saat paket tidak tersedia atau titik tidak cocok dengan rig.
 
-Animasi masuk memakai transisi opacity dan transform 250 ms. Hanya pergantian ekspresi yang memperbarui state React. Daftar Pet dan kartu pilihan jenis memakai thumbnail statis tanpa scheduler ekspresi.
+Renderer memproyeksikan titik rig ke permukaan habitat, termasuk ruang kosong saat ukuran kanvas dan SVG berbeda. Variabel CSS memperbarui posisi setiap frame tanpa render React dan membatasi gelembung di dalam habitat. Daftar Pet dan kartu pilihan jenis memakai thumbnail statis.
 
-Uji unit memeriksa pemetaan state, kategori, prioritas, dan batas cooldown. Uji browser Phase 9A memeriksa petting keyboard, ketiadaan mutasi, jeda modal/offscreen, ekspresi sukses setelah perawatan, dan seluruh sebelas spesies. Pengukuran di ponsel fisik masih diperlukan.
+Uji unit memeriksa titik sebelas rig, termasuk pose mematuk, berenang, dan berbalik. Suite browser renderer memeriksa perubahan koordinat pada enam spesies di 1365 × 768 dan 390 × 844, pengaturan gerak perangkat, pilihan profil, visibilitas tab, dan fallback asli ketika aset gagal.

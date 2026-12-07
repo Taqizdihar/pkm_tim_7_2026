@@ -8,6 +8,7 @@ import {RegisterScreen,type RegistrationForm} from './components/RegisterScreen.
 import type {PublicAuthPath} from './components/MemberAuthForm.tsx';
 import {ChangePasswordScreen} from './components/ChangePasswordScreen.tsx';
 import {MemberGarden} from './features/pets/MemberGarden.tsx';
+import {PetMotionProvider} from './features/pets/animation/motionPreference.tsx';
 import {AppEnvironmentNotices,OfflineScreen,usePwa} from './features/pwa/PwaProvider.tsx';
 import {
   broadcastMemberLogout,clearBrowserPush,completeLocalLogout,installationId,memberLogoutSignalKey,
@@ -276,7 +277,7 @@ export default function App() {
   </>;
   if(member.must_change_password||path==='/change-password')return <ChangePasswordScreen required={!!member.must_change_password}
     onSuccess={acceptLogin} onLogout={()=>void logout()}/>;
-  return <WeatherProvider key={member.id} memberId={member.id}>
+  return <PetMotionProvider key={member.id} memberId={member.id}><WeatherProvider memberId={member.id}>
     {sessionNotice&&<p className="status-note" role="status">{sessionNotice}</p>}
     {registeredMemberId===member.id&&<div className="app-toast app-toast--registration" role="status">
       <Check size={20} aria-hidden="true"/>
@@ -284,5 +285,5 @@ export default function App() {
     </div>}
     <MemberGarden memberId={member.id} onLogout={()=>void logout()} connectionProblem={error}
       notificationIntent={notification} onNotificationOpened={consumeNotification}/>
-  </WeatherProvider>;
+  </WeatherProvider></PetMotionProvider>;
 }

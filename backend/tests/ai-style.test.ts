@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { cleanReply, formatReply, replyStyle } from '../src/integrations/ai/style.js';
+import { cleanReply, emptyReply, formatReply, memberReply, replyStyle } from '../src/integrations/ai/style.js';
 import type { ConsultationRequest } from '../src/integrations/ai/types.js';
 
 const request: ConsultationRequest = {
@@ -51,4 +51,16 @@ test('preserves verified document codes, measurements, and meaningful punctuatio
     '1. Periksa 0,5 cm dan rasio 2:1.\n2. Cek varietas R1 dan biarkan media mengering ...\n\n' +
     'Pakailah panduan lokal jika ragu. [email dihapus]';
   assert.equal(cleanReply(text),text);
+});
+
+test('whitespace-separated references and empty markup do not break list formatting', () => {
+  const raw = 'Periksa daun??Lihat bagian bawah.\n\n- Amati batang [, bukan kode].\n- **[[R1] [R2]]**\n' +
+    '- Ukur 0,5 cm (  ) , , lalu periksa [R3 R4],.\n\n1. Baca [panduan](https://contoh.test/KB-T02?ref=R1).\n2.\n';
+  const answer = 'Periksa daun? Lihat bagian bawah.\n\n- Amati batang [, bukan kode].\n' +
+    '- Ukur 0,5 cm, lalu periksa.\n\n1. Baca [panduan](https://contoh.test/KB-T02?ref=R1).';
+  assert.equal(cleanReply(raw), answer);
+  assert.equal(cleanReply(answer), answer);
+  assert.equal(memberReply('- [[R1] [R2]], .'), emptyReply);
+  assert.equal(cleanReply('Lihat daun.Periksa akar!!'), 'Lihat daun. Periksa akar!');
+  assert.equal(cleanReply('Periksa .. ,Lalu ukur 0.5 cm dan catat [KB.Versi2].'), 'Periksa. Lalu ukur 0.5 cm dan catat [KB.Versi2].');
 });

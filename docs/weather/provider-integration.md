@@ -4,6 +4,8 @@ Forecast memakai `https://api.open-meteo.com/v1/forecast`. Pencarian memakai `ht
 
 Adapter meminta kondisi saat ini, prakiraan per jam, serta prakiraan harian dengan `timezone=auto`, `forecast_days=7`, `timeformat=unixtime`, `temperature_unit=celsius`, `wind_speed_unit=kmh`, dan `precipitation_unit=mm` secara bawaan. Respons diverifikasi terhadap unit, zona, dan rentang waktu yang didukung. Metrik yang hilang tetap `null`. Tanggal harian berupa tanggal kalender kebun dan stempel waktu yang lain berupa ISO UTC. Dasbor mencantumkan perkiraan model dan waktu pemutakhiran.
 
+Gangguan dan batas waktu prakiraan maupun geocoding memakai jeda per endpoint. Kuota bersama menangguhkan permintaan sesuai `Retry-After`. Ketika prakiraan lama masih berlaku sebagai cadangan untuk koordinat yang sama, panel menampilkan waktu pengambilan aslinya dan menandainya sebagai data terakhir tersedia. Pilihan **Coba lagi** tersedia setelah jeda. Pengujian backend memakai respons provider tiruan. Pengujian browser mencakup gangguan pencarian, percobaan ulang dengan nama yang sama, dan pemilihan manual setelah lokasi perangkat gagal.
+
 | Bagian | Nilai terpilih yang dinormalisasi |
 | --- | --- |
 | Metadata | Penyedia, atribusi, label dan zona lokasi, waktu pengambilan dan validitas, batas segar dan kedaluwarsa |

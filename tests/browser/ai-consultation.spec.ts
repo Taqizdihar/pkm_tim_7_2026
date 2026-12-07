@@ -1,7 +1,7 @@
 import {test,expect,type Page} from '@playwright/test';
 import {memberFixture} from './memberFixture';
 
-const longAnswer='### Yang perlu diperiksa\n\n**Periksa kelembapan** sebelum menyiram.\n\n1. Amati bagian bawah daun.\n2. Pastikan drainase baik.\n\n'+('Catat perubahan daun dan minta bantuan penyuluh jika meluas.\n\n'.repeat(12))+'<script>window.aiXss=true</script>';
+const longAnswer='### Yang perlu diperiksa\n\n**Periksa kelembapan** sebelum menyiram [[R1], [R2]], .\n\n1. Amati bagian bawah daun [R3 R4].\n2. Pastikan drainase baik.\n\n'+('Catat perubahan daun dan minta bantuan penyuluh jika meluas.\n\n'.repeat(12))+'<script>window.aiXss=true</script>';
 async function fixture(page:Page,retry=false,externalEnabled=true){
   const state=await memberFixture(page);let attempts=0;const ids:string[]=[],payloads:any[]=[];
   await page.route('**/api/v1/catalog',r=>r.fulfill({status:503,json:{}}));
@@ -41,6 +41,9 @@ for(const [width,height] of sizes)test(`AI consultation reflows safely at ${widt
   await expect(page.getByRole('article',{name:'Jawaban Dewi Sri'})).toBeVisible();
   expect(f.payloads[0]).not.toHaveProperty('external_consent');
   await expect(page.locator('.consultation-answer h3')).toHaveText('Yang perlu diperiksa');
+  await expect(page.locator('.consultation-answer strong')).toHaveText('Periksa kelembapan');
+  await expect(page.locator('.consultation-answer ol li')).toHaveText(['Amati bagian bawah daun.', 'Pastikan drainase baik.']);
+  await expect(page.locator('.consultation-answer')).not.toContainText(/\bR\d+\b|,\s*\./);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   expect(await page.evaluate(()=>(window as any).aiXss)).toBeUndefined();
   await page.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight));

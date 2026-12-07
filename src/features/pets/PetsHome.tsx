@@ -35,6 +35,7 @@ function HabitatPet({pet, category, sound, obscured, animationPaused, careSucces
   careOutcome?:CareOutcome;
 }) {
   const surface = useRef<HTMLDivElement>(null);
+  const bubble = useRef<HTMLSpanElement>(null);
   const [event, setEvent] = useState<PetAnimationEvent>();
   const [status, setStatus] = useState<PetAnimationStatus>('loading');
   const [visible, setVisible] = useState(document.visibilityState !== 'hidden');
@@ -82,11 +83,11 @@ function HabitatPet({pet, category, sound, obscured, animationPaused, careSucces
 
   return <div ref={surface} className="gh-pet-scene">
     <HabitatBackground type={category}/>
+    <PetExpressionBubble ref={bubble} expression={expression} emoji={emoji} category={category} speciesSlug={pet.species.slug}/>
     <button type="button" className="gh-subject" data-tour="home.pet-interaction"
       aria-label={`Elus ${pet.nickname}`} aria-disabled={!active || !!event} onClick={petDirectly}>
-      <PetVisual pet={pet} animated={animated} paused={!active} sound={sound} event={event} onStatus={setStatus}/>
+      <PetVisual pet={pet} animated={animated} paused={!active} sound={sound} event={event} onStatus={setStatus} expressionRef={bubble}/>
     </button>
-    <PetExpressionBubble expression={expression} emoji={emoji} category={category} speciesSlug={pet.species.slug}/>
     <span className="gh-pet-feedback" role="status">{event ? `${pet.nickname} dielus.` : ''}</span>
   </div>;
 }

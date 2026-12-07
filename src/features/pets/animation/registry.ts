@@ -17,24 +17,28 @@ export const petelurAnimationV12: PetAnimationEntry = {
   ...petelurAnimationV11,
   manifestUrl: '/assets/pets/petelur/v1.2/manifest.json',
   assetVersion: '1.2.0',
+  expressionAnchor: {layer: 'head', point: [540, 25]},
 };
 export const leleAnimationV1: PetAnimationEntry = {
   speciesSlug: 'lele',
   sourceImages: ['/assets/generated/lele.webp'],
   manifestUrl: '/assets/pets/lele/v1/manifest.json',
   assetVersion: '1.0.0',
+  expressionAnchor: {layer: 'head', point: [106, 52]},
 };
 export const nilaAnimationV1: PetAnimationEntry = {
   speciesSlug: 'nila',
   sourceImages: ['/assets/generated/nila.webp'],
   manifestUrl: '/assets/pets/nila/v1/manifest.json',
   assetVersion: '1.0.0',
+  expressionAnchor: {layer: 'head', point: [72, 68]},
 };
 export const masAnimationV1: PetAnimationEntry = {
   speciesSlug: 'mas',
   sourceImages: ['/assets/generated/ikan-mas.webp'],
   manifestUrl: '/assets/pets/mas/v1/manifest.json',
   assetVersion: '1.0.0',
+  expressionAnchor: {layer: 'head', point: [67, 76]},
 };
 export const sorgumAnimationV1: PetAnimationEntry = {
   speciesSlug: 'sorgum',
@@ -47,6 +51,7 @@ export const sorgumAnimationV11: PetAnimationEntry = {
   ...sorgumAnimationV1,
   manifestUrl: '/assets/pets/sorgum/v1.1/manifest.json',
   assetVersion: '1.1.0',
+  expressionAnchor: {layer: 'panicle', point: [297, 36]},
 };
 export const kangkungAnimationV1: PetAnimationEntry = {
   speciesSlug: 'kangkung',
@@ -60,6 +65,7 @@ export const kangkungAnimationV11: PetAnimationEntry = {
   manifestUrl: '/assets/pets/kangkung/v1.1/manifest.json',
   assetVersion: '1.1.0',
   wiltedFallback: '/assets/pets/kangkung/v1.1/wilted.webp',
+  expressionAnchor: {layer: 'leaf-top-center', wiltedLayer: 'leaf-top-center-wilted', point: [325, 25]},
 };
 export const sawiAnimationV1: PetAnimationEntry = {
   speciesSlug: 'sawi',
@@ -67,6 +73,7 @@ export const sawiAnimationV1: PetAnimationEntry = {
   manifestUrl: '/assets/pets/sawi/v1/manifest.json',
   assetVersion: '1.0.0',
   wiltedFallback: '/assets/pets/sawi/v1/wilted.webp',
+  expressionAnchor: {layer: 'leaf-right-rear', wiltedLayer: 'leaf-right-rear-wilted', point: [465, 33]},
 };
 export const seladaAnimationV1: PetAnimationEntry = {
   speciesSlug: 'selada',
@@ -74,6 +81,7 @@ export const seladaAnimationV1: PetAnimationEntry = {
   manifestUrl: '/assets/pets/selada/v1/manifest.json',
   assetVersion: '1.0.0',
   wiltedFallback: '/assets/pets/selada/v1/wilted.webp',
+  expressionAnchor: {layer: 'foliage-center-rear', wiltedLayer: 'foliage-center-rear-wilted', point: [366, 33]},
 };
 export const melonAnimationV1: PetAnimationEntry = {
   speciesSlug: 'melon',
@@ -81,6 +89,7 @@ export const melonAnimationV1: PetAnimationEntry = {
   manifestUrl: '/assets/pets/melon/v1/manifest.json',
   assetVersion: '1.0.0',
   wiltedFallback: '/assets/pets/melon/v1/wilted.webp',
+  expressionAnchor: {layer: 'leaf-upper', wiltedLayer: 'leaf-upper-wilted', point: [392, 22]},
 };
 export const semangkaAnimationV1: PetAnimationEntry = {
   speciesSlug: 'semangka',
@@ -88,6 +97,7 @@ export const semangkaAnimationV1: PetAnimationEntry = {
   manifestUrl: '/assets/pets/semangka/v1/manifest.json',
   assetVersion: '1.0.0',
   wiltedFallback: '/assets/pets/semangka/v1/wilted.webp',
+  expressionAnchor: {layer: 'leaf-upper-right', wiltedLayer: 'leaf-upper-right-wilted', point: [396, 48]},
 };
 export const cabaiAnimationV1: PetAnimationEntry = {
   speciesSlug: 'cabai',
@@ -95,6 +105,7 @@ export const cabaiAnimationV1: PetAnimationEntry = {
   manifestUrl: '/assets/pets/cabai/v1/manifest.json',
   assetVersion: '1.0.0',
   wiltedFallback: '/assets/pets/cabai/v1/wilted.webp',
+  expressionAnchor: {layer: 'branch-left-upper', point: [239, 68]},
 };
 const registry: readonly PetAnimationEntry[] = [
   petelurAnimationV12, leleAnimationV1, nilaAnimationV1, masAnimationV1, sorgumAnimationV11, kangkungAnimationV11, sawiAnimationV1,
@@ -124,10 +135,7 @@ export async function loadPetAnimationTexture(url: string, signal?: AbortSignal)
       if (signal?.aborted) return cancel();
       signal?.addEventListener('abort', cancel, {once: true});
       timer = setTimeout(() => reject(new Error('Pet animation texture timed out')), 10000);
-      image.onload = () => {
-        if (typeof image.decode === 'function') image.decode().then(resolve, reject);
-        else resolve();
-      };
+      image.onload = () => resolve();
       image.onerror = () => reject(new Error('Could not load Pet animation texture'));
       image.src = url;
     });
@@ -151,9 +159,17 @@ export function loadPetAnimationPackage(entry: PetAnimationEntry) {
   const cached = packages.get(entry);
   if (cached) return cached;
   const promise = (async () => {
-    const response = await fetch(entry.manifestUrl, {signal: AbortSignal.timeout(7500)});
-    if (!response.ok) throw new Error('Could not load Pet animation manifest');
-    const manifest = validatePetAnimationManifest(await response.json());
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 7500);
+    const manifest = await (async () => {
+      try {
+        const response = await fetch(entry.manifestUrl, {signal: controller.signal});
+        if (!response.ok) throw new Error('Could not load Pet animation manifest');
+        return validatePetAnimationManifest(await response.json());
+      } finally {
+        clearTimeout(timer);
+      }
+    })();
     if (manifest.speciesSlug !== entry.speciesSlug || manifest.assetVersion !== entry.assetVersion ||
       !entry.sourceImages.includes(manifest.sourceImage)) {
       throw new Error('Pet animation package is incompatible');

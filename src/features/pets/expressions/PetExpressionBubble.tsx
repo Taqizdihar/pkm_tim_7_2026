@@ -1,4 +1,4 @@
-import type {CSSProperties} from 'react';
+import type {CSSProperties, Ref} from 'react';
 import type {PetType} from '../../../types/index.ts';
 import {expressionRegistry} from './expressionRegistry.ts';
 import type {PetExpressionId} from './expressionRegistry.ts';
@@ -10,14 +10,15 @@ const anchors: Record<string, [number, number]> = {
   melon: [78, 17], semangka: [74, 16], cabai: [80, 17],
 };
 
-export function PetExpressionBubble({expression, emoji, category, speciesSlug}: {
+export function PetExpressionBubble({ref, expression, emoji, category, speciesSlug}: {
+  ref?: Ref<HTMLSpanElement>;
   expression?: PetExpressionId;
   emoji?:string;
   category: PetType;
   speciesSlug: string;
 }) {
   const [left, top] = anchors[speciesSlug] || [78, 18];
-  return <span className={`pet-expression${expression ? ' is-visible' : ''}`}
+  return <span ref={ref} className={`pet-expression${expression ? ' is-visible' : ''}`}
     style={{'--expression-left': `${left}%`, '--expression-top': `${top}%`} as CSSProperties}
     data-expression={expression || undefined} aria-hidden="true">
     {expression && (emoji??expressionRegistry[expression].emoji[category])}

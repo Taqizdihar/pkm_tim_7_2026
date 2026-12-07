@@ -183,11 +183,11 @@ export function createWeatherService(config: WeatherConfig = defaultWeatherConfi
       return { status: 'ready' as const, weather: snapshot(await getForecast(location), location, 'fresh') };
     } catch (error) {
       const fallback = cache.get(key(location)) ?? cached;
+      const retryAfterSeconds = error instanceof WeatherProviderError ? error.retryAfterSeconds : undefined;
       if (fallback && now() <= fallback.fetchedAt + config.staleMaxAgeMs) {
         fallback.refreshFailed = true;
-        return { status: 'stale' as const, weather: snapshot(fallback, location, 'stale'), advisories: [] as [] };
+        return { status: 'stale' as const, weather: snapshot(fallback, location, 'stale'), advisories: [] as [], retryAfterSeconds };
       }
-      const retryAfterSeconds = error instanceof WeatherProviderError ? error.retryAfterSeconds : undefined;
       return { status: 'unavailable' as const, retryAfterSeconds };
     }
   }

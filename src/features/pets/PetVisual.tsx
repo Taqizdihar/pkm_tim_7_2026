@@ -1,10 +1,11 @@
 import {Bird,Fish,Sprout} from 'lucide-react';
 import {Component, useEffect, useState} from 'react';
-import type {ReactNode} from 'react';
+import type {ReactNode, RefObject} from 'react';
 import type {Cultivation,PetSpecies} from '../../api/memberTypes.ts';
 import {playPetAudioCue} from '../../utils/audioEffects.ts';
 import {LayeredPetRenderer} from './animation/LayeredPetRenderer.tsx';
 import {getPetAnimationPackage, usePetAnimationPackage} from './animation/registry.ts';
+import {reducesPetMotion, usePetMotion} from './animation/motionPreference.tsx';
 import type {PetAnimationEvent, PetAnimationProgress, PetAnimationStatus} from './animation/types.ts';
 
 export const PET_CATEGORIES={tunas:'Tanaman',koki:'Ikan',kuning:'Ayam'} as const;
@@ -22,6 +23,7 @@ interface PetVisualProps {
   animated?: boolean;
   paused?: boolean;
   reducedMotion?: boolean;
+  expressionRef?: RefObject<HTMLSpanElement | null>;
   event?: PetAnimationEvent;
   sound?: boolean;
   onStatus?: (status: PetAnimationStatus) => void;
@@ -50,9 +52,10 @@ export function PetVisual(props: PetVisualProps) {
 }
 
 function PetVisualContent({
-  pet, compact = false, animated = false, paused, reducedMotion, event, sound, onStatus, onProgress,
+  pet, compact = false, animated = false, paused, reducedMotion, expressionRef, event, sound, onStatus, onProgress,
 }: PetVisualProps) {
   const {species, visualState} = pet;
+  const [motionPreference] = usePetMotion();
   const [failedImage, setFailedImage] = useState('');
   const [failedPackage, setFailedPackage] = useState('');
   const compatible = getPetAnimationPackage(species);
@@ -61,7 +64,7 @@ function PetVisualContent({
   const status = entry && failedPackage === entry.manifestUrl ? 'failed' : result.status;
   const wiltedFallback = compatible?.wiltedFallback;
   const holdPlantState = wiltedFallback && status === 'loading' && event?.plantState && !paused && !reducedMotion &&
-    !(typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+    !reducesPetMotion(motionPreference, window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   const displayState = holdPlantState ? event?.plantState?.before ?? visualState : visualState;
   const image = wiltedFallback && displayState === 'wilted' ? species.images.wilted || wiltedFallback :
     status === 'failed' && entry ? entry.sourceImages[0] : species.images[displayState || 'normal'] || species.images.normal;
@@ -80,6 +83,8 @@ function PetVisualContent({
         event={event}
         paused={paused}
         reducedMotion={reducedMotion}
+        motionPreference={motionPreference}
+        expressionRef={expressionRef}
         sound={sound}
         onCue={playPetAudioCue}
         onProgress={onProgress}

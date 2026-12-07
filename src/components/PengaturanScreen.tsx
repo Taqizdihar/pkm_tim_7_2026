@@ -8,6 +8,7 @@ import {WeatherSettings} from '../features/weather/WeatherSettings.tsx';
 import {InstallAppEntry,usePwa} from '../features/pwa/PwaProvider.tsx';
 import {DeviceNotificationSetting,PushDevicesEntry} from '../features/pwa/PushSettings.tsx';
 import {usePushSettings} from '../features/pwa/usePushSettings.ts';
+import {usePetMotion, type PetMotion} from '../features/pets/animation/motionPreference.tsx';
 import '../styles/secondary.css';
 
 interface PengaturanScreenProps {
@@ -28,6 +29,7 @@ export function PengaturanScreen({ userProfile, memberId, farmerRank, onOpenEdit
   const [toast, setToast] = useState('');
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pushSettings = usePushSettings(memberId,userProfile.reminderEnabled);
+  const [petMotion, setPetMotion, motionSaved] = usePetMotion();
   const {version} = usePwa();
   const progress = farmerRank.targetCare > 0 ? Math.min(100, Math.max(0, (farmerRank.currentCare / farmerRank.targetCare) * 100)) : 0;
 
@@ -108,6 +110,17 @@ export function PengaturanScreen({ userProfile, memberId, farmerRank, onOpenEdit
             <section className="sc-section" aria-labelledby="sc-device-title">
               <h2 id="sc-device-title">Aplikasi di perangkat</h2>
               <InstallAppEntry/>
+              <div className="sc-card sc-pet-motion">
+                <label className="field">
+                  <span>Animasi Pet</span>
+                  <select value={petMotion} onChange={event => setPetMotion(event.target.value as PetMotion)}>
+                    <option value="system">Ikuti pengaturan perangkat</option>
+                    <option value="enabled">Aktifkan animasi Pet</option>
+                    <option value="disabled">Nonaktifkan animasi Pet</option>
+                  </select>
+                </label>
+                {!motionSaved && <p className="sc-field-help" role="status">Pilihan berlaku sampai halaman dimuat ulang.</p>}
+              </div>
               <div className="sc-card sc-link-list">
                 <PushDevicesEntry settings={pushSettings}/>
                 <p className="sc-field-help">Versi Dewi Sri {version}</p>

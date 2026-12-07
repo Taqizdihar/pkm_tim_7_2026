@@ -1,4 +1,4 @@
-import { memberApi } from '../../api/memberApi.ts';
+import { MemberApiError, memberApi } from '../../api/memberApi.ts';
 import type { LocationResult, MemberWeatherResult, WeatherLocationInput, WeatherSettings } from './types.ts';
 
 const weatherPath = '/member/weather';
@@ -12,8 +12,14 @@ export function getWeather(manual: boolean) {
   return memberApi<MemberWeatherResult>(manual ? `${weatherPath}/refresh` : weatherPath, manual ? 'POST' : 'GET');
 }
 
-export function searchWeatherLocation(query: string) {
-  return memberApi<{ results: LocationResult[] }>(`${locationPath}/search`, 'POST', { query });
+export async function searchWeatherLocation(query: string) {
+  const data = await memberApi<{ results: LocationResult[] }>(`${locationPath}/search`, 'POST', { query });
+  if (!Array.isArray(data?.results) || data.results.some(item => !item ||
+    typeof item.locationId !== 'string' || !item.locationId.trim() || typeof item.label !== 'string' || !item.label.trim() ||
+    typeof item.name !== 'string' || !item.name.trim() || typeof item.administrativeArea !== 'string')) {
+    throw new MemberApiError(502, 'WEATHER_LOCATION_INVALID', 'Hasil pencarian belum dapat digunakan. Coba cari lagi.');
+  }
+  return data;
 }
 
 export function saveWeatherLocation(input: WeatherLocationInput) {

@@ -65,7 +65,7 @@ export function weatherRouter(pool: Pool, auth: MemberAuth, weather: WeatherServ
   });
   const forecast = async (res: Response, refresh = false) => {
     const data = await weather.get(pool, user(res), refresh);
-    if (data.status === 'unavailable' && data.retryAfterSeconds) res.set('Retry-After', String(data.retryAfterSeconds));
+    if ('retryAfterSeconds' in data && data.retryAfterSeconds) res.set('Retry-After', String(data.retryAfterSeconds));
     res.json({ success: true, data });
   };
   router.get('/', limit, async (_req, res) => forecast(res));

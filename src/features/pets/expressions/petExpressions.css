@@ -17,6 +17,7 @@
   box-shadow: 0 3px 7px #28432b12;
   font-size: 1.5rem;
   line-height: 1.1;
+  white-space: nowrap;
   opacity: 0;
   transform: translate(-50%, 4px) scale(.95);
   transition: opacity 250ms ease, transform 250ms ease;
@@ -35,6 +36,12 @@
   content: '';
 }
 .pet-expression.is-visible { opacity: 1; transform: translate(-50%, 0) scale(1); }
+.pet-expression[data-expression-anchor="rig"] {
+  left: clamp(46px, calc(var(--expression-x) + 12px), calc(100% - 46px));
+  top: clamp(max(46px, calc(1.65rem + 18px)), calc(var(--expression-y) - 7px), calc(100% - 12px));
+  transform: translate(-50%, -100%) scale(.95);
+}
+.pet-expression.is-visible[data-expression-anchor="rig"] { transform: translate(-50%, -100%); }
 @media (prefers-reduced-motion: reduce) {
   .pet-expression { transition: none; transform: translateX(-50%); }
 }

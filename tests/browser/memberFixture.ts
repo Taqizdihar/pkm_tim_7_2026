@@ -13,6 +13,7 @@ export const fixtureCatalog={categories:[{id:'1',parentId:null,slug:'tanaman',ha
 
 
 export async function memberFixture(page:Page,authenticated=true,options:{empty?:boolean;inviteTutorial?:boolean}={}) {
+  await page.route('https://fonts.googleapis.com/**', route => route.fulfill({ contentType: 'text/css', body: '' }));
   let logged=authenticated,restricted=false,current='a',csrf='fixture-member';
   let registeredPhone:string|undefined,registeredEmail:string|undefined;
   const states:Record<string,any>={};

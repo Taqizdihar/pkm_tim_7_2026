@@ -118,3 +118,62 @@ test('offline weather retains a bounded snapshot while the signed-in garden rema
   await expect(target(page, 'home.pet-interaction')).toBeVisible();
   await expect(target(page, 'navigation.schedule')).toBeVisible();
 });
+
+for (const [code, message] of [[1, 'Akses lokasi perangkat tidak diizinkan.'], [3, 'Waktu pencarian lokasi perangkat habis.']] as const) {
+  test(`device location failure ${code} keeps manual confirmation available`, async ({page}) => {
+    const settings: WeatherSettings = { location: null, enabled: true, skyMode: 'garden', onboardingDismissed: false };
+    await attachWeather(page, settings);
+    await page.addInitScript(errorCode => {
+      Object.defineProperty(navigator.geolocation, 'getCurrentPosition', {
+        value: (_success: PositionCallback, fail: (error: {code: number}) => void) => fail({code: errorCode}),
+      });
+    }, code);
+    await page.goto('/?screen=pengaturan');
+    await target(page, 'profile.weather-location').click();
+    await target(page, 'location.device').click();
+    await expect(page.getByRole('alert')).toContainText(message);
+    await target(page, 'location.search').click();
+    await page.getByRole('searchbox').fill('Bandung');
+    await expect(target(page, 'location.confirm')).toHaveCount(0);
+    await target(page, 'location.results').getByRole('button').click();
+    const save = page.waitForRequest(request => request.method() === 'PUT' && request.url().endsWith('/weather/location'));
+    await target(page, 'location.confirm').click();
+    expect((await save).postDataJSON()).toEqual({source: 'manual', locationId: '123'});
+    await expect(target(page, 'profile.weather-location')).toContainText(location.label);
+  });
+}
+
+test('geocoding service errors retain the query and can be retried', async ({page}) => {
+  await attachWeather(page, { location: null, enabled: true, skyMode: 'garden', onboardingDismissed: false });
+  const queries: string[] = [];
+  await page.route('**/weather/location/search', async route => {
+    const {query} = route.request().postDataJSON();
+    queries.push(query);
+    if (query === 'Tidak ada') return route.fulfill({json: {success: true, data: {results: []}}});
+    if (queries.length === 2) return route.fulfill({
+      status: 429, headers: {'Retry-After': '1'},
+      json: {success: false, error: {code: 'WEATHER_RATE_LIMIT', message: 'Terlalu banyak permintaan cuaca.'}},
+    });
+    if (queries.length > 2) return route.fallback();
+    return route.fulfill({status: 503, json: {success: false, error: {code: 'WEATHER_UNAVAILABLE'}}});
+  });
+  await page.goto('/?screen=pengaturan');
+  await target(page, 'profile.weather-location').click();
+  await target(page, 'location.search').click();
+  const search = page.getByRole('searchbox');
+  await search.fill('B');
+  await expect(page.getByText('Ketik minimal 2 karakter.')).toBeVisible();
+  await search.fill('Bandung');
+  await expect(page.getByRole('alert')).toContainText('Pencarian lokasi sedang terganggu.');
+  await expect(page.getByText('Lokasi belum ditemukan.', {exact: false})).toHaveCount(0);
+  await page.getByRole('button', {name: 'Coba cari lagi'}).click();
+  await expect(search).toHaveValue('Bandung');
+  const retry = page.getByRole('button', {name: 'Coba cari lagi'});
+  await expect(page.getByRole('alert')).toContainText('Terlalu banyak permintaan cuaca.');
+  await expect(retry).toBeDisabled();
+  await retry.click();
+  await expect(target(page, 'location.results')).toContainText('Jawa Barat, Indonesia');
+  await search.fill('Tidak ada');
+  await expect(page.getByText('Lokasi belum ditemukan.', {exact: false})).toBeVisible();
+  expect(queries).toEqual(['Bandung', 'Bandung', 'Bandung', 'Tidak ada']);
+});

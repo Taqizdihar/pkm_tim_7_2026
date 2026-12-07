@@ -113,7 +113,7 @@ export function WeatherDialog({ petType, textSize, onClose }: { petType?: PetTyp
             <p>Jadwal dan pencatatan perawatan tetap dapat digunakan.</p>
           </div> : <div className="weather-empty">
             <WeatherIcon size={34} /><h3>Cuaca belum dapat dimuat</h3>
-            <p>Anda tetap bisa membuka jadwal dan mencatat perawatan.</p>
+            <p>{offline ? 'Sambungkan perangkat ke internet, lalu coba lagi.' : 'Layanan cuaca sedang mengalami gangguan. Silakan coba kembali beberapa saat lagi.'}</p>
             <button className="app-button app-button--secondary" type="button" data-tour="weather.refresh"
               disabled={offline || !!retryAt} onClick={() => void refresh(true)}>Coba lagi</button>
           </div>}
@@ -149,7 +149,7 @@ function WeatherCurrent({ snapshot, today }: { snapshot: WeatherSnapshot; today?
     </div> : <p>Perkiraan saat ini belum tersedia.</p>}
     <div className="weather-current-meta">
       <p><Droplet size={16} aria-hidden="true" />Peluang hujan hari ini <strong>{weatherValue(today?.precipitationProbabilityPercent, '%')}</strong></p>
-      <p className="weather-muted">Diperbarui {formatUpdate(snapshot)}</p>
+      <p className="weather-muted">{snapshot.freshness === 'stale' ? 'Terakhir dimuat' : 'Diperbarui'} {formatUpdate(snapshot)}</p>
     </div>
   </section>;
 }

@@ -17,7 +17,7 @@ const tutorialReads = new Set([
 ]);
 
 export class MemberApiError extends Error {
-  constructor(public status: number,public code: string,message: string) {super(message);}
+  constructor(public status: number,public code: string,message: string,public retryAfterSeconds?: number) {super(message);}
 }
 
 export function activateTutorialMutationGuard() {
@@ -70,12 +70,14 @@ async function requestMemberApi<T>(path:string,method:string,body?:unknown):Prom
   try {response=await fetch(`/api/v1${path}`,{method,credentials:'same-origin',cache:'no-store',signal:controller.signal,
     headers:{...(body&&!form?{'Content-Type':'application/json'}:{}),...(method!=='GET'?{'X-CSRF-Token':csrf}:{})},
     body:body?form?body:JSON.stringify(body):undefined});}
-  catch(e) {if((e as Error).name==='AbortError')throw e;throw new Error('Server belum dapat dihubungi. Periksa koneksi lalu coba lagi.');}
+  catch(e) {if((e as Error).name==='AbortError')throw e;throw new MemberApiError(0,'NETWORK','Server belum dapat dihubungi. Periksa koneksi lalu coba lagi.');}
   let result:any;
   try {result=await response.json();}catch {throw new Error('Server belum dapat memproses permintaan. Coba lagi nanti.');}
   if(epoch!==generation) throw new DOMException('Sesi telah berubah.','AbortError');
   if(!response.ok) {
-    const error=new MemberApiError(response.status,result.error?.code,result.error?.message||'Permintaan belum berhasil. Coba lagi.');
+    const retryHeader = response.headers.get('Retry-After');
+    const retrySeconds = retryHeader && /^\d+$/.test(retryHeader) ? Math.min(86400, Number(retryHeader)) : undefined;
+    const error=new MemberApiError(response.status,result.error?.code,result.error?.message||'Permintaan belum berhasil. Coba lagi.',retrySeconds);
     if(!['/auth/login','/auth/register','/auth/me'].includes(path)&&(error.status===401||error.code==='PASSWORD_CHANGE_REQUIRED')) window.dispatchEvent(new CustomEvent('member-auth-change',{detail:error.code}));
     throw error;
   }

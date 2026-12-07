@@ -11,10 +11,14 @@ export function getDeviceLocation(): Promise<ApproximatePosition> {
     return Promise.reject(new Error('Peramban ini tidak mendukung lokasi perangkat. Anda bisa mencari lokasi kebun.'));
   }
   return new Promise((resolve, reject) => {
-    navigator.geolocation.getCurrentPosition(({ coords }) => resolve({
-      latitude: Number(coords.latitude.toFixed(2)),
-      longitude: Number(coords.longitude.toFixed(2)),
-    }), ({ code }) => {
+    navigator.geolocation.getCurrentPosition(({ coords: { latitude, longitude } }) => {
+      if (!Number.isFinite(latitude) || Math.abs(latitude) > 90 ||
+          !Number.isFinite(longitude) || Math.abs(longitude) > 180) {
+        reject(new Error('Koordinat perangkat tidak dapat digunakan. Silakan cari lokasi kebun.'));
+        return;
+      }
+      resolve({ latitude: Number(latitude.toFixed(2)), longitude: Number(longitude.toFixed(2)) });
+    }, ({ code }) => {
       const message = code === 1 ? 'Akses lokasi perangkat tidak diizinkan.' :
         code === 3 ? 'Waktu pencarian lokasi perangkat habis.' : 'Lokasi perangkat belum dapat ditemukan.';
       reject(new Error(`${message} Anda bisa mencari lokasi kebun.`));

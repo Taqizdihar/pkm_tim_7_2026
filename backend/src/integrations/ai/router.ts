@@ -8,7 +8,7 @@ import { deterministicAnswer } from './knowledge/index.js';
 import { unrelated } from './knowledge/language.js';
 import { createKnowledgeService, referenceFrom } from './knowledge/service.js';
 import type { SearchResult } from './knowledge/types.js';
-import { cleanReply, formatReply } from './style.js';
+import { cleanReply, emptyReply, formatReply } from './style.js';
 import type {
   AIResponsePerformance, ConsultationProvider, ConsultationRequest, ConsultationResponse,
   Attempt, ConsultationTrace, DiagnosticDisplay, GenerationMode, KnowledgeExcerpt, LocalRetrievalMetadata, ProviderResponse, RetrievalMetadata,
@@ -99,7 +99,7 @@ export function createAI(config?: Env, geminiOverride?: GeminiProvider, ragOverr
     }
 
     function finish(response: ProviderResponse, generationMode: GenerationMode): ConsultationResponse {
-      const text = response.refused ? cleanReply(response.text) : formatReply(response.text, request);
+      const text = response.refused ? cleanReply(response.text) || emptyReply : formatReply(response.text, request);
       if (!text) throw new ProviderError('invalid_response');
       if (generationMode === 'hybrid_rag') {
         retrieval.status = 'success';
@@ -178,7 +178,10 @@ export function createAI(config?: Env, geminiOverride?: GeminiProvider, ragOverr
           }
         })();
         timings.localFallbackMs = elapsed(started);
-        if (!response.text.trim()) throw new ProviderError('invalid_response');
+        if (!cleanReply(response.text)) {
+          localAttempt = { status: 'success' };
+          return finish(fallbackText(emptyReply), 'local');
+        }
         localAttempt = { status: 'success' };
         return finish(response, 'local');
       } catch (error) { localAttempt = attemptStatus(error); noteFailure(error); }

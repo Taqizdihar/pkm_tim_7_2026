@@ -13,7 +13,7 @@ import {petRouter} from './pet-routes.js';
 import { privateImage } from './media.js';
 import { conversation,generateTurn,newConversation,messageInput } from './chat.js';
 import { createAI, type AIService } from '../../integrations/ai/router.js';
-import { cleanReply } from '../../integrations/ai/style.js';
+import { memberReply } from '../../integrations/ai/style.js';
 import {timezoneInput} from '../care-planning/validation.js';
 import {careNotes} from './shared.js';
 import {mountNotificationRoutes} from '../notifications/routes.js';
@@ -97,7 +97,7 @@ export function memberRouter(pool:Pool,auth:MemberAuth,root:string,ai:AIService=
         ON last_message.id=(SELECT m.id FROM chat_messages m WHERE m.conversation_id=c.id ORDER BY m.id DESC LIMIT 1)
       WHERE c.user_id=? ORDER BY c.updated_at DESC,c.id DESC LIMIT 20 OFFSET ?`,[user(res),offset]);
     res.json({success:true,data:list.map(({snippet_role,...c})=>({...c,id:String(c.id),
-      snippet:snippet_role==='assistant'?cleanReply(c.snippet):c.snippet,
+      snippet:snippet_role==='assistant'?memberReply(c.snippet):c.snippet,
       updatedAt:c.updated_at instanceof Date?new Date(c.updated_at.getTime()-c.updated_at.getTimezoneOffset()*60000).toISOString():c.updated_at,messages:[]}))});
   });
   router.post('/chat/conversations',async(req,res)=>{

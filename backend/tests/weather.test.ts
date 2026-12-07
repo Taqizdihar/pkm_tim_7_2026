@@ -170,6 +170,7 @@ test('service deduplicates shared forecasts, uses fresh cache, serves bounded st
   assert.equal(stale.status, 'stale');
   assert.equal(stale.status === 'stale' && stale.weather.freshness, 'stale');
   assert.deepEqual(stale.status === 'stale' && stale.advisories, []);
+  assert.equal(stale.status === 'stale' && stale.retryAfterSeconds, 90);
   assert.equal(weather.health().status, 'degraded');
   await assert.rejects(weather.search('Bandung'), { status: 429, retryAfterSeconds: 90 });
   assert.equal((await weather.get(pool, 'alice')).status, 'stale');

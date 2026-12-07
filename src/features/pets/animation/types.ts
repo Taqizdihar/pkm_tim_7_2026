@@ -91,6 +91,7 @@ export interface PetAnimationEntry {
   manifestUrl: string;
   assetVersion: string;
   wiltedFallback?: string;
+  expressionAnchor?: {layer: string; point: Point; wiltedLayer?: string};
 }
 
 export interface PetAnimationPackage {

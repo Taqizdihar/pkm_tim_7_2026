@@ -107,7 +107,7 @@ export function WeatherProvider({ memberId, children }: { memberId: string; chil
           setLast(undefined);
           nextSettingsCheck.current = Date.now() + locationFocusInterval;
         }
-        const retry = forecast.status === 'unavailable' ? forecast.retryAfterSeconds : undefined;
+        const retry = 'retryAfterSeconds' in forecast ? forecast.retryAfterSeconds : undefined;
         nextManualRefresh.current = retry ? Date.now() + retry * 1000 : 0;
         setRetryAt(nextManualRefresh.current);
         nextAutomaticRefresh.current = forecast.status === 'ready'
@@ -117,7 +117,8 @@ export function WeatherProvider({ memberId, children }: { memberId: string; chil
         if (!isCurrent()) return;
         if (error instanceof Error && error.name === 'AbortError') return;
         setResult({ status: 'unavailable' });
-        nextManualRefresh.current = error instanceof MemberApiError && error.status === 429 ? Date.now() + 60_000 : 0;
+        const retry = error instanceof MemberApiError ? error.retryAfterSeconds ?? (error.status === 429 ? 60 : 0) : 0;
+        nextManualRefresh.current = retry ? Date.now() + retry * 1000 : 0;
         setRetryAt(nextManualRefresh.current);
         nextAutomaticRefresh.current = Date.now() + refreshInterval;
         nextSettingsCheck.current = Date.now() + refreshInterval;
@@ -194,6 +195,12 @@ export function WeatherProvider({ memberId, children }: { memberId: string; chil
       window.removeEventListener('offline', connectionChanged);
     };
   }, [memberId, refresh]);
+
+  useEffect(() => {
+    if (!retryAt) return;
+    const timer = window.setTimeout(() => setClock(Date.now()), Math.max(0, retryAt - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [retryAt]);
 
   const setLocation = useCallback(async (operation: Promise<WeatherSettings>) => {
     const version = epoch.current;

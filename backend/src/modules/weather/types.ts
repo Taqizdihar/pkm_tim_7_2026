@@ -105,7 +105,7 @@ export interface WeatherAdvisory {
 
 export type MemberWeatherResult =
   | { status: 'ready'; weather: WeatherSnapshot; advisories: WeatherAdvisory[] }
-  | { status: 'stale'; weather: WeatherSnapshot; advisories: [] }
+  | { status: 'stale'; weather: WeatherSnapshot; advisories: []; retryAfterSeconds?: number }
   | { status: 'location-required' | 'disabled' }
   | { status: 'unavailable'; retryAfterSeconds?: number };
 

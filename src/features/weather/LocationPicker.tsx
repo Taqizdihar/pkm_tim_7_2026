@@ -15,6 +15,7 @@ export function LocationPicker({ onDone, onCancel, onBusy }: {
 }) {
   const { location, enabled, offline, onboardingDismissed, saveLocation, removeLocation, changeSettings } = useWeather();
   const [searchOpen, setSearchOpen] = useState(false);
+  const [searchValue, setSearchValue] = useState('');
   const [candidate, setCandidate] = useState<Candidate>();
   const [remove, setRemove] = useState(false);
   const [label, setLabel] = useState('');
@@ -42,7 +43,7 @@ export function LocationPicker({ onDone, onCancel, onBusy }: {
       if (active.current) onDone();
     } catch (problem) {
       if (!active.current) return;
-      if (problem instanceof MemberApiError && problem.status === 409 && candidate?.source === 'manual') {
+      if (problem instanceof MemberApiError && problem.code === 'WEATHER_LOCATION_UNVERIFIED' && candidate?.source === 'manual') {
         setCandidate(undefined);
         setSearchOpen(true);
       }
@@ -126,11 +127,12 @@ export function LocationPicker({ onDone, onCancel, onBusy }: {
         <button className="app-button app-button--secondary" type="button" data-tour="location.device" disabled={locating || busy || offline} onClick={() => void locate()}>
           <LocateFixed size={18} aria-hidden="true" />{locating ? 'Mencari lokasi perangkat…' : 'Gunakan lokasi saya'}
         </button>
+        {locating && <button className="text-button" type="button" onClick={interruptLocationRequest}>Batalkan pencarian perangkat</button>}
         {!searchOpen && <button className="app-button" type="button" data-tour="location.search" onClick={() => { interruptLocationRequest(); setSearchOpen(true); }}>
           <Search size={18} aria-hidden="true" />Cari lokasi kebun
         </button>}
       </div>
-      {searchOpen && <LocationSearch offline={offline} onSelect={result => {
+      {searchOpen && <LocationSearch value={searchValue} onChange={setSearchValue} offline={offline} onSelect={result => {
         interruptLocationRequest(); setError(''); setCandidate({ source: 'manual', result });
       }} />}
     </>}
@@ -148,10 +150,12 @@ export function LocationPicker({ onDone, onCancel, onBusy }: {
   </section>;
 }
 
-function LocationSearch({ offline, onSelect }: { offline: boolean; onSelect: (result: LocationResult) => void }) {
-  const [value, setValue] = useState('');
+function LocationSearch({ value, onChange, offline, onSelect }: {
+  value: string; onChange: (value: string) => void; offline: boolean; onSelect: (result: LocationResult) => void;
+}) {
   const [attempt, setAttempt] = useState(0);
   const [search, setSearch] = useState<{ query: string; results?: LocationResult[]; error?: string }>();
+  const [retryAt, setRetryAt] = useState(0);
   const query = value.trim();
   const eligible = query.length >= 2 && !offline;
   const matching = eligible && search?.query === query ? search : undefined;
@@ -159,7 +163,12 @@ function LocationSearch({ offline, onSelect }: { offline: boolean; onSelect: (re
 
   useEffect(() => input.current?.focus(), []);
   useEffect(() => {
-    if (!eligible) return;
+    if (!retryAt) return;
+    const timer = window.setTimeout(() => setRetryAt(0), Math.max(0, retryAt - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [retryAt]);
+  useEffect(() => {
+    if (!eligible || retryAt || matching) return;
     let active = true;
     const timer = window.setTimeout(async () => {
       try {
@@ -168,32 +177,36 @@ function LocationSearch({ offline, onSelect }: { offline: boolean; onSelect: (re
       } catch (error) {
         if (!active || (error instanceof Error && error.name === 'AbortError')) return;
         const message = error instanceof MemberApiError &&
-          (error.status < 500 || error.code === 'WEATHER_DISABLED' || error.code === 'OFFLINE')
+          (error.status < 500 || ['WEATHER_DISABLED', 'WEATHER_LOCATION_INVALID', 'OFFLINE'].includes(error.code))
           ? error.message : 'Pencarian lokasi sedang terganggu. Coba lagi beberapa saat.';
         setSearch({ query, error: message });
+        if (error instanceof MemberApiError && error.retryAfterSeconds) {
+          setRetryAt(Date.now() + error.retryAfterSeconds * 1000);
+        }
       }
     }, 400);
     return () => { active = false; window.clearTimeout(timer); };
-  }, [query, eligible, attempt]);
+  }, [query, eligible, attempt, retryAt, matching]);
 
   return <div className="weather-search">
     <label className="field"><span>Nama kota atau kecamatan</span>
       <input ref={input} type="search" data-tour="location.search" maxLength={100} value={value}
         onChange={event => {
           const next = event.target.value;
-          setValue(next);
+          onChange(next);
           if (next.trim() !== query) setSearch(undefined);
         }} autoComplete="off" placeholder="Contoh: Bandung" />
     </label>
     <div role="status" className="weather-muted">
       {query.length < 2 && 'Ketik minimal 2 karakter.'}
-      {eligible && !matching && 'Mencari lokasi…'}
+      {eligible && !matching && !retryAt && 'Mencari lokasi…'}
+      {eligible && !!retryAt && 'Tunggu sebentar sebelum mencari lagi.'}
       {matching?.results?.length === 0 && <>Lokasi belum ditemukan. Coba nama kota atau kecamatan terdekat, atau pilih <strong>Gunakan lokasi saya</strong>.</>}
       {matching?.results && matching.results.length > 0 && `${matching.results.length} lokasi ditemukan. Pilih lokasi yang sesuai.`}
     </div>
     {matching?.error && <div className="weather-search-error">
       <p className="status-note status-note--warning" role="alert">{matching.error}</p>
-      <button type="button" className="text-button" onClick={() => {
+      <button type="button" className="text-button" disabled={!!retryAt} onClick={() => {
         input.current?.focus();
         setSearch(undefined);
         setAttempt(previous => previous + 1);

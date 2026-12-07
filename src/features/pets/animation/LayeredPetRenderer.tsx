@@ -1,8 +1,10 @@
-import {useId, useLayoutEffect, useMemo, useRef} from 'react';
+import {useId, useLayoutEffect, useMemo, useRef, type RefObject} from 'react';
+import {positionExpression, resolveExpressionAnchor} from '../expressions/expressionAnchor.ts';
 import {AnimationController, getPersistentClip} from './animationController.ts';
 import {botanicalEvent, showBotanicalBasePose} from './botanicalPlayback.ts';
 import {petAnimationAssetUrl} from './registry.ts';
 import {createRig, transformPoint} from './rig.ts';
+import {reducesPetMotion, type PetMotion} from './motionPreference.tsx';
 import type {PetAnimationEvent, PetAnimationPackage, PetAnimationLayer, PetAnimationProgress, Point} from './types.ts';
 import './layered-pet.css';
 
@@ -23,6 +25,8 @@ interface LayeredPetRendererProps {
   paused?: boolean;
   neutral?: boolean;
   reducedMotion?: boolean;
+  motionPreference?: PetMotion;
+  expressionRef?: RefObject<HTMLSpanElement | null>;
   speed?: number;
   debug?: boolean;
   guides?: PetSceneGuides;
@@ -70,9 +74,12 @@ function buildTextureStrips(layers: PetAnimationLayer[]) {
   return strips;
 }
 
-function paintRig(svg: SVGSVGElement, pkg: PetAnimationPackage, strips: Map<string, TextureStrip[]>, onImageError: () => void) {
+function paintRig(svg: SVGSVGElement, pkg: PetAnimationPackage, strips: Map<string, TextureStrip[]>,
+  onImageError: () => void, bubble?: HTMLSpanElement | null) {
   const {entry, manifest} = pkg;
   const rig = createRig(manifest.layers, manifest.plantedFeet);
+  const getAnchor = bubble && resolveExpressionAnchor(pkg);
+  const expression = getAnchor && bubble ? positionExpression(svg, bubble, manifest.canvas) : undefined;
   const layerIndices = new Map(manifest.layers.map((layer, index) => [layer.id, index]));
   const layerElements = manifest.layers.map(layer => svg.querySelector<SVGGElement>(`[data-rig-layer="${layer.id}"]`));
   const layerImages = layerElements.map(element => element?.querySelectorAll('image'));
@@ -90,6 +97,7 @@ function paintRig(svg: SVGSVGElement, pkg: PetAnimationPackage, strips: Map<stri
 
   function draw(controller: AnimationController, {debug, guides, isolatedLayer}: LayeredPetRendererProps) {
     const transforms = rig.calculate(controller.pose);
+    if (getAnchor) expression?.setPoint(getAnchor(transforms));
     if (debug) debugElements ??= manifest.layers.map(layer => svg.querySelector(`[data-rig-pivot="${layer.id}"]`));
     else debugElements = undefined;
 
@@ -168,6 +176,7 @@ function paintRig(svg: SVGSVGElement, pkg: PetAnimationPackage, strips: Map<stri
   return {
     draw,
     dispose() {
+      expression?.dispose();
       for (const images of layerImages) images?.forEach(image => image.removeEventListener('error', onImageError));
     },
   };
@@ -177,12 +186,15 @@ function connectRenderer(svg: SVGSVGElement, initial: LayeredPetRendererProps, s
   const {manifest, entry} = initial.pkg;
   const botanical = Boolean(entry.wiltedFallback);
   const controller = new AnimationController(manifest);
-  const painter = paintRig(svg, initial.pkg, strips, fail);
+  const painter = paintRig(svg, initial.pkg, strips, fail, initial.expressionRef?.current);
   const media = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  const schedule = window.requestAnimationFrame?.bind(window) ?? ((callback: FrameRequestCallback) =>
+    window.setTimeout(() => callback(performance.now()), 16));
+  const cancelFrame = window.cancelAnimationFrame?.bind(window) ?? window.clearTimeout.bind(window);
   let props = initial;
   let visible = typeof IntersectionObserver === 'undefined';
   let previous: number | undefined;
-  let frame = 0;
+  let frame: number | undefined;
   let failed = false;
   let lastEventId: string | undefined;
   let inspected: LayeredPetRendererProps['inspection'];
@@ -194,8 +206,8 @@ function connectRenderer(svg: SVGSVGElement, initial: LayeredPetRendererProps, s
   };
 
   function stop() {
-    if (frame) cancelAnimationFrame(frame);
-    frame = 0;
+    if (frame !== undefined) cancelFrame(frame);
+    frame = undefined;
     previous = undefined;
   }
 
@@ -209,7 +221,7 @@ function connectRenderer(svg: SVGSVGElement, initial: LayeredPetRendererProps, s
   }
 
   function tick(now: number) {
-    frame = 0;
+    frame = undefined;
     try {
       const speed = props.speed !== undefined && Number.isFinite(props.speed) ? Math.max(0.1, Math.min(3, props.speed)) : 1;
       const sounds = controller.advance(Math.max(0, now - (previous ?? now)) * speed, Boolean(props.sound));
@@ -219,7 +231,7 @@ function connectRenderer(svg: SVGSVGElement, initial: LayeredPetRendererProps, s
       }
       previous = now;
       draw();
-      if (controller.ticking) frame = requestAnimationFrame(tick);
+      if (controller.ticking) frame = schedule(tick);
       else svg.dataset.petMotion = 'paused';
     } catch {
       fail();
@@ -241,7 +253,7 @@ function connectRenderer(svg: SVGSVGElement, initial: LayeredPetRendererProps, s
     const superseded = !next.authoritative && botanical && stateChanged && priorCare && priorCare.after !== next.state &&
       controller.kind === 'event' && !newEvent;
     props = next;
-    const neutral = props.neutral || props.reducedMotion || media?.matches;
+    const neutral = props.neutral || props.reducedMotion || reducesPetMotion(props.motionPreference ?? 'system', media?.matches);
     const enabled = !neutral && !props.paused && !props.inspection && visible && document.visibilityState !== 'hidden';
     controller.setAmbientEnabled(props.ambient !== false);
     if (neutral) {
@@ -272,7 +284,7 @@ function connectRenderer(svg: SVGSVGElement, initial: LayeredPetRendererProps, s
     svg.dataset.petMotion = neutral ? 'static' : enabled && controller.ticking ? 'playing' : 'paused';
     if (!enabled || !props.sound && wasAudible) silence();
     if (!enabled || !controller.ticking) stop();
-    else if (!frame) frame = requestAnimationFrame(tick);
+    else if (frame === undefined) frame = schedule(tick);
   }
 
   const observer = typeof IntersectionObserver === 'undefined' ? undefined : new IntersectionObserver(entries => {
@@ -282,7 +294,8 @@ function connectRenderer(svg: SVGSVGElement, initial: LayeredPetRendererProps, s
   const syncEnvironment = () => sync();
   observer?.observe(svg);
   document.addEventListener('visibilitychange', syncEnvironment);
-  media?.addEventListener('change', syncEnvironment);
+  if (media?.addEventListener) media.addEventListener('change', syncEnvironment);
+  else media?.addListener?.(syncEnvironment);
   sync();
   return {
     sync,
@@ -292,7 +305,8 @@ function connectRenderer(svg: SVGSVGElement, initial: LayeredPetRendererProps, s
       painter.dispose();
       observer?.disconnect();
       document.removeEventListener('visibilitychange', syncEnvironment);
-      media?.removeEventListener('change', syncEnvironment);
+      if (media?.removeEventListener) media.removeEventListener('change', syncEnvironment);
+      else media?.removeListener?.(syncEnvironment);
     },
   };
 }

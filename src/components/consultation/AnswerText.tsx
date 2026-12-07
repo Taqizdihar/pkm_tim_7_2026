@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { memberReply } from '../../../backend/src/integrations/ai/replyText.ts';
 
 function emphasis(text: string): ReactNode[] {
   return text.split(/(\*\*[^*\n]+\*\*)/g).map((part,index)=>part.startsWith('**')&&part.endsWith('**')?<strong key={index}>{part.slice(2,-2)}</strong>:part);
@@ -7,7 +8,7 @@ function emphasis(text: string): ReactNode[] {
 // A small text-only Markdown subset. HTML, images, and links are never interpreted.
 export function AnswerText({text}:{text:string}) {
   const nodes:ReactNode[]=[];
-  const lines=text.split('\n');
+  const lines=memberReply(text).split('\n');
   for(let i=0;i<lines.length;i++) {
     const line=lines[i];
     if(!line.trim())continue;

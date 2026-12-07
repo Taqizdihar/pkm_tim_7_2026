@@ -143,7 +143,7 @@ Progres dan jadwal disimpan per ID Pet milik anggota. Jenis katalog yang baru te
 
 - Kamera/galeri mendukung pratinjau, jenis yang belum diketahui, tujuan konsultasi, dan pengiriman langsung. Gemini menerima gambar sebenarnya saat layanan tersedia; fallback lokal dengan jelas menyatakan foto tidak dianalisis.
 - Jawaban lokal terpisah di `localGuide.ts`, sehingga penyedia jawaban backend dapat disambungkan melalui lapisan ini dan state konsultasi tanpa mengganti tampilan.
-- Panel cuaca menampilkan status belum terhubung. Lokasi profil sudah tersedia sebagai masukan layanan cuaca kelak.
+- Cuaca Tani memakai Open-Meteo setelah anggota mengonfirmasi lokasi kebun melalui pencarian manual atau lokasi perangkat. Jika prakiraan terbaru gagal dimuat, panel menandai data cadangan yang masih berlaku.
 - Jadwal mendukung harian, mingguan, dan interval. Anggota dapat menerima versi rekomendasi yang terbit, mengatur jadwal sendiri, atau menjeda tindakan per Pet. Penyelesaian tersedia untuk perawatan langsung pada jadwal sendiri yang berlaku.
 - Profil, jadwal, jurnal, poin, dan percakapan dimuat dari MySQL setelah login; kegagalan backend ditampilkan dan tidak memberi akses luring ke data pribadi.
 - Kunci AI/cuaca dan autentikasi produksi harus berada di backend. Jangan menaruh rahasia pada variabel `VITE_*` atau browser.

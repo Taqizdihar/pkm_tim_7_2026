@@ -79,6 +79,20 @@ test('safety refusals are returned without another key or local-provider attempt
   assert.equal(calls,2);
 });
 
+test('irrelevant photo instructions take priority over the selected Pet and the response stays readable', async () => {
+  const env = config({LOCAL_KB_ENABLED: 'false'});
+  const provider = new GeminiProvider(env, factory(async (_key, request) => {
+    assert.match(request.config.systemInstruction, /Jika foto hanya berisi orang/);
+    assert.match(request.config.systemInstruction, /Jangan menebak jenis berdasarkan pilihan Pet/);
+    return { ...ok, text: 'Foto belum menunjukkan objek budidaya [[R1] [R2]], .Silakan kirim foto ayam.' };
+  }));
+  const result = await createAI(env, provider).generate({
+    ...input, species: 'Ayam petelur', image: {data: Buffer.from('fixture portrait'), mimeType: 'image/webp'},
+  }, local);
+  assert.equal(result.text, 'Foto belum menunjukkan objek budidaya. Silakan kirim foto ayam.');
+  assert.equal(result.provider, 'gemini');
+});
+
 test('a transient cooldown preserves the technical fallback reason without repeating network calls',async()=>{
   let calls=0;
   const provider=new GeminiProvider(config(),factory(async()=>{calls++;throw {status:503};}));

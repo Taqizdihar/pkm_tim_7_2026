@@ -10,7 +10,7 @@ import { localProvider } from '../../integrations/ai/local.js';
 import { namedSpecies } from '../../integrations/ai/knowledge/language.js';
 import { redact } from '../../integrations/ai/prompts.js';
 import { failureCodes, ProviderError } from '../../integrations/ai/errors.js';
-import { cleanReply, photoQuestion } from '../../integrations/ai/style.js';
+import { cleanReply, memberReply, photoQuestion } from '../../integrations/ai/style.js';
 import type { DiagnosticDisplay } from '../../integrations/ai/types.js';
 import { timezonePreference } from '../care-planning/custom-data.js';
 import { HttpError } from '../../utils/http.js';
@@ -22,7 +22,7 @@ export async function conversation(db:DB,user:string,key:string,offset=0,display
   const c=await owned(db,'chat_conversations',key,user);
   const messages=await rows(db,`SELECT m.*,a.storage_path FROM chat_messages m LEFT JOIN media_assets a ON a.id=m.media_asset_id
     AND a.uploaded_by=? AND a.visibility='private' WHERE m.conversation_id=? ORDER BY m.id DESC LIMIT 100 OFFSET ?`,[user,key,offset]);
-  const history=messages.reverse().map(m=>({id:String(m.id),sender:m.role,text:m.role==='assistant'?cleanReply(m.content):m.content,
+  const history=messages.reverse().map(m=>({id:String(m.id),sender:m.role,text:m.role==='assistant'?memberReply(m.content):m.content,
       timestamp:new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit'}).format(new Date(iso(m.created_at))),
       ...(m.role==='assistant'?{providerMetadata:display ? memberMetadata(m.rag_metadata_json,display) : publicMetadata(m.rag_metadata_json)}:{}),
       ...(m.role==='user'&&m.client_request_id?{request:{...json<Record<string,unknown>>(m.rag_metadata_json,{}),client_request_id:m.client_request_id,state:m.request_state,media_id:m.media_asset_id?String(m.media_asset_id):undefined}}:{}),
