@@ -3,12 +3,13 @@ import { Bell, Check, ChevronRight, CircleHelp, Database, Languages, Leaf, LogOu
 import type { FarmerRank, UserProfile } from '../types/index.ts';
 import { playPop, playSparkle } from '../utils/audioEffects.ts';
 import { Dialog } from './ui/Dialog.tsx';
+import { SettingsChoice } from './ui/SettingsChoice.tsx';
 import {TimezoneField,timezoneName} from '../features/care-planning/rules.tsx';
 import {WeatherSettings} from '../features/weather/WeatherSettings.tsx';
-import {InstallAppEntry,usePwa} from '../features/pwa/PwaProvider.tsx';
+import {InstallAppEntry} from '../features/pwa/PwaProvider.tsx';
 import {DeviceNotificationSetting,PushDevicesEntry} from '../features/pwa/PushSettings.tsx';
 import {usePushSettings} from '../features/pwa/usePushSettings.ts';
-import {usePetMotion, type PetMotion} from '../features/pets/animation/motionPreference.tsx';
+import {usePetMotion} from '../features/pets/animation/motionPreference.tsx';
 import '../styles/secondary.css';
 
 interface PengaturanScreenProps {
@@ -23,6 +24,11 @@ interface PengaturanScreenProps {
 }
 
 type SettingsDialog = 'about' | 'language' | 'logout' | null;
+const petMotionOptions = [
+  {value:'system',label:'Ikuti pengaturan perangkat'},
+  {value:'enabled',label:'Aktifkan animasi Pet'},
+  {value:'disabled',label:'Nonaktifkan animasi Pet'},
+] as const;
 
 export function PengaturanScreen({ userProfile, memberId, farmerRank, onOpenEditProfile, onOpenRankPetani, onUpdateProfile, onLogout, onTutorial }: PengaturanScreenProps) {
   const [dialog, setDialog] = useState<SettingsDialog>(null);
@@ -30,7 +36,6 @@ export function PengaturanScreen({ userProfile, memberId, farmerRank, onOpenEdit
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pushSettings = usePushSettings(memberId,userProfile.reminderEnabled);
   const [petMotion, setPetMotion, motionSaved] = usePetMotion();
-  const {version} = usePwa();
   const progress = farmerRank.targetCare > 0 ? Math.min(100, Math.max(0, (farmerRank.currentCare / farmerRank.targetCare) * 100)) : 0;
 
   useEffect(() => () => { if (toastTimer.current) clearTimeout(toastTimer.current); }, []);
@@ -111,19 +116,11 @@ export function PengaturanScreen({ userProfile, memberId, farmerRank, onOpenEdit
               <h2 id="sc-device-title">Aplikasi di perangkat</h2>
               <InstallAppEntry/>
               <div className="sc-card sc-pet-motion">
-                <label className="field">
-                  <span>Animasi Pet</span>
-                  <select value={petMotion} onChange={event => setPetMotion(event.target.value as PetMotion)}>
-                    <option value="system">Ikuti pengaturan perangkat</option>
-                    <option value="enabled">Aktifkan animasi Pet</option>
-                    <option value="disabled">Nonaktifkan animasi Pet</option>
-                  </select>
-                </label>
+                <SettingsChoice label="Animasi Pet" value={petMotion} options={petMotionOptions} onChange={setPetMotion}/>
                 {!motionSaved && <p className="sc-field-help" role="status">Pilihan berlaku sampai halaman dimuat ulang.</p>}
               </div>
               <div className="sc-card sc-link-list">
                 <PushDevicesEntry settings={pushSettings}/>
-                <p className="sc-field-help">Versi Dewi Sri {version}</p>
               </div>
             </section>
 

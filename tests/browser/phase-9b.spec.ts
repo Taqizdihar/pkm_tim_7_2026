@@ -102,7 +102,8 @@ test('admin publishes a reviewed fixture and member confirms and overrides it th
 
   await page.locator('[data-tour="navigation.profile"]').click();
   await expect(page.getByRole('heading',{name:'Profil',exact:true})).toBeVisible();
-  await page.getByRole('combobox',{name:'Zona waktu perawatan'}).selectOption('Asia/Jayapura');
+  await page.getByRole('button',{name:'Zona waktu perawatan',exact:true}).click();
+  await page.getByRole('button',{name:'WIT · Asia/Jayapura',exact:true}).click();
   await page.getByRole('button',{name:'Simpan zona waktu'}).click();
   await expect(page.getByText(/Tersimpan · WIT/)).toBeVisible();
   await page.screenshot({path:`${artifacts}/responsive/profile-zone-390.png`,fullPage:true});

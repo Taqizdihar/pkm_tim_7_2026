@@ -1,0 +1,32 @@
+.settings-choice { min-inline-size: 0; scroll-margin-block: calc(88px + .5rem) .5rem; }
+@media (max-width: 1023px) {
+  .settings-choice { scroll-margin-block-end: calc(var(--app-nav-height, 80px) + env(safe-area-inset-bottom) + .5rem); }
+}
+.settings-choice-trigger, .settings-choice-options button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: .5rem .65rem;
+  border-radius: 8px;
+  color: #193829;
+  font: inherit;
+  font-size: .9375rem;
+  line-height: 1.35;
+  text-align: start;
+  cursor: pointer;
+}
+.settings-choice-trigger { border: 1px solid #768b7b; background: #fff; }
+.settings-choice-options { padding: 3px; border: 1px solid #d5e2d1; border-radius: 10px; background: #f6faf5; }
+.settings-choice-options button { border: 0; background: transparent; }
+.settings-choice-options button + button { margin-block-start: 2px; }
+.settings-choice-options button[aria-pressed="true"] { color: #005b35; background: #e8f4e9; font-weight: 800; }
+.settings-choice-trigger[aria-expanded="true"] svg { transform: rotate(180deg); }
+.settings-choice button:not(:disabled):not([aria-disabled="true"]):hover { background: #e8f4e9; }
+.settings-choice button:not(:disabled):not([aria-disabled="true"]):active { background: #d9ecd9; }
+.settings-choice button:focus-visible { outline-offset: -3px; }
+.settings-choice button:is(:disabled, [aria-disabled="true"]) { cursor: not-allowed; opacity: .6; }
+.settings-choice button > span { min-inline-size: 0; overflow-wrap: anywhere; }
+.settings-choice button > svg { flex: none; }

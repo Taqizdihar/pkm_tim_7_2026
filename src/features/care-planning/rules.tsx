@@ -1,10 +1,15 @@
 import type {CareRule,Recurrence} from '../../api/memberTypes.ts';
+import {SettingsChoice} from '../../components/ui/SettingsChoice.tsx';
 
 export const weekdays = ['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
 export const priorityLabels = {routine:'Rutin', important:'Penting', essential:'Utama'};
 export const zones: Record<string,string> = {'Asia/Jakarta':'WIB','Asia/Makassar':'WITA','Asia/Jayapura':'WIT'};
 export const timezoneLabel = (zone:string) => zones[zone] || zone;
 export const timezoneName = (zone:string) => zones[zone] ? `${zones[zone]} · ${zone}` : zone;
+const timezoneOptions = [
+  ...Object.keys(zones).map(value=>({value,label:timezoneName(value)})),
+  {value:'other',label:'Zona waktu lain'},
+];
 export const localDay = (now: Date, timeZone: string) => new Intl.DateTimeFormat('en-CA',{timeZone,year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
 export const longDate = (date: string) => new Intl.DateTimeFormat('id-ID',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long'}).format(new Date(`${date}T12:00:00Z`));
 
@@ -54,13 +59,16 @@ export function GraceFields({rule,onChange,member=false}:{rule:CareRule;onChange
 
 export function TimezoneField({value,onChange,kind,disabled=false}:{value:string;onChange:(value:string)=>void;
   kind:'schedule'|'profile'|'plan';disabled?:boolean}) {
+  const selected=Object.hasOwn(zones,value)?value:'other';
+  const choose=(zone:string)=>onChange(zone==='other'?'':zone);
   return <div className="care-timezone-field" data-tour={kind==='schedule'?'schedule.timezone':kind==='profile'?'profile.cultivation-timezone':undefined}>
-    <label>Zona waktu perawatan
-    <select value={Object.hasOwn(zones,value) ? value : 'other'} disabled={disabled} onChange={e=>onChange(e.target.value==='other'?'':e.target.value)}>
-      {Object.keys(zones).map(zone=><option key={zone} value={zone}>{timezoneName(zone)}</option>)}
-      <option value="other">Zona waktu lain</option>
-    </select></label>
-    {!Object.hasOwn(zones,value)&&<label>Nama zona waktu IANA<input disabled={disabled} required maxLength={64} value={value}
+    {kind==='profile'?<SettingsChoice label="Zona waktu perawatan" value={selected} options={timezoneOptions} onChange={choose} disabled={disabled}/>:
+      <label>Zona waktu perawatan
+        <select value={selected} disabled={disabled} onChange={event=>choose(event.target.value)}>
+          {timezoneOptions.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}
+        </select>
+      </label>}
+    {selected==='other'&&<label>Nama zona waktu IANA<input disabled={disabled} required maxLength={64} value={value}
       placeholder="Contoh Asia/Singapore" onChange={e=>onChange(e.target.value)}/></label>}
   </div>;
 }

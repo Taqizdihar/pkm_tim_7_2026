@@ -85,7 +85,6 @@
 .sc-text-options button { position: relative; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 4px; min-height: 85px; padding: 8px 4px; border: 1px solid #829680; border-radius: 13px; color: #44564a; background: #fff; font-size: .8125rem; font-weight: 800; }
 .sc-text-options button.is-selected { border: 2px solid #006a3e; background: #e8f4e9; color: #005b35; }
 .sc-pet-motion { padding: 14px; }
-.sc-pet-motion select { width: 100%; min-height: 44px; cursor: pointer; }
 .sc-text-options button > svg { position: absolute; top: 6px; right: 6px; }
 .sc-text-letter { font-weight: 850; line-height: 1; }
 .sc-text-letter-small { font-size: 1.1rem; }

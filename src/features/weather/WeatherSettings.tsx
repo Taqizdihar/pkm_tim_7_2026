@@ -1,9 +1,12 @@
 import { useId, useState, type ReactNode } from 'react';
 import { ChevronRight, MapPin } from 'lucide-react';
+import { SettingsChoice } from '../../components/ui/SettingsChoice.tsx';
 import { WeatherLocationDialog } from './WeatherDialog.tsx';
 import { useWeather } from './WeatherProvider.tsx';
 import type { WeatherSkyMode } from './types.ts';
 import type { UserProfile } from '../../types/index.ts';
+
+const skyModes = [{value:'device',label:'Ikuti waktu perangkat'}, {value:'garden',label:'Ikuti cuaca kebun'}] as const;
 
 export function WeatherSettings({ textSize, children }: { textSize: UserProfile['textSize']; children?: ReactNode }) {
   const { location, skyMode, enabled, offline, loading, changeSettings } = useWeather();
@@ -12,7 +15,6 @@ export function WeatherSettings({ textSize, children }: { textSize: UserProfile[
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
-  const selectId = useId();
   const helpId = useId();
 
   async function updateSkyMode(mode: WeatherSkyMode) {
@@ -43,14 +45,8 @@ export function WeatherSettings({ textSize, children }: { textSize: UserProfile[
     </div>
     {children}
     <div className="sc-card weather-settings">
-      <div className="field">
-        <label htmlFor={selectId}>Tampilan langit</label>
-        <select id={selectId} value={skyMode} data-tour="profile.weather-sky-mode" aria-describedby={helpId}
-          disabled={saving || offline || enabled === undefined} onChange={event => void updateSkyMode(event.target.value as WeatherSkyMode)}>
-          <option value="device">Ikuti waktu perangkat</option>
-          <option value="garden">Ikuti cuaca kebun</option>
-        </select>
-      </div>
+      <SettingsChoice label="Tampilan langit" value={skyMode} options={skyModes} onChange={updateSkyMode}
+        disabled={saving || offline || enabled === undefined} descriptionId={helpId} tourTarget="profile.weather-sky-mode"/>
       <p id={helpId} className="sc-field-help">Langit mengikuti waktu perangkat saat prakiraan kebun belum tersedia.</p>
       {saved && <p className="sc-field-help" role="status">Tampilan langit tersimpan.</p>}
       {error && <p className="status-note status-note--warning" role="alert">{error}</p>}
