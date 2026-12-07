@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc && node scripts/package-knowledge.mjs",
     "start": "node dist/server.js",
+    "media:backfill-cdn": "node dist/media-backfill.js",
     "worker:push:dev": "tsx src/push-worker.ts",
     "worker:push": "node dist/push-worker.js",
     "test": "tsx --test tests/*.test.ts",

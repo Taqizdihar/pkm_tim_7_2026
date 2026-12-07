@@ -16,6 +16,7 @@ import { timezonePreference } from '../care-planning/custom-data.js';
 import { HttpError } from '../../utils/http.js';
 import { json } from './data.js';
 import { consultationImage } from './media.js';
+import type { PhotoCdn } from '../../integrations/cdn/client.js';
 import type { WeatherService } from '../weather/service.js';
 
 export async function conversation(db:DB,user:string,key:string,offset=0,display?:DiagnosticDisplay) {
@@ -139,7 +140,7 @@ export async function consultationSpecies(db: DB, slug?: string): Promise<string
   return (await rows(db, "SELECT name FROM species WHERE slug=? AND status='published'", [slug]))[0]?.name;
 }
 
-export async function generateTurn(pool:Pool,auth:MemberAuth,ai:AIService,root:string,member:Member,token:string,key:string,input:MessageInput,weather?:Pick<WeatherService,'consultation'>) {
+export async function generateTurn(pool:Pool,auth:MemberAuth,ai:AIService,root:string,member:Member,token:string,key:string,input:MessageInput,weather?:Pick<WeatherService,'consultation'>,cdn?:PhotoCdn) {
   const user=member.id,lease=randomUUID();
   const content=input.content||photoQuestion;
   const hash=createHash('sha256').update(JSON.stringify({...input,content})).digest('hex');
@@ -182,7 +183,7 @@ export async function generateTurn(pool:Pool,auth:MemberAuth,ai:AIService,root:s
         (m.role==='assistant'?memberReply(m.content):String(m.content)).slice(0,4000),personal)}));
     const [species, timezone] = await Promise.all([consultationSpecies(pool,input.species),
       reserved.firstAssistantTurn ? timezonePreference(pool,user) : undefined]);
-    const image=input.media_id ? await consultationImage(pool,root,user,input.media_id,key,true) : undefined;
+    const image=input.media_id ? await consultationImage(pool,root,user,input.media_id,key,true,cdn) : undefined;
     const weatherContext=input.include_weather&&ai.capabilities().externalEnabled
       ? await weather?.consultation(pool,user).catch(()=>null) : undefined;
     const response=await ai.generate({question:redact(content,personal),context,species,speciesSlug:species?input.species:undefined,intent:input.intent,image,

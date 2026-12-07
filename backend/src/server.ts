@@ -7,6 +7,7 @@ import { createKnowledgeService } from './integrations/ai/knowledge/service.js';
 import { weatherConfig } from './modules/weather/config.js';
 import { createWeatherService } from './modules/weather/service.js';
 import {loadPushConfig} from './modules/push/config.js';
+import {createPhotoCdn} from './integrations/cdn/client.js';
 
 const env = loadEnv();
 const pool = createDatabase(env);
@@ -23,6 +24,7 @@ const app = createApp({
   bulkCareMaxPets:env.BULK_CARE_MAX_PETS,
   weather: createWeatherService(weatherConfig(env)),
   push:loadPushConfig(),
+  photoCdn:env.CDN_API_KEY ? createPhotoCdn({apiKey:env.CDN_API_KEY,baseUrl:env.CDN_BASE_URL,projectId:env.CDN_PROJECT_ID}) : undefined,
 });
 
 const server = app.listen(env.PORT, env.HOST, () => {

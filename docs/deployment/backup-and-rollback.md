@@ -6,10 +6,13 @@ Simpan satu set cadangan pada titik waktu yang sama terdiri dari data MySQL, sel
 | --- | --- |
 | `UPLOAD_DIR` | Gambar katalog WebP. API memeriksa baris media publik sebelum menyajikannya |
 | `UPLOAD_DIR/private` | Foto konsultasi dan avatar anggota. API memeriksa sesi, tujuan penggunaan dan kepemilikan |
-| MySQL | Referensi media, sesi, akun, riwayat, jadwal, preferensi, dan aktivitas |
+| Proyek CDN Kroombox | Foto konsultasi dan avatar yang dienkripsi jika CDN dikonfigurasi |
+| MySQL | Referensi dan kunci foto CDN, sesi, akun, riwayat, jadwal, preferensi, dan aktivitas |
 | `backend/dist/knowledge` | TXT dan manifest rilis. Deploy kembali dengan versi backend yang cocok |
 
 Buat direktori sebelum menyalakan layanan. Jalankan API dengan pengguna layanan terbatas yang memiliki izin baca/tulis pada upload. Sebagai contoh Linux, batasi direktori privat ke mode `0700` untuk satu pengguna layanan atau `0750` dengan grup yang dipercaya. Jangan beri izin tulis ke direktori rilis. Pasang ulang volume yang sama saat redeploy. Uji bahwa media baru tetap bisa diakses setelah API restart dan media akun lain tetap ditolak.
+
+Untuk foto CDN, simpan cadangan objek terenkripsi dan database dari waktu yang sama. Backend yang dipakai saat pemulihan perlu mendukung penyimpanan CDN dan memiliki akses ke proyek yang menyimpan objek.
 
 ## Pulihkan atau mundurkan rilis
 

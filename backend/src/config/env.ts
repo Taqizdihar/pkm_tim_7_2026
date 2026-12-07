@@ -2,6 +2,7 @@ import 'dotenv/config';
 import { isIP } from 'node:net';
 import { z } from 'zod';
 import { weatherEnvFields } from '../modules/weather/config.js';
+import { bridgeUrl } from '../integrations/cdn/client.js';
 
 const boolean = z.enum(['true', 'false']).transform(value => value === 'true');
 const proxyPeer = z.string().refine(value => {
@@ -40,6 +41,11 @@ const schema = z.object({
   SESSION_HOURS: z.coerce.number().int().min(1).max(24).default(8),
   MEMBER_SESSION_HOURS: z.coerce.number().int().min(1).max(168).default(24),
   UPLOAD_DIR: z.string().min(1).default('storage/uploads'),
+  CDN_API_KEY: z.string().trim().regex(/^[!-~]*$/).default(''),
+  CDN_BASE_URL: z.string().trim().default('').refine(value => {
+    try { return !value || !!bridgeUrl(value); } catch { return false; }
+  }),
+  CDN_PROJECT_ID: z.string().trim().regex(/^[A-Za-z0-9_-]{0,128}$/).default(''),
   BULK_CARE_MAX_PETS: z.coerce.number().int().min(1).max(100).default(50),
   AI_ENABLED: boolean.default(true),
   AI_PRIMARY_PROVIDER: z.enum(['gemini', 'rag', 'local']).default('gemini'),
@@ -103,6 +109,12 @@ const schema = z.object({
   path: ['DB_HOST'],
 }).refine(value => value.DB_TLS || !value.DB_TLS_CA_FILE, {
   path: ['DB_TLS_CA_FILE'],
+}).superRefine((value, context) => {
+  const cdnFields = ['CDN_API_KEY', 'CDN_BASE_URL', 'CDN_PROJECT_ID'] as const;
+  if (!cdnFields.some(field => value[field])) return;
+  for (const field of cdnFields) {
+    if (!value[field]) context.addIssue({code:'custom',path:[field],message:'Required for CDN storage'});
+  }
 });
 
 export type Env = z.infer<typeof schema>;

@@ -27,6 +27,7 @@ import {inspectPushSchema} from './modules/push/schema.js';
 import {pushReadiness,pushRouter} from './modules/push/routes.js';
 import {revokePushConsent} from './modules/push/subscriptions.js';
 import type {PushTransport} from './modules/push/transport.js';
+import type {PhotoCdn} from './integrations/cdn/client.js';
 
 export interface AppDependencies {
   frontendOrigin: string;
@@ -40,6 +41,7 @@ export interface AppDependencies {
   weather?: WeatherService;
   push?:PushConfig;
   pushTransport?:PushTransport;
+  photoCdn?:PhotoCdn;
 }
 
 const slugSchema = z.object({ slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(120) });
@@ -66,7 +68,7 @@ export function createApp(deps: AppDependencies) {
     app.use('/api/v1',memberAuthRouter(memberAuth,deps.frontendOrigin,deps.secureCookies ?? false));
     app.use('/api/v1/member/push',pushRouter(deps.pool,memberAuth,push,deps.clock,deps.pushTransport));
     app.use('/api/v1/member/weather', weatherRouter(deps.pool, memberAuth, weather));
-    app.use('/api/v1/member',memberRouter(deps.pool,memberAuth,deps.uploadRoot ?? 'storage/uploads',ai,deps.bulkCareMaxPets??50,deps.clock,weather));
+    app.use('/api/v1/member',memberRouter(deps.pool,memberAuth,deps.uploadRoot ?? 'storage/uploads',ai,deps.bulkCareMaxPets??50,deps.clock,weather,deps.photoCdn));
     app.get('/api/v1/health/multi-pet-schema',async(_req,res)=>res.json({success:true,data:{ready:await multiPetReady(deps.pool!)}}));
     app.get('/api/v1/health/care-condition-schema',async(_req,res)=>{
       const status=await conditionSchemaStatus(deps.pool!);

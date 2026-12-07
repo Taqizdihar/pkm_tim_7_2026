@@ -12,9 +12,16 @@ Mulai dari `backend/.env.production.example`. Simpan nilai sebenarnya pada siste
 | `DB_TLS_CA_FILE` | Opsional. Path PEM CA penyedia bila sertifikat tidak memakai trust store Node. Pengecekan sertifikat dan nama server tetap aktif |
 | `SESSION_HOURS`, `MEMBER_SESSION_HOURS` | Durasi sesi admin dan anggota, masing-masing 8 dan 24 jam secara bawaan |
 | `UPLOAD_DIR` | Path absolut pada volume yang persisten dan dapat ditulis, terpisah dari akar dokumen web |
+| `CDN_API_KEY`, `CDN_BASE_URL`, `CDN_PROJECT_ID` | Isi ketiganya di environment backend untuk menyimpan foto profil dan Tanya Tani di Kroombox. Contoh URL bridge `https://api-cdn.kroombox.com/api/bridge`. |
 | Zona waktu | Konfigurasikan proses Node dan sesi/default MySQL ke UTC sebelum membuat data dan akun. Zona waktu budidaya dipilih anggota di aplikasi |
 
 Pendaftaran memakai batas tersendiri, lima percobaan per 15 menit per alamat IP yang ditentukan Express. Gateway tepercaya harus menyaring atau mengganti `X-Forwarded-For` dan backend harus tetap berada di jalur privat. Bila Express hanya melihat alamat gateway, klien berbagi batas tersebut. Verifikasi topologi Nginx Kroombox dan pengaturan `TRUST_PROXY` yang sudah tersedia sebelum mengundang anggota. Penghitung berada di memori tiap proses PM2 dan dimulai lagi saat proses restart. [Panduan Express untuk reverse proxy](https://expressjs.com/en/guide/behind-proxies/)
+
+### Foto anggota di Kroombox
+
+Setelah backend dirilis dengan tiga variabel CDN, foto profil dan foto Tanya Tani baru dikirim sebagai berkas terenkripsi ke proyek yang dipilih. API anggota mengembalikan WebP melalui URL yang sama setelah memeriksa sesi dan pemilik. MySQL menyimpan referensi dan kunci enkripsi per foto, sehingga rotasi kunci API CDN tidak mengubah kunci foto. Media katalog tetap menggunakan `UPLOAD_DIR`.
+
+Jalankan `npm run media:backfill-cdn` dari direktori backend yang sudah dibangun dan memiliki akses ke database serta `UPLOAD_DIR` produksi. Perintah ini menyalin foto profil aktif dan foto yang terhubung ke riwayat Tanya Tani, memeriksa salinan CDN, lalu memperbarui referensi internal. URL lama dan file lokal tetap tersedia. Perintah dapat dijalankan kembali untuk melanjutkan data yang belum tersalin. Periksa hasil perintah dan kapasitas proyek sebelum menghapus salinan lokal.
 
 ### Tanya Tani dan cuaca
 

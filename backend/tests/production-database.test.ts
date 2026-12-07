@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import mysql, { type RowDataPacket } from 'mysql2/promise';
+import type { Content } from '@google/genai';
 import argon2 from 'argon2';
 import request from 'supertest';
 import { createApp } from '../src/app.js';
@@ -15,6 +16,11 @@ import { digest } from '../src/modules/auth/service.js';
 import { planningReady } from '../src/modules/care-planning/schema.js';
 import { createCatalogRepository } from '../src/modules/catalog/repository.js';
 import { TUTORIAL_CHAPTER_STEPS, TUTORIAL_CONTENT_VERSION } from '../src/modules/member/tutorial-catalog.js';
+import { copyLegacyPrivatePhotos } from '../src/modules/member/cdn-backfill.js';
+import { createAI } from '../src/integrations/ai/router.js';
+import { GeminiProvider } from '../src/integrations/ai/gemini.js';
+import { loadEnv } from '../src/config/env.js';
+import { photoCdnFixture } from './photo-cdn-fixture.js';
 
 const schema = process.env.PHASE11C_TEST_SCHEMA;
 const sql = (name: string) => readFile(new URL(`../../docs/database/production/${name}.sql`, import.meta.url), 'utf8');
@@ -50,8 +56,9 @@ test('fresh production database installs, supports public registration and prese
     await checkDatabase(pool, schema!);
     assert.equal(await planningReady(pool), true);
     const origin = 'http://localhost:3000';
-    const app = createApp({pool, uploadRoot, catalog: createCatalogRepository(pool), frontendOrigin: origin, trustedProxies:['127.0.0.1'],
-      checkDatabase: () => checkDatabase(pool, schema!)});
+    const appDeps = {pool, uploadRoot, catalog: createCatalogRepository(pool), frontendOrigin: origin, trustedProxies:['127.0.0.1'],
+      checkDatabase: () => checkDatabase(pool, schema!)};
+    const app = createApp(appDeps);
     for (const endpoint of ['member-schema', 'multi-pet-schema', 'care-condition-schema', 'notification-schema', 'push-schema']) {
       const response = await request(app).get(`/api/v1/health/${endpoint}`).expect(200);
       assert.equal(response.body.data.ready, true, endpoint);
@@ -224,6 +231,57 @@ test('fresh production database installs, supports public registration and prese
     await send(member.post(`${conversation}/messages`)).send(turn).expect(200);
     const reopened = await member.get(conversation).expect(200);
     assert.deepEqual(reopened.body.data.messages.map((message: {sender: string}) => message.sender), ['user', 'assistant']);
+
+    const legacy = await send(member.post(`${base}/chat/media`)).attach('image',image,'photo.png').expect(201);
+    const legacyTurn = await send(member.post(`${conversation}/messages`)).send({
+      media_id:legacy.body.data.id, client_request_id:randomUUID(),
+    }).expect(200);
+    const legacyUrl = legacyTurn.body.data.messages.at(-2).photoUrl;
+    const oldPhoto = await member.get(legacyUrl).expect(200);
+    const fixture = photoCdnFixture();
+    const aiEnv = loadEnv({DB_HOST:'fixture',DB_PORT:'3306',DB_USER:'fixture',DB_PASSWORD:'',DB_NAME:'fixture',
+      FRONTEND_ORIGIN:origin,GEMINI_API_KEY:'fixture',LOCAL_KB_ENABLED:'false'});
+    let analyzed: Buffer | undefined;
+    const ai = createAI(aiEnv,new GeminiProvider(aiEnv,() => ({models:{generateContent:async request => {
+      const image = (request.contents as Content[]).at(-1)?.parts?.find(part => part.inlineData)?.inlineData?.data;
+      if (image) analyzed = Buffer.from(image,'base64');
+      return {text:'Periksa warna daun.',modelVersion:'fixture-model'} as never;
+    }}})));
+    const cdnApp = request(createApp({...appDeps, ai, photoCdn:fixture.cdn}));
+    const sessionCookie = (login.headers['set-cookie'][0] as string).split(';')[0];
+    const cdnMember = (operation: request.Test) => send(operation.set('Cookie', sessionCookie));
+    const diskFiles = await readdir(path.join(uploadRoot,'private'));
+    await cdnMember(cdnApp.get(legacyUrl)).expect(200);
+    assert.deepEqual(await copyLegacyPrivatePhotos(pool,uploadRoot,fixture.cdn),{copied:2,missing:0});
+    assert.deepEqual(await copyLegacyPrivatePhotos(pool,uploadRoot,fixture.cdn),{copied:0,missing:0});
+    const copiedPhoto = await cdnMember(cdnApp.get(legacyUrl)).expect(200);
+    assert.deepEqual(copiedPhoto.body,oldPhoto.body);
+
+    const remoteAvatar = await cdnMember(cdnApp.post(`${base}/profile/avatar`)).field('profile',JSON.stringify({region:'Bandung'}))
+      .attach('image',image,'photo.png').expect(200);
+    const avatarUrl = remoteAvatar.body.data.storagePath;
+    await cdnMember(cdnApp.get(avatarUrl)).expect(200).expect('Cache-Control','private, no-store');
+    await cdnApp.get(avatarUrl).expect(401);
+    const otherCookie = (winner.headers['set-cookie'][0] as string).split(';')[0];
+    await cdnApp.get(avatarUrl).set('Cookie',otherCookie).expect(404);
+    await cdnMember(cdnApp.post(`${base}/profile/avatar`)).field('profile',JSON.stringify({phone_number:'081244400002'}))
+      .attach('image',image,'photo.png').expect(409);
+    assert.equal(fixture.deletes.length,1);
+    assert.equal(fixture.objects.size,3);
+
+    const uploaded = await cdnMember(cdnApp.post(`${base}/chat/media`)).attach('image',image,'photo.png').expect(201);
+    const photoTurn = await cdnMember(cdnApp.post(`${conversation}/messages`)).send({
+      media_id:uploaded.body.data.id, client_request_id:randomUUID(),
+    }).expect(200);
+    const sentPhoto = photoTurn.body.data.messages.at(-2).photoUrl;
+    assert.match(sentPhoto,/^\/api\/v1\/member\/media\//);
+    assert.equal(photoTurn.body.data.messages.at(-1).providerMetadata.imageAnalyzed,true);
+    assert.doesNotMatch(photoTurn.text,/cdn:v1:|fixture-key|drive\.usercontent/);
+    const downloaded = await cdnMember(cdnApp.get(sentPhoto)).expect(200).expect('Content-Type',/image\/webp/);
+    assert.deepEqual(downloaded.body,analyzed);
+    await cdnApp.get(sentPhoto).set('Cookie',otherCookie).expect(404);
+    assert.deepEqual(await readdir(path.join(uploadRoot,'private')),diskFiles);
+    assert.equal(fixture.objects.size,4);
 
     const guided = `${base}/tutorial/progress`;
     const runId = randomUUID();

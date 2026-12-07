@@ -1,8 +1,6 @@
 import { Router, type Response } from 'express';
 import multer from 'multer';
 import rateLimit from 'express-rate-limit';
-import { unlink } from 'node:fs/promises';
-import path from 'node:path';
 import { z } from 'zod';
 import type { Pool, PoolConnection } from 'mysql2/promise';
 import type { MemberAuth } from '../member-auth/service.js';
@@ -11,7 +9,8 @@ import { HttpError } from '../../utils/http.js';
 import { rows,bootstrap,profile,progress,journal,owned } from './data.js';
 import { avatarProfileUpdate, profileUpdate, updateProfile } from './profile-update.js';
 import {petRouter} from './pet-routes.js';
-import { privateImage } from './media.js';
+import { discardUnrecordedPhoto, readPrivatePhoto, recordPrivateImage, stagePrivateImage } from './media.js';
+import type { PhotoCdn } from '../../integrations/cdn/client.js';
 import { conversation,generateTurn,newConversation,messageInput } from './chat.js';
 import { createAI, type AIService } from '../../integrations/ai/router.js';
 import { memberReply } from '../../integrations/ai/style.js';
@@ -31,7 +30,7 @@ const prefs=z.object({region:z.string().trim().max(160).optional(),careFocus:z.a
 const upload=multer({storage:multer.memoryStorage(),limits:{fileSize:5*1024*1024,files:1,fields:0}}).single('image');
 const avatarUpload=multer({storage:multer.memoryStorage(),limits:{fileSize:5*1024*1024,files:1,fields:1,fieldSize:4096}}).single('image');
 
-export function memberRouter(pool:Pool,auth:MemberAuth,root:string,ai:AIService=createAI(),bulkLimit=50,clock=()=>new Date(),weather?:WeatherService) {
+export function memberRouter(pool:Pool,auth:MemberAuth,root:string,ai:AIService=createAI(),bulkLimit=50,clock=()=>new Date(),weather?:WeatherService,cdn?:PhotoCdn) {
   const router=Router();
   router.use(petRouter(pool,auth,bulkLimit,clock));
   mountNotificationRoutes(router,pool,auth,clock);
@@ -50,26 +49,23 @@ export function memberRouter(pool:Pool,auth:MemberAuth,root:string,ai:AIService=
     const image=req.file;
     if(!image) throw new HttpError(422,'Pilih gambar.');
     const changes=avatarProfileUpdate(req.body);
-    let target='';
-    try {
-      const data=await mutate(res,async db=>{
-        await updateProfile(db,user(res),changes);
-        const media=await privateImage(db,root,user(res),image.buffer);
-        target=media.target;
-        await db.execute('UPDATE users SET avatar_url=? WHERE id=?',[media.storagePath,user(res)]);
-        return {storagePath:media.storagePath};
-      });
-      res.json({success:true,data});
-    } catch(e) {if(target) await unlink(target).catch(()=>{});throw e;}
+    const staged=await stagePrivateImage(root,image.buffer,cdn);
+    await mutate(res,async db=>{
+      await updateProfile(db,user(res),changes);
+      await recordPrivateImage(db,user(res),staged,'Foto profil');
+      await db.execute('UPDATE users SET avatar_url=? WHERE id=?',[staged.storagePath,user(res)]);
+    }).catch(async error=>{await discardUnrecordedPhoto(pool,staged.storagePath,staged);throw error;});
+    res.json({success:true,data:{storagePath:staged.storagePath}});
   });
   router.get('/media/:filename',async(req,res)=>{
     const filename=z.string().regex(/^[a-f0-9-]{36}\.webp$/).parse(req.params.filename);
-    const assets=await rows(pool,`SELECT a.id FROM media_assets a WHERE a.storage_path=? AND a.uploaded_by=? AND a.visibility='private'
+    const [asset]=await rows(pool,`SELECT a.original_name FROM media_assets a WHERE a.storage_path=? AND a.uploaded_by=? AND a.visibility='private'
       AND (EXISTS(SELECT 1 FROM users u WHERE u.id=? AND u.avatar_url=a.storage_path)
         OR EXISTS(SELECT 1 FROM chat_messages m JOIN chat_conversations c ON c.id=m.conversation_id WHERE m.media_asset_id=a.id AND c.user_id=?))`,
       [`/api/v1/member/media/${filename}`,user(res),user(res),user(res)]);
-    if(!assets.length) throw new HttpError(404,'Gambar tidak ditemukan.');
-    res.sendFile(filename,{root:path.resolve(root,'private')});
+    if(!asset) throw new HttpError(404,'Gambar tidak ditemukan.');
+    const image=await readPrivatePhoto(root,filename,asset.original_name,cdn);
+    res.set('Cache-Control','private, no-store').type('image/webp').send(image);
   });
   router.get('/preferences',async(_req,res)=>res.json({success:true,data:await profile(pool,user(res))}));
   router.patch('/preferences',async(req,res)=>{
@@ -120,15 +116,17 @@ export function memberRouter(pool:Pool,auth:MemberAuth,root:string,ai:AIService=
   router.post('/chat/conversations/:id/messages',consultationLimit,async(req,res)=>{
     const started = performance.now();
     const key=id.parse(req.params.id),b=messageInput.parse(req.body);
-    await generateTurn(pool,auth,ai,root,res.locals.member,res.locals.memberToken,key,b,weather);
+    await generateTurn(pool,auth,ai,root,res.locals.member,res.locals.memberToken,key,b,weather,cdn);
     const data = await conversation(pool,user(res),key,0,ai.memberDisplay);
     if (ai.memberDisplay.latency) res.set('Server-Timing', `turn;dur=${Math.round(performance.now() - started)}`);
     res.json({success:true,data});
   });
   router.post('/chat/media',consultationLimit,upload,async(req,res)=>{
-    if(!req.file) throw new HttpError(422,'Pilih gambar.');let target='';
-    try {const data=await mutate(res,async db=>{const media=await privateImage(db,root,user(res),req.file!.buffer,'Foto konsultasi');target=media.target;return {id:media.id};});res.status(201).json({success:true,data});}
-    catch(e){if(target)await unlink(target).catch(()=>{});throw e;}
+    if(!req.file) throw new HttpError(422,'Pilih gambar.');
+    const staged=await stagePrivateImage(root,req.file.buffer,cdn);
+    const id=await mutate(res,db=>recordPrivateImage(db,user(res),staged,'Foto konsultasi'))
+      .catch(async error=>{await discardUnrecordedPhoto(pool,staged.storagePath,staged);throw error;});
+    res.status(201).json({success:true,data:{id}});
   });
   return router;
 }
