@@ -1,3 +1,4 @@
+import { AdminLink } from './AdminLink.tsx';
 import {findCultivationTutorial} from '../../backend/src/content/cultivation.ts';
 import {getPetAnimationPackage} from '../features/pets/animation/registry.ts';
 
@@ -31,14 +32,14 @@ export function DashboardReadiness({data}: {data: DashboardReadinessData}) {
   return <section className="admin-panel admin-readiness" aria-labelledby="app-readiness-heading">
     <h2 id="app-readiness-heading">Kesiapan aplikasi</h2>
     <dl>
-      <div><dt><a href="/admin/members">Anggota KWT aktif</a></dt><dd>{activeMembers === null ? status.unavailable : number.format(activeMembers)}</dd></div>
-      <div><dt><a href="/admin/pets">Jenis tampil di aplikasi</a></dt><dd>{publishedSpecies ? number.format(publishedSpecies.length) : status.unavailable}</dd></div>
-      <div><dt><a href="/admin/pet-animation-preview">Animasi Pet</a></dt><dd>{publishedSpecies && animations !== undefined ? `${animations} dari ${publishedSpecies.length} jenis tampil` : status.unavailable}</dd></div>
-      <div><dt><a href="/admin/guides/tutorials">Tutorial Budidaya animasi</a></dt><dd>{tutorials === undefined ? status.unavailable : `${tutorials} jenis tampil`}</dd></div>
-      <div><dt><a href="/admin/ai-playground#playground-knowledge">Pengetahuan lokal</a></dt><dd>{knowledge ? status[knowledge.state] : status.unavailable}{knowledge && knowledge.state !== 'disabled' && <small>{number.format(knowledge.documents)} dokumen</small>}</dd></div>
-      <div><dt><a href="/admin/ai-playground">Konfigurasi Tanya Tani</a></dt><dd><span>{aiStatus}</span>{ai.enabled && ai.mode && modes[ai.mode] && <small>{modes[ai.mode]}</small>}</dd></div>
-      <div><dt><a href="/admin/settings#schedule-readiness">Skema perawatan dan pengingat</a></dt><dd>{status[database]}</dd></div>
-      <div><dt><a href="/admin/settings#schedule-readiness">Notifikasi perangkat</a></dt><dd>{status[push]}</dd></div>
+      <div><dt><AdminLink href="/admin/members">Anggota KWT aktif</AdminLink></dt><dd>{activeMembers === null ? status.unavailable : number.format(activeMembers)}</dd></div>
+      <div><dt><AdminLink href="/admin/pets">Jenis tampil di aplikasi</AdminLink></dt><dd>{publishedSpecies ? number.format(publishedSpecies.length) : status.unavailable}</dd></div>
+      <div><dt><AdminLink href="/admin/pet-animation-preview">Animasi Pet</AdminLink></dt><dd>{publishedSpecies && animations !== undefined ? `${animations} dari ${publishedSpecies.length} jenis tampil` : status.unavailable}</dd></div>
+      <div><dt><AdminLink href="/admin/guides/tutorials">Tutorial Budidaya animasi</AdminLink></dt><dd>{tutorials === undefined ? status.unavailable : `${tutorials} jenis tampil`}</dd></div>
+      <div><dt><AdminLink href="/admin/ai-playground#playground-knowledge">Pengetahuan lokal</AdminLink></dt><dd>{knowledge ? status[knowledge.state] : status.unavailable}{knowledge && knowledge.state !== 'disabled' && <small>{number.format(knowledge.documents)} dokumen</small>}</dd></div>
+      <div><dt><AdminLink href="/admin/ai-playground">Konfigurasi Tanya Tani</AdminLink></dt><dd><span>{aiStatus}</span>{ai.enabled && ai.mode && modes[ai.mode] && <small>{modes[ai.mode]}</small>}</dd></div>
+      <div><dt><AdminLink href="/admin/settings#schedule-readiness">Skema perawatan dan pengingat</AdminLink></dt><dd>{status[database]}</dd></div>
+      <div><dt><AdminLink href="/admin/settings#schedule-readiness">Notifikasi perangkat</AdminLink></dt><dd>{status[push]}</dd></div>
     </dl>
   </section>;
 }

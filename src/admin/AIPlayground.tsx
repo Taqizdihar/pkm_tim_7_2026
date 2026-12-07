@@ -1,3 +1,4 @@
+import { AdminLink } from './AdminLink.tsx';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { AssistantTypingIndicator } from '../components/consultation/AssistantTypingIndicator.tsx';
 import { AnswerText } from '../components/consultation/AnswerText.tsx';
@@ -110,7 +111,7 @@ export function AIPlayground() {
       {settings && <p>Konfigurasi anggota · {modes[settings.mode] ?? 'Belum tersedia'}</p>}</div>
       <div className="playground-header-links">
         <a href="#playground-knowledge">Pengetahuan lokal</a>
-        <a href="/admin/settings#admin-ai-title">Diagnostik AI</a>
+        <AdminLink href="/admin/settings#admin-ai-title">Diagnostik AI</AdminLink>
       </div>
     </header>
     <div className="playground-layout">

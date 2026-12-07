@@ -11,7 +11,7 @@ const petManagementSteps = [
   'pet.manage-active', 'pet.edit', 'pet.edit-fields', 'pet.archive', 'pet.archive-review',
   'pet.archived', 'pet.archived-item', 'pet.restore', 'pet.archive-empty',
 ] as const;
-const journalSteps = ['journal.open', 'journal.records', 'journey.open', 'journey.rank', 'journey.points'] as const;
+const journalSteps = ['journal.open', 'journal.records'] as const;
 const profileSteps = ['profile.edit', 'profile.edit-fields', 'profile.avatar', 'profile.password'] as const;
 
 export const TUTORIAL_CHAPTER_STEPS = {

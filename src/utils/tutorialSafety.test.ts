@@ -31,7 +31,6 @@ test('learning only allows audited reads, location search, progress, and logout'
       ['/member/notifications/22/read', 'PATCH'],
       ['/member/notifications/22/dismiss', 'PATCH'],
       ['/member/notifications/read-all', 'POST'],
-      ['/member/rewards/daily', 'POST'],
       ['/member/weather/location', 'PUT'],
       ['/member/weather/location', 'DELETE'],
       ['/member/weather/location', 'PATCH'],
@@ -57,7 +56,7 @@ test('learning only allows audited reads, location search, progress, and logout'
   } finally {
     release();
   }
-  await memberApi('/member/rewards/daily', 'POST', {});
+  await memberApi('/member/profile', 'PATCH', { name: 'Anggota' });
   assert.equal(fetch.mock.callCount(), 7);
 });
 

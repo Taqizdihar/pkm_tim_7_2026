@@ -1,5 +1,5 @@
 ﻿import {useEffect, useRef, useState} from 'react';
-import {Bell, Bird, BookOpen, Check, ChevronRight, CircleCheck, CircleHelp, Clock3, Fish, History, NotebookPen, Plus, Sprout, Trophy, Users, Volume2, VolumeX} from 'lucide-react';
+import {Bell, Bird, BookOpen, ChevronRight, CircleCheck, CircleHelp, Clock3, Fish, History, NotebookPen, Plus, Sprout, Users, Volume2, VolumeX} from 'lucide-react';
 import type {ActiveScreen, PetType, UserProfile} from '../../types/index.ts';
 import type {Cultivation, InstanceSchedule} from '../../api/memberTypes.ts';
 import type {CareOccurrence,CareOutcome} from '../../api/careConditionTypes.ts';
@@ -106,10 +106,6 @@ interface PetsHomeProps {
   onOpenOccurrence:(item:CareOccurrence)=>void;
   unreadCount:number;
   onNotifications:()=>void;
-  totalCareCount: number;
-  totalPoints: number;
-  streakDays: number;
-  dailyClaimed: boolean;
   obscured: boolean;
   animationPaused?: boolean;
   careSuccessId?: string;
@@ -124,15 +120,14 @@ interface PetsHomeProps {
   onComplete: (entry: InstanceSchedule) => Promise<unknown>;
   onNavigate: (screen: ActiveScreen) => void;
   onSound: () => void;
-  onReward: () => void;
   onTutorial: (element: HTMLElement) => void;
   onCultivationTutorial: () => void;
   tutorialInvitation?: ReactNode;
 }
 
-export function PetsHome({pet, pets, type, ready, profile, now, schedules,agenda,conditionStatus,stale,onOpenOccurrence,unreadCount,onNotifications,totalCareCount, totalPoints, streakDays,
-  dailyClaimed, obscured, animationPaused = false, careSuccessId,careOutcome,onSelectCategory, onPick, onAdd, onDetail,
-  onCare, onBulk, onPhoto, onComplete, onNavigate, onSound, onReward,onTutorial,onCultivationTutorial,tutorialInvitation}: PetsHomeProps) {
+export function PetsHome({pet, pets, type, ready, profile, now, schedules,agenda,conditionStatus,stale,onOpenOccurrence,unreadCount,onNotifications,
+  obscured, animationPaused = false, careSuccessId,careOutcome,onSelectCategory, onPick, onAdd, onDetail,
+  onCare, onBulk, onPhoto, onComplete, onNavigate, onSound,onTutorial,onCultivationTutorial,tutorialInvitation}: PetsHomeProps) {
   const [weather, setWeather] = useState(false);
   const scene = useTutorialScene();
   const weatherOpen = weather || scene?.panel === 'weather' || scene?.panel === 'location';
@@ -248,10 +243,6 @@ export function PetsHome({pet, pets, type, ready, profile, now, schedules,agenda
             <button type="button" data-tour="home.consultation-history" onClick={() => onNavigate('chat_history')}><History size={23}/><span>Riwayat konsultasi</span><ChevronRight size={17}/></button>
             <WeatherSummary onOpen={() => setWeather(true)}/>
           </div>
-        </section>
-        <section className="gh-journey" aria-label="Perjalanan tani">
-          <button type="button" className="gh-journey-link" data-tour="home.farm-journey" onClick={() => onNavigate('rank_petani')}><span className="gh-journey-icon"><Trophy size={22}/></span><span><strong>Perjalanan tani</strong><small>{totalCareCount} kegiatan · {totalPoints} poin{streakDays ? ` · ${streakDays} hari rutin` : ''}</small></span><ChevronRight size={18}/></button>
-          <button type="button" className={`gh-checkin ${dailyClaimed ? 'is-done' : ''}`} disabled={dailyClaimed} onClick={onReward}>{dailyClaimed ? <><Check size={17}/>Kunjungan hari ini tercatat</> : <>Catat kunjungan hari ini <span>+5 poin</span></>}</button>
         </section>
       </div>
     </div>

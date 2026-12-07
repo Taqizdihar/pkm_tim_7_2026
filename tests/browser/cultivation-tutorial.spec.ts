@@ -119,7 +119,6 @@ test('member can learn without Pets, resume, replay, and finish without creating
   expect(states.a.chats).toHaveLength(0);
   expect(states.a.cultivations).toHaveLength(0);
   expect(states.a.careRecords).toHaveLength(0);
-  expect(states.a.totalPoints).toBe(0);
   expect(states.a.schedules).toHaveLength(0);
   expect([...new Set(writes)]).toEqual([`PATCH /api/v1${cultivationProgressPath}`]);
   await page.goto(library + '&species=sorgum');

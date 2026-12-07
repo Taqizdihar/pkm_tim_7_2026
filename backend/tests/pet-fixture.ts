@@ -16,8 +16,6 @@ export function petFixture(){
     if(sql.includes('LIMIT 0')){if(!state.ready)throw Object.assign(Error('missing'),{code:'ER_BAD_FIELD_ERROR'});return [[]];}
     if(sql.includes('COUNT(DISTINCT cl.batch_id)')){const logs=ownLogs(p[0]);return [[{total:new Set(logs.filter(l=>l.batch_id).map(l=>l.batch_id)).size+logs.filter(l=>!l.batch_id).length}]];}
     if(sql.includes('COUNT(*) AS total FROM care_logs'))return [[{total:ownLogs(p[0]).length}]];
-    if(sql.includes('SUM(points)'))return [[{total:5}]];
-    if(sql.includes('source_reference AS day'))return [[{day:new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta'}).format(new Date())}]];
     if(sql.includes('preferences_json FROM user_preferences'))return [[{preferences_json:state.preferences}]];
     if(sql.includes('FROM cultivation_categories'))return [categories];
     if(sql.startsWith('SELECT id,category_id FROM species'))return [species.filter(s=>s.slug===p[0]&&s.status==='published')];

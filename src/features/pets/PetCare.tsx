@@ -93,7 +93,7 @@ export function BulkCare({pets,initialSpecies,visiblePet,sound,takeReaction,limi
       {reaction&&<><PetPreview pet={pets.find(p=>p.id===reaction.pet.id)??reaction.pet} sound={sound} event={reaction.event}/><p>{reaction.pet.nickname!==reaction.pet.species.name&&<><strong>{reaction.pet.nickname}</strong> · </>}{petDescription(reaction.pet)}</p></>}
       <button className="app-button" autoFocus onClick={onClose}>Selesai</button>
     </>:<form className="pet-form" onSubmit={e=>{e.preventDefault();void record();}}>
-      <p>Pilih Pet sejenis yang sudah Anda rawat. Satu kegiatan bersama dihitung satu kali dalam perjalanan tani.</p>
+      <p>Pilih Pet sejenis yang sudah Anda rawat. Jurnal menyimpan hasilnya sebagai satu kegiatan.</p>
       {!eligible.length?<p>Tambahkan atau konfirmasikan Pet aktif dengan tindakan perawatan terlebih dahulu.</p>:<><label>Jenis budidaya<select disabled={busy} value={speciesId} onChange={e=>{setSpeciesId(e.target.value);setSelected([]);setActionId('');setConfirmed(false);}}>{species.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
       <label>Perawatan<select disabled={busy} value={action?.id||''} onChange={e=>{setActionId(e.target.value);setConfirmed(false);}}>{descriptor?.careActions.map(a=><option key={a.associationId} value={a.id}>{a.label}</option>)}</select></label>
       <div className="pet-select-heading" data-tour="care.bulk-selection"><strong>Pilih Pet</strong><button type="button" className="text-button" disabled={busy||scoped.length>limit} onClick={()=>{setSelected(selected.length===scoped.length?[]:scoped.map(p=>p.id));setConfirmed(false);}}>{selected.length===scoped.length?'Batal pilih semua':'Pilih semua jenis ini'}</button></div>

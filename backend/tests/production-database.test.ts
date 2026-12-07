@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import test from 'node:test';
 import mysql, { type RowDataPacket } from 'mysql2/promise';
 import argon2 from 'argon2';
@@ -26,6 +28,7 @@ test('fresh production database installs, supports public registration and prese
   };
   const installer = await mysql.createConnection({...connection, multipleStatements: true});
   const pool = mysql.createPool(connection);
+  const uploadRoot = await mkdtemp(path.join(tmpdir(),'virtual-farm-test-'));
   try {
     const [preflight] = await installer.query<RowDataPacket[][]>(await sql('00_preflight'));
     assert.equal(preflight[0][0].schema_name, schema);
@@ -47,7 +50,7 @@ test('fresh production database installs, supports public registration and prese
     await checkDatabase(pool, schema!);
     assert.equal(await planningReady(pool), true);
     const origin = 'http://localhost:3000';
-    const app = createApp({pool, catalog: createCatalogRepository(pool), frontendOrigin: origin, trustedProxies:['127.0.0.1'],
+    const app = createApp({pool, uploadRoot, catalog: createCatalogRepository(pool), frontendOrigin: origin, trustedProxies:['127.0.0.1'],
       checkDatabase: () => checkDatabase(pool, schema!)});
     for (const endpoint of ['member-schema', 'multi-pet-schema', 'care-condition-schema', 'notification-schema', 'push-schema']) {
       const response = await request(app).get(`/api/v1/health/${endpoint}`).expect(200);
@@ -101,11 +104,28 @@ test('fresh production database installs, supports public registration and prese
     assert.equal(sessions[0].token_hash,digest(rawToken));
     const empty = (await applicant.get('/api/v1/member/bootstrap').expect(200)).body.data;
     assert.deepEqual([empty.cultivations,empty.schedules,empty.careRecords],[[],[],[]]);
-    assert.equal(empty.totalPoints,0);
+    assert.equal(empty.totalCareCount,0);
     await applicant.get('/api/v1/admin/members').expect(401);
     await authorize(applicant.post('/api/v1/auth/logout'),csrfToken).send({}).expect(200);
     await request(app).get('/api/v1/auth/me').set('Cookie',cookie).expect(401);
-    await applicant.post('/api/v1/auth/login').set('Origin',origin).send({identifier:'+62 812 4440 0001',password:memberPassword}).expect(200);
+    const applicantLogin = await applicant.post('/api/v1/auth/login').set('Origin',origin)
+      .send({identifier:'+62 812 4440 0001',password:memberPassword}).expect(200);
+    const editProfile = () => authorize(applicant.patch('/api/v1/member/profile'),applicantLogin.body.data.csrfToken);
+    await applicant.patch('/api/v1/member/profile').set('Origin',origin).send({username:'taniku'}).expect(403);
+    await editProfile().send({phone_number:null,username:null}).expect(422);
+    const edited = await editProfile().send({phone_number:'+62 812 4440 0010',username:'TaniKu',region:'Bandung',careFocus:['ikan']}).expect(200);
+    assert.deepEqual([edited.body.data.phoneNumber,edited.body.data.username,edited.body.data.region,edited.body.data.careFocus],
+      ['081244400010','taniku','Bandung',['ikan']]);
+    const signIn = (identifier: string) => request(app).post('/api/v1/auth/login').set('Origin',origin).set('X-Forwarded-For','198.51.100.3')
+      .send({identifier,password:memberPassword});
+    await signIn('taniku').expect(200);
+    await signIn('081244400010').expect(200);
+    await signIn(registerInput.phone_number).expect(401);
+    const cleared = await editProfile().send({phone_number:registerInput.phone_number,username:null}).expect(200);
+    assert.equal(cleared.body.data.username,'');
+    const [[afterClear]] = await pool.execute<RowDataPacket[]>('SELECT username FROM users WHERE id=?',[applicantId]);
+    assert.equal(afterClear.username,null);
+    await signIn('taniku').expect(401);
 
     const duplicatePhone = await register(applicant).send({...registerInput,phone_number:'6281244400001'}).expect(409);
     const [first,second] = await Promise.all([
@@ -118,6 +138,21 @@ test('fresh production database installs, supports public registration and prese
     assert.equal(loser.status,409);
     assert.deepEqual(loser.body,duplicatePhone.body);
     assert.equal(loser.headers['set-cookie'],undefined);
+    const conflict = await editProfile().send({phone_number:'081244400002',region:'Tidak disimpan'}).expect(409);
+    assert.equal(conflict.body.error.code,'IDENTIFIER_CONFLICT');
+    const unchanged = await applicant.get('/api/v1/member/profile').expect(200);
+    assert.equal(unchanged.body.data.region,'Bandung');
+    const editAvatar = () => authorize(applicant.post('/api/v1/member/profile/avatar'),applicantLogin.body.data.csrfToken);
+    await editAvatar().field('profile',JSON.stringify({region:'Tidak disimpan'}))
+      .attach('image',Buffer.from('invalid image'),'bad.png').expect(400);
+    await applicant.get('/api/v1/member/profile').expect(200,unchanged.body);
+    const image = await readFile(new URL('../../public/assets/generated/logo-kwt-dewi-sri.png',import.meta.url));
+    const avatar = await editAvatar().field('profile',JSON.stringify({region:'Cipagalo'}))
+      .attach('image',image,'photo.png').expect(200);
+    const withAvatar = await applicant.get('/api/v1/member/profile').expect(200);
+    assert.equal(withAvatar.body.data.region,'Cipagalo');
+    assert.equal(withAvatar.body.data.avatarUrl,avatar.body.data.storagePath);
+    await applicant.get(avatar.body.data.storagePath).expect(200).expect('Content-Type',/image\/webp/);
     const duplicateEmail=await register(applicant).send({...registerInput,phone_number:'081244400003',email:'MEMBER@example.test'}).expect(409);
     assert.deepEqual(duplicateEmail.body,duplicatePhone.body);
     await register(request.agent(app),'198.51.100.2').send({...registerInput,phone_number:'081244400003',email:' '}).expect(201);
@@ -199,5 +234,6 @@ test('fresh production database installs, supports public registration and prese
   } finally {
     await installer.end();
     await pool.end();
+    await rm(uploadRoot,{recursive:true,force:true});
   }
 });

@@ -23,7 +23,7 @@ const memberContent: Record<string, unknown> = {
       soundEnabled:false,reminderEnabled:false,textSize:'medium',language:'Indonesia',avatarUrl:'/assets/generated/avatar-penyuluh.png',isLoggedIn:true},
     cultivations:[], selectedCultivations:{tunas:null,koki:null,kuning:null}, activePetType:'tunas',
     schedules:[], careRecords:[], journalTotal:0, journalHasMore:false, multiPetReady:true, bulkCareMaxPets:50,
-    totalCareCount:0, totalPoints:0, streakDays:0, dailyRewardDate:'',
+    totalCareCount:0,
   },
   '/api/v1/member/chat/conversations': [],
   '/api/v1/member/chat/capabilities': {externalEnabled:false,imageAnalysis:false,connectionVerified:false,localFallback:true},

@@ -57,7 +57,7 @@ for (const width of [320, 390]) test(`all member bottom sheets slide in and drag
     ['beranda', 'Rawat'], ['beranda', 'Lihat detail Sorgum'], ['beranda', /^Cuaca tani/],
     ['jadwal', 'Tambah jadwal'], ['chat_ai', 'Lampirkan foto'],
     ['pengaturan', 'Bahasa Bahasa Indonesia'], ['pengaturan', 'Cara memakai Dewi Sri Panduan awal dan panduan per fitur'],
-    ['pengaturan', 'Tentang Dewi Sri Teman merawat kebun dan ternak'], ['pengaturan', 'Keluar ke layar awal'],
+    ['pengaturan', 'Tentang Virtual Farm Teman merawat kebun dan ternak'], ['pengaturan', 'Keluar ke layar awal'],
   ];
   for (const [screen, name] of cases) {
     await page.goto(`/?screen=${screen}`);

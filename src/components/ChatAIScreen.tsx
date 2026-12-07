@@ -7,6 +7,7 @@ import { playPop } from '../utils/audioEffects.ts';
 import { SPECIES } from '../data/species.ts';
 import { Dialog } from './ui/Dialog.tsx';
 import {memberApi,MemberApiError,memberSessionGeneration,uploadDataImage} from '../api/memberApi.ts';
+import {MemberSectionHeader} from './ui/MemberSectionHeader.tsx';
 import {AnswerText} from './consultation/AnswerText.tsx';
 import {AnswerAttribution} from './consultation/AnswerAttribution.tsx';
 import {AssistantTypingIndicator} from './consultation/AssistantTypingIndicator.tsx';
@@ -485,9 +486,7 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
 
   return (
     <section ref={screenRef} className="consultation-screen" aria-label="Tanya Tani">
-      <header className="consultation-header">
-        <div className="consultation-header-inner">
-          <div className="consultation-heading"><span className="consultation-mark"><Leaf size={24} aria-hidden="true" /></span><div><h1>Tanya Tani</h1><p>Panduan tanaman & ternak</p></div></div>
+      <MemberSectionHeader className="consultation-header" title="Tanya Tani" subtitle="Panduan tanaman & ternak" icon={<Leaf size={24} />}>
           <div className="consultation-header-actions consultation-header-tools">
             <button type="button" onClick={() => setShowPrivacy(true)} aria-label="Privasi Tanya Tani" title="Privasi Tanya Tani">
               <Info size={20} aria-hidden="true" />
@@ -499,8 +498,7 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
               <Plus size={20} aria-hidden="true"/>
             </button>}
           </div>
-        </div>
-      </header>
+      </MemberSectionHeader>
 
       <main className="consultation-main">
         {capabilities&&!capabilities.externalEnabled&&<aside className="consultation-mode-note"><Info size={16} /><p>{capabilities.localFallback===false?'Konsultasi sedang tidak tersedia':'Panduan lokal'}</p></aside>}

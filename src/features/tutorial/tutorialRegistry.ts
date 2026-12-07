@@ -18,7 +18,7 @@ export type TutorialAction =
   | 'open-schedule' | 'open-calendar' | 'previous-week' | 'select-calendar-day' | 'open-schedule-editor' | 'open-notifications'
   | 'open-weather' | 'open-location' | 'open-chat' | 'open-photo' | 'open-history' | 'open-profile' | 'go-home'
   | 'open-install-help' | 'open-push-devices' | 'open-edit-pet' | 'open-archive-pet' | 'open-archived-list'
-  | 'open-archived-pet' | 'open-journal' | 'open-journey' | 'open-profile-editor' | 'open-cultivation' | 'advance-cultivation';
+  | 'open-archived-pet' | 'open-journal' | 'open-profile-editor' | 'open-cultivation' | 'advance-cultivation';
 
 export type CultivationDemoView = 'library' | 'intro' | 'playing' | 'paused' | 'replaying' | 'second' | 'last' | 'complete';
 
@@ -77,7 +77,7 @@ export const TUTORIAL_CHAPTERS: ReadonlyArray<{id: TutorialChapterId; title: str
   { id: 'intro', title: 'Panduan awal', description: 'Kenali Pet, perawatan, Tutorial Budidaya, jadwal, dan Tanya Tani.' },
   { id: 'introduction', title: 'Mengenal Dewi Sri', description: 'Temukan Pet dan informasi perawatan di Beranda.' },
   { id: 'pet-management', title: 'Menambah dan mengelola Pet', description: 'Pelajari cara menambah, mengubah, mengarsipkan, dan memulihkan Pet.' },
-  { id: 'pet-care', title: 'Merawat Pet', description: 'Periksa kondisi Pet, lihat jurnal, dan kenali Perjalanan Tani.' },
+  { id: 'pet-care', title: 'Merawat Pet', description: 'Periksa kondisi Pet dan baca riwayatnya di jurnal perawatan.' },
   { id: 'cultivation-tutorial', title: 'Belajar Tutorial Budidaya', description: 'Coba panduan menanam dengan animasi, tips, dan langkah yang dapat diulang.' },
   { id: 'care-planning', title: 'Mengatur rencana perawatan', description: 'Baca saran perawatan dan kenali pilihan pengulangan jadwal.' },
   { id: 'schedule', title: 'Menggunakan jadwal', description: 'Pilih tanggal dan lihat kegiatan yang perlu dicatat.' },
@@ -389,7 +389,7 @@ const content: Record<TutorialStepId, StepContent> = {
   'profile.edit': step('pengaturan', 'profile.edit', 'Ubah profil',
     'Buka Ubah profil untuk memeriksa nama panggilan dan informasi kebun Anda.', {action:'open-profile-editor'}),
   'profile.edit-fields': step('edit_profile', 'profile.edit-fields', 'Informasi profil',
-    'Sesuaikan nama panggilan, kota atau kabupaten, dan jenis budidaya yang Anda minati. Hubungi pengelola untuk mengubah identitas masuk.'),
+    'Sesuaikan nama panggilan, nomor HP, username, dan informasi kebun. Nomor HP dan username bisa digunakan untuk masuk.'),
   'profile.avatar': step('edit_profile', 'profile.avatar', 'Foto profil',
     'Di luar panduan, pilih Ganti foto dan simpan perubahan setelah pratinjau sesuai.'),
   'profile.password': step('pengaturan', 'profile.password', 'Ubah kata sandi',
@@ -401,13 +401,6 @@ const content: Record<TutorialStepId, StepContent> = {
     {action:'open-journal'}),
   'journal.records': step('jurnal', 'journal.records', 'Baca catatan perawatan',
     'Jurnal memuat nama Pet, kegiatan, dan waktunya. Kondisi Pet virtual mengikuti catatan ini. Periksa langsung tanaman atau hewan untuk mengetahui kesehatannya.'),
-  'journey.open': step('beranda', 'home.farm-journey', 'Buka Perjalanan Tani',
-    'Pilih Perjalanan tani di Beranda untuk melihat perkembangan kebiasaan perawatan di aplikasi.',
-    {action:'open-journey'}),
-  'journey.rank': step('rank_petani', 'journey.rank', 'Jenjang perawatan',
-    'Jenjang naik seiring bertambahnya catatan perawatan. Gunakan catatan tersebut sebagai pengingat kebiasaan merawat.'),
-  'journey.points': step('rank_petani', 'journey.points', 'Poin aplikasi',
-    'Poin harian mencatat aktivitas di Dewi Sri. Untuk menilai hasil budidaya, lihat kondisi tanaman, hewan, atau hasil panen secara langsung.'),
   'cultivation.discovery': step('beranda', 'home.cultivation-guide', 'Belajar cara budidaya',
     'Tutorial Budidaya berisi contoh cara menanam hingga memanen. Anda dapat belajar kapan saja, termasuk sebelum punya Pet.'),
   'cultivation.open': step('beranda', 'home.cultivation-guide', 'Temukan Tutorial Budidaya',

@@ -17,7 +17,7 @@ export async function memberFixture(page:Page,authenticated=true,options:{empty?
   let logged=authenticated,restricted=false,current='a',csrf='fixture-member';
   let registeredPhone:string|undefined,registeredEmail:string|undefined;
   const states:Record<string,any>={};
-  const make=(id:string)=>({profile:{name:`Anggota ${id.toUpperCase()}`,region:'Bandung',email:`${id}@example.test`,phoneNumber:'081234567890',careFocus:['tanaman'],soundEnabled:false,reminderEnabled:false,textSize:'medium',language:'Indonesia',avatarUrl:'/assets/generated/avatar-penyuluh.png',isLoggedIn:true},cultivations:options.empty?[]:[fixturePet('1'),fixturePet('2','lele'),fixturePet('3','petelur')],selectedCultivations:{tunas:options.empty?null:'1',koki:options.empty?null:'2',kuning:options.empty?null:'3'},activePetType:'tunas',schedules:[],careRecords:[],journalTotal:0,journalHasMore:false,multiPetReady:true,bulkCareMaxPets:50,totalCareCount:0,totalPoints:0,streakDays:0,dailyRewardDate:'',chats:[]});
+  const make=(id:string)=>({profile:{name:`Anggota ${id.toUpperCase()}`,region:'Bandung',email:`${id}@example.test`,phoneNumber:'081234567890',careFocus:['tanaman'],soundEnabled:false,reminderEnabled:false,textSize:'medium',language:'Indonesia',avatarUrl:'/assets/generated/avatar-penyuluh.png',isLoggedIn:true},cultivations:options.empty?[]:[fixturePet('1'),fixturePet('2','lele'),fixturePet('3','petelur')],selectedCultivations:{tunas:options.empty?null:'1',koki:options.empty?null:'2',kuning:options.empty?null:'3'},activePetType:'tunas',schedules:[],careRecords:[],journalTotal:0,journalHasMore:false,multiPetReady:true,bulkCareMaxPets:50,totalCareCount:0,chats:[]});
   const get=()=>states[current]||(states[current]=make(current));
   const session=()=>({id:current,name:get().profile.name,must_change_password:Number(restricted),csrfToken:csrf});
   const handle=async(route:any)=>{
@@ -69,7 +69,19 @@ export async function memberFixture(page:Page,authenticated=true,options:{empty?
       return send({items,evaluatedAt:data.evaluatedAt,earliestTrackingDate:data.earliestTrackingDate,historyIncomplete:!!data.historyIncomplete});
     }
     if(p==='/member/preferences'){Object.assign(data.profile,b);return send(data.profile);}
-    if(p==='/member/profile'){Object.assign(data.profile,b);return send(data.profile);}
+    if(p==='/member/profile' || p==='/member/profile/avatar'){
+      let changes=b;
+      if(p.endsWith('/avatar')){
+        const form=await new Request(req.url(),{method:'POST',headers:req.headers(),body:req.postDataBuffer()}).formData();
+        changes=JSON.parse(String(form.get('profile')??'{}'));
+        data.profile.avatarUrl='/assets/generated/logo-kwt-dewi-sri.png';
+      }
+      const {phone_number,username,...other}=changes;
+      if(phone_number!==undefined)data.profile.phoneNumber=phone_number??'';
+      if(username!==undefined)data.profile.username=username??'';
+      Object.assign(data.profile,other);
+      return send(data.profile);
+    }
     if(p==='/member/cultivations'&&req.method()==='POST'){
       let pet=data.cultivations.find((p:any)=>p.createRequest===b.client_request_id);
       if(!pet){pet=fixturePet(String(data.cultivations.length+10),b.species_slug,{nickname:b.nickname,petMode:b.pet_mode,quantity:b.quantity,locationLabel:b.location_label,createRequest:b.client_request_id});data.cultivations.push(pet);}
@@ -108,7 +120,6 @@ export async function memberFixture(page:Page,authenticated=true,options:{empty?
       Object.assign(schedule,b);return send(data);
     }
     if(p==='/member/journal')return send({items:data.careRecords.slice(Number(new URL(req.url()).searchParams.get('offset')||0)),total:data.careRecords.length,hasMore:false});
-    if(p==='/member/rewards/daily'){if(!data.dailyRewardDate){data.totalPoints=5;data.dailyRewardDate=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta'}).format(new Date());}return send(data);}
     if(p==='/member/chat/media')return send({id:'1'});
     if(p==='/member/chat/conversations'){
       if(req.method()==='POST'){const chat={id:String(data.chats.length+1),title:b.title,snippet:'',messages:[],updatedAt:new Date().toISOString()};data.chats.push(chat);return send(chat);}

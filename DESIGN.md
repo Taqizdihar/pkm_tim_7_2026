@@ -34,7 +34,7 @@ Daftar Pet memakai satu kolom di ponsel, dua pada layar menengah dan tiga ketika
 ### Tata letak adaptif
 
 - Di bawah 768 px, layar anggota memakai alur satu kolom dan navigasi bawah selebar ruang yang tersedia, termasuk ponsel lanskap.
-- Mulai 768 px, Beranda memakai dua tumpukan mandiri. Habitat dan tindakan berada di kolom utama. Jadwal hari ini dan perjalanan tani berada di kolom pendamping. Di Profil, ringkasan anggota merentang selebar konten, lalu pengaturan dikelompokkan dalam dua tumpukan. Riwayat konsultasi dan formulir dapat memakai kolom tambahan.
+- Mulai 768 px, Beranda memakai dua tumpukan mandiri. Habitat dan tindakan berada di kolom utama. Jadwal hari ini, panduan, dan catatan berada di kolom pendamping. Di Profil, ringkasan anggota merentang selebar konten, lalu pengaturan dikelompokkan dalam dua tumpukan. Riwayat konsultasi dan formulir dapat memakai kolom tambahan.
 - Mulai 1024 px, navigasi utama berpindah menjadi sidebar tetap. Header, pesan, pengantar, dan composer Tanya Tani memakai pusat dan lebar baca yang sama di area isi setelah sidebar.
 - CMS internal memakai sidebar pada layar lebar dan menu yang dapat dibuka serta ditutup dengan keyboard pada layar hingga 860 px. Warna merek tetap sama, tetapi bidang kerja lebih tenang dan padat informasi daripada aplikasi anggota.
 

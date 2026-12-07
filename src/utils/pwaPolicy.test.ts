@@ -20,7 +20,7 @@ test('offline member mutations fail before network or optimistic success',async(
     Object.defineProperty(globalThis,'navigator',{configurable:true,value:{onLine:false}});
     globalThis.fetch=async()=>{calls++;throw new Error('Unexpected network');};
     await assert.rejects(memberApi('/auth/register','POST',{}),{code:'OFFLINE'});
-    await assert.rejects(memberApi('/member/rewards/daily','POST',{}),{code:'OFFLINE'});
+    await assert.rejects(memberApi('/member/profile','PATCH',{name:'Anggota'}),{code:'OFFLINE'});
     await assert.rejects(memberApi('/member/preferences','PATCH',{reminderEnabled:true}),{code:'OFFLINE'});
     assert.equal(calls,0);
   }finally{

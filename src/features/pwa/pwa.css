@@ -34,7 +34,7 @@
   padding-block-start: env(safe-area-inset-top);
   padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
 }
-:root[data-pwa-standalone] :is(.consultation-header, .sc-header, .rank-header) {
+:root[data-pwa-standalone] :is(.member-section-header, .sc-header) {
   top: env(safe-area-inset-top);
 }
 :root[data-pwa-standalone] .garden-dialog[open] {

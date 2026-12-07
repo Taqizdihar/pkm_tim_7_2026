@@ -39,7 +39,6 @@ export function tutorialActionScene(action: TutorialAction, step: TutorialStep, 
     case 'open-chat': return {...here,screen:'chat_ai'};
     case 'open-history': return {...here,screen:'chat_history'};
     case 'open-journal': return {...here,screen:'jurnal'};
-    case 'open-journey': return {...here,screen:'rank_petani'};
     case 'open-profile-editor': return {...here,screen:'edit_profile'};
     case 'open-cultivation': return {...here,screen:'tutorial_budidaya',cultivationView:'library'};
     case 'advance-cultivation': return here;

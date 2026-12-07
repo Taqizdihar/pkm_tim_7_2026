@@ -6,7 +6,7 @@ const sizes = [
   [600, 960], [667, 375], [768, 1024], [820, 1180], [1024, 768],
   [1280, 720], [1366, 768], [1440, 900], [1600, 900], [1920, 1080],
 ];
-const screens = ['beranda', 'pet_saya', 'jadwal', 'jurnal', 'chat_ai', 'chat_history', 'pengaturan', 'rank_petani', 'edit_profile'];
+const screens = ['beranda', 'pet_saya', 'jadwal', 'jurnal', 'chat_ai', 'chat_history', 'pengaturan', 'edit_profile'];
 const errors = new WeakMap<Page, string[]>();
 test.beforeEach(({ page }) => {
   const list: string[] = [];
@@ -29,7 +29,7 @@ async function separate(page: Page, selectors: string[]) {
   expect(intersections).toEqual([]);
 }
 async function checkComposer(page: Page, width: number) {
-  await separate(page, ['.consultation-heading', '.consultation-history-button']);
+  await separate(page, ['.member-section-heading', '.consultation-history-button']);
   await separate(page, ['.consultation-composer-photo', '#consultation-question', '.consultation-send']);
   await separate(page, ['.consultation-composer', '.app-nav', '.consultation-header']);
   const field = page.getByRole('textbox', { name: 'Tulis pertanyaan', exact: true });
@@ -58,7 +58,7 @@ async function checkComposer(page: Page, width: number) {
     expect(await page.evaluate(() => {
       const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
       const main = box('.consultation-main');
-      return ['.consultation-header-inner', '.consultation-entry-actions button', '.consultation-composer'].every(selector => {
+      return ['.member-section-header-inner', '.consultation-entry-actions button', '.consultation-composer'].every(selector => {
         const bounds = box(selector);
         return Math.abs(bounds.left - main.left) < 1 && Math.abs(bounds.right - main.right) < 1;
       });
@@ -131,14 +131,13 @@ for (const [width, height] of sizes) test(`member and CMS layouts have no collis
     await expect(page.locator('.garden-shell')).toBeVisible();
     await noOverflow(page);
     if (screen === 'beranda') {
-      await separate(page, ['.gh-today', '.gh-journey', '.gh-main-actions', '.gh-more']);
+      await separate(page, ['.gh-today', '.gh-main-actions', '.gh-more']);
       await closeStackGap(page, '.gh-today', '.gh-more');
-      await closeStackGap(page, '.gh-more', '.gh-journey');
       await closeStackGap(page, '.gh-garden', '.gh-main-actions');
     }
     if (screen === 'chat_ai') await checkComposer(page, width);
     if (screen === 'pengaturan') {
-      await closeStackGap(page, '.sc-rank-card', '#sc-text-title');
+      await closeStackGap(page, '.sc-profile-card', '#sc-text-title');
       await noOverflow(page);
     }
   }
@@ -151,7 +150,7 @@ for (const [width, height] of sizes) test(`member and CMS layouts have no collis
   if ([360, 393, 412, 768, 1440].includes(width)) await page.screenshot({ path: `.artifacts/responsive-2026-11-27/chat-${width}.png` });
   await page.goto('/?screen=beranda');
   await expect(page.locator('.gh-today')).toBeVisible();
-  await separate(page, ['.gh-today', '.gh-journey', '.gh-main-actions', '.gh-more']);
+  await separate(page, ['.gh-today', '.gh-main-actions', '.gh-more']);
   await noOverflow(page);
   if ([768, 1440].includes(width)) await page.screenshot({ path: `.artifacts/responsive-2026-11-27/home-${width}.png`, fullPage: true });
 
@@ -193,10 +192,10 @@ test('settings text size persists and help works at narrow and desktop widths', 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.reload();
   await expect(page.getByRole('button', { name: /Besar/ })).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('button', { name: /Tentang Dewi Sri/ }).click();
-  await expect(page.getByRole('dialog')).toContainText('saat layanan AI terhubung');
+  await page.getByRole('button', { name: /Tentang Virtual Farm/ }).click();
+  await expect(page.getByRole('dialog')).toContainText('Virtual Farm adalah aplikasi asisten');
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('button', { name: /Tentang Dewi Sri/ })).toBeFocused();
+  await expect(page.getByRole('button', { name: /Tentang Virtual Farm/ })).toBeFocused();
   await noOverflow(page);
 });
 
@@ -216,7 +215,6 @@ test('desktop stacks flow independently with a schedule and the composer aligns 
   expect(Math.abs(schedule.y - habitat.y)).toBeLessThan(1);
   expect(schedule.x).toBeGreaterThan(habitat.x + habitat.width);
   await closeStackGap(page, '.gh-today', '.gh-more');
-  await closeStackGap(page, '.gh-more', '.gh-journey');
   await page.goto('/?screen=pengaturan');
   const [left, right] = await Promise.all(
     [0, 1].map(index => page.locator('.sc-settings-column').nth(index).boundingBox()),

@@ -28,7 +28,7 @@ test('member HTTP data boundary rejects foreign records and forged fields',async
   assert.equal((await request(app).delete('/chat/conversations/2')).status,404);
   assert.equal((await request(app).get('/media/123e4567-e89b-42d3-a456-426614174000.webp')).status,404);
   assert.equal((await request(app).patch('/profile').send({name:'A',user_id:'B',role:'admin'})).status,422);
-  assert.equal((await request(app).post('/rewards/daily').send({points:999})).status,422);
+  assert.equal((await request(app).post('/rewards/daily').send({})).status,404);
   assert.equal((await request(app).post('/chat/conversations/2/messages').send({content:'forged',role:'assistant'})).status,422);
   assert.equal((await request(app).patch('/preferences').send({preferences_json:{points:999}})).status,422);
   assert.equal(writes.length,0);

@@ -67,7 +67,6 @@ test('Lele cycles through connected swimming, subdued group behaviors and decora
   await page.clock.runFor(2450);
   await expect(fish).toHaveAttribute('data-pet-clip', 'needs-care');
   expect(member.careRecords).toHaveLength(0);
-  expect(member.totalPoints).toBe(0);
   await page.getByRole('button', {name: 'Lihat detail Lele kolam', exact: true}).click();
   await expect(page.getByRole('dialog')).toContainText('Kelompok budidaya · 100 ekor');
   await page.keyboard.press('Escape');

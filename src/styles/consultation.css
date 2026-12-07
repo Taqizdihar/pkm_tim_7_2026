@@ -26,61 +26,9 @@
   outline-offset: 3px;
 }
 
-.consultation-header {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  border-bottom: 1px solid #e8e0d5;
-  background: #fffdf9;
-}
-
-.consultation-header-inner {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-  min-height: 68px;
-  padding-block: 10px;
-}
-
-.consultation-header-inner, .consultation-main {
+.consultation-main {
   width: min(var(--consultation-content-width), calc(100% - 2 * var(--app-gutter)));
   margin-inline: auto;
-}
-
-.consultation-heading {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-.consultation-heading > div { min-width: 0; }
-
-.consultation-mark {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 15px 15px 15px 5px;
-  background: #e8f4e9;
-  color: #006a3e;
-}
-
-.consultation-heading h1 {
-  margin: 0;
-  color: #174a32;
-  font-size: 1.5rem;
-  font-weight: 900;
-  line-height: 1.15;
-  letter-spacing: -.035em;
-}
-
-.consultation-heading p {
-  margin: 4px 0 0;
-  color: var(--consultation-muted);
-  font-size: .875rem;
-  line-height: 1.3;
 }
 
 .consultation-history-button {
@@ -820,11 +768,6 @@
 }
 
 @media (max-width: 380px) {
-  .consultation-header-inner { gap: 7px; }
-  .consultation-mark { width: 36px; height: 36px; }
-  .consultation-heading { gap: 7px; }
-  .consultation-heading h1 { font-size: 1.125rem; }
-  .consultation-heading p { display: none; }
   .consultation-intro { padding-inline: 14px; }
   .consultation-intro h2 { font-size: 1.35rem; }
   .consultation-intro p { font-size: .9375rem; }
@@ -836,8 +779,7 @@
 }
 
 @media (max-width: 600px) {
-  .consultation-heading p { display: none; }
-  .consultation-heading h1 { font-size: 1.125rem; overflow-wrap: normal; }
+  .consultation-header .member-section-heading p { display: none; }
   .consultation-intro > div { max-width: none; min-width: 0; flex: 1; }
   .consultation-composer-row > button span { display: none; }
   .consultation-composer-row > button { min-height: 48px; }

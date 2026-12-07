@@ -49,7 +49,6 @@ test('keyboard petting is decorative and confirmed individual care uses the sema
   await page.keyboard.press('Enter');
   expect(ids).toEqual([]);
   expect(data.totalCareCount).toBe(0);
-  expect(data.totalPoints).toBe(0);
 
   await page.getByRole('button',{name:'Lihat detail Ayam petelur',exact:true}).click();
   const dialog = page.getByRole('dialog');

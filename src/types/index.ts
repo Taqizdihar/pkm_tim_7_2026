@@ -21,15 +21,6 @@ export interface PetState {
   isHungryOrThirsty: boolean;
 }
 
-export interface FarmerRank {
-  level: number;
-  title: string;
-  subtitle: string;
-  currentCare: number;
-  targetCare: number;
-  description: string;
-}
-
 export interface UserProfile {
   phoneNumber?: string;
   username?: string;
@@ -117,6 +108,5 @@ export type ActiveScreen =
   | 'chat_ai'
   | 'chat_history'
   | 'pengaturan'
-  | 'rank_petani'
   | 'edit_profile';
 

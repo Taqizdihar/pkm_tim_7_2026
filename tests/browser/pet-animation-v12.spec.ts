@@ -43,7 +43,6 @@ test('production plays every fixed ambient segment and suspends inactive time wi
   await expect(rig).toHaveAttribute('data-pet-clip','idle');
   expect(await page.locator('html').getAttribute('data-pet-voice')).toBeNull();
   expect(member.careRecords).toHaveLength(0);
-  expect(member.totalPoints).toBe(0);
 
   const head=rig.locator('[data-rig-layer="head"]');
   await page.evaluate(() => {

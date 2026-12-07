@@ -332,7 +332,6 @@ test('hidden time does not advance the needs-care sequence and keyboard petting 
   await expect(habitat).toHaveAttribute('data-pet-clip', 'needs-care');
   expect(writes).toEqual([]);
   expect(member.careRecords).toHaveLength(0);
-  expect(member.totalPoints).toBe(0);
   expect(member.schedules).toHaveLength(0);
 
   member.cultivations.find(({id}: {id: string}) => id === '7').visualState = 'resting';

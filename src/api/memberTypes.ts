@@ -52,7 +52,7 @@ export interface MemberBootstrap {
   schedules:InstanceSchedule[];careRecords:JournalActivity[];journalTotal:number;journalHasMore:boolean;multiPetReady:boolean;bulkCareMaxPets?:number;
   carePlanningReady?:boolean;defaultSchedules?:CareDefinition[];
   acceptedCarePlans?:{cultivationId:string;version:number;timezone:string}[];
-  totalCareCount:number;totalPoints:number;streakDays:number;dailyRewardDate:string;createdCultivationId?:string;
+  totalCareCount:number;createdCultivationId?:string;
   careResult?:CareResult;
   conditionEngineReady?:boolean;
   conditionEngineStatus?:'absent'|'incompatible'|'ready';

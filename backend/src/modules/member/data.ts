@@ -1,4 +1,4 @@
-import {rows,json,careNotes,localDate,multiPetReady,type DB} from './shared.js';
+import {rows,json,careNotes,multiPetReady,type DB} from './shared.js';
 import {listPets,selections} from './pets.js';
 import {schedules} from './scheduling.js';
 import {journal} from './journal.js';
@@ -25,13 +25,7 @@ export async function profile(db:DB,user:string){
 export async function progress(db:DB,user:string,ready?:boolean){
   const extended=ready??await multiPetReady(db);
   const count=await rows(db,`SELECT ${extended?'COUNT(DISTINCT cl.batch_id)+COALESCE(SUM(cl.batch_id IS NULL),0)':'COUNT(*)'} AS total FROM care_logs cl JOIN user_cultivations uc ON uc.id=cl.user_cultivation_id WHERE uc.user_id=?`,[user]);
-  const points=await rows(db,'SELECT COALESCE(SUM(points),0) AS total FROM point_transactions WHERE user_id=?',[user]);
-  const dates=await rows(db,"SELECT source_reference AS day FROM point_transactions WHERE user_id=? AND source_type='daily_reward' ORDER BY source_reference DESC",[user]);
-  const dateSet=new Set(dates.map(d=>d.day));let streak=0,day=new Date(`${localDate()}T00:00:00+07:00`);
-  if(!dateSet.has(localDate()))day=new Date(day.getTime()-86400000);
-  while(dateSet.has(localDate(day))){streak++;day=new Date(day.getTime()-86400000);}
-  const totalCareCount=Number(count[0].total),level=totalCareCount>=20?5:totalCareCount>=10?4:totalCareCount>=6?3:totalCareCount>=3?2:1;
-  return {totalCareCount,totalPoints:Number(points[0].total),streakDays:streak,dailyRewardDate:dateSet.has(localDate())?localDate():'',level};
+  return {totalCareCount:Number(count[0].total)};
 }
 export async function bootstrap(db:DB,user:string,clock?:ConditionClock){
   const ready=await multiPetReady(db),cultivations=ready?await listPets(db,user):[];

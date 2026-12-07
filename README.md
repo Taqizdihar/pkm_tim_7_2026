@@ -16,7 +16,7 @@ Buka **Beranda → Pet Saya** (`/?screen=pet_saya`) untuk menambah, meninjau, me
 
 Nama saran dapat diubah sebelum menyimpan, misalnya **Kangkung 1**, **Bedeng Kangkung 1**, atau **Kolam Lele 1**. Penomoran memperhitungkan Pet yang sudah ada. Nama pada catatan lama tetap tersimpan.
 
-**Rawat Bersama** mencatat satu tindakan untuk Pet sejenis yang dipilih dan dikonfirmasi. Tiga Pet (kelompok 12 ayam dan dua ayam individual) mewakili 14 ekor, menghasilkan tiga log dan satu kegiatan untuk peringkat. Jumlah fisik tidak menggandakan efek atau poin. Jurnal menyimpan nama/jumlah saat perawatan, mengelompokkan batch lengkap, dan memuat 20 kegiatan per halaman. Jadwal terikat ID Pet, bukan slug jenis. Arsip menonaktifkan jadwal tanpa menghapus riwayat; pemulihan tidak mengaktifkan jadwal otomatis.
+**Rawat Bersama** mencatat satu tindakan untuk Pet sejenis yang dipilih dan dikonfirmasi. Tiga Pet (kelompok 12 ayam dan dua ayam individual) mewakili 14 ekor, menghasilkan tiga log dan satu kegiatan di jurnal. Efek perawatan berlaku sekali per Pet. Jurnal menyimpan nama/jumlah saat perawatan, mengelompokkan batch lengkap, dan memuat 20 kegiatan per halaman. Jadwal terikat ID Pet, bukan slug jenis. Arsip menonaktifkan jadwal tanpa menghapus riwayat; pemulihan tidak mengaktifkan jadwal otomatis.
 
 Pemeriksaan Phase 11C.2 menemukan kontrak Multi-Pet siap pada database pengembangan. Untuk database lama lain, periksa skema sebelum mempertimbangkan migrasi manual. Aplikasi tidak menjalankan migrasi otomatis. Gunakan perintah baca-saja ini dari root untuk memeriksa ulang.
 
@@ -37,7 +37,7 @@ Administrator tetap dibuat melalui CLI dan masuk di `/admin/login`. Cookie HttpO
 
 Pengelola tetap dapat membuat akun dari **Kelola Anggota KWT** (`/admin/members`) dan menyampaikan kata sandi awal sedikitnya enam karakter secara pribadi. Akun pendampingan secara default wajib mengganti kata sandi di `/change-password`. Jika lupa kata sandi atau ada konflik identitas, hubungi pengelola KWT. Reset lewat CMS mencabut sesi lama. Kata sandi anggota tetap mendukung spasi dengan panjang maksimal 200 karakter.
 
-Profil, preferensi, pilihan jenis dan progres Pet, jadwal, jurnal, hadiah harian, serta percakapan disimpan di MySQL. React menyimpan salinan di memori setelah pemeriksaan sesi. Server menentukan efek perawatan, tanggal Asia/Jakarta, poin, dan kepemilikan setiap rekaman. Foto pribadi disimpan di direktori privat server dan hanya tersedia lewat endpoint anggota yang memeriksa pemiliknya. Tanya Tani mendukung Gemini untuk teks, konteks percakapan, dan foto, dengan panduan lokal sebagai fallback. Semua anggota yang masuk dapat langsung mengirim pertanyaan dan foto saat AI diaktifkan; label AI dan asal jawaban menjelaskan layanan yang dipakai.
+Profil, preferensi, pilihan jenis dan progres Pet, jadwal, jurnal, serta percakapan disimpan di MySQL. React menyimpan salinan di memori setelah pemeriksaan sesi. Server menentukan efek perawatan, tanggal Asia/Jakarta, dan kepemilikan setiap rekaman. Foto pribadi disimpan di direktori privat server dan hanya tersedia lewat endpoint anggota yang memeriksa pemiliknya. Tanya Tani mendukung Gemini untuk teks, konteks percakapan, dan foto, dengan panduan lokal sebagai fallback. Semua anggota yang masuk dapat langsung mengirim pertanyaan dan foto saat AI diaktifkan; label AI dan asal jawaban menjelaskan layanan yang dipakai.
 
 ### Menjalankan Tanya Tani dengan Gemini dan Aiones
 
@@ -141,7 +141,7 @@ npm run build
 2. Lengkapi panduan pada **Panduan Budidaya**. Jenis baru dimuat dari API tanpa mengubah union TypeScript.
 3. Untuk aset bawaan yang disertakan dalam kode, simpan di `public/assets/generated/` dan catat prompt pada `prompts.json`. Gunakan WebP ringan; sumber PNG boleh disimpan.
 
-Progres dan jadwal disimpan per ID Pet milik anggota. Jenis katalog yang baru terbit tersedia pada formulir **Pet Saya → Tambah Pet**, tanpa membuat Pet secara otomatis. Beberapa Pet sejenis dapat memiliki metrik dan jadwal masing-masing. Data prototipe lama tidak diimpor otomatis. Zona perangkat mengatur Beranda, zona yang tersimpan mengatur jadwal, dan hadiah harian memakai Asia/Jakarta.
+Progres dan jadwal disimpan per ID Pet milik anggota. Jenis katalog yang baru terbit tersedia pada formulir **Pet Saya → Tambah Pet**, tanpa membuat Pet secara otomatis. Beberapa Pet sejenis dapat memiliki metrik dan jadwal masing-masing. Data prototipe lama tidak diimpor otomatis. Zona perangkat mengatur Beranda, zona yang tersimpan mengatur jadwal.
 
 ## Batas frontend dan titik integrasi
 
@@ -149,7 +149,7 @@ Progres dan jadwal disimpan per ID Pet milik anggota. Jenis katalog yang baru te
 - Jawaban lokal terpisah di `localGuide.ts`, sehingga penyedia jawaban backend dapat disambungkan melalui lapisan ini dan state konsultasi tanpa mengganti tampilan.
 - Cuaca Tani memakai Open-Meteo setelah anggota mengonfirmasi lokasi kebun melalui pencarian manual atau lokasi perangkat. Jika prakiraan terbaru gagal dimuat, panel menandai data cadangan yang masih berlaku.
 - Jadwal mendukung harian, mingguan, dan interval. Anggota dapat menerima versi rekomendasi yang terbit, mengatur jadwal sendiri, atau menjeda tindakan per Pet. Penyelesaian tersedia untuk perawatan langsung pada jadwal sendiri yang berlaku.
-- Profil, jadwal, jurnal, poin, dan percakapan dimuat dari MySQL setelah login; kegagalan backend ditampilkan dan tidak memberi akses luring ke data pribadi.
+- Profil, jadwal, jurnal, dan percakapan dimuat dari MySQL setelah login; kegagalan backend ditampilkan dan tidak memberi akses luring ke data pribadi.
 - Kunci AI/cuaca dan autentikasi produksi harus berada di backend. Jangan menaruh rahasia pada variabel `VITE_*` atau browser.
 
 Hasil pemeriksaan frontend dan alur yang diperiksa tercatat di [docs/frontend-verification.md](docs/frontend-verification.md).
@@ -234,7 +234,7 @@ erDiagram
     MEDIA_ASSETS |o--o{ CHAT_MESSAGES : melampirkan
 ```
 
-Satu anggota dapat membuat **lebih dari satu `user_cultivations`** per jenis. `care_logs.batch_id` mengelompokkan log Rawat Bersama. Snapshot `pet_name_at_care` dan `quantity_at_care` mengikuti data saat dilakukan. Setelah Phase 9C siap, penyelesaian fisik menautkan maksimal satu kegiatan bertanggal ke tiap log fisik. Hasil pemeriksaan disimpan pada kegiatan. FK revisi menjaga asal jadwal sendiri, template, dan profil. Snapshot JSON menyimpan label, jam, dan pengaturan historisnya. `point_transactions` mencatat hadiah harian terpisah.
+Satu anggota dapat membuat **lebih dari satu `user_cultivations`** per jenis. `care_logs.batch_id` mengelompokkan log Rawat Bersama. Snapshot `pet_name_at_care` dan `quantity_at_care` mengikuti data saat dilakukan. Setelah Phase 9C siap, penyelesaian fisik menautkan maksimal satu kegiatan bertanggal ke tiap log fisik. Hasil pemeriksaan disimpan pada kegiatan. FK revisi menjaga asal jadwal sendiri, template, dan profil. Snapshot JSON menyimpan label, jam, dan pengaturan historisnya. Tabel `point_transactions` menyimpan riwayat poin dari versi sebelumnya.
 
 ### Inventaris 32 tabel aplikasi setelah Phase 9G
 

@@ -80,7 +80,7 @@ test('journal pages whole batches, counts activities, preserves snapshots and la
   await performCare(f.db,'1',ids[0],'action2',randomUUID());Object.assign(f.state.logs.at(-1),{quantity_at_care:null,pet_name_at_care:null,notes:'legacy free text'});
   await savePet(f.db,'1',ids[0],petInfo.parse({nickname:'Nama sekarang',pet_mode:'group',quantity:10}));
   const first=await journal(f.db,'1'),second=await journal(f.db,'1',20);assert.equal(first.total,22);assert.equal(first.items.length,20);assert.equal(first.hasMore,true);assert.equal(second.items.length,2);assert.equal(second.hasMore,false);assert.equal(first.items[0].entries[0].quantity,null);
-  assert.ok(first.items.slice(1).every(a=>a.entries.length===3&&a.representedQuantity===14));assert.equal(second.items[0].entries[0].petName,'Kandang Belakang');assert.equal((await progress(f.db,'1')).totalCareCount,22);assert.equal((await progress(f.db,'1')).level,5);assert.equal((await journal(f.db,'2')).total,0);
+  assert.ok(first.items.slice(1).every(a=>a.entries.length===3&&a.representedQuantity===14));assert.equal(second.items[0].entries[0].petName,'Kandang Belakang');assert.equal((await progress(f.db,'1')).totalCareCount,22);assert.equal((await journal(f.db,'2')).total,0);
 });
 test('read-only schema readiness distinguishes a missing migration without mutating data',async()=>{const f=petFixture();assert.equal(await multiPetReady(f.db),true);f.state.ready=false;assert.equal(await multiPetReady(f.db),false);assert.equal(f.state.pets.length,0);assert.equal(f.state.logs.length,0);});
 test('overlapping concurrent care requests serialize per member and each physical event contributes once',async()=>{

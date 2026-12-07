@@ -3,6 +3,66 @@ import {fixtureCatalog,memberFixture} from './memberFixture';
 
 test.use({serviceWorkers:'block'});
 
+test('member branding, schedule header and profile edits work at phone width',async({page})=>{
+  await page.setViewportSize({width:343,height:755});
+  const {states}=await memberFixture(page);
+  await page.goto('/?screen=beranda');
+  await expect(page.locator('.gh-masthead .app-brand small')).toHaveText('Virtual Farm');
+  await expect(page.locator('.gh-schedule-bell')).toHaveCSS('border-radius','50%');
+  await expect(page.getByRole('button',{name:/perjalanan tani|catat kunjungan/i})).toHaveCount(0);
+
+  await page.getByRole('button',{name:'Jadwal',exact:true}).click();
+  const header=page.locator('.member-section-header');
+  await expect(header.getByRole('heading',{name:'Jadwal'})).toBeVisible();
+  await expect(header.locator('.member-section-mark svg')).toBeVisible();
+  await expect(header).toHaveCSS('border-bottom-width','1px');
+  await header.getByRole('button',{name:'Tambah jadwal'}).click();
+  await expect(page.getByRole('dialog').getByRole('heading',{name:/Tambah jadwal/i})).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button',{name:'Tanya Tani',exact:true}).click();
+  await expect(header.getByRole('heading',{name:'Tanya Tani'})).toBeVisible();
+
+  await page.getByRole('button',{name:'Profil',exact:true}).click();
+  await expect(page.getByText(/Perjalanan merawat|Tersimpan pada akun Anda/)).toHaveCount(0);
+  await page.getByRole('button',{name:/Tentang Virtual Farm/}).click();
+  const about=page.getByRole('dialog',{name:'Tentang Virtual Farm'});
+  await expect(about.getByText(/^Virtual Farm adalah aplikasi asisten/)).toBeVisible();
+  await expect(about.getByRole('img',{name:'Logo KWT Dewi Sri'})).toHaveJSProperty('complete',true);
+  await expect.poll(()=>about.getByRole('img').evaluate((img:HTMLImageElement)=>img.naturalWidth)).toBeGreaterThan(0);
+  await about.getByRole('button',{name:'Mengerti'}).click();
+  await page.getByRole('button',{name:'Ubah profil'}).click();
+
+  const save=page.getByRole('button',{name:'Simpan perubahan'}), phone=page.getByLabel('Nomor HP'), username=page.getByLabel('Username');
+  await expect(save).toBeDisabled();
+  await expect(page.getByText(/Foto disimpan privat|Cukup nama kota|Hubungi pengelola untuk mengubah identitas/)).toHaveCount(0);
+  await expect(username).toHaveValue('');
+  await phone.fill('+62 812-3456-7890');
+  await expect(save).toBeDisabled();
+  await username.fill('sementara');
+  await expect(save).toBeEnabled();
+  await username.clear();
+  await expect(save).toBeDisabled();
+  await phone.fill('+62 812-4444-5555');
+  await username.fill('Kebun.Tani');
+  const [changed]=await Promise.all([page.waitForRequest('**/api/v1/member/profile'),save.click()]);
+  expect(changed.postDataJSON()).toEqual({phone_number:'081244445555',username:'kebun.tani'});
+  await expect(page.getByRole('heading',{name:'Profil',exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Ubah profil'}).click();
+  await expect(phone).toHaveValue('081244445555');
+  await expect(username).toHaveValue('kebun.tani');
+  await username.clear();
+  const [cleared]=await Promise.all([page.waitForRequest('**/api/v1/member/profile'),save.click()]);
+  expect(cleared.postDataJSON()).toEqual({username:null});
+  await expect(page.getByRole('heading',{name:'Profil',exact:true})).toBeVisible();
+  expect(states.a.profile.username).toBe('');
+  await page.getByRole('button',{name:'Ubah profil'}).click();
+  await page.getByLabel('Nama panggilan').fill('Anggota Kebun');
+  await page.getByLabel('Pilih foto profil').setInputFiles('public/assets/generated/logo-kwt-dewi-sri.png');
+  await save.click();
+  await expect(page.getByRole('heading',{name:'Anggota Kebun'})).toBeVisible();
+  expect(states.a.profile.avatarUrl).toBe('/assets/generated/logo-kwt-dewi-sri.png');
+});
+
 for (const width of [320,343,390,1365]) {
   test.describe(`Profile at ${width}px`,()=>{
     const hasTouch=width===390;

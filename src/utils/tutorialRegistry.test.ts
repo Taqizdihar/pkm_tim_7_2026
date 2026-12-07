@@ -36,7 +36,7 @@ test('chapters explain missing features without opening panels that require unav
   assert.deepEqual(tutorialSteps('pet-management', legacy).map(step => step.id), ['pet.unavailable']);
   assert.ok(tutorialSteps('intro', legacy).every(step => !step.target?.startsWith('add-pet.')));
   assert.deepEqual(tutorialSteps('pet-care', legacy).map(step => step.id),
-    ['care.empty','journal.open','journal.records','journey.open','journey.rank','journey.points']);
+    ['care.empty','journal.open','journal.records']);
   assert.deepEqual(tutorialSteps('care-planning', legacy).map(step => step.id), ['plan.unavailable']);
   const schedule = tutorialSteps('schedule', legacy);
   assert.ok(schedule.some(step => step.id === 'schedule.empty'));

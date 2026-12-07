@@ -122,7 +122,7 @@ test('real MySQL browser tutorial changes only learning progress', async ({ page
     form.requestSubmit();
     confirmation.checked = false;
     const calls = [
-      ['/member/rewards/daily', 'POST'],
+      ['/member/profile', 'PATCH'],
       ['/member/cultivations', 'POST'],
       ['/member/preferences', 'PATCH'],
       ['/member/notifications/read-all', 'POST'],

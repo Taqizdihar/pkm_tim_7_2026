@@ -85,10 +85,11 @@ async function requestMemberApi<T>(path:string,method:string,body:unknown,signal
   if(result.data?.csrfToken) csrf=result.data.csrfToken;
   return result.data;
 }
-export async function uploadDataImage(url:string,endpoint:string) {
+export async function uploadDataImage(url:string,endpoint:string,fields?:Record<string,string>) {
   assertTutorialRequest(endpoint, 'POST');
   const epoch = generation;
   const blob=await (await fetch(url)).blob(),form=new FormData();form.set('image',blob,'foto.jpg');
+  for(const [key,value] of Object.entries(fields??{})) form.set(key,value);
   if (epoch !== generation) throw new DOMException('Sesi telah berubah.', 'AbortError');
   return memberApi(endpoint,'POST',form);
 }

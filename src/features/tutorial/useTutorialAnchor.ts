@@ -77,7 +77,7 @@ function visibleRect(
   const limits = {...bounds};
   const fixed = getComputedStyle(element).position === 'fixed' || Boolean(element.closest('.app-nav, .consultation-composer'));
   const sticky = dialog?.querySelector('.dialog-sheet-handle') ??
-    surface.querySelector('.sc-header, .consultation-header, .rank-header');
+    surface.querySelector('.sc-header, .member-section-header');
   if (sticky && !element.contains(sticky) && !sticky.contains(element) && getComputedStyle(sticky).position === 'sticky') {
     const stickyRect = sticky.getBoundingClientRect();
     const parentTop = dialog?.getBoundingClientRect().top ?? limits.top;

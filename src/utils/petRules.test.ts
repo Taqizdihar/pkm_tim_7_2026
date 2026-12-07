@@ -5,7 +5,6 @@ import {
   INITIAL_PETS,
   calculateMood,
   performCareAction,
-  getRankInfo,
   searchConversations,
 } from './petRules.ts';
 
@@ -39,22 +38,6 @@ test('Sorgum illustration changes from wilted to fresh only after watering', () 
   const watered = performCareAction(drySorgum, 'action1').updatedPet;
   assert.equal(getSpeciesDisplayImage(watered), '/assets/generated/sorgum.webp');
   assert.equal(getSpeciesDisplayImage({ ...drySorgum, variety: 'selada' }), '/assets/generated/selada.webp');
-});
-
-test('ranking progression correctly maps total care counts to Level 4 at 12/20', () => {
-  const rank = getRankInfo(12);
-  assert.equal(rank.level, 4);
-  assert.equal(rank.title, 'Lumbung Padi Lestari');
-  assert.equal(rank.current, 12);
-  assert.equal(rank.max, 20);
-  assert.equal(rank.remaining, 8);
-});
-
-test('ranking progression correctly caps at Level 5 Petani Teladan at 20+', () => {
-  const rank = getRankInfo(20);
-  assert.equal(rank.level, 5);
-  assert.equal(rank.title, 'Petani Teladan');
-  assert.equal(rank.isMax, true);
 });
 
 test('searchConversations correctly filters by title or snippet', () => {

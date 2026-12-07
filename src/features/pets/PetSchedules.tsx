@@ -1,6 +1,7 @@
 import {useEffect,useState} from 'react';
 import {useTutorialScene} from '../tutorial/tutorialScene.ts';
-import {Check,Clock3,Plus,Pencil} from 'lucide-react';
+import {CalendarDays,Check,Clock3,Plus,Pencil} from 'lucide-react';
+import {MemberSectionHeader} from '../../components/ui/MemberSectionHeader.tsx';
 import type {CareDefinition,CareRule,Cultivation,InstanceSchedule,MemberCarePlan} from '../../api/memberTypes.ts';
 import type {CareOccurrence} from '../../api/careConditionTypes.ts';
 
@@ -103,12 +104,14 @@ export function PetSchedules({pets,schedules,defaults=[],plans=[],timezone=JAKAR
       {!entries.length&&!defaultEntries.length&&<div className="pet-empty"><h2>Belum ada jadwal sesuai pilihan</h2></div>}
     </section>
   </>;
-  return <main className="schedule-page app-content pet-schedules-page">
-    <header className="page-heading"><div><h1>Jadwal</h1>{!agenda&&<p>{longDate(summaryDate)} · {timezoneLabel(summaryZone)}</p>}</div>
-      <button className="app-button" aria-label="Tambah jadwal" data-tour="schedule.add" disabled={!ready||!eligible.length||conditionStatus==='incompatible'} onClick={()=>setEditor('new')}>
+  return <>
+    <MemberSectionHeader className="pet-schedules-header" title="Jadwal" icon={<CalendarDays size={24}/>}>
+      <button type="button" className="app-button pet-schedules-add" aria-label="Tambah jadwal" data-tour="schedule.add" disabled={!ready||!eligible.length||conditionStatus==='incompatible'} onClick={()=>setEditor('new')}>
         <Plus size={19} aria-hidden="true"/>Tambah
       </button>
-    </header>
+    </MemberSectionHeader>
+    <main className="schedule-page app-content pet-schedules-page">
+    {!agenda&&<p className="pet-schedules-date">{longDate(summaryDate)} · {timezoneLabel(summaryZone)}</p>}
     {!agenda&&directToday.length>0&&<p className="pet-schedule-summary"><strong>{directToday.filter(s=>scheduleDone(s,today)).length} dari {directToday.length} perawatan langsung selesai hari ini</strong></p>}
     {conditionStatus==='absent'&&<p className="pet-help">Kegiatan per tanggal belum tersedia.</p>}
     {conditionStatus==='incompatible'&&<p className="status-note status-note--warning">Kegiatan terjadwal belum bisa dicatat saat ini.</p>}
@@ -129,7 +132,8 @@ export function PetSchedules({pets,schedules,defaults=[],plans=[],timezone=JAKAR
     </>}
     {(editor||demonstration)&&<InstanceScheduleEditor key={!editor||editor==='new'?'new':editor.id} entry={editor&&editor!=='new'?editor:undefined} pets={pets} initialPetId={petId}
       initialSlot={editor==='new'?initialSlot:undefined} accountTimezone={timezone} planning={planning} mutate={mutate} onClose={()=>setEditor(null)}/>}
-  </main>;
+    </main>
+  </>;
 }
 
 function InstanceScheduleEditor({entry,pets,initialPetId,initialSlot,accountTimezone,planning,mutate,onClose}:{

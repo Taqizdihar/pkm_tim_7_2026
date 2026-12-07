@@ -133,7 +133,6 @@
 @media(max-width:360px){.pet-home-links>button{padding:8px;gap:5px;}.pet-home-links>button>svg{width:17px;}.pet-visual--compact{flex-basis:50px;width:50px;height:65px;}.pet-card{gap:10px;padding:12px;}.pet-dialog .pet-bulk-choice{gap:7px;padding:10px;}.pet-bulk-choice .pet-visual{display:none;}.pet-detail-facts>div{grid-template-columns:90px minmax(0,1fr);}}
 @media(prefers-reduced-motion:reduce){.pet-card,.pet-picker>button{transition:none;}}
 .garden-app--jadwal .pet-schedules-page { display:block; }
-.pet-schedules-page>.page-heading { margin-bottom:20px; }
 .pet-picker-search { width:100%; min-width:0; min-height:48px; border:1px solid #a3b69c; border-radius:12px; padding:10px 12px; background:#fffefa; }
 
 .pet-form .pet-visual-options { padding:0; border:0; }
@@ -159,11 +158,13 @@
 .pet-form-submit { margin-top:4px; }
 .pet-picker>button[aria-pressed="true"] { border-color:#006a3e; box-shadow:inset 0 0 0 1px #006a3e; }
 .pet-picker-selected { display:flex!important; align-items:center; gap:5px; color:#006a3e; font-weight:700; }
-.pet-schedules-page .page-heading { flex-wrap:wrap; align-items:center; gap:16px; }
-.pet-schedules-page .page-heading > .app-button { flex:none; min-height:44px; }
 .pet-schedule-manage { min-height:44px; }
 .pet-schedule-copy { min-width:0; overflow-wrap:anywhere; }
 .pet-schedules-page .schedule-filters { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
 .pet-schedules-page .schedule-filters > button { min-height:44px; min-width:0; white-space:normal; padding:10px; line-height:1.4; }
 @media(min-width:480px) { .pet-species-options { grid-template-columns:repeat(3,minmax(0,1fr)); } .pet-form-preview__visual { height:260px; } }
 @media(min-width:640px) { .pet-schedules-page .schedule-filters { grid-template-columns:repeat(4,minmax(0,1fr)); } .pet-schedule { grid-template-columns:auto minmax(0,1fr); column-gap:20px; align-items:start; } .pet-schedule-actions { grid-column:2; } }
+
+.pet-schedules-header { --member-section-width: calc(1050px - 2 * var(--app-gutter)); }
+.pet-schedules-add { min-height: 44px; padding: 6px 12px; }
+.pet-schedules-date { margin-bottom: 12px; color: var(--muted); font-size: .875rem; }

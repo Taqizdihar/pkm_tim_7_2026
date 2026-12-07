@@ -143,12 +143,12 @@ test('the new spotlight stays within the viewport from 320 through 1440 px and r
   onlyGuidedWrites(writes);
 });
 
-test('supporting lessons open familiar screens while guarding account, Pet, photo and point actions',async({page})=>{
+test('supporting lessons open familiar screens while guarding account, Pet and photo actions',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.emulateMedia({reducedMotion:'reduce'});
   const {states,writes}=await fixture(page);
   states.a.cultivations.push(fixturePet('12','sawi',{status:'archived'}));
-  const before=JSON.stringify([states.a.cultivations,states.a.profile,states.a.totalPoints]);
+  const before=JSON.stringify([states.a.cultivations,states.a.profile]);
   await page.goto('/?screen=beranda');
   await chapter(page,'Menambah dan mengelola Pet');
   await seek(page,'pet.manage-active');
@@ -173,11 +173,6 @@ test('supporting lessons open familiar screens while guarding account, Pet, phot
   await seek(page,'journal.open');
   await target(page,'home.care-journal').click();
   await shown(page,'journal.records');
-  await next(page,'journey.open');
-  await target(page,'home.farm-journey').click();
-  await shown(page,'journey.rank');
-  await next(page,'journey.points');
-  await target(page,'journey.points').locator('button').dispatchEvent('click');
   await exit(page);
 
   await chapter(page,'Mengatur aplikasi');
@@ -191,6 +186,6 @@ test('supporting lessons open familiar screens while guarding account, Pet, phot
   await target(page,'profile.password').dispatchEvent('click');
   await expect(page).not.toHaveURL(/change-password/);
   await exit(page);
-  expect(JSON.stringify([states.a.cultivations,states.a.profile,states.a.totalPoints])).toBe(before);
+  expect(JSON.stringify([states.a.cultivations,states.a.profile])).toBe(before);
   onlyGuidedWrites(writes);
 });

@@ -1,3 +1,4 @@
+import { AdminLink } from './AdminLink.tsx';
 import {useEffect, useMemo, useRef, useState} from 'react';
 import type {CSSProperties} from 'react';
 import {PetVisual, quantityLabel} from '../features/pets/PetVisual.tsx';
@@ -114,7 +115,7 @@ export function PetAnimationMetadata({slug, source}: {slug: string; source?: str
           <p>Layered 2D · Versi {pkg.manifest.assetVersion}</p>
           <p>{Object.keys(pkg.manifest.clips).map(id => previewClipLabel(profile, id)).join(', ')}</p>
         </>}
-        <a className="admin-primary-link" href={`${petAnimationPreviewPath}?species=${encodeURIComponent(slug)}`}>Buka pratinjau animasi</a>
+        <AdminLink className="admin-primary-link" href={`${petAnimationPreviewPath}?species=${encodeURIComponent(slug)}`}>Buka pratinjau animasi</AdminLink>
       </div>
     </div>
   </section>;
@@ -492,10 +493,17 @@ function ClipInspection({profile, suspended, reducedMotion}: PreviewModeProps) {
   </>;
 }
 
+const selectedPreviewProfile = () =>
+  animationPreviewProfile(new URLSearchParams(window.location.search).get('species')) ?? animationPreviewProfiles[0];
+
 export function PetAnimationPreview({suspended = false}: {suspended?: boolean}) {
   const [mode, setMode] = useState<'production' | 'inspection'>('production');
-  const [profile, setProfile] = useState(() =>
-    animationPreviewProfile(new URLSearchParams(window.location.search).get('species')) ?? animationPreviewProfiles[0]);
+  const [profile, setProfile] = useState(selectedPreviewProfile);
+  useEffect(() => {
+    const syncSelection = () => setProfile(selectedPreviewProfile());
+    window.addEventListener('popstate', syncSelection);
+    return () => window.removeEventListener('popstate', syncSelection);
+  }, []);
   const reducedMotion = useReducedMotionPreference();
   const selectSpecies = (slug: string) => {
     const next = animationPreviewProfile(slug);

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Bell, Check, ChevronRight, CircleHelp, Database, Languages, Leaf, LogOut, Settings, ShieldCheck, Trophy, Volume2, X } from 'lucide-react';
-import type { FarmerRank, UserProfile } from '../types/index.ts';
+import { Bell, Check, ChevronRight, CircleHelp, Languages, Leaf, LogOut, Settings, ShieldCheck, Volume2, X } from 'lucide-react';
+import type { UserProfile } from '../types/index.ts';
 import { playPop, playSparkle } from '../utils/audioEffects.ts';
 import { Dialog } from './ui/Dialog.tsx';
 import { SettingsChoice } from './ui/SettingsChoice.tsx';
@@ -15,9 +15,7 @@ import '../styles/secondary.css';
 interface PengaturanScreenProps {
   userProfile: UserProfile;
   memberId: string;
-  farmerRank: FarmerRank;
   onOpenEditProfile: () => void;
-  onOpenRankPetani: () => void;
   onUpdateProfile: (updated: Partial<UserProfile>) => Promise<unknown>;
   onLogout: () => void;
   onTutorial: (element: HTMLElement) => void;
@@ -30,13 +28,12 @@ const petMotionOptions = [
   {value:'disabled',label:'Nonaktifkan animasi Pet'},
 ] as const;
 
-export function PengaturanScreen({ userProfile, memberId, farmerRank, onOpenEditProfile, onOpenRankPetani, onUpdateProfile, onLogout, onTutorial }: PengaturanScreenProps) {
+export function PengaturanScreen({ userProfile, memberId, onOpenEditProfile, onUpdateProfile, onLogout, onTutorial }: PengaturanScreenProps) {
   const [dialog, setDialog] = useState<SettingsDialog>(null);
   const [toast, setToast] = useState('');
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pushSettings = usePushSettings(memberId,userProfile.reminderEnabled);
   const [petMotion, setPetMotion, motionSaved] = usePetMotion();
-  const progress = farmerRank.targetCare > 0 ? Math.min(100, Math.max(0, (farmerRank.currentCare / farmerRank.targetCare) * 100)) : 0;
 
   useEffect(() => () => { if (toastTimer.current) clearTimeout(toastTimer.current); }, []);
 
@@ -84,12 +81,6 @@ export function PengaturanScreen({ userProfile, memberId, farmerRank, onOpenEdit
 
         <div className="sc-settings-columns">
           <div className="sc-settings-column">
-            <button className="sc-rank-card" type="button" onClick={onOpenRankPetani}>
-              <span className="sc-rank-icon" aria-hidden="true"><Trophy size={24} /></span>
-              <span className="sc-rank-copy"><small>Perjalanan merawat</small><strong>{farmerRank.title}</strong><span className="sc-rank-progress" aria-hidden="true"><i style={{ width: `${progress}%` }} /></span><span>{farmerRank.currentCare} dari {farmerRank.targetCare} catatan perawatan</span></span>
-              <ChevronRight size={20} aria-hidden="true" />
-            </button>
-
             <section className="sc-section" aria-labelledby="sc-text-title">
               <h2 id="sc-text-title">Ukuran tulisan</h2>
               <div className="sc-card sc-text-card">
@@ -100,9 +91,6 @@ export function PengaturanScreen({ userProfile, memberId, farmerRank, onOpenEdit
               </div>
             </section>
 
-            <div className="sc-storage-note"><Database size={20} aria-hidden="true" /><p><strong>Tersimpan pada akun Anda</strong><span>Profil, jadwal, dan riwayat dimuat dari server setelah Anda masuk.</span></p></div>
-          </div>
-          <div className="sc-settings-column">
             <section className="sc-section" aria-labelledby="sc-comfort-title">
               <h2 id="sc-comfort-title">Suara dan pengingat</h2>
               <div className="sc-card sc-preferences">
@@ -124,6 +112,8 @@ export function PengaturanScreen({ userProfile, memberId, farmerRank, onOpenEdit
               </div>
             </section>
 
+          </div>
+          <div className="sc-settings-column">
             <WeatherSettings textSize={userProfile.textSize}>
               {userProfile.cultivationTimezone&&<TimezoneSettings key={`${userProfile.cultivationTimezone}:${userProfile.cultivationTimezoneConfirmed}`}
                 profile={userProfile} save={onUpdateProfile}/>}
@@ -135,7 +125,7 @@ export function PengaturanScreen({ userProfile, memberId, farmerRank, onOpenEdit
                 <a href="/change-password" data-tour="profile.password"><ShieldCheck size={21} /><span><strong>Ubah Kata Sandi</strong><small>Kelola akses akun Anda</small></span><ChevronRight size={18} /></a>
                 <button type="button" onClick={() => setDialog('language')}><Languages size={21} /><span><strong>Bahasa</strong><small>Bahasa Indonesia</small></span><ChevronRight size={18} /></button>
                 <button type="button" data-tour="profile.tutorial" onClick={event=>onTutorial(event.currentTarget)}><CircleHelp size={21} /><span><strong>Cara memakai Dewi Sri</strong><small>Panduan awal dan panduan per fitur</small></span><ChevronRight size={18} /></button>
-                <button type="button" onClick={() => setDialog('about')}><Leaf size={21} /><span><strong>Tentang Dewi Sri</strong><small>Teman merawat kebun dan ternak</small></span><ChevronRight size={18} /></button>
+                <button type="button" onClick={() => setDialog('about')}><Leaf size={21} /><span><strong>Tentang Virtual Farm</strong><small>Teman merawat kebun dan ternak</small></span><ChevronRight size={18} /></button>
               </div>
             </section>
           </div>
@@ -146,8 +136,8 @@ export function PengaturanScreen({ userProfile, memberId, farmerRank, onOpenEdit
       {toast && <div className="sc-toast" role="status"><Check size={18} aria-hidden="true" />{toast}</div>}
 
       {dialog && <Dialog onClose={() => setDialog(null)} labelledBy="sc-settings-dialog-title" className="sc-dialog">
-        <div className="sc-dialog-heading"><h2 id="sc-settings-dialog-title">{dialog === 'about' ? 'Tentang Dewi Sri' : dialog === 'language' ? 'Bahasa aplikasi' : 'Keluar ke layar awal?'}</h2><button type="button" className="sc-icon-button" aria-label="Tutup informasi" onClick={() => setDialog(null)}><X size={21} /></button></div>
-        {dialog === 'about' && <><span className="sc-dialog-illustration" aria-hidden="true"><Leaf size={34} /></span><p>Dewi Sri membantu anggota KWT mencatat perawatan tanaman, ikan, dan ayam. Tanya Tani dapat menganalisis foto saat layanan AI terhubung. Cuaca Tani menampilkan prakiraan untuk lokasi kebun yang Anda pilih.</p><button type="button" className="sc-button sc-button-primary" onClick={() => setDialog(null)}>Mengerti</button></>}
+        <div className="sc-dialog-heading"><h2 id="sc-settings-dialog-title">{dialog === 'about' ? 'Tentang Virtual Farm' : dialog === 'language' ? 'Bahasa aplikasi' : 'Keluar ke layar awal?'}</h2><button type="button" className="sc-icon-button" aria-label="Tutup informasi" onClick={() => setDialog(null)}><X size={21} /></button></div>
+        {dialog === 'about' && <><img className="sc-about-logo" src="/assets/generated/logo-kwt-dewi-sri.png" alt="Logo KWT Dewi Sri" width="74" height="74" /><p>Virtual Farm adalah aplikasi asisten untuk merawat tanaman, ikan, dan ayam. Anda bisa mengatur jadwal, mencatat perawatan, dan mencari panduan lewat Tanya Tani. Cuaca Tani menampilkan prakiraan untuk lokasi kebun yang Anda pilih.</p><button type="button" className="sc-button sc-button-primary" onClick={() => setDialog(null)}>Mengerti</button></>}
         {dialog === 'language' && <><p>Saat ini aplikasi tersedia dalam Bahasa Indonesia.</p><div className="sc-language-choice"><Check size={20} aria-hidden="true" />Bahasa Indonesia<span>Dipilih</span></div><button type="button" className="sc-button sc-button-primary" onClick={() => setDialog(null)}>Mengerti</button></>}
         {dialog === 'logout' && <><span className="sc-dialog-illustration sc-dialog-illustration-danger" aria-hidden="true"><LogOut size={32} /></span><p>Catatan tetap tersimpan pada akun Anda. Masuk kembali untuk membukanya.</p><div className="sc-dialog-actions"><button type="button" className="sc-button sc-button-light" onClick={() => setDialog(null)}>Batal</button><button type="button" className="sc-button sc-button-danger" onClick={() => { setDialog(null); onLogout(); }}>Ya, keluar</button></div></>}
       </Dialog>}

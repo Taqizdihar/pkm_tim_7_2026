@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createCareRecord, groupCareRecordsByDate, MAX_CARE_RECORDS, normalizeCareRecords } from './careJournal.ts';
-import { getRankInfo, RANK_LEVELS } from './petRules.ts';
 
 test('care journal validates real species/category combinations, action slots and ISO dates', () => {
   const record = createCareRecord('tunas', 'kangkung', 'action1', new Date('2026-11-11T17:30:00.000Z'));
@@ -30,13 +29,4 @@ test('care journal keeps newest records, deduplicates ids and limits persisted h
   assert.equal(records[0].id, 'care-0');
   assert.equal(new Set(records.map((record) => record.id)).size, MAX_CARE_RECORDS);
   assert.equal(records[1].id, 'care-519');
-});
-
-test('rank metadata agrees with existing rank behavior at every boundary', () => {
-  for (const count of [0, 2, 3, 5, 6, 9, 10, 19, 20, 21]) {
-    const rank = RANK_LEVELS.filter((entry) => count >= entry.minCare).at(-1)!;
-    const info = getRankInfo(count);
-    assert.equal(rank.level, info.level, `level at ${count} care records`);
-    assert.equal(rank.maxCare, info.max, `target at ${count} care records`);
-  }
 });

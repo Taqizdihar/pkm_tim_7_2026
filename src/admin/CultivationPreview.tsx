@@ -1,3 +1,4 @@
+import { AdminLink } from './AdminLink.tsx';
 import { useRef, useState } from 'react';
 import { cultivationTutorials, findCultivationTutorial } from '../../backend/src/content/cultivation.ts';
 import { TutorialPlayer } from '../features/cultivation-tutorial/TutorialPlayer.tsx';
@@ -14,8 +15,8 @@ export function CultivationPreview({suspended}: {suspended: boolean}) {
       <p>Periksa animasi dan sumber setiap langkah. Materi tutorial dikelola di repositori.</p>
     </div></div>
     <div className="admin-tabs" role="navigation" aria-label="Jenis panduan">
-      <a href="/admin/guides">Panduan tertulis</a>
-      <a href="/admin/guides/tutorials" aria-current="page">Tutorial animasi</a>
+      <AdminLink href="/admin/guides">Panduan tertulis</AdminLink>
+      <AdminLink href="/admin/guides/tutorials" aria-current="page">Tutorial animasi</AdminLink>
     </div>
     <div className="admin-toolbar cultivation-preview-tools">
       <label>Jenis tanaman<select value={slug} onChange={event => {select(event.target.value); setIndex(0);}}>

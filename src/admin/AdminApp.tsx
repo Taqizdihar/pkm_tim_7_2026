@@ -6,6 +6,7 @@ import {DashboardReadiness} from './DashboardReadiness.tsx';
 import {Members} from './Members.tsx';
 import {PetAnimationMetadata, PetAnimationPreview, petAnimationPreviewPath} from './PetAnimationPreview.tsx';
 import { api, ApiError } from './api.ts';
+import { AdminLink } from './AdminLink.tsx';
 import './admin.css';
 import './admin-refined.css';
 
@@ -34,22 +35,56 @@ const fieldSets: Record<string,string[]> = {
   guides: ['species_id','title','guide_type','body_text','status','sort_order'],
 };
 function ErrorNote({ text }: { text: string }) { return text ? <p className="admin-error" role="alert">{text}</p> : null; }
+const adminLocation = () => window.location.pathname + window.location.search + window.location.hash;
 
 export default function AdminApp() {
   const [user,setUser] = useState<Row | null>(null);
   const [loading,setLoading] = useState(true);
   const [error,setError] = useState('');
   const [menuOpen,setMenuOpen] = useState(false);
+  const [location,setLocation] = useState(adminLocation);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
-  const path = window.location.pathname.replace(/\/$/,'') || '/admin';
+  const mainRef = useRef<HTMLElement>(null);
+  const route = new URL(location, window.location.origin);
+  const path = route.pathname.replace(/\/$/,'') || '/admin';
   useEffect(() => {
     document.title = 'Dewi Sri - Admin';
     api('/auth/me').then(value => {
       setUser(value);
-      if (path === '/admin/login') window.location.replace('/admin');
+      if (window.location.pathname === '/admin/login') window.location.replace('/admin');
     }).catch(err => { if (!(err instanceof ApiError && err.status===401)) setError(err.message); })
       .finally(() => setLoading(false));
   },[]);
+  useEffect(() => {
+    const onNavigate = () => {
+      setMenuOpen(false);
+      const next = adminLocation();
+      if (next === location && !window.location.hash) mainRef.current?.focus({ preventScroll: true });
+      setLocation(next);
+    };
+    window.addEventListener('popstate', onNavigate);
+    return () => window.removeEventListener('popstate', onNavigate);
+  }, [location]);
+  useEffect(() => {
+    const main = mainRef.current;
+    if (!main) return;
+    const hash = new URL(location, window.location.origin).hash.slice(1);
+    main.focus({ preventScroll: true });
+    if (!hash) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      return;
+    }
+    const revealTarget = () => {
+      const target = document.getElementById(hash);
+      if (!target) return false;
+      target.scrollIntoView({ behavior: 'instant' });
+      return true;
+    };
+    if (revealTarget()) return;
+    const observer = new MutationObserver(() => { if (revealTarget()) observer.disconnect(); });
+    observer.observe(main, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [location, user]);
   useEffect(() => {
     if (!menuOpen) return;
     const previousOverflow = document.body.style.overflow;
@@ -72,11 +107,11 @@ export default function AdminApp() {
   const known = navigation.some(({url}) => url===path) || path==='/admin/categories' || path===cultivationPreviewPath;
   const logout = async () => { try { await api('/auth/logout','POST'); window.location.replace('/admin/login'); } catch(err) { setError((err as Error).message); } };
   return <div className="admin-shell"><a className="admin-skip" href="#admin-main">Lewati navigasi</a>
-    <header className="admin-header"><a href="/admin" className="admin-brand"><span className="admin-brand-mark"><Leaf aria-hidden="true" /></span><span>Dewi Sri<small>Ruang administrator</small></span></a><button ref={menuButtonRef} className="admin-menu-toggle" type="button" aria-label={menuOpen ? 'Tutup menu administrasi' : 'Buka menu administrasi'} aria-expanded={menuOpen} aria-controls="admin-navigation" onClick={() => setMenuOpen(value => !value)}>{menuOpen ? <X size={22} /> : <Menu size={22} />}<span>Menu</span></button></header>
+    <header className="admin-header"><AdminLink href="/admin" className="admin-brand"><span className="admin-brand-mark"><Leaf aria-hidden="true" /></span><span>Dewi Sri<small>Ruang administrator</small></span></AdminLink><button ref={menuButtonRef} className="admin-menu-toggle" type="button" aria-label={menuOpen ? 'Tutup menu administrasi' : 'Buka menu administrasi'} aria-expanded={menuOpen} aria-controls="admin-navigation" onClick={() => setMenuOpen(value => !value)}>{menuOpen ? <X size={22} /> : <Menu size={22} />}<span>Menu</span></button></header>
     {menuOpen && <button type="button" className="admin-nav-backdrop" aria-label="Tutup menu administrasi" onClick={() => { setMenuOpen(false); menuButtonRef.current?.focus(); }} />}
-    <div className="admin-layout"><nav id="admin-navigation" className={menuOpen ? 'is-open' : ''} aria-label="Administrasi" role={menuOpen ? 'dialog' : undefined} aria-modal={menuOpen ? true : undefined}><a href="/admin" className="admin-brand admin-sidebar-brand"><span className="admin-brand-mark"><Leaf aria-hidden="true" /></span><span>Dewi Sri<small>Ruang administrator</small></span></a><p className="admin-nav-caption">Katalog budidaya</p><div className="admin-nav-links">{navigation.map(({url,label,icon:Icon}) => <a key={url} href={url} aria-current={(path===url || (url==='/admin/pets' && path==='/admin/categories') || (url==='/admin/guides' && path===cultivationPreviewPath)) ? 'page' : undefined}><Icon size={19} aria-hidden="true" /><span>{label}</span></a>)}</div><div className="admin-nav-account"><span className="admin-account-avatar" aria-hidden="true">{String(user.name || 'A').slice(0, 1).toUpperCase()}</span><span><strong>{user.name}</strong><small>Administrator</small></span></div><button type="button" className="admin-logout" onClick={logout}><LogOut size={18} />Keluar</button></nav>
-      <main id="admin-main"><p className="admin-eyebrow">Ruang kerja internal · {user.name}</p><ErrorNote text={error} />
-        {!known ? <><h1>Halaman tidak ditemukan</h1><a href="/admin">Kembali ke dashboard</a></> : path==='/admin' ? <Dashboard /> : path==='/admin/members' ? <Members /> : path==='/admin/care-profiles' ? <Suspense fallback={<p role="status">Memuat standar perawatan…</p>}><CareProfiles/></Suspense> : path===petAnimationPreviewPath ? <PetAnimationPreview suspended={menuOpen} /> : path===cultivationPreviewPath ? <Suspense fallback={<p role="status">Memuat pratinjau…</p>}><CultivationPreview suspended={menuOpen}/></Suspense> : path==='/admin/settings' ? <Settings /> : path==='/admin/ai-playground' ? <Suspense fallback={<p role="status">Memuat percakapan uji…</p>}><AIPlayground/></Suspense> : <Manager key={path} resource={path==='/admin/pets' ? 'species' : path.split('/').pop()!} />}
+    <div className="admin-layout"><nav id="admin-navigation" className={menuOpen ? 'is-open' : ''} aria-label="Administrasi" role={menuOpen ? 'dialog' : undefined} aria-modal={menuOpen ? true : undefined}><AdminLink href="/admin" className="admin-brand admin-sidebar-brand"><span className="admin-brand-mark"><Leaf aria-hidden="true" /></span><span>Dewi Sri<small>Ruang administrator</small></span></AdminLink><p className="admin-nav-caption">Katalog budidaya</p><div className="admin-nav-links">{navigation.map(({url,label,icon:Icon}) => <AdminLink key={url} href={url} aria-current={(path===url || (url==='/admin/pets' && path==='/admin/categories') || (url==='/admin/guides' && path===cultivationPreviewPath)) ? 'page' : undefined}><Icon size={19} aria-hidden="true" /><span>{label}</span></AdminLink>)}</div><div className="admin-nav-account"><span className="admin-account-avatar" aria-hidden="true">{String(user.name || 'A').slice(0, 1).toUpperCase()}</span><span><strong>{user.name}</strong><small>Administrator</small></span></div><button type="button" className="admin-logout" onClick={logout}><LogOut size={18} />Keluar</button></nav>
+      <main id="admin-main" tabIndex={-1} ref={mainRef}><p className="admin-eyebrow">Ruang kerja internal · {user.name}</p><ErrorNote text={error} />
+        {!known ? <><h1>Halaman tidak ditemukan</h1><AdminLink href="/admin">Kembali ke dashboard</AdminLink></> : path==='/admin' ? <Dashboard /> : path==='/admin/members' ? <Members /> : path==='/admin/care-profiles' ? <Suspense fallback={<p role="status">Memuat standar perawatan…</p>}><CareProfiles/></Suspense> : path===petAnimationPreviewPath ? <PetAnimationPreview suspended={menuOpen} /> : path===cultivationPreviewPath ? <Suspense fallback={<p role="status">Memuat pratinjau…</p>}><CultivationPreview suspended={menuOpen}/></Suspense> : path==='/admin/settings' ? <Settings /> : path==='/admin/ai-playground' ? <Suspense fallback={<p role="status">Memuat percakapan uji…</p>}><AIPlayground/></Suspense> : <Manager key={path+route.search} resource={path==='/admin/pets' ? 'species' : path.split('/').pop()!} />}
       </main></div>
   </div>;
 }
@@ -134,12 +169,12 @@ function Dashboard() {
     { key: 'draft', label: 'Jenis draf', icon: FilePenLine },
     { key: 'guides', label: 'Panduan', icon: BookOpen },
   ];
-  return <><div className="admin-page-heading"><div><p className="admin-kicker">Ikhtisar katalog</p><h1>Dashboard katalog</h1><p>Kelola jenis budidaya dan panduan yang tampil di aplikasi.</p></div><a className="admin-primary-link" href="/admin/pets?create=1"><Plus size={18} />Tambah jenis</a></div><ErrorNote text={error} />{!data && !error && <p className="admin-state" role="status">Memuat ringkasan…</p>}{data && <>
+  return <><div className="admin-page-heading"><div><p className="admin-kicker">Ikhtisar katalog</p><h1>Dashboard katalog</h1><p>Kelola jenis budidaya dan panduan yang tampil di aplikasi.</p></div><AdminLink className="admin-primary-link" href="/admin/pets?create=1"><Plus size={18} />Tambah jenis</AdminLink></div><ErrorNote text={error} />{!data && !error && <p className="admin-state" role="status">Memuat ringkasan…</p>}{data && <>
     <dl className="admin-stats">{metrics.map(({key,label,icon:Icon},index) => <div key={key} className={index === 0 ? 'admin-stat-primary' : ''}><span className="admin-stat-icon"><Icon size={20} aria-hidden="true" /></span><dt>{label}</dt><dd>{data[key]}</dd></div>)}</dl>
     {data.readiness&&<DashboardReadiness data={data.readiness}/>}
-    {data.memberPets&&<section className="admin-panel" aria-labelledby="admin-dashboard-pets"><h2 id="admin-dashboard-pets">Pet milik anggota</h2>{data.memberPets.ready?<p>{data.memberPets.active} aktif · {data.memberPets.individual} individual · {data.memberPets.group} kelompok · {data.memberPets.archived} arsip · {data.memberPets.unconfirmed} perlu konfirmasi</p>:<p>Skema Pet belum sesuai. Periksa kesiapan di Pengaturan.</p>}<a href="/admin/members">Lihat Pet Anggota</a></section>}
-    <div className="admin-dashboard-grid"><section className="admin-panel"><div className="admin-section-heading"><div><p className="admin-kicker">Aktivitas katalog</p><h2>Jenis yang baru diperbarui</h2></div><a href="/admin/pets">Lihat semua</a></div><div className="admin-list admin-recent-list">{data.recent.length ? data.recent.map((item:Row) => <article key={item.id}><span className="admin-list-mark"><Sprout size={19} aria-hidden="true" /></span><div className="admin-list-copy"><strong>{item.name}</strong><span>Diperbarui {new Date(item.updated_at).toLocaleDateString('id-ID')}</span></div><span className={`admin-badge admin-badge--${item.status}`}>{statusOptions.find(([key])=>key===item.status)?.[1] || item.status}</span></article>) : <p className="admin-empty">Belum ada jenis budidaya dalam katalog.</p>}</div></section>
-    <section className="admin-panel admin-quick-panel"><p className="admin-kicker">Akses cepat</p><h2>Kelola isi aplikasi</h2><div className="admin-shortcuts"><a href="/admin/categories"><Layers3 size={19} />Kelola Kategori</a><a href="/admin/guides"><BookOpen size={19} />Kelola Panduan</a><a href="/admin/care-actions"><ListChecks size={19} />Tindakan Perawatan</a></div></section></div>
+    {data.memberPets&&<section className="admin-panel" aria-labelledby="admin-dashboard-pets"><h2 id="admin-dashboard-pets">Pet milik anggota</h2>{data.memberPets.ready?<p>{data.memberPets.active} aktif · {data.memberPets.individual} individual · {data.memberPets.group} kelompok · {data.memberPets.archived} arsip · {data.memberPets.unconfirmed} perlu konfirmasi</p>:<p>Skema Pet belum sesuai. Periksa kesiapan di Pengaturan.</p>}<AdminLink href="/admin/members">Lihat Pet Anggota</AdminLink></section>}
+    <div className="admin-dashboard-grid"><section className="admin-panel"><div className="admin-section-heading"><div><p className="admin-kicker">Aktivitas katalog</p><h2>Jenis yang baru diperbarui</h2></div><AdminLink href="/admin/pets">Lihat semua</AdminLink></div><div className="admin-list admin-recent-list">{data.recent.length ? data.recent.map((item:Row) => <article key={item.id}><span className="admin-list-mark"><Sprout size={19} aria-hidden="true" /></span><div className="admin-list-copy"><strong>{item.name}</strong><span>Diperbarui {new Date(item.updated_at).toLocaleDateString('id-ID')}</span></div><span className={`admin-badge admin-badge--${item.status}`}>{statusOptions.find(([key])=>key===item.status)?.[1] || item.status}</span></article>) : <p className="admin-empty">Belum ada jenis budidaya dalam katalog.</p>}</div></section>
+    <section className="admin-panel admin-quick-panel"><p className="admin-kicker">Akses cepat</p><h2>Kelola isi aplikasi</h2><div className="admin-shortcuts"><AdminLink href="/admin/categories"><Layers3 size={19} />Kelola Kategori</AdminLink><AdminLink href="/admin/guides"><BookOpen size={19} />Kelola Panduan</AdminLink><AdminLink href="/admin/care-actions"><ListChecks size={19} />Tindakan Perawatan</AdminLink></div></section></div>
   </>}</>;
 }
 
@@ -153,8 +188,8 @@ function Manager({ resource }: { resource: string }) {
   const title: Record<string,string>={ species:'Katalog Pet',categories:'Kelola Kategori','care-actions':'Tindakan Perawatan',guides:'Panduan Budidaya' };
   const open = async (row: Row) => { setError('');setMessage('');try { setEdit(resource==='species' ? await api(`/species/${row.id}`) : row); } catch(err) {setError((err as Error).message);} };
   const filteredRows = rows.filter(row=>(row.name||row.title||'').toLocaleLowerCase().includes(query.toLocaleLowerCase())&&(!category||row.category_id===category)&&(!status||row.status===status));
-  return <><div className="admin-page-heading"><div><p className="admin-kicker">Pengelolaan katalog</p><h1>{title[resource]}</h1><p>{resource === 'species' ? 'Atur jenis budidaya yang dapat dipakai anggota untuk membuat Pet.' : resource === 'categories' ? 'Susun kelompok budidaya yang tampil di aplikasi.' : resource === 'care-actions' ? 'Atur tindakan yang dapat dipilih saat merawat.' : 'Tulis dan terbitkan panduan untuk jenis budidaya.'}</p></div></div>{['species','categories'].includes(resource) && <div className="admin-tabs"><a href="/admin/pets" aria-current={resource==='species' ? 'page' : undefined}>Jenis budidaya</a><a href="/admin/categories" aria-current={resource==='categories' ? 'page' : undefined}>Kategori</a></div>}
-    {resource==='guides' && <div className="admin-tabs" role="navigation" aria-label="Jenis panduan"><a href="/admin/guides" aria-current="page">Panduan tertulis</a><a href={cultivationPreviewPath}>Tutorial animasi</a></div>}
+  return <><div className="admin-page-heading"><div><p className="admin-kicker">Pengelolaan katalog</p><h1>{title[resource]}</h1><p>{resource === 'species' ? 'Atur jenis budidaya yang dapat dipakai anggota untuk membuat Pet.' : resource === 'categories' ? 'Susun kelompok budidaya yang tampil di aplikasi.' : resource === 'care-actions' ? 'Atur tindakan yang dapat dipilih saat merawat.' : 'Tulis dan terbitkan panduan untuk jenis budidaya.'}</p></div></div>{['species','categories'].includes(resource) && <div className="admin-tabs"><AdminLink href="/admin/pets" aria-current={resource==='species' ? 'page' : undefined}>Jenis budidaya</AdminLink><AdminLink href="/admin/categories" aria-current={resource==='categories' ? 'page' : undefined}>Kategori</AdminLink></div>}
+    {resource==='guides' && <div className="admin-tabs" role="navigation" aria-label="Jenis panduan"><AdminLink href="/admin/guides" aria-current="page">Panduan tertulis</AdminLink><AdminLink href={cultivationPreviewPath}>Tutorial animasi</AdminLink></div>}
     <ErrorNote text={error} />{message && <p className="admin-success" role="status">{message}</p>}
     {edit ? <section className="admin-editor"><button className="admin-back" type="button" onClick={()=>setEdit(null)}><ArrowLeft size={18} />Kembali ke daftar</button><h2>{edit.id ? 'Edit' : 'Tambah'} {resource==='species' ? 'jenis budidaya' : title[resource]}</h2>
       <form onSubmit={async event => { event.preventDefault(); setBusy(true);setError('');try { const body=Object.fromEntries(fieldSets[resource].map(key=>[key,edit[key] ?? (['parent_id','habitat_key','scientific_name','short_note','description'].includes(key) ? null : '')]));

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import {fixturePet,memberFixture} from './memberFixture';
 
-const screens = ['beranda', 'pet_saya', 'jadwal', 'jurnal', 'chat_ai', 'chat_history', 'pengaturan', 'rank_petani', 'edit_profile'];
+const screens = ['beranda', 'pet_saya', 'jadwal', 'jurnal', 'chat_ai', 'chat_history', 'pengaturan', 'edit_profile'];
 
 for (const width of [320, 768, 1440]) test(`member screens reflow at ${width}px`, async ({ page }) => {
   const fixture=await memberFixture(page);

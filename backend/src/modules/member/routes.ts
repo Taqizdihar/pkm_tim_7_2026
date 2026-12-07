@@ -8,7 +8,8 @@ import type { Pool, PoolConnection } from 'mysql2/promise';
 import type { MemberAuth } from '../member-auth/service.js';
 import { id } from '../member-auth/validation.js';
 import { HttpError } from '../../utils/http.js';
-import { rows,json,bootstrap,profile,progress,journal,owned,localDate } from './data.js';
+import { rows,bootstrap,profile,progress,journal,owned } from './data.js';
+import { avatarProfileUpdate, profileUpdate, updateProfile } from './profile-update.js';
 import {petRouter} from './pet-routes.js';
 import { privateImage } from './media.js';
 import { conversation,generateTurn,newConversation,messageInput } from './chat.js';
@@ -28,6 +29,7 @@ const prefs=z.object({region:z.string().trim().max(160).optional(),careFocus:z.a
   cultivationTimezoneSource:z.enum(['manual','device']).optional()}).strict()
   .refine(value=>!value.cultivationTimezoneSource||!!value.cultivationTimezone,'Isi zona waktu yang dikonfirmasi.');
 const upload=multer({storage:multer.memoryStorage(),limits:{fileSize:5*1024*1024,files:1,fields:0}}).single('image');
+const avatarUpload=multer({storage:multer.memoryStorage(),limits:{fileSize:5*1024*1024,files:1,fields:1,fieldSize:4096}}).single('image');
 
 export function memberRouter(pool:Pool,auth:MemberAuth,root:string,ai:AIService=createAI(),bulkLimit=50,clock=()=>new Date(),weather?:WeatherService) {
   const router=Router();
@@ -40,14 +42,23 @@ export function memberRouter(pool:Pool,auth:MemberAuth,root:string,ai:AIService=
   router.get('/bootstrap',async(_req,res)=>res.json({success:true,data:{...await bootstrap(pool,user(res),clock),bulkCareMaxPets:bulkLimit}}));
   router.get('/profile',async(_req,res)=>res.json({success:true,data:await profile(pool,user(res))}));
   router.patch('/profile',async(req,res)=>{
-    const b=z.object({name:z.string().trim().min(1).max(100)}).strict().parse(req.body);
-    await mutate(res,async db=>{await db.execute('UPDATE users SET name=? WHERE id=?',[b.name,user(res)]);});
+    const changes=profileUpdate.parse(req.body);
+    await mutate(res,db=>updateProfile(db,user(res),changes));
     res.json({success:true,data:await profile(pool,user(res))});
   });
-  router.post('/profile/avatar',upload,async(req,res)=>{
-    if(!req.file) throw new HttpError(422,'Pilih gambar.'); let target='';
+  router.post('/profile/avatar',avatarUpload,async(req,res)=>{
+    const image=req.file;
+    if(!image) throw new HttpError(422,'Pilih gambar.');
+    const changes=avatarProfileUpdate(req.body);
+    let target='';
     try {
-      const data=await mutate(res,async db=>{const media=await privateImage(db,root,user(res),req.file!.buffer);target=media.target; await db.execute('UPDATE users SET avatar_url=? WHERE id=?',[media.storagePath,user(res)]);return {storagePath:media.storagePath};});
+      const data=await mutate(res,async db=>{
+        await updateProfile(db,user(res),changes);
+        const media=await privateImage(db,root,user(res),image.buffer);
+        target=media.target;
+        await db.execute('UPDATE users SET avatar_url=? WHERE id=?',[media.storagePath,user(res)]);
+        return {storagePath:media.storagePath};
+      });
       res.json({success:true,data});
     } catch(e) {if(target) await unlink(target).catch(()=>{});throw e;}
   });
@@ -80,13 +91,6 @@ export function memberRouter(pool:Pool,auth:MemberAuth,root:string,ai:AIService=
   });
   router.get('/journal',async(req,res)=>res.json({success:true,data:await journal(pool,user(res),page.parse(req.query).offset)}));
   router.get('/progress',async(_req,res)=>res.json({success:true,data:await progress(pool,user(res))}));
-  router.post('/rewards/daily',async(req,res)=>{
-    z.object({}).strict().parse(req.body);
-    await mutate(res,async db=>{
-      await db.execute(`INSERT INTO point_transactions (user_id,source_type,source_reference,points,created_at)
-        VALUES (?,'daily_reward',?,5,UTC_TIMESTAMP(3)) ON DUPLICATE KEY UPDATE id=id`,[user(res),localDate()]);
-    });res.json({success:true,data:{...await bootstrap(pool,user(res),clock),bulkCareMaxPets:bulkLimit}});
-  });
   router.get('/chat/capabilities',(_req,res)=>res.json({success:true,data:ai.capabilities()}));
   const consultationLimit=rateLimit({windowMs:60000,limit:ai.rateLimit,keyGenerator:(_req,res)=>user(res),standardHeaders:'draft-8',legacyHeaders:false,
     message:{success:false,error:{code:'RATE_LIMIT',message:'Terlalu banyak pertanyaan. Coba lagi satu menit kemudian.'}}});

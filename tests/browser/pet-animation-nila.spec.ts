@@ -341,7 +341,6 @@ test('member Nila pauses while hidden, stays still under reduced motion and pets
   await advanceFrames(page, manifest.clips.petting.durationMs + 50);
   await expect(habitat).toHaveAttribute('data-pet-clip', 'needs-care');
   expect(member.careRecords).toHaveLength(0);
-  expect(member.totalPoints).toBe(0);
   expect(member.schedules).toHaveLength(0);
 
   member.cultivations.find(({id}: {id: string}) => id === '7').visualState = 'resting';

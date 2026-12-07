@@ -190,5 +190,5 @@ test('ownership, CMS effects, idempotent care and server-calculated progress',as
   await performCare(f.db,'1',key,'action1','event-1');await performCare(f.db,'1',key,'action1','event-1');
   assert.equal(f.state.logs.length,1);assert.equal(f.state.pets[0].metrics_json.stat2,40);
   assert.deepEqual(applyEffects({stat1:99,stat2:0,stat3:20},{stat1:35,stat2:-30,stat3:200}),{stat1:100,stat2:0,stat3:100});
-  const p=await progress(f.db,'1');assert.equal(p.totalCareCount,1);assert.equal(p.totalPoints,5);assert.equal(p.streakDays,1);assert.equal(p.level,1);
+  const p=await progress(f.db,'1');assert.deepEqual(p,{totalCareCount:1});
 });
