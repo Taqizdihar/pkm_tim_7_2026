@@ -18,9 +18,8 @@ export function MemberAuthFrame({heading, description, children}: {
 
   return <div className="ob-screen ob-auth member-auth">
     <header className="ob-auth-header member-auth-header">
-      <Brand />
-      <img className="member-auth-logo" src="/assets/generated/logo-kwt-dewi-sri.png"
-        alt="Logo KWT Dewi Sri" width={2000} height={2000} />
+      <Brand mark={<img className="member-auth-logo" src="/assets/generated/logo-kwt-dewi-sri.png"
+        alt="Logo KWT Dewi Sri" width={2000} height={2000} />} />
     </header>
     <main className="ob-auth-main">
       <div className="ob-auth-art"><img src="/assets/generated/care-tools-v1.webp" alt="" width="240" height="150" /></div>

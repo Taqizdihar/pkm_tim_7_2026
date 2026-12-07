@@ -86,6 +86,9 @@ export function PetSchedules({pets,schedules,defaults=[],plans=[],timezone=JAKAR
       onChange={e=>{setSource(e.target.value);if(e.target.value==='default')setFilter('all');}}>
       <option value="">Semua sumber</option><option value="default">Jadwal bawaan</option><option value="custom">Jadwal sendiri</option>
     </select></label>;
+  const petFilter=<label className="pet-filter-label" data-tour="schedule.pet-filter">Pet<select value={petId} onChange={e=>setPetId(e.target.value)}>
+    <option value="">Semua Pet</option>{pets.map(p=><option value={p.id} key={p.id}>{p.nickname} · {p.species.name}{p.locationLabel?` · ${p.locationLabel}`:''}</option>)}
+  </select></label>;
   const definitions=<>
     {agenda&&sourceFilter}
     {source!=='default'&&<div className="schedule-filters" data-tour="schedule.status-filter" role="group" aria-label="Tampilkan jadwal">
@@ -97,7 +100,7 @@ export function PetSchedules({pets,schedules,defaults=[],plans=[],timezone=JAKAR
       {defaultEntries.length>0&&<DefaultScheduleItems entries={defaultEntries} pets={pets}/>}
       {entries.length>0&&<InstanceScheduleItems entries={entries} today={today} onComplete={agenda||conditionStatus==='incompatible'?undefined:onComplete}
         onEdit={conditionStatus==='incompatible'?undefined:setEditor}/>}
-      {!entries.length&&!defaultEntries.length&&<div className="pet-empty"><h2>Belum ada jadwal sesuai pilihan</h2><p>Pilih Pet, perawatan, dan waktu untuk membangun rutinitas.</p></div>}
+      {!entries.length&&!defaultEntries.length&&<div className="pet-empty"><h2>Belum ada jadwal sesuai pilihan</h2></div>}
     </section>
   </>;
   return <main className="schedule-page app-content pet-schedules-page">
@@ -107,24 +110,22 @@ export function PetSchedules({pets,schedules,defaults=[],plans=[],timezone=JAKAR
       </button>
     </header>
     {!agenda&&directToday.length>0&&<p className="pet-schedule-summary"><strong>{directToday.filter(s=>scheduleDone(s,today)).length} dari {directToday.length} perawatan langsung selesai hari ini</strong></p>}
-    {conditionStatus==='absent'&&<p className="pet-help">Kegiatan berbasis tanggal menunggu pembaruan database.</p>}
+    {conditionStatus==='absent'&&<p className="pet-help">Kegiatan per tanggal belum tersedia.</p>}
     {conditionStatus==='incompatible'&&<p className="status-note status-note--warning">Kegiatan terjadwal belum bisa dicatat saat ini.</p>}
     {!ready?<p className="status-note status-note--warning">Pengelolaan Pet sedang disiapkan. Hubungi pengelola.</p>:<>
       {!eligible.length&&<div className="status-note"><p>{pets.length?'Konfirmasikan Pet aktif sebelum membuat jadwal.':'Tambahkan Pet untuk mulai mengatur jadwal perawatan.'}</p><button type="button" className="text-button" onClick={pets.length?onManage:onAddPet}>{pets.length?'Buka Pet Saya':'Tambah Pet'}</button></div>}
-      <div className="schedule-plan-filters">
-        <label className="pet-filter-label" data-tour="schedule.pet-filter">Pet<select value={petId} onChange={e=>setPetId(e.target.value)}>
-          <option value="">Semua Pet</option>{pets.map(p=><option value={p.id} key={p.id}>{p.nickname} · {p.species.name}{p.locationLabel?` · ${p.locationLabel}`:''}</option>)}
-        </select></label>
-        {!agenda&&sourceFilter}
-      </div>
-      {agenda&&<CalendarAgenda version={agenda} pets={pets} petId={petId} timezone={summaryZone}
-        evaluatedAt={evaluatedAt} initialDate={initialDate} onOpen={onOpenOccurrence} stale={stale}/>}
+      {agenda?<CalendarAgenda version={agenda} pets={pets} petId={petId} timezone={summaryZone}
+        evaluatedAt={evaluatedAt} initialDate={initialDate} onOpen={onOpenOccurrence} stale={stale} petFilter={petFilter}/>:
+        <section className="schedule-legacy-filters" aria-label="Jadwal Pet">
+          <h2>Jadwal Pet</h2>
+          <div className="schedule-plan-filters">{petFilter}{sourceFilter}</div>
+        </section>}
       {planning&&focused&&<section className={agenda?'condition-surface':''}>
         {agenda&&<h2>Rencana dan rekomendasi</h2>}
         <button type="button" className="text-button schedule-plan-link" onClick={()=>onPlan(focused)}>Atur rencana perawatan {focused.nickname}</button>
       </section>}
       {agenda?<details className="condition-surface condition-adherence" data-tour="schedule.manage-definitions"><summary>Kelola jadwal</summary>
-        <p className="pet-help">Perubahan jadwal berlaku untuk kegiatan berikutnya.</p>{definitions}</details>:definitions}
+        {definitions}</details>:definitions}
     </>}
     {(editor||demonstration)&&<InstanceScheduleEditor key={!editor||editor==='new'?'new':editor.id} entry={editor&&editor!=='new'?editor:undefined} pets={pets} initialPetId={petId}
       initialSlot={editor==='new'?initialSlot:undefined} accountTimezone={timezone} planning={planning} mutate={mutate} onClose={()=>setEditor(null)}/>}

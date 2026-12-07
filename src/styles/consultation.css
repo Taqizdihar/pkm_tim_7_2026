@@ -598,18 +598,47 @@
   box-shadow: 0 6px 28px #31482c1f;
 }
 
-.consultation-composer > label {
-  display: block;
-  margin: 0 3px 7px;
+.consultation-composer-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+  margin: 0 3px 6px;
+}
+
+.consultation-composer-tools > label {
   color: #3c573f;
   font-size: .875rem;
   font-weight: 850;
 }
 
 .consultation-weather {
+  padding: 0 .6rem .4rem;
+  margin-bottom: .5rem;
+  border-radius: .6rem;
+  background: #eef5eb;
   color: #334c37;
   font-size: .875rem;
 }
+
+.consultation-weather-button {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  flex: none;
+  min-height: 44px;
+  padding-inline: .5rem;
+  border: 0;
+  border-radius: .55rem;
+  background: transparent;
+  color: #006a3e;
+  font-size: .875rem;
+  font-weight: 800;
+}
+.consultation-weather-button:hover, .consultation-weather-button[aria-expanded="true"] { background: #e8f4e9; }
+.consultation-photo-weather { display: grid; justify-items: start; gap: .25rem; }
+.consultation-photo-weather .consultation-weather { width: 100%; }
 
 .consultation-weather label {
   display: flex;
@@ -632,7 +661,7 @@
 }
 
 .consultation-weather p {
-  margin: 0 .25rem .5rem;
+  margin: 0 .25rem;
 }
 
 .consultation-composer-row {

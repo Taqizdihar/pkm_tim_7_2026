@@ -13,13 +13,13 @@ export function OccurrenceList({items,onOpen,compact=false,timeline=false}:{item
       {showTime?<span className="pet-schedule-time"><Clock3 size={18} aria-hidden="true"/>{item.time}<small>{timezoneLabel(item.timezone)}</small></span>:
         <span className="agenda-same-time">{item.time} {timezoneLabel(item.timezone)}</span>}
       <div className="pet-schedule-copy">
-        <h3>{item.label} · {item.nickname}</h3>
-        {timeline&&<p>{item.taskKind==='check'?'Pemeriksaan':'Perawatan langsung'} · {item.source==='default'?'Jadwal bawaan':'Jadwal sendiri'}</p>}
+        <h3>{timeline ? item.label : `${item.label} · ${item.nickname}`}</h3>
+        {timeline&&<p className="occurrence-pet-name">{item.nickname}</p>}
         {!item.isToday&&<p><time dateTime={item.localDate}>{item.localDate.split('-').reverse().join('/')}</time></p>}
         <p className="occurrence-state">{complete&&<Check size={15} aria-hidden="true"/>}{occurrenceLabels[item.status]}
           {complete&&item.performedAt&&` · ${actualTime(item.performedAt,item.timezone)}`}</p>
         {concern&&<p>Perlu perhatian · dilaporkan anggota</p>}
-        {!compact&&!complete&&item.instructions&&<p>{item.instructions}</p>}
+        {!compact&&!timeline&&!complete&&item.instructions&&<p>{item.instructions}</p>}
       </div>
       {(item.canComplete||concern||timeline)&&<div className="pet-schedule-actions">
         <button type="button" data-tour={item.canComplete||item.canResolveConcern?'schedule.occurrence-complete':undefined} data-occurrence-id={item.id} className="app-button app-button--secondary"

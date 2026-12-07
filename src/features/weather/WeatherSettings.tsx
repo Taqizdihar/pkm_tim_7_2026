@@ -8,6 +8,7 @@ import type { UserProfile } from '../../types/index.ts';
 export function WeatherSettings({ textSize, children }: { textSize: UserProfile['textSize']; children?: ReactNode }) {
   const { location, skyMode, enabled, offline, loading, changeSettings } = useWeather();
   const [picking, setPicking] = useState(false);
+  const [locationSaved, setLocationSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
@@ -32,12 +33,13 @@ export function WeatherSettings({ textSize, children }: { textSize: UserProfile[
     <h2 id="profile-weather-title">Lokasi dan cuaca</h2>
     <div className="sc-card weather-settings">
       <div className="sc-link-list"><button type="button" data-tour="profile.weather-location" disabled={!location && enabled === false}
-        onClick={() => setPicking(true)}>
+        onClick={() => { setLocationSaved(false); setPicking(true); }}>
         <MapPin size={21} aria-hidden="true" /><span><strong>Lokasi kebun</strong><small>{location?.label ??
           (loading ? 'Memuat lokasi…' : enabled === false ? 'Layanan cuaca dinonaktifkan' : 'Atur lokasi kebun')}</small></span>
         <ChevronRight size={18} aria-hidden="true" />
       </button></div>
       <p className="sc-field-help">Prakiraan mengikuti area kebun yang Anda pilih.</p>
+      {locationSaved && <p className="sc-field-help" role="status">Lokasi kebun berhasil diperbarui.</p>}
     </div>
     {children}
     <div className="sc-card weather-settings">
@@ -53,6 +55,6 @@ export function WeatherSettings({ textSize, children }: { textSize: UserProfile[
       {saved && <p className="sc-field-help" role="status">Tampilan langit tersimpan.</p>}
       {error && <p className="status-note status-note--warning" role="alert">{error}</p>}
     </div>
-    {picking && <WeatherLocationDialog textSize={textSize} onClose={() => setPicking(false)} />}
+    {picking && <WeatherLocationDialog textSize={textSize} onClose={() => setPicking(false)} onLocationSaved={() => setLocationSaved(true)} />}
   </section>;
 }

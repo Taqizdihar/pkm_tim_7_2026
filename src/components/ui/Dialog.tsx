@@ -163,6 +163,13 @@ export function Dialog({
     };
     syncLayout();
     dialog.showModal();
+    if (document.activeElement?.classList.contains('dialog-sheet-handle')) {
+      const heading = document.getElementById(labelledBy);
+      if (heading && dialog.contains(heading)) {
+        heading.tabIndex = -1;
+        heading.focus({preventScroll: true});
+      }
+    }
     if (mobile.matches) animateTo(window.innerHeight - dialog.getBoundingClientRect().top + 24, 0, 280);
     dialog.addEventListener('pointerdown', pointerDown);
     dialog.addEventListener('pointermove', pointerMove);

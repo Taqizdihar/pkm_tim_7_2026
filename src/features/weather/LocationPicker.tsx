@@ -8,10 +8,11 @@ import type { LocationResult, WeatherLocationInput } from './types.ts';
 
 type Candidate = { source: 'manual'; result: LocationResult } | { source: 'device'; position: ApproximatePosition };
 
-export function LocationPicker({ onDone, onCancel, onBusy }: {
+export function LocationPicker({ onDone, onCancel, onBusy, onLocationSaved }: {
   onDone: () => void;
   onCancel: () => void;
   onBusy: (busy: boolean) => void;
+  onLocationSaved?: () => void;
 }) {
   const { location, enabled, offline, onboardingDismissed, saveLocation, removeLocation, changeSettings } = useWeather();
   const [searchOpen, setSearchOpen] = useState(false);
@@ -34,13 +35,16 @@ export function LocationPicker({ onDone, onCancel, onBusy }: {
     if (candidate || remove) stepHeading.current?.focus();
   }, [candidate, remove]);
 
-  async function mutate(operation: () => Promise<void>) {
+  async function mutate(operation: () => Promise<void>, onSuccess?: () => void) {
     setBusy(true);
     onBusy(true);
     setError('');
     try {
       await operation();
-      if (active.current) onDone();
+      if (active.current) {
+        onSuccess?.();
+        onDone();
+      }
     } catch (problem) {
       if (!active.current) return;
       if (problem instanceof MemberApiError && problem.code === 'WEATHER_LOCATION_UNVERIFIED' && candidate?.source === 'manual') {
@@ -85,7 +89,7 @@ export function LocationPicker({ onDone, onCancel, onBusy }: {
     const input: WeatherLocationInput = candidate.source === 'manual'
       ? { source: 'manual', locationId: candidate.result.locationId }
       : { source: 'device', ...candidate.position, label: label.trim() || undefined, confirmed: true };
-    void mutate(() => saveLocation(input));
+    void mutate(() => saveLocation(input), onLocationSaved);
   }
 
   if (remove) return <section className="weather-location-picker">
@@ -150,16 +154,20 @@ export function LocationPicker({ onDone, onCancel, onBusy }: {
   </section>;
 }
 
+const normalizeQuery = (value: string) => value.normalize('NFC').trim().replace(/\s+/g, ' ');
+
 function LocationSearch({ value, onChange, offline, onSelect }: {
   value: string; onChange: (value: string) => void; offline: boolean; onSelect: (result: LocationResult) => void;
 }) {
-  const [attempt, setAttempt] = useState(0);
+  const [submission, setSubmission] = useState<{query: string}>();
   const [search, setSearch] = useState<{ query: string; results?: LocationResult[]; error?: string }>();
   const [retryAt, setRetryAt] = useState(0);
-  const query = value.trim();
+  const query = normalizeQuery(value);
   const eligible = query.length >= 2 && !offline;
   const matching = eligible && search?.query === query ? search : undefined;
   const input = useRef<HTMLInputElement>(null);
+  const inFlight = useRef<AbortController>(null);
+  const [loadingQuery, setLoadingQuery] = useState('');
 
   useEffect(() => input.current?.focus(), []);
   useEffect(() => {
@@ -169,13 +177,21 @@ function LocationSearch({ value, onChange, offline, onSelect }: {
   }, [retryAt]);
   useEffect(() => {
     if (!eligible || retryAt || matching) return;
-    let active = true;
+    const controller = new AbortController();
+    let deadline: number | undefined;
     const timer = window.setTimeout(async () => {
+      inFlight.current = controller;
+      setLoadingQuery(query);
+      deadline = window.setTimeout(() => {
+        controller.abort();
+        setSearch({query, error: 'Pencarian lokasi terlalu lama. Periksa koneksi lalu coba lagi.'});
+        setLoadingQuery('');
+      }, 12_000);
       try {
-        const { results } = await searchWeatherLocation(query);
-        if (active) setSearch({ query, results });
+        const { results } = await searchWeatherLocation(query, controller.signal);
+        if (!controller.signal.aborted) setSearch({ query, results });
       } catch (error) {
-        if (!active || (error instanceof Error && error.name === 'AbortError')) return;
+        if (controller.signal.aborted || (error instanceof Error && error.name === 'AbortError')) return;
         const message = error instanceof MemberApiError &&
           (error.status < 500 || ['WEATHER_DISABLED', 'WEATHER_LOCATION_INVALID', 'OFFLINE'].includes(error.code))
           ? error.message : 'Pencarian lokasi sedang terganggu. Coba lagi beberapa saat.';
@@ -183,23 +199,50 @@ function LocationSearch({ value, onChange, offline, onSelect }: {
         if (error instanceof MemberApiError && error.retryAfterSeconds) {
           setRetryAt(Date.now() + error.retryAfterSeconds * 1000);
         }
+      } finally {
+        window.clearTimeout(deadline);
+        if (inFlight.current === controller) {
+          inFlight.current = null;
+          setLoadingQuery('');
+        }
       }
-    }, 400);
-    return () => { active = false; window.clearTimeout(timer); };
-  }, [query, eligible, attempt, retryAt, matching]);
+    }, submission?.query === query ? 0 : 400);
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+      window.clearTimeout(deadline);
+      if (inFlight.current === controller) inFlight.current = null;
+    };
+  }, [query, eligible, submission, retryAt, matching]);
+
+  function submitSearch() {
+    if (!eligible || retryAt || loadingQuery === query) return;
+    setSearch(undefined);
+    setSubmission({query});
+  }
 
   return <div className="weather-search">
-    <label className="field"><span>Nama kota atau kecamatan</span>
-      <input ref={input} type="search" data-tour="location.search" maxLength={100} value={value}
-        onChange={event => {
-          const next = event.target.value;
-          onChange(next);
-          if (next.trim() !== query) setSearch(undefined);
-        }} autoComplete="off" placeholder="Contoh: Bandung" />
-    </label>
+    <form className="weather-search-form" role="search" aria-label="Cari lokasi kebun" onSubmit={event => {
+      event.preventDefault();
+      submitSearch();
+    }}>
+      <label className="field"><span>Nama kota, kecamatan, atau desa</span>
+        <input ref={input} type="search" data-tour="location.search" maxLength={100} value={value}
+          onChange={event => {
+            const next = event.target.value;
+            onChange(next);
+            if (normalizeQuery(next) !== query) {
+              setLoadingQuery('');
+              setSubmission(undefined);
+              setSearch(undefined);
+            }
+          }} autoComplete="off" placeholder="Contoh: Banjar, Jawa Barat" />
+      </label>
+      <button className="app-button" type="submit" disabled={!eligible || !!retryAt || loadingQuery === query}>Cari lokasi</button>
+    </form>
     <div role="status" className="weather-muted">
       {query.length < 2 && 'Ketik minimal 2 karakter.'}
-      {eligible && !matching && !retryAt && 'Mencari lokasi…'}
+      {eligible && loadingQuery === query && 'Mencari lokasi…'}
       {eligible && !!retryAt && 'Tunggu sebentar sebelum mencari lagi.'}
       {matching?.results?.length === 0 && <>Lokasi belum ditemukan. Coba nama kota atau kecamatan terdekat, atau pilih <strong>Gunakan lokasi saya</strong>.</>}
       {matching?.results && matching.results.length > 0 && `${matching.results.length} lokasi ditemukan. Pilih lokasi yang sesuai.`}
@@ -208,8 +251,7 @@ function LocationSearch({ value, onChange, offline, onSelect }: {
       <p className="status-note status-note--warning" role="alert">{matching.error}</p>
       <button type="button" className="text-button" disabled={!!retryAt} onClick={() => {
         input.current?.focus();
-        setSearch(undefined);
-        setAttempt(previous => previous + 1);
+        submitSearch();
       }}>Coba cari lagi</button>
     </div>}
     {matching?.results && matching.results.length > 0 && <>

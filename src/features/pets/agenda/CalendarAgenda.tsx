@@ -1,4 +1,4 @@
-import {useEffect,useMemo,useRef,useState,type KeyboardEvent} from 'react';
+import {useEffect,useMemo,useRef,useState,type KeyboardEvent,type ReactNode} from 'react';
 import {CalendarDays,ChevronLeft,ChevronRight} from 'lucide-react';
 import type {CareOccurrence} from '../../../api/careConditionTypes.ts';
 import type {Cultivation} from '../../../api/memberTypes.ts';
@@ -87,9 +87,9 @@ function MonthPicker({selected,today,maxDate,petId,version,onChoose,onClose}:{
 
 const timelineOrder=(a:CareOccurrence,b:CareOccurrence)=>a.dueAt.localeCompare(b.dueAt)||a.id.localeCompare(b.id,undefined,{numeric:true});
 
-export function CalendarAgenda({version,pets,petId,timezone,evaluatedAt,initialDate,stale,onOpen}:{
+export function CalendarAgenda({version,pets,petId,timezone,evaluatedAt,initialDate,stale,onOpen,petFilter}:{
   version:CareOccurrence[];pets:Cultivation[];petId:string;timezone:string;evaluatedAt?:string;initialDate?:string;
-  stale?:boolean;onOpen:(item:CareOccurrence)=>void;
+  stale?:boolean;onOpen:(item:CareOccurrence)=>void;petFilter:ReactNode;
 }){
   const [date,setDate]=useState(initialDate),[filter,setFilter]=useState<ActivityFilter>('all'),[picker,setPicker]=useState(false);
   const tutorial=useTutorialScene();
@@ -114,7 +114,8 @@ export function CalendarAgenda({version,pets,petId,timezone,evaluatedAt,initialD
   const mixedZones=!petId&&new Set(daysActivities.map(item=>item.timezone)).size>1;
 
   return <div className="calendar-agenda">
-    <div className="agenda-date-column">
+    <section className="agenda-date-column" aria-labelledby="agenda-pet-heading">
+    <div className="agenda-pet-heading"><h2 id="agenda-pet-heading">Jadwal Pet</h2>{petFilter}</div>
     <section className="agenda-calendar" aria-label="Kalender jadwal">
       <div className="agenda-period" data-tour="schedule.month-navigation">
         <NavButton direction="previous" label="Bulan sebelumnya" onClick={()=>choose(moveMonth(selected,-1))}/>
@@ -146,7 +147,7 @@ export function CalendarAgenda({version,pets,petId,timezone,evaluatedAt,initialD
           <progress aria-label="Kegiatan selesai pada tanggal terpilih" max={kept.length} value={complete}/></>}
       {stale&&<p className="pet-help">Menunggu sambungan untuk memeriksa perubahan.</p>}
     </section>
-    </div>
+    </section>
     <div className="agenda-task-column">
     <section className="agenda-activities" data-tour="schedule.occurrence-list" aria-labelledby="agenda-activities">
       <div className="agenda-section-heading"><h2 id="agenda-activities">Kegiatan terjadwal</h2>
@@ -154,7 +155,7 @@ export function CalendarAgenda({version,pets,petId,timezone,evaluatedAt,initialD
           {activityFilters.map(([value,label])=><option key={value} value={value}>{label}</option>)}
         </select></label>
       </div>
-      {mixedZones&&<p className="pet-help">Tanggal mengikuti zona tiap Pet. Urutan mengikuti waktu jatuh tempo.</p>}
+      {mixedZones&&<p className="pet-help">Waktu mengikuti zona tiap Pet.</p>}
       {shown.length>0?<div data-tour="schedule.timeline"><OccurrenceList items={shown} onOpen={onOpen} timeline/></div>:
         range.data&&daysActivities.length>0?<p className="pet-help">Tidak ada kegiatan dengan status ini.</p>:null}
     </section>

@@ -1,6 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent, KeyboardEvent } from 'react';
-import { Camera, Check, ChevronRight, Copy, History, ImagePlus, Info, Leaf, LoaderCircle, Plus, Send, Trash2, X } from 'lucide-react';
+import { Camera, Check, ChevronDown, ChevronRight, Copy, History, ImagePlus, Info, Leaf, LoaderCircle, Plus, Send, Sun, Trash2, X } from 'lucide-react';
 import type { ChatConversation, ChatMessage, ConsultationDisplay, PetVariety } from '../types/index.ts';
 import { createChatId } from '../utils/chatStorage.ts';
 import { playPop } from '../utils/audioEffects.ts';
@@ -130,6 +130,9 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
   const [keyboardOffset, setKeyboardOffset] = useState(0);
   const [capabilities,setCapabilities]=useState<Capabilities|null>(null);
   const [includeWeather,setIncludeWeather]=useState(false);
+  const [weatherOpen,setWeatherOpen]=useState(false);
+  const weatherPanelId=useId();
+  const weatherButton=useRef<HTMLButtonElement>(null);
   const [stage,setStage]=useState('');
   const [preview,setPreview]=useState<string|null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -170,7 +173,13 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
   useLayoutEffect(() => {
     const composer = composerRef.current, screen = screenRef.current!;
     if (!composer) { screen.style.setProperty('--consultation-composer-height', '0px'); return; }
-    const update = () => screen.style.setProperty('--consultation-composer-height', `${Math.ceil(composer.getBoundingClientRect().height)}px`);
+    const update = () => {
+      const scroller = document.scrollingElement;
+      const atEnd = scroller && scroller.scrollTop > 0 &&
+        scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop < 12;
+      screen.style.setProperty('--consultation-composer-height', `${Math.ceil(composer.getBoundingClientRect().height)}px`);
+      if (atEnd) scroller.scrollTop = scroller.scrollHeight;
+    };
     const observer = new ResizeObserver(update);
     observer.observe(composer);
     update();
@@ -240,6 +249,7 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
     setAcknowledged(false);
     setShowAttachDialog(false);
     setIncludeWeather(false);
+    setWeatherOpen(false);
   }, [conversationId, conversation, cultivationSpecies, openPhotoOnMount, initialQuestion]);
 
 
@@ -300,6 +310,7 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
     pending.current=payload;
     pendingPhoto.current=photo;
     setRequestError('');
+    setWeatherOpen(false);
     setIsSending(true);
     setStage(photo&&!payload.media_id?'Mengunggah foto…':'Sedang menyiapkan jawaban…');
     if (!acknowledged) {
@@ -442,14 +453,34 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
   }
 
   const sharedOnPending=Boolean(pending.current?.include_weather);
-  const weatherControl=(weatherAvailable||sharedOnPending) && <div className="consultation-weather">
-    <label data-tour="chat.weather-context">
+  const showWeather=Boolean(capabilities?.externalEnabled||sharedOnPending);
+  const weatherChecked=pending.current ? sharedOnPending : shareWeather;
+  const weatherControl=showWeather && <button type="button" className="consultation-weather-button"
+    ref={weatherButton} data-tour="chat.weather-context" aria-expanded={weatherOpen} aria-controls={weatherPanelId}
+    onClick={()=>setWeatherOpen(open=>!open)} onKeyDown={event=>{
+      if (event.key==='Escape'&&weatherOpen) setWeatherOpen(false);
+    }}>
+    <Sun size={17} aria-hidden="true"/>Cuaca kebun
+    {weatherChecked && <Check size={15} aria-label="Dipilih" role="img"/>}
+    <ChevronDown size={16} aria-hidden="true"/>
+  </button>;
+  const weatherPanel=showWeather && <div className="consultation-weather" id={weatherPanelId} hidden={!weatherOpen}
+    onKeyDown={event=>{
+      if (event.key==='Escape') {
+        event.stopPropagation();
+        setWeatherOpen(false);
+        weatherButton.current?.focus();
+      }
+    }}>
+    <label>
       <input type="checkbox" checked={pending.current ? sharedOnPending : shareWeather}
-        disabled={Boolean(pending.current)||isSending} onChange={event=>setIncludeWeather(event.target.checked)}
-        aria-describedby={shareWeather||sharedOnPending ? 'chat-weather-sharing' : undefined}/>
-      Sertakan informasi cuaca kebun
+        disabled={!weatherAvailable||Boolean(pending.current)||isSending} onChange={event=>setIncludeWeather(event.target.checked)}
+        aria-describedby={weatherPanelId+'-help'}/>
+      Sertakan cuaca kebun
     </label>
-    {(shareWeather||sharedOnPending) && <p id="chat-weather-sharing">Prakiraan dibagikan ke layanan AI untuk pertanyaan ini. Lokasi kebun tetap privat.</p>}
+    <p id={weatherPanelId+'-help'}>{sharedOnPending ? 'Pertanyaan ini menyertakan prakiraan kebun.' : weatherAvailable
+      ? 'Prakiraan tersedia untuk layanan AI. Lokasi kebun tetap privat.'
+      : 'Prakiraan kebun terbaru belum tersedia.'}</p>
   </div>;
 
   return (
@@ -515,7 +546,7 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
           <label htmlFor="photo-description">Ceritakan kondisinya <span>(opsional)</span></label>
           <textarea id="photo-description" value={photoDescription} disabled={isSending||Boolean(pending.current)} onChange={(event) => setPhotoDescription(event.target.value)} maxLength={700} rows={3} placeholder="Misalnya: daun mulai kuning sejak kemarin." />
           {capabilities&&!capabilities.imageAnalysis&&<p className="consultation-photo-note"><Info size={16}/>Analisis foto AI sedang tidak tersedia. Panduan lokal memakai keterangan Anda, bukan isi gambar.</p>}
-          {weatherControl}
+          {showWeather&&<div className="consultation-photo-weather">{weatherControl}{weatherPanel}</div>}
           <button className="consultation-photo-submit" type="submit" disabled={isSending||Boolean(pending.current)}><Leaf size={19} aria-hidden="true" />{capabilities?.imageAnalysis?'Analisis foto':'Kirim foto'}</button>
         </form>}
 
@@ -525,11 +556,13 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
       </main>
 
       {!photoDraft && <form ref={composerRef} className="consultation-composer" onSubmit={submitQuestion} style={keyboardOffset ? { bottom: `${keyboardOffset + 12}px` } : undefined}>
-        {weatherControl}
-        <label htmlFor="consultation-question">Tulis pertanyaan</label>
+        <div className="consultation-composer-tools">
+          <label htmlFor="consultation-question">Tulis pertanyaan</label>{weatherControl}
+        </div>
+        {weatherPanel}
         <div className="consultation-composer-row">
-          <button type="button" className="consultation-composer-photo" data-tour="chat.photo" disabled={isProcessingPhoto||isSending||Boolean(pending.current)} onClick={() => setShowAttachDialog(true)} aria-label="Lampirkan foto" title="Lampirkan foto"><Camera size={22} /><span>Foto</span></button>
-          <textarea id="consultation-question" data-tour="chat.question-input" ref={inputRef} value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={handleInputKey} maxLength={4000} rows={1} placeholder="Tanyakan sesuatu..." />
+          <button type="button" className="consultation-composer-photo" data-tour="chat.photo" disabled={isProcessingPhoto||isSending||Boolean(pending.current)} onClick={() => {setWeatherOpen(false);setShowAttachDialog(true);}} aria-label="Lampirkan foto" title="Lampirkan foto"><Camera size={22} /><span>Foto</span></button>
+          <textarea id="consultation-question" data-tour="chat.question-input" ref={inputRef} value={input} onFocus={()=>setWeatherOpen(false)} onChange={(event) => setInput(event.target.value)} onKeyDown={handleInputKey} maxLength={4000} rows={1} placeholder="Tanyakan sesuatu..." />
           <button type="submit" className="consultation-send" data-tour="chat.send" disabled={!input.trim() || isSending||Boolean(pending.current)} aria-label="Kirim pertanyaan" title="Kirim pertanyaan"><Send size={21} /><span>Kirim</span></button>
         </div>
       </form>}

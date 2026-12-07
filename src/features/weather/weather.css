@@ -144,3 +144,5 @@
   .weather-actions > .app-button { width: 100%; }
   .weather-section { padding-inline: 10px; }
 }
+.weather-search-form { display: grid; gap: .5rem; }
+.weather-search-form .app-button { justify-self: start; min-height: 44px; }

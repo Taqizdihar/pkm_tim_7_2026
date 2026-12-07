@@ -88,3 +88,5 @@ Browser zoom asli 125%, 150%, dan 200% serta keyboard virtual perangkat fisik be
 ## Verifikasi lanjutan V1.1
 
 Beranda dan Pengaturan memakai kolom independen mulai 768 px. Tanya Tani menyelaraskan header, isi, dan composer, dengan Foto kondisi selebar kolom baca. Login admin memakai lanskap pertanian di sisi formulir mulai 880 px. Lihat cakupan dan bukti visual pada [Penyempurnaan tata letak Dewi Sri V1.1](responsive-refinement-v1.1.md).
+
+Di Tanya Tani, **Cuaca kebun** membuka pilihan prakiraan untuk satu pertanyaan teks atau foto. Panel tertutup saat menulis pertanyaan atau mengirim konsultasi. Jika data terbaru belum tersedia, panel menjelaskan statusnya dan kotak pilihan tidak dapat diaktifkan.

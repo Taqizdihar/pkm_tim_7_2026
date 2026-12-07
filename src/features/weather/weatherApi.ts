@@ -12,8 +12,8 @@ export function getWeather(manual: boolean) {
   return memberApi<MemberWeatherResult>(manual ? `${weatherPath}/refresh` : weatherPath, manual ? 'POST' : 'GET');
 }
 
-export async function searchWeatherLocation(query: string) {
-  const data = await memberApi<{ results: LocationResult[] }>(`${locationPath}/search`, 'POST', { query });
+export async function searchWeatherLocation(query: string, signal: AbortSignal) {
+  const data = await memberApi<{ results: LocationResult[] }>(`${locationPath}/search`, 'POST', { query }, signal);
   if (!Array.isArray(data?.results) || data.results.some(item => !item ||
     typeof item.locationId !== 'string' || !item.locationId.trim() || typeof item.label !== 'string' || !item.label.trim() ||
     typeof item.name !== 'string' || !item.name.trim() || typeof item.administrativeArea !== 'string')) {

@@ -40,10 +40,12 @@ function WeatherDialogFrame({ title, children, onClose, busy, textSize, narrow =
   </Dialog>;
 }
 
-export function WeatherLocationDialog({ onClose, textSize }: { onClose: () => void; textSize: TextSize }) {
+export function WeatherLocationDialog({ onClose, textSize, onLocationSaved }: {
+  onClose: () => void; textSize: TextSize; onLocationSaved?: () => void;
+}) {
   const [busy, setBusy] = useState(false);
   return <WeatherDialogFrame title="Lokasi kebun" textSize={textSize} busy={busy} onClose={onClose} narrow>
-    <LocationPicker onDone={onClose} onCancel={onClose} onBusy={setBusy} />
+    <LocationPicker onDone={onClose} onCancel={onClose} onBusy={setBusy} onLocationSaved={onLocationSaved} />
   </WeatherDialogFrame>;
 }
 

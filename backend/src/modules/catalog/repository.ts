@@ -1,4 +1,5 @@
 import type { Pool, PoolConnection, RowDataPacket } from 'mysql2/promise';
+import { speciesDisplayName } from './species-name.js';
 
 export interface Category extends RowDataPacket {
   id: string; parentId: string | null; name: string; slug: string;
@@ -39,7 +40,7 @@ export function createCatalogRepository(pool: Pool) {
       const [rows] = await pool.execute<Species[]>(`${activeTree} ${speciesSelect}
         WHERE s.status = 'published' AND c.id IN (SELECT id FROM active_categories)
         ORDER BY s.sort_order, s.id`);
-      return rows;
+      return rows.map(row => ({...row, name: speciesDisplayName(row.slug, row.name)}));
     },
     async publishedSpeciesWithNormalMedia() {
       const [rows] = await pool.execute<(RowDataPacket & {slug: string; normal: string | null})[]>(`${activeTree}
@@ -99,7 +100,8 @@ export type CatalogRepository = ReturnType<typeof createCatalogRepository>;
 export async function publishedSpeciesBySlug(db: Pool | PoolConnection, slug: string): Promise<Species | null> {
   const [rows] = await db.execute<Species[]>(`${activeTree} ${speciesSelect}
     WHERE s.slug = ? AND s.status = 'published' AND c.id IN (SELECT id FROM active_categories) LIMIT 1`, [slug]);
-  return rows[0] ?? null;
+  const row = rows[0];
+  return row ? {...row, name: speciesDisplayName(row.slug, row.name)} : null;
 }
 
 const activeTree = `WITH RECURSIVE active_categories AS (

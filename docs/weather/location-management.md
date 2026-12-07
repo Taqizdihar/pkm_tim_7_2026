@@ -1,6 +1,6 @@
 # Lokasi cuaca kebun
 
-Buka Cuaca Tani di Beranda atau **Lokasi dan cuaca** di Profil. Ketik minimal dua karakter nama kota atau kecamatan, lalu cocokkan wilayah administratif pada hasil. Pilih kandidat dan tekan **Gunakan lokasi ini** setelah meninjaunya. Saat pencarian gagal, **Coba cari lagi** memakai nama yang sama. **Nanti saja** menyimpan pilihan menunda.
+Buka Cuaca Tani di Beranda atau **Lokasi dan cuaca** di Profil. Ketik minimal dua karakter nama kota, kecamatan, atau desa. Tekan **Cari lokasi** atau Enter untuk langsung mencari, atau tunggu sejenak setelah mengetik. Anda dapat menambahkan nama provinsi setelah koma, misalnya Banjar, Jawa Barat. Pilih kandidat dan tekan **Gunakan lokasi ini** setelah meninjaunya. **Coba cari lagi** memakai nama yang sama setelah gangguan atau batas waktu. Lokasi sebelumnya tetap berlaku sampai lokasi baru tersimpan.
 
 **Gunakan lokasi saya** meminta satu pembacaan posisi. Pencarian dapat dibatalkan sambil menunggu. Jika izin ditolak, waktu pencarian habis, atau koordinat tidak valid, gunakan pencarian manual. Layar peninjauan menampilkan *Area lokasi perangkat* dan menerima nama opsional. Zona cuaca diperoleh dari jawaban penyedia. Jika konfirmasi gagal, lokasi tersimpan sebelumnya masih dapat digunakan.
 

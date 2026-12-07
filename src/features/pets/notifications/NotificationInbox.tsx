@@ -82,8 +82,13 @@ export function NotificationInbox({timezone,summary,revision,onSummary,onOpen,on
         <button className="text-button" type="button" onClick={onSettings}>Buka pengaturan pengingat</button>
       </div>}
       {loading&&<p className="notification-note" role="status">Memuat notifikasi…</p>}
-      {error&&<p className="notification-note" role="alert">{error} <button type="button" className="text-button"
-        onClick={()=>reload(value=>value+1)}>Coba lagi</button></p>}
+      {error&&<div className="notification-error">
+        <p role="alert"><TriangleAlert size={18} aria-hidden="true"/>{error}</p>
+        <button type="button" className="text-button" onClick={event=>{
+          event.currentTarget.closest('dialog')?.querySelector('h2')?.focus({preventScroll:true});
+          reload(value=>value+1);
+        }}>Coba lagi</button>
+      </div>}
       {!loading&&!error&&!active&&<div className="notification-note"><Bell size={23} aria-hidden="true"/><h3>Notifikasi sedang disiapkan</h3>
         <p>Anda dapat membuka Jadwal untuk melihat kegiatan perawatan.</p></div>}
       {!loading&&!error&&active&&!days.length&&<div className="notification-note"><Bell size={23} aria-hidden="true"/>

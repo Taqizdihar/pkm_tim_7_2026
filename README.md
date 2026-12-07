@@ -14,6 +14,8 @@ Zona perangkat mengatur tampilan Beranda. Jadwal, tanggal pencatatan, dan hadiah
 
 Buka **Beranda → Pet Saya** (`/?screen=pet_saya`) untuk menambah, meninjau, mengubah, mengarsipkan, atau memulihkan Pet. Pembuatan memerlukan konfirmasi bahwa anggota benar-benar memiliki atau merawat budidayanya. Catatan lama berlabel **Perlu konfirmasi**; tinjau baris yang sama sebelum mencatat perawatan baru. Indikator dan ilustrasi menggambarkan catatan virtual, bukan diagnosis kondisi nyata.
 
+Nama saran dapat diubah sebelum menyimpan, misalnya **Kangkung 1**, **Bedeng Kangkung 1**, atau **Kolam Lele 1**. Penomoran memperhitungkan Pet yang sudah ada. Nama pada catatan lama tetap tersimpan.
+
 **Rawat Bersama** mencatat satu tindakan untuk Pet sejenis yang dipilih dan dikonfirmasi. Tiga Pet (kelompok 12 ayam dan dua ayam individual) mewakili 14 ekor, menghasilkan tiga log dan satu kegiatan untuk peringkat. Jumlah fisik tidak menggandakan efek atau poin. Jurnal menyimpan nama/jumlah saat perawatan, mengelompokkan batch lengkap, dan memuat 20 kegiatan per halaman. Jadwal terikat ID Pet, bukan slug jenis. Arsip menonaktifkan jadwal tanpa menghapus riwayat; pemulihan tidak mengaktifkan jadwal otomatis.
 
 Pemeriksaan Phase 11C.2 menemukan kontrak Multi-Pet siap pada database pengembangan. Untuk database lama lain, periksa skema sebelum mempertimbangkan migrasi manual. Aplikasi tidak menjalankan migrasi otomatis. Gunakan perintah baca-saja ini dari root untuk memeriksa ulang.

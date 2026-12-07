@@ -1,8 +1,8 @@
 .member-auth .ob-auth-main { width:100%; max-width:480px; margin-inline:auto; }
 .member-auth .field input:not([type=checkbox]) { width:100%; min-height:48px; border:1px solid #7a887a; border-radius:12px; padding:12px; background:#fff; color:#2b1704; font:inherit; }
 .member-auth input::placeholder { color:#5a695f; opacity:1; }
-.member-auth-header { justify-content:space-between; }
 .member-auth-logo { display:block; flex:none; width:clamp(44px, 10vw, 52px); height:auto; }
+.member-auth .ob-auth-heading h1:focus { outline:none; }
 .member-auth .ob-auth-art { max-height:140px; }
 .member-auth .ob-auth-art img { height:140px; object-fit:contain; }
 .member-auth h1 { line-height:1.2; }

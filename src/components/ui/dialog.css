@@ -1,5 +1,6 @@
 .garden-dialog > .dialog-sheet-handle { display: none; }
 .garden-dialog[data-dragging="true"] { user-select: none; }
+.garden-dialog-content :is(h1, h2, h3)[tabindex="-1"]:focus { outline: none; }
 
 @media (max-width: 600px) {
   .garden-dialog[open][data-sheet="true"] {
@@ -35,6 +36,7 @@
   }
   .garden-dialog > .dialog-sheet-handle:hover span { background: #006a3e; }
   .garden-dialog > .dialog-sheet-handle:active { cursor: grabbing; }
-  .garden-dialog > .dialog-sheet-handle:focus-visible { outline: 3px solid #006a3e; outline-offset: -5px; }
+  .garden-dialog > .dialog-sheet-handle:focus-visible { outline: none; }
+  .garden-dialog > .dialog-sheet-handle:focus-visible span { outline: 3px solid #006a3e; outline-offset: 4px; }
   .garden-dialog > .dialog-sheet-handle:disabled { cursor: not-allowed; opacity: .5; }
 }

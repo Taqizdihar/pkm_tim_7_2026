@@ -7,6 +7,8 @@ import type {PetType} from '../../types/index.ts';
 import {PET_CATEGORIES,PetVisual,petDescription,quantityLabel} from './PetVisual.tsx';
 import {useTutorialScene} from '../tutorial/tutorialScene.ts';
 import {HabitatBackground} from '../environment/HabitatBackground.tsx';
+import {speciesDisplayName} from '../../../backend/src/modules/catalog/species-name.ts';
+import {petNicknameLimit,suggestPetName} from './petNaming.ts';
 
 export type PetMutation=(path:string,method:'POST'|'PATCH'|'PUT',body:unknown,message?:string)=>Promise<MemberBootstrap>;
 export function useRequestId(){
@@ -14,13 +16,13 @@ export function useRequestId(){
   return Object.assign((body:unknown)=>{const signature=JSON.stringify(body);if(signature!==request.current.signature)request.current={signature,id:crypto.randomUUID()};return request.current.id;},{reset:()=>{request.current={signature:'',id:''};}});
 }
 export function PetDialogFrame({title,children,onClose,busy=false}:{title:string;children:ReactNode;onClose:()=>void;busy?:boolean}){
-  const id=useId();return <Dialog className="pet-dialog" labelledBy={id} dismissible={!busy} onClose={onClose}><div className="dialog-top"><h2 id={id}>{title}</h2><button type="button" className="icon-button" disabled={busy} onClick={onClose} aria-label={`Tutup ${title.toLowerCase()}`}><X size={21}/></button></div>{children}</Dialog>;
+  const id=useId();return <Dialog className="pet-dialog" labelledBy={id} dismissible={!busy} onClose={onClose}><div className="dialog-top"><h2 id={id} tabIndex={-1}>{title}</h2><button type="button" className="icon-button" disabled={busy} onClick={onClose} aria-label={`Tutup ${title.toLowerCase()}`}><X size={21}/></button></div>{children}</Dialog>;
 }
 interface Choice {slug:string;name:string;type:PetType;images:Record<string,string>}
 function catalogChoices(value:{categories:{id:string;parentId:string|null;habitatKey:string|null}[];species:{slug:string;name:string;categoryId:string;available?:boolean;media?:{stateKey:string;storagePath:string}[]}[]}):Choice[]{
   return value.species.flatMap(s=>{let cat=value.categories.find(c=>c.id===s.categoryId);const seen=new Set<string>();let habitat:string|null=null;
     while(cat&&!seen.has(cat.id)){seen.add(cat.id);habitat ||= cat.habitatKey;cat=value.categories.find(c=>c.id===cat?.parentId);}
-    const type=({kebun:'tunas',kolam:'koki',kandang:'kuning'} as Record<string,PetType>)[habitat||''];return type&&s.available!==false?[{slug:s.slug,name:s.name,type,images:Object.fromEntries([...(s.media||[])].reverse().map(m=>[m.stateKey,m.storagePath]))}]:[];});
+    const type=({kebun:'tunas',kolam:'koki',kandang:'kuning'} as Record<string,PetType>)[habitat||''];return type&&s.available!==false?[{slug:s.slug,name:speciesDisplayName(s.slug,s.name),type,images:Object.fromEntries([...(s.media||[])].reverse().map(m=>[m.stateKey,m.storagePath]))}]:[];});
 }
 const categoryIcons = {tunas: Sprout, koki: Fish, kuning: Bird};
 
@@ -56,7 +58,7 @@ export function PetForm({pet,pets,type='tunas',initialSpecies,mutate,onClose,onC
 
   const options = choices.filter(choice => choice.type === category);
   const selected = options.find(choice => choice.slug === species) || options[0];
-  const suggested = selected ? `${selected.name} ${pets.filter(p => p.species.slug === selected.slug).length + 1}` : '';
+  const suggested = selected ? suggestPetName(selected, mode, pets) : '';
   const displayedName = nameEdited ? nickname : suggested;
   const previewSpecies = pet?.species || selected;
   const plant = (previewSpecies?.type || category) === 'tunas';
@@ -124,7 +126,7 @@ export function PetForm({pet,pets,type='tunas',initialSpecies,mutate,onClose,onC
           {pet && <small>Jenis budidaya tetap</small>}
         </div>
       </section>}
-      <label data-tour="add-pet.name">Nama Pet<input required maxLength={120} value={displayedName} disabled={busy} placeholder="Contoh: Sawi depan rumah" onChange={event => {setNameEdited(true);setNickname(event.target.value);}} /></label>
+      <label data-tour="add-pet.name">Nama Pet<input required maxLength={petNicknameLimit} value={displayedName} disabled={busy} placeholder="Contoh: Sawi depan rumah" onChange={event => {setNameEdited(true);setNickname(event.target.value);}} /></label>
       <fieldset disabled={busy} data-tour="add-pet.representation"><legend>Pet ini mewakili</legend><div className="pet-mode-options">
         <label><input type="radio" name="pet-mode" value="individual" checked={mode === 'individual'} onChange={() => {setMode('individual');setQuantity('1');}} />{plant ? 'Satu tanaman' : 'Satu ekor'}</label>
         <label><input type="radio" name="pet-mode" value="group" checked={mode === 'group'} onChange={() => setMode('group')} />{plant ? 'Kelompok tanaman' : 'Kelompok budidaya'}</label>

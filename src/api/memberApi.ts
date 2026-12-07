@@ -53,21 +53,22 @@ export function clearMemberMemory(nextCsrf = '') {
 
 export function memberSessionGeneration() { return generation; }
 
-export async function memberApi<T = any>(path: string,method='GET',body?: unknown): Promise<T> {
+export async function memberApi<T = any>(path: string,method='GET',body?: unknown,signal?: AbortSignal): Promise<T> {
   method = method.toUpperCase();
   assertTutorialRequest(path, method);
   const mutation=method!=='GET'&&method!=='HEAD';
   if(mutation&&typeof navigator!=='undefined'&&navigator.onLine===false)
     throw new MemberApiError(503,'OFFLINE','Sambungkan perangkat ke internet sebelum menyimpan perubahan.');
   const release=mutation?beginAppMutation():undefined;
-  try {return await requestMemberApi<T>(path,method,body);}
+  const requestSignal=signal&&AbortSignal.any?AbortSignal.any([controller.signal,signal]):controller.signal;
+  try {return await requestMemberApi<T>(path,method,body,requestSignal);}
   finally{release?.();}
 }
 
-async function requestMemberApi<T>(path:string,method:string,body?:unknown):Promise<T>{
+async function requestMemberApi<T>(path:string,method:string,body:unknown,signal:AbortSignal):Promise<T>{
   const epoch=generation,form=body instanceof FormData;
   let response:Response;
-  try {response=await fetch(`/api/v1${path}`,{method,credentials:'same-origin',cache:'no-store',signal:controller.signal,
+  try {response=await fetch(`/api/v1${path}`,{method,credentials:'same-origin',cache:'no-store',signal,
     headers:{...(body&&!form?{'Content-Type':'application/json'}:{}),...(method!=='GET'?{'X-CSRF-Token':csrf}:{})},
     body:body?form?body:JSON.stringify(body):undefined});}
   catch(e) {if((e as Error).name==='AbortError')throw e;throw new MemberApiError(0,'NETWORK','Server belum dapat dihubungi. Periksa koneksi lalu coba lagi.');}

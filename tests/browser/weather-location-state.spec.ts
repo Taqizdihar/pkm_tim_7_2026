@@ -177,3 +177,80 @@ test('geocoding service errors retain the query and can be retried', async ({pag
   await expect(page.getByText('Lokasi belum ditemukan.', {exact: false})).toBeVisible();
   expect(queries).toEqual(['Bandung', 'Bandung', 'Bandung', 'Tidak ada']);
 });
+
+for (const width of [390,1365]) {
+  test(`Profile supports Enter and button search and saves a selected location at ${width}px`, async ({page},info) => {
+    await page.setViewportSize({width,height:width===390?844:768});
+    const settings: WeatherSettings = { location: {...location,label:'Lokasi sebelumnya'}, enabled: true, skyMode: 'garden', onboardingDismissed: true };
+    await attachWeather(page, settings);
+    const queries: string[] = [];
+    await page.route('**/weather/location', route => {
+      if (route.request().method()==='PUT') settings.location={...location,label:'Bojongsoang, Jawa Barat'};
+      return route.fulfill({json:{data:settings}});
+    });
+    await page.route('**/weather/location/search', route => {
+      const query=String(route.request().postDataJSON().query);
+      queries.push(query);
+      if (query==='Bojongsoang' && queries.filter(value=>value===query).length===1) return route.abort('timedout');
+      const name=query.toLocaleLowerCase('id-ID').startsWith('banjar') ? 'Banjar' : query;
+      return route.fulfill({json:{data:{results:[{locationId:'46712',name,administrativeArea:'Jawa Barat',
+        label:name+', Jawa Barat',timezone:'Asia/Jakarta',countryCode:'ID'}]}}});
+    });
+    await page.goto('/?screen=pengaturan');
+    const profileLocation=target(page,'profile.weather-location');
+    await expect(profileLocation).toContainText('Lokasi sebelumnya');
+    await profileLocation.click();
+    await target(page,'location.search').click();
+    const box=page.getByRole('searchbox');
+    await box.fill('  banjar,   Jawa Barat  ');
+    await box.press('Enter');
+    await expect(target(page,'location.results')).toContainText('Banjar');
+    await page.getByRole('dialog',{name:'Lokasi kebun'}).screenshot({path:info.outputPath('location-search.png')});
+    await box.fill('Bojongsoang');
+    await page.getByRole('button',{name:'Cari lokasi',exact:true}).click();
+    await expect(page.getByRole('alert')).toContainText('Periksa koneksi');
+    expect(settings.location?.label).toBe('Lokasi sebelumnya');
+    await page.getByRole('button',{name:'Coba cari lagi'}).click();
+    await expect(target(page,'location.results')).toContainText('Bojongsoang');
+    await expect(target(page,'location.confirm')).toHaveCount(0);
+    await target(page,'location.results').getByRole('button').click();
+    const save=page.waitForRequest(request=>request.method()==='PUT'&&request.url().endsWith('/weather/location'));
+    await target(page,'location.confirm').click();
+    expect((await save).postDataJSON()).toEqual({source:'manual',locationId:'46712'});
+    await expect(profileLocation).toContainText('Bojongsoang, Jawa Barat');
+    await expect(page.getByText('Lokasi kebun berhasil diperbarui.')).toBeVisible();
+    expect(queries).toEqual(['banjar, Jawa Barat','Bojongsoang','Bojongsoang']);
+  });
+}
+
+test('a replaced or cancelled query cannot update the Profile location picker', async ({page}) => {
+  const settings: WeatherSettings = { location, enabled: true, skyMode: 'garden', onboardingDismissed: true };
+  await attachWeather(page, settings);
+  let finishOld!: () => void;
+  const oldResponse = new Promise<void>(resolve=>{finishOld=resolve;});
+  await page.route('**/weather/location/search', async route => {
+    const {query}=route.request().postDataJSON();
+    if (query==='Bandung') {
+      await oldResponse;
+      return route.fallback().catch(()=>{});
+    }
+    return route.fulfill({json:{data:{results:[{locationId:'46712',name:'Banjar',administrativeArea:'Kota Banjar, Jawa Barat',
+      label:'Banjar, Jawa Barat',timezone:'Asia/Jakarta',countryCode:'ID'}]}}});
+  });
+  await page.goto('/?screen=pengaturan');
+  const profileLocation=target(page,'profile.weather-location');
+  await profileLocation.click();
+  await target(page,'location.search').click();
+  const search=page.getByRole('searchbox');
+  const pending=page.waitForRequest(request=>request.url().endsWith('/location/search') && request.postDataJSON().query==='Bandung');
+  await search.fill('Bandung');
+  await pending;
+  await search.fill('Banjar, Jawa Barat');
+  await expect(target(page,'location.results')).toContainText('Kota Banjar');
+  finishOld();
+  await expect(target(page,'location.results').getByRole('button')).toHaveText([/Banjar.*Kota Banjar/]);
+  await page.getByRole('button',{name:'Kembali',exact:true}).click();
+  await expect(profileLocation).toBeFocused();
+  await expect(profileLocation).toContainText(location.label);
+  expect(settings.location).toEqual(location);
+});

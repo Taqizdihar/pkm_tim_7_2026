@@ -58,7 +58,8 @@ export function RegisterScreen({online, onRegister, onNavigate}: {
       form.reset();
     } catch (problem) {
       const message = (problem as Error).message;
-      setError(problem instanceof MemberApiError ? message : `${message} Jika akun sudah dibuat, silakan masuk.`);
+      const serverRejected = problem instanceof MemberApiError && problem.code !== 'NETWORK';
+      setError(serverRejected ? message : `${message} Jika akun sudah dibuat, silakan masuk.`);
     } finally {
       submitting.current = false;
       setBusy(false);

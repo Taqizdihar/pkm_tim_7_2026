@@ -120,6 +120,8 @@ test('manual search, GPS denial, explicit save, agenda context, stale forecast a
   await expect(target(page,'location.results').getByRole('button')).toHaveCount(2);
   await page.screenshot({path:`${evidence}/location/indonesian-search.png`});
   await page.keyboard.press('Tab');
+  await expect(page.getByRole('button',{name:'Cari lokasi',exact:true})).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(target(page,'location.results').getByRole('button',{name:/Kota Bandung/})).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(target(page,'location.confirm')).toBeVisible();
@@ -215,7 +217,7 @@ test('location search distinguishes an empty result from a temporary outage and 
   await openWeather(page);
   await target(page, 'weather.change-location').click();
   await target(page, 'location.search').click();
-  const search = page.getByRole('searchbox', {name: 'Nama kota atau kecamatan'});
+  const search = page.getByRole('searchbox', {name: 'Nama kota, kecamatan, atau desa'});
   await search.fill('Tempat tidak dikenal');
   const empty = page.getByText('Lokasi belum ditemukan.', {exact: false});
   await expect(empty).toContainText('Gunakan lokasi saya');
@@ -278,7 +280,7 @@ test('device location is rounded, discarded on cancel, and sent only after confi
   expect(await page.evaluate(()=>Object.keys(localStorage).some(key=>localStorage.getItem(key)?.includes('Kebun uji')))).toBe(false);
 });
 
-test('chat checks weather only for a single opted-in question and hides opt-in when stale',async({page})=>{
+test('chat checks weather only for a single opted-in question and disables sharing when stale',async({page})=>{
   const fixture=await setup(page);
   await page.setViewportSize({width:390,height:844});
   await page.route('**/member/chat/capabilities',route=>route.fulfill({json:{success:true,data:{externalEnabled:true,imageAnalysis:true,connectionVerified:false,localFallback:true}}}));
@@ -288,7 +290,10 @@ test('chat checks weather only for a single opted-in question and hides opt-in w
     await route.fallback();
   });
   await page.goto('/?screen=chat_ai');
-  const consent=target(page,'chat.weather-context').getByRole('checkbox');
+  const weatherControl=target(page,'chat.weather-context');
+  const consent=page.getByRole('checkbox',{name:'Sertakan cuaca kebun'});
+  await expect(weatherControl).toHaveAttribute('aria-expanded','false');
+  await weatherControl.click();
   await expect(consent).not.toBeChecked();
   await consent.check();
   await page.screenshot({path:`${evidence}/ai-context/opt-in.png`});
@@ -300,18 +305,61 @@ test('chat checks weather only for a single opted-in question and hides opt-in w
     await expect(page.getByRole('textbox',{name:'Tulis pertanyaan'})).toHaveValue('');
   };
   await send('Bagaimana cara memeriksa kelembapan media?');
+  await expect(weatherControl).toHaveAttribute('aria-expanded','false');
+  await weatherControl.click();
   await expect(consent).not.toBeChecked();
   await consent.focus();
   await page.keyboard.press('Space');
   await send('Apakah kondisi cuaca perlu dipertimbangkan?');
+  await weatherControl.click();
   await expect(consent).not.toBeChecked();
   expect(bodies[0]).not.toHaveProperty('include_weather');
   expect(bodies[1]).toHaveProperty('include_weather',true);
   expect(JSON.stringify(bodies)).not.toMatch(/Bandung|latitude|longitude|temperatureC/);
   fixture.setStatus('stale');
   await page.reload();
-  await expect(target(page,'chat.weather-context')).toHaveCount(0);
+  await weatherControl.click();
+  await expect(consent).toBeDisabled();
+  await expect(page.getByText('Prakiraan kebun terbaru belum tersedia.')).toBeVisible();
 });
+
+for (const width of [390,1365]) {
+  test(`the weather disclosure works with photo consultation at ${width}px`,async({page},info)=>{
+    await setup(page);
+    await page.setViewportSize({width,height:width===390?844:768});
+    await page.route('**/member/chat/capabilities',route=>route.fulfill({json:{data:{
+      externalEnabled:true,imageAnalysis:true,connectionVerified:false,localFallback:true,
+    }}}));
+    const bodies:Record<string,unknown>[]=[];
+    await page.route('**/member/chat/conversations/*/messages',route=>{
+      bodies.push(route.request().postDataJSON());
+      return route.fallback();
+    });
+    await page.goto('/?screen=chat_ai');
+    const control=target(page,'chat.weather-context');
+    const consent=page.getByRole('checkbox',{name:'Sertakan cuaca kebun'});
+    await expect(control).toHaveAttribute('aria-expanded','false');
+    await expect(consent).toBeHidden();
+    await page.screenshot({path:info.outputPath('chat-weather-collapsed.png')});
+    await control.press('Enter');
+    await expect(consent).toBeEnabled();
+    await page.screenshot({path:info.outputPath('chat-weather-expanded.png')});
+    await consent.press('Escape');
+    await expect(control).toBeFocused();
+    for (const enabled of [false,true]) {
+      await page.locator('input[type=file]').last().setInputFiles('public/assets/generated/kangkung.png');
+      await expect(page.getByRole('heading',{name:'Lengkapi keterangan foto'})).toBeVisible();
+      await expect(control).toHaveAttribute('aria-expanded','false');
+      await control.click();
+      if (enabled) await consent.check();
+      await page.getByRole('button',{name:'Analisis foto'}).click();
+      await expect(page.getByRole('article',{name:'Jawaban Dewi Sri'})).toHaveCount(enabled?2:1);
+      await expect(control).toHaveAttribute('aria-expanded','false');
+    }
+    expect(bodies[0]).not.toHaveProperty('include_weather');
+    expect(bodies[1]).toMatchObject({include_weather:true,media_id:'1'});
+  });
+}
 
 test('night sky stays moonlit with rain and respects reduced motion',async({page})=>{
   await page.setViewportSize({width:390,height:844});
