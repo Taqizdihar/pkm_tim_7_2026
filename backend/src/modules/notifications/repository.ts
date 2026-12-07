@@ -36,13 +36,16 @@ export async function getNotification(db:DB,user:string,id:string,enabled:boolea
 
 export async function storeReconciliation(db:PoolConnection,user:string,candidates:NotificationCandidate[],enabled:boolean,now:Date){
   const keys=JSON.stringify(candidates.map(({occurrenceId,kind})=>({occurrenceId,kind})));
+  const candidateSource=candidates.length
+    ? `JSON_TABLE(?, '$[*]' COLUMNS (
+        occurrence_id BIGINT UNSIGNED PATH '$.occurrenceId', kind VARCHAR(20) PATH '$.kind'
+      ))`
+    : '(SELECT NULL AS occurrence_id, NULL AS kind)';
   // Only a complete evaluation for this member may resolve an omitted candidate.
   await db.query(`UPDATE member_notifications n
     JOIN care_schedule_occurrences o ON o.id=n.occurrence_id
     JOIN user_cultivations p ON p.id=o.user_cultivation_id AND p.user_id=n.user_id
-    LEFT JOIN JSON_TABLE(?, '$[*]' COLUMNS (
-      occurrence_id BIGINT UNSIGNED PATH '$.occurrenceId', kind VARCHAR(20) PATH '$.kind'
-    )) candidate ON candidate.occurrence_id=o.id AND (
+    LEFT JOIN ${candidateSource} candidate ON candidate.occurrence_id=o.id AND (
       candidate.kind=n.notification_kind OR (n.notification_kind='care_due' AND candidate.kind='care_overdue'))
     SET n.resolved_at_utc=GREATEST(n.created_at_utc,?),
       n.resolution_reason=CASE
@@ -51,7 +54,8 @@ export async function storeReconciliation(db:PoolConnection,user:string,candidat
         WHEN n.notification_kind<>'care_concern' AND o.state='completed' THEN 'completed'
         WHEN n.notification_kind='care_due' AND candidate.kind='care_overdue' THEN 'superseded'
         ELSE 'no_longer_actionable' END
-    WHERE n.user_id=? AND n.resolved_at_utc IS NULL AND (candidate.kind IS NULL OR candidate.kind<>n.notification_kind)`,[keys,sqlUtc(now),user]);
+    WHERE n.user_id=? AND n.resolved_at_utc IS NULL AND (candidate.kind IS NULL OR candidate.kind<>n.notification_kind)`,
+  [...(candidates.length?[keys]:[]),sqlUtc(now),user]);
   if(!enabled||!candidates.length)return;
   for(let start=0;start<candidates.length;start+=300){
     const entries=candidates.slice(start,start+300).map(item=>[user,item.occurrenceId,item.kind,item.priority,

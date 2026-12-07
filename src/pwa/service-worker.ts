@@ -2,7 +2,7 @@
 
 import {
   cacheRoute, coreCachePrefix, isMemberNavigationPath, publicCachePrefix, publicResponseCanBeCached,
-  runtimeAgeMs, runtimeByteLimit, runtimeEntryLimit, type BuildAsset,
+  releaseMetaName, runtimeAgeMs, runtimeByteLimit, runtimeEntryLimit, type BuildAsset,
 } from './cachePolicy.ts';
 import {
   isNotificationId, notificationDestination, notificationOpenType, preparePushNotification,
@@ -11,6 +11,7 @@ import {
 declare const __PWA_RELEASE__: string;
 declare const __PWA_CORE__: BuildAsset[];
 declare const __PWA_PUBLIC__: BuildAsset[];
+declare const __PWA_DOCUMENTS__: {path: string; body: string; type: string}[];
 
 const worker = globalThis as unknown as ServiceWorkerGlobalScope;
 const origin = worker.location.origin;
@@ -18,7 +19,7 @@ const coreName = coreCachePrefix + __PWA_RELEASE__;
 const publicName = publicCachePrefix + __PWA_RELEASE__;
 const coreAssets = new Map(__PWA_CORE__.map(asset => [asset.path, asset]));
 const publicAssets = new Map(__PWA_PUBLIC__.map(asset => [asset.path, asset]));
-const corePaths = new Set(coreAssets.keys());
+const corePaths = new Set([...coreAssets.keys(), ...__PWA_DOCUMENTS__.map(document => document.path)]);
 const publicPaths = new Set(publicAssets.keys());
 
 const storedAt = 'x-dewi-sri-cached-at';
@@ -45,9 +46,16 @@ async function verifiedBody(response: Response, asset: BuildAsset) {
 async function install() {
   const responses = await Promise.all([...coreAssets.values()].map(async asset => {
     const response = await fetchPublic(asset.path);
-    if (!await verifiedBody(response.clone(), asset)) throw new Error('Invalid public shell asset');
+    if (!await verifiedBody(response.clone(), asset)) throw new Error('Invalid public shell asset: ' + asset.path);
     return [asset.path, response] as const;
   }));
+  // These public documents come from the build, before hosting proxies can rewrite them.
+  for (const {path, body, type} of __PWA_DOCUMENTS__) {
+    const text = path === '/index.html'
+      ? body.replace('</head>', `  <meta name="${releaseMetaName}" content="${__PWA_RELEASE__}" />\n</head>`)
+      : body;
+    responses.push([path, new Response(text, {headers: {'Content-Type': type, 'Cache-Control': 'no-cache'}})]);
+  }
   const cache = await caches.open(coreName);
   await Promise.all(responses.map(([path, response]) => cache.put(path, response)));
 }

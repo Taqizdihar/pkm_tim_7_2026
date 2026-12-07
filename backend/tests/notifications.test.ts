@@ -110,6 +110,15 @@ test('MySQL inbox reconciles with authoritative care, ownership, preferences and
     now=new Date('2026-09-01T01:00:00.000Z');
     assert.equal((await inbox('?filter=active')).items[0].kind,'care_due');
     now=new Date('2026-09-01T01:00:00.001Z');
+    await pool.query(`CREATE TRIGGER fixture_pause_inbox BEFORE UPDATE ON member_notifications
+      FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Fixture refresh failure'`);
+    try {
+      assert.deepEqual((await inbox()).items.map((item:{id:string})=>item.id),[due.id]);
+      const empty=await other.agent.get(path+'/notifications').expect(200);
+      assert.deepEqual(empty.body.data.items,[]);
+    } finally {
+      await pool.query('DROP TRIGGER fixture_pause_inbox');
+    }
     const after=await inbox('?limit=1');
     const [overdue]=after.items;
     assert.equal(overdue.kind,'care_overdue');

@@ -54,59 +54,51 @@ type TurnPayload = Omit<NonNullable<ChatMessage['request']>, 'state'> & {content
 interface Capabilities {externalEnabled:boolean;imageAnalysis:boolean;connectionVerified:boolean;localFallback:boolean;ragDisplay?:ConsultationDisplay}
 const INTENTS=[{value:'identify',label:'Identifikasi tanaman atau hewan'},{value:'condition',label:'Periksa kondisi budidaya'},{value:'cause',label:'Cari penyebab masalah'},{value:'grow',label:'Pelajari cara budidaya'},{value:'care',label:'Perawatan harian'}] as const;
 
-function compressPhoto(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const sourceUrl = URL.createObjectURL(file);
+const maxPhotoFileBytes = 32 * 1024 * 1024;
+const maxSourcePixels = 120_000_000;
+const uploadPhotoEdge = 1600;
+
+async function compressPhoto(file: File): Promise<string> {
+  const sourceUrl = URL.createObjectURL(file);
+  try {
     const photo = new Image();
-    let settled = false;
-    const release = () => URL.revokeObjectURL(sourceUrl);
-    const fail = (message: string) => {
-      if (settled) return;
-      settled = true;
-      release();
-      reject(new Error(message));
-    };
-    photo.onload = () => {
-      if (!photo.naturalWidth || !photo.naturalHeight) {
-        fail('Foto tidak memiliki ukuran yang dapat dibaca. Pilih foto lain.');
-        return;
-      }
-      if(photo.naturalWidth>4096||photo.naturalHeight>4096||photo.naturalWidth*photo.naturalHeight>16000000){fail('Foto maksimal 4096 × 4096 piksel. Pilih foto yang lebih kecil.');return;}
-      const scale = Math.min(1, 1600 / Math.max(photo.naturalWidth, photo.naturalHeight));
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.max(1, Math.round(photo.naturalWidth * scale));
-      canvas.height = Math.max(1, Math.round(photo.naturalHeight * scale));
-      const context = canvas.getContext('2d');
-      if (!context) {
-        fail('Foto tidak dapat diproses di perangkat ini.');
-        return;
-      }
+    await new Promise<void>((resolve, reject) => {
+      photo.onload = () => resolve();
+      photo.onerror = () => reject(new Error('Format foto ini belum dapat dibuka. Gunakan JPG, PNG, atau WebP.'));
+      photo.src = sourceUrl;
+    });
+    const {naturalWidth: width, naturalHeight: height} = photo;
+    if (!width || !height) throw new Error('Foto tidak memiliki ukuran yang dapat dibaca. Pilih foto lain.');
+    if (width * height > maxSourcePixels) {
+      throw new Error('Resolusi foto terlalu tinggi. Gunakan mode kamera standar atau pilih foto lain.');
+    }
+
+    const scale = Math.min(1, uploadPhotoEdge / Math.max(width, height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(width * scale));
+    canvas.height = Math.max(1, Math.round(height * scale));
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Foto tidak dapat diproses di perangkat ini.');
+    try {
       context.fillStyle = '#fff8f5';
       context.fillRect(0, 0, canvas.width, canvas.height);
       context.drawImage(photo, 0, 0, canvas.width, canvas.height);
-      release();
-      canvas.toBlob((blob) => {
-        if (!blob) {
-          fail('Foto tidak dapat diproses. Coba pilih foto lain.');
-          return;
-        }
+      const jpeg = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.88));
+      if (!jpeg) throw new Error();
+      return await new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = () => {
-          if (settled) return;
-          if (typeof reader.result !== 'string') {
-            fail('Foto tidak dapat dibaca.');
-            return;
-          }
-          settled = true;
-          resolve(reader.result);
-        };
-        reader.onerror = () => fail('Foto tidak dapat dibaca. Coba lagi.');
-        reader.readAsDataURL(blob);
-      }, 'image/jpeg', 0.88);
-    };
-    photo.onerror = () => fail('Format foto ini belum dapat dibuka. Gunakan JPG, PNG, atau WebP.');
-    photo.src = sourceUrl;
-  });
+        reader.onload = () => typeof reader.result === 'string' ? resolve(reader.result) : reject(reader.error);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(jpeg);
+      });
+    } catch {
+      throw new Error('Foto tidak dapat diproses. Coba pilih foto lain.');
+    } finally {
+      canvas.width = canvas.height = 0;
+    }
+  } finally {
+    URL.revokeObjectURL(sourceUrl);
+  }
 }
 
 export function ChatAIScreen({ conversationId, conversation, onConversationChange, onOpenHistory, onNewChat, openPhotoOnMount = false, onPhotoPromptOpened,cultivationSpecies,cultivationContext,initialQuestion }: ChatAIScreenProps) {
@@ -409,8 +401,8 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
       setPhotoError('Pilih berkas gambar, seperti JPG, PNG, atau WebP.');
       return;
     }
-    if (file.size > 12 * 1024 * 1024) {
-      setPhotoError('Foto terlalu besar. Pilih foto dengan ukuran maksimal 12 MB.');
+    if (file.size > maxPhotoFileBytes) {
+      setPhotoError('Foto terlalu besar. Pilih foto dengan ukuran maksimal 32 MB.');
       return;
     }
     const version = ++photoVersion.current;

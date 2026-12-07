@@ -3,10 +3,10 @@ import { readdir, readFile, unlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { build } from 'esbuild';
 import type { Plugin, ResolvedConfig } from 'vite';
-import type { BuildAsset } from '../src/pwa/cachePolicy.ts';
+import { releaseMetaName, type BuildAsset } from '../src/pwa/cachePolicy.ts';
 
 const commonPaths = [
-  '/offline.html', '/manifest.webmanifest', '/favicon.svg',
+  '/favicon.svg',
   '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-192.png', '/icons/icon-maskable-512.png',
   '/icons/apple-touch-icon-180.png', '/icons/notification-icon-192.png', '/icons/notification-badge-96.png',
 ];
@@ -59,7 +59,20 @@ export function pwaBuild(): Plugin {
       if (config.base !== '/') throw new Error('The Dewi Sri PWA expects deployment at the origin root.');
       const html = bundle['index.html'];
       if (!html || html.type !== 'asset') throw new Error('The member HTML shell is missing from the build.');
-      const htmlText = typeof html.source === 'string' ? html.source : Buffer.from(html.source).toString('utf8');
+      const [offline, manifest] = await Promise.all([
+        readFile(join(config.publicDir, 'offline.html'), 'utf8'),
+        readFile(join(config.publicDir, 'manifest.webmanifest'), 'utf8'),
+      ]);
+      const manifestPath = '/assets/manifest-' + describe('', manifest).digest.slice(0, 16) + '.json';
+      this.emitFile({type: 'asset', fileName: manifestPath.slice(1), source: manifest});
+      const source = typeof html.source === 'string' ? html.source : Buffer.from(html.source).toString('utf8');
+      const htmlText = source.replace('href="/manifest.webmanifest"', `href="${manifestPath}"`);
+      const documents = [
+        {path: '/index.html', body: htmlText, type: 'text/html; charset=utf-8'},
+        {path: '/offline.html', body: offline, type: 'text/html; charset=utf-8'},
+        {path: '/manifest.webmanifest', body: manifest, type: 'application/manifest+json'},
+        {path: manifestPath, body: manifest, type: 'application/manifest+json'},
+      ];
       const paths = [...new Set(shellImports(htmlText))];
       if (!paths.some(path => path.endsWith('.js')) || !paths.some(path => path.endsWith('.css'))) {
         throw new Error('The member shell requires an entry script and stylesheet.');
@@ -70,19 +83,22 @@ export function pwaBuild(): Plugin {
         return describe(path, asset.type === 'chunk' ? asset.code : asset.source);
       });
       const common = await Promise.all(commonPaths.map(async path => describe(path, await readFile(join(config.publicDir, path)))));
-      const core = [describe('/index.html', htmlText), ...bundled, ...common];
-      const bytes = core.reduce((total, asset) => total + asset.bytes, 0);
+      const core = [...bundled, ...common];
+      const bytes = core.reduce((total, asset) => total + asset.bytes, 0)
+        + documents.reduce((total, document) => total + Buffer.byteLength(document.body), 0);
       if (bytes > coreLimit) throw new Error('The member shell exceeded its 5 MiB limit.');
       const media = await listMedia(config.publicDir);
       const worker = await build({
         entryPoints: [join(config.root, 'src/pwa/service-worker.ts')], bundle: true, platform: 'browser',
         format: 'iife', target: 'es2022', write: false, minify: true, legalComments: 'none',
-        define: {__PWA_CORE__: JSON.stringify(core), __PWA_PUBLIC__: JSON.stringify(media)},
+        define: {__PWA_CORE__: JSON.stringify(core), __PWA_PUBLIC__: JSON.stringify(media),
+          __PWA_DOCUMENTS__: JSON.stringify(documents)},
       });
       const code = worker.outputFiles[0].text;
       const release = createHash('sha256').update(code).digest('hex').slice(0, 16);
+      html.source = htmlText.replace('</head>', `  <meta name="${releaseMetaName}" content="${release}" />\n</head>`);
       this.emitFile({type: 'asset', fileName: 'service-worker.js', source: `const __PWA_RELEASE__='${release}';\n${code}`});
-      this.info(`Member PWA shell ${release} has ${core.length} entries and ${bytes} bytes.`);
+      this.info(`Member PWA shell ${release} has ${core.length + documents.length} entries and ${bytes} bytes.`);
     }},
     writeBundle: {order: 'post', async handler(options) {
       if (!options.dir) return;

@@ -9,7 +9,7 @@ import {id} from '../member-auth/validation.js';
 import {HttpError} from '../../utils/http.js';
 import {notificationSchemaStatus} from './schema.js';
 import {reconcileNotifications,remindersEnabled} from './reconciliation.js';
-import {changeReadState,getNotification,listNotifications} from './repository.js';
+import {changeReadState,countUnread,getNotification,listNotifications} from './repository.js';
 import {notificationFilters} from './types.js';
 
 const query=z.object({filter:z.enum(notificationFilters).default('all'),
@@ -26,21 +26,34 @@ export function mountNotificationRoutes(router:Router,pool:Pool,auth:MemberAuth,
   const actor=(res:Response):string=>res.locals.member.id;
   const run=<T>(res:Response,action:(db:PoolConnection,user:string,now:Date)=>Promise<T>)=>
     auth.mutate(actor(res),res.locals.memberToken,db=>action(db,actor(res),clock()));
-  const reconcile=async(db:PoolConnection,user:string,now:Date)=>{
+  const reconcile=async(db:PoolConnection,user:string,now:Date,allowStored=false)=>{
     const schema=await notificationSchemaStatus(db);
     const status=schema==='ready'?await conditionSchemaStatus(db):schema;
     if(status!=='ready'||!await planningReady(db))return {
       status:status==='ready'?'incompatible' as const:status,unreadCount:0,remindersEnabled:await remindersEnabled(db,user),
     };
-    return reconcileNotifications(db,user,await loadMemberConditions(db,user,now,{schemaStatus:'ready'}));
+    const refresh=async()=>reconcileNotifications(db,user,await loadMemberConditions(db,user,now,{schemaStatus:'ready'}));
+    if(!allowStored)return refresh();
+    await db.query('SAVEPOINT notification_inbox_refresh');
+    try {
+      return await refresh();
+    } catch(error) {
+      const code=(error as {code?:unknown})?.code;
+      console.warn('Notification inbox refresh failed', typeof code==='string'&&/^[A-Z0-9_]{1,64}$/.test(code)?code:'UNKNOWN');
+      await db.query('ROLLBACK TO SAVEPOINT notification_inbox_refresh');
+      const enabled=await remindersEnabled(db,user);
+      return {status:'ready' as const,unreadCount:await countUnread(db,user,enabled),remindersEnabled:enabled};
+    } finally {
+      await db.query('RELEASE SAVEPOINT notification_inbox_refresh');
+    }
   };
   router.get('/notifications/unread-count',async(_req,res)=>{
-    res.json({success:true,data:await run(res,reconcile)});
+    res.json({success:true,data:await run(res,(db,user,now)=>reconcile(db,user,now,true))});
   });
   router.get('/notifications',async(req,res)=>{
     const {filter,limit,cursor}=query.parse(req.query),after=decodeCursor(cursor);
     const data=await run(res,async(db,user,now)=>{
-      const summary=await reconcile(db,user,now);
+      const summary=await reconcile(db,user,now,true);
       return {...summary,...(summary.status==='ready'?await listNotifications(db,user,summary.remindersEnabled,filter,limit,after):{items:[]})};
     });
     res.json({success:true,data});

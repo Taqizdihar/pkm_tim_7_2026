@@ -41,10 +41,10 @@ async function productionOrigin(signedIn = false) {
   let secondRelease = false;
   let registrationPosts = 0;
   const server = createServer(async (request, response) => {
-    const path = new URL(request.url ?? '/', 'http://fixture.test').pathname;
+    const {pathname:path,searchParams} = new URL(request.url ?? '/', 'http://fixture.test');
     if (path === '/service-worker.js') {
       response.writeHead(200, {'Content-Type':'text/javascript', 'Cache-Control':'no-cache'});
-      response.end(secondRelease ? original.replace(first,replacement) : original);
+      response.end(searchParams.has('v') ? (secondRelease ? original.replace(first,replacement) : original) : '// Old cached worker.');
       return;
     }
     if (path.startsWith('/api/v1/')) {
@@ -74,6 +74,16 @@ async function productionOrigin(signedIn = false) {
     try {
       if (!file.startsWith(buildDir + sep)) { response.writeHead(404).end(); return; }
       const body = await readFile(file);
+      if(extname(file)==='.html'){
+        response.writeHead(200,{'Content-Type':'text/html','Cache-Control':'no-store'});
+        response.end(body.toString('utf8').replace('</head>','<meta name="proxy-rewritten" content="true"></head>'));
+        return;
+      }
+      if(extname(file)==='.webmanifest'){
+        response.writeHead(200,{'Content-Type':'application/octet-stream'});
+        response.end(body);
+        return;
+      }
       response.writeHead(200, {'Content-Type':mime[extname(file)] || 'application/octet-stream'});
       response.end(body);
     } catch { response.writeHead(404).end(); }
@@ -111,6 +121,8 @@ test.describe('production service worker', () => {
       expect(worker.headers()['cache-control']).toBe('no-cache');
       await page.goto(server.url + '/', {waitUntil:'domcontentloaded'});
       await waitForController(page);
+      expect(await page.evaluate(()=>new URL(navigator.serviceWorker.controller!.scriptURL).searchParams.get('v'))).toBe(server.first);
+      await expect(page.locator('meta[name="proxy-rewritten"]')).toHaveCount(1);
       await page.evaluate(async () => {
         const paths = [
           '/api/v1/member/profile', '/api/v1/member/journal', '/api/v1/member/chat/conversations',
@@ -130,6 +142,8 @@ test.describe('production service worker', () => {
       const cachedUrls = Object.values(inventory).flat();
       expect(cachedUrls).toContain('/index.html');
       expect(cachedUrls).toContain('/offline.html');
+      expect(cachedUrls).toContain('/manifest.webmanifest');
+      expect(cachedUrls).toContain(await page.locator('link[rel="manifest"]').getAttribute('href'));
       expect(cachedUrls).not.toContain('/assets/generated/lele.webp');
       expect(cachedUrls.some(path => path.startsWith('/api/') || path.startsWith('/admin'))).toBe(false);
       expect(cachedUrls.some(path => /^\/assets\/AdminApp-/.test(path))).toBe(false);
@@ -141,6 +155,7 @@ test.describe('production service worker', () => {
       await context.setOffline(true);
       await page.reload({waitUntil:'domcontentloaded'});
       await expect(page.getByRole('heading',{name:'Tidak ada koneksi internet'})).toBeVisible();
+      await expect(page.locator('meta[name="proxy-rewritten"]')).toHaveCount(0);
       expect(await page.evaluate(async () => {
         try { await fetch('/api/v1/member/profile',{cache:'no-store'}); return true; }
         catch { return false; }

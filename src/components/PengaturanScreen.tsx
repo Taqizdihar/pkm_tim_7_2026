@@ -108,7 +108,7 @@ export function PengaturanScreen({ userProfile, memberId, onOpenEditProfile, onU
                 {!motionSaved && <p className="sc-field-help" role="status">Pilihan berlaku sampai halaman dimuat ulang.</p>}
               </div>
               <div className="sc-card sc-link-list">
-                <PushDevicesEntry settings={pushSettings}/>
+                <PushDevicesEntry settings={pushSettings} onEnableReminders={setReminder}/>
               </div>
             </section>
 

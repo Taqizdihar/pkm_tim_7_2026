@@ -45,12 +45,13 @@ export function DeviceNotificationSetting({settings}: {settings:PushSettings}) {
   </div>;
 }
 
-export function PushDevicesEntry({settings}: {settings:PushSettings}) {
+export function PushDevicesEntry({settings,onEnableReminders}: {settings:PushSettings;onEnableReminders:()=>Promise<void>}) {
   const demo=useTutorialScene()?.panel==='push-devices';
   const [open,setOpen]=useState(false);
   const [confirmation,setConfirmation]=useState<PushDevice>();
   const close=()=>{setOpen(false);setConfirmation(undefined);};
   const registered=settings.devices.filter(device=>device.active);
+  const showInstallation=settings.standalone&&!registered.some(device=>device.current);
   return <>
     <button type="button" data-tour="profile.push-devices" onClick={()=>{setOpen(true);void settings.refresh();}}>
       <Smartphone size={21} aria-hidden="true"/>
@@ -62,8 +63,6 @@ export function PushDevicesEntry({settings}: {settings:PushSettings}) {
         <button type="button" className="sc-icon-button" aria-label="Tutup daftar perangkat" onClick={close}><X size={21}/></button>
       </div>
       <div data-tour="push.device-list">
-        {!settings.online&&<p role="status">Sambungkan perangkat ke internet untuk memperbarui daftar.</p>}
-        {settings.online&&!registered.length&&<p>{settings.loadError?'Daftar perangkat belum tersedia.':'Belum ada perangkat yang terhubung.'}</p>}
         {!!registered.length&&<ul className="push-device-list">
           {registered.map(device=><li key={device.id}>
             <div><strong>{device.current?'Perangkat ini':deviceName(device)}</strong>
@@ -74,6 +73,23 @@ export function PushDevicesEntry({settings}: {settings:PushSettings}) {
               aria-label={`Nonaktifkan ${device.current?'perangkat ini':deviceName(device)}`} onClick={()=>setConfirmation(device)}>Nonaktifkan</button>
           </li>)}
         </ul>}
+        {showInstallation&&<div className="push-installation">
+          <Smartphone size={21} aria-hidden="true"/>
+          <div><strong>Perangkat ini</strong><p>Dewi Sri terpasang</p></div>
+        </div>}
+        {!settings.online&&<p role="status">Sambungkan perangkat ke internet untuk memperbarui daftar.</p>}
+        {settings.online&&!registered.some(device=>device.current)&&<p>
+          {settings.canActivate?'Aktifkan notifikasi untuk menghubungkan perangkat ini ke akun Anda.'
+            : settings.permission==='denied'?'Ubah izin notifikasi melalui pengaturan browser atau perangkat.'
+            : settings.status}
+        </p>}
+        {settings.loadError&&settings.online&&<p role="status">Daftar perangkat belum dapat diperbarui. <button type="button"
+          className="text-button" onClick={()=>void settings.refresh()}>Coba lagi</button></p>}
+        {!demo&&<div className="push-actions">
+          {settings.canActivate&&<button type="button" className="sc-button sc-button-primary" disabled={settings.busy}
+            onClick={()=>settings.activate()}>Aktifkan notifikasi perangkat</button>}
+          {settings.canEnableReminders&&<EnableReminders onEnable={onEnableReminders}/>}
+        </div>}
         {confirmation&&<div className="push-revoke">
           <p>Hentikan pengiriman ke {confirmation.current?'perangkat ini':deviceName(confirmation)}? Izin di browser tetap dikelola melalui pengaturan perangkat.</p>
           <div className="push-actions">
@@ -87,4 +103,10 @@ export function PushDevicesEntry({settings}: {settings:PushSettings}) {
       </div>
     </Dialog>}
   </>;
+}
+
+function EnableReminders({onEnable}: {onEnable:()=>Promise<void>}) {
+  const [saving,setSaving]=useState(false);
+  return <button type="button" className="sc-button sc-button-light" disabled={saving}
+    onClick={()=>{setSaving(true);void onEnable().finally(()=>setSaving(false));}}>Aktifkan pengingat perawatan</button>;
 }

@@ -118,3 +118,31 @@ test('unknown species photo submits directly to AI and reopens through private h
   await page.getByRole('button',{name:'Riwayat',exact:true}).click();await page.getByRole('searchbox').fill('Identifikasi');await expect(page.getByRole('button',{name:/Buka percakapan/})).toHaveCount(1);
   await page.reload();await page.getByRole('button',{name:/Buka percakapan/}).click();await expect(page.getByText('Dianalisis menggunakan AI',{exact:true})).toBeVisible();
 });
+
+test('a high-resolution phone camera photo is resized before analysis',async({page})=>{
+  const f=await fixture(page);
+  await page.setViewportSize({width:360,height:800});
+  await page.goto('/?screen=chat_ai');
+  const bytes=await page.evaluate(async()=>{
+    const camera=document.createElement('canvas');
+    camera.width=4000;
+    camera.height=6000;
+    const context=camera.getContext('2d')!;
+    context.fillStyle='#508359';
+    context.fillRect(0,0,4000,6000);
+    const jpeg=await new Promise<Blob>(resolve=>camera.toBlob(value=>resolve(value!),'image/jpeg'));
+    return Array.from(new Uint8Array(await jpeg.arrayBuffer()));
+  });
+  await page.getByLabel('Ambil foto dengan kamera').setInputFiles({name:'camera.jpg',mimeType:'image/jpeg',buffer:Buffer.from(bytes)});
+  const preview=page.getByRole('img',{name:'Foto yang akan dilampirkan'});
+  await expect.poll(()=>preview.evaluate((image:HTMLImageElement)=>[image.naturalWidth,image.naturalHeight])).toEqual([1067,1600]);
+  const uploaded=page.waitForRequest(request=>request.url().endsWith('/api/v1/member/chat/media')&&request.method()==='POST');
+  await page.getByRole('button',{name:'Analisis foto',exact:true}).click();
+  const request=await uploaded;
+  const multipart=new Response(new Uint8Array(request.postDataBuffer()!),{headers:{'Content-Type':request.headers()['content-type']}});
+  const image=(await multipart.formData()).get('image') as File;
+  expect(image.type).toBe('image/jpeg');
+  expect(image.size).toBeLessThan(5*1024*1024);
+  await expect(page.getByText('Dianalisis menggunakan AI',{exact:true})).toBeVisible();
+  expect(f.payloads[0].media_id).toBe('1');
+});

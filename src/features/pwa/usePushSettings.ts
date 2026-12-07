@@ -60,8 +60,8 @@ export function usePushSettings(memberId:string, remindersEnabled:boolean) {
   const currentDevice=devices.items.find(device=>device.current&&device.active);
   const matches=!!local&&!!currentDevice&&local.hash===devices.currentEndpointHash;
   const active=canUse&&pwa.online&&configuration?.ready&&permission==='granted'&&matches&&remindersEnabled&&configuration.workerStatus==='running';
-  const canActivate=canUse&&pwa.online&&!!registration&&permission!=='denied'&&!!configuration?.ready&&!!configuration.vapidPublicKey&&
-    remindersEnabled&&(!matches||permission!=='granted');
+  const canSubscribe=canUse&&pwa.online&&!!registration&&permission!=='denied'&&!!configuration?.ready&&!!configuration.vapidPublicKey;
+  const canActivate=canSubscribe&&remindersEnabled&&(!matches||permission!=='granted');
 
   function action(handler:()=>Promise<string>) {
     if (actionLocked.current) return;
@@ -147,10 +147,12 @@ export function usePushSettings(memberId:string, remindersEnabled:boolean) {
     : matches&&configuration.workerStatus!=='running'?'Perangkat terhubung · pengiriman belum tersedia'
     : active?'Aktif di perangkat ini'
     : !configuration.ready?'Layanan notifikasi belum tersedia'
+    : !remindersEnabled?'Pengingat perawatan dijeda'
     : 'Belum diaktifkan';
 
   return {activate,active,busy,canActivate,currentDevice,deactivate,devices:devices.items,feedback,
-    loadError,online:pwa.online,problem,refresh,sendTest,status,permission,
+    loadError,online:pwa.online,problem,refresh,sendTest,status,permission,standalone:pwa.standalone,
+    canEnableReminders:canSubscribe&&!remindersEnabled,
     testAvailable:!!configuration?.testNotificationsEnabled&&matches&&permission==='granted'&&pwa.online};
 }
 

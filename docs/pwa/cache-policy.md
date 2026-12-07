@@ -3,7 +3,8 @@
 | Sumber | Kebijakan |
 | --- | --- |
 | Navigasi anggota | Jaringan terlebih dahulu, HTML build publik sebagai fallback |
-| HTML build, script/style entry, manifest, favicon, ikon | Precache dengan ukuran dan hash SHA-256 persis |
+| HTML build, manifest, halaman sambungan | Precache dari konten publik yang dibundel ke dalam worker |
+| Script/style entry, favicon, ikon | Precache dengan ukuran dan hash SHA-256 persis |
 | Aset publik terdaftar, termasuk gambar Pet, habitat, langit, dan font lokal yang tersedia | Cache saat aset diminta dan isi sesuai build |
 | API, respons akun, obrolan, foto anggota, katalog API | Jaringan |
 | Navigasi dan permintaan dari admin | Jaringan |

@@ -65,6 +65,33 @@ async function pushApi(page:Page,workerStatus:'running'|'stopped'='running') {
 
 const counters=(page:Page)=>page.evaluate(()=> (window as unknown as {dewiPushCounters:Record<string,number>}).dewiPushCounters);
 
+test('installed Android app is visible and connects from the device sheet after consent',async({page})=>{
+  await page.setViewportSize({width:360,height:800});
+  await pushBrowser(page);
+  const {changes,states}=await pushApi(page);
+  states.a.profile.reminderEnabled=false;
+  await page.addInitScript(()=>{
+    Object.defineProperty(navigator,'userAgent',{value:'Mozilla/5.0 (Linux; Android 15) Chrome/135.0 Mobile'});
+    const original=window.matchMedia.bind(window);
+    window.matchMedia=query=>{
+      const result=original(query);
+      if(query==='(display-mode: standalone)')Object.defineProperty(result,'matches',{value:true});
+      return result;
+    };
+  });
+  await page.goto('/?screen=pengaturan');
+  await target(page,'profile.push-devices').click();
+  const list=page.getByRole('dialog',{name:'Perangkat terhubung'});
+  await expect(list.getByText('Dewi Sri terpasang',{exact:true})).toBeVisible();
+  expect(await counters(page)).toEqual({permission:0,subscribe:0,unsubscribe:0,install:0});
+  await list.getByRole('button',{name:'Aktifkan pengingat perawatan'}).click();
+  await list.getByRole('button',{name:'Aktifkan notifikasi perangkat'}).click();
+  await expect(list.getByText('Dewi Sri terpasang',{exact:true})).toHaveCount(0);
+  await expect(list.getByRole('button',{name:'Nonaktifkan perangkat ini',exact:true})).toBeVisible();
+  expect((await counters(page)).permission).toBe(1);
+  expect(changes).toEqual(['POST subscriptions']);
+});
+
 test('device setup asks only after activation and supports test, pause, and separate device revocation',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await pushBrowser(page);
@@ -183,6 +210,19 @@ test('installation and device-notification tutorials allow safe help without pro
   await picture(page,'tutorial/devices');
   await leave();
   expect(changes).toEqual([]);
+});
+
+test('the empty notification sheet shows its normal empty state',async({page})=>{
+  await memberFixture(page);
+  await page.setViewportSize({width:360,height:800});
+  await page.route('**/api/v1/member/notifications?*',route=>route.fulfill(ok({
+    status:'ready',items:[],unreadCount:0,remindersEnabled:true,
+  })));
+  await page.goto('/?screen=beranda');
+  await page.getByRole('button',{name:'Buka notifikasi',exact:true}).click();
+  const inbox=page.getByRole('dialog',{name:'Notifikasi',exact:true});
+  await expect(inbox.getByRole('heading',{name:'Belum ada notifikasi'})).toBeVisible();
+  await expect(inbox.getByRole('alert')).toHaveCount(0);
 });
 
 test('notification URL survives login and shows authoritative completed or missing state',async({page})=>{

@@ -105,6 +105,12 @@ test('fresh production database installs, supports public registration and prese
     const empty = (await applicant.get('/api/v1/member/bootstrap').expect(200)).body.data;
     assert.deepEqual([empty.cultivations,empty.schedules,empty.careRecords],[[],[],[]]);
     assert.equal(empty.totalCareCount,0);
+    for (const filter of ['all', 'active', 'unread']) {
+      const {body} = await applicant.get('/api/v1/member/notifications').query({filter}).expect(200);
+      assert.equal(body.data.status, 'ready');
+      assert.equal(body.data.unreadCount, 0);
+      assert.deepEqual(body.data.items, []);
+    }
     await applicant.get('/api/v1/admin/members').expect(401);
     await authorize(applicant.post('/api/v1/auth/logout'),csrfToken).send({}).expect(200);
     await request(app).get('/api/v1/auth/me').set('Cookie',cookie).expect(401);

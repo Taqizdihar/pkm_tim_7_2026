@@ -2,6 +2,7 @@ import {createContext, useContext, useEffect, useId, useRef, useState, type Reac
 import {ChevronRight, Download, Smartphone, WifiOff} from 'lucide-react';
 import {isTutorialMutationGuardActive} from '../../api/memberApi.ts';
 import {Dialog} from '../../components/ui/Dialog.tsx';
+import {releaseMetaName} from '../../pwa/cachePolicy.ts';
 import {isAppUpdateBlocked, trackEditedForm} from '../../pwa/updateSafety.ts';
 import {useTutorialScene} from '../tutorial/tutorialScene.ts';
 import './pwa.css';
@@ -158,7 +159,9 @@ export function PwaProvider({children}: {children: ReactNode}) {
     serviceWorker.addEventListener('controllerchange', controllerChanged);
     document.addEventListener('visibilitychange', checkUpdate);
     window.addEventListener('online', checkUpdate);
-    void serviceWorker.register('/service-worker.js', {scope: '/', updateViaCache: 'none'}).then(handle => {
+    const release = document.querySelector<HTMLMetaElement>(`meta[name="${releaseMetaName}"]`)?.content;
+    const workerUrl = release && /^[a-f0-9]{16}$/.test(release) ? `/service-worker.js?v=${release}` : '/service-worker.js';
+    void serviceWorker.register(workerUrl, {scope: '/', updateViaCache: 'none'}).then(handle => {
       if (cancelled) return;
       current = handle;
       current.addEventListener('updatefound', observeUpdate);

@@ -10,6 +10,8 @@
 .push-device-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; border-bottom: 1px solid #e1e8df; }
 .push-device-list p { margin: 2px 0; color: #465a4d; font-size: .875rem; overflow-wrap: anywhere; }
 .push-device-list div { min-width: 0; }
+.push-installation { display: flex; align-items: center; gap: 10px; padding-block: 12px; border-bottom: 1px solid #e1e8df; }
+.push-installation p { margin: 2px 0 0; font-size: .875rem; }
 .push-revoke { padding: 12px; margin-top: 10px; background: #eef5eb; border-radius: 12px; }
 .push-revoke p { margin: 0; }
 .push-setting p.push-setting-error, .push-setting-error { color: #8c261f; }

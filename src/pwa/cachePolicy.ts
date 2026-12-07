@@ -5,6 +5,7 @@ export interface BuildAsset {
 }
 
 export const coreCachePrefix = 'dewi-sri-shell-v1-';
+export const releaseMetaName = 'dewi-sri-pwa-release';
 export const publicCachePrefix = 'dewi-sri-assets-v1-';
 export const runtimeEntryLimit = 220;
 export const runtimeByteLimit = 40 * 1024 * 1024;
