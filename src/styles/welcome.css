@@ -1,99 +1,161 @@
-.farm-welcome {
-  --frame-gutter: clamp(10px, 2.7vw, 48px);
-  display: grid;
-  grid-template-rows: auto minmax(240px, 1fr) auto;
-  gap: clamp(14px, 2.6svh, 30px);
-  min-block-size: 100svh;
-  padding: max(16px, env(safe-area-inset-top)) max(var(--frame-gutter), env(safe-area-inset-right))
-    max(18px, env(safe-area-inset-bottom)) max(var(--frame-gutter), env(safe-area-inset-left));
-  background: #fff9ee;
-}
-.farm-welcome-identity { display: grid; justify-items: center; gap: 6px; text-align: center; }
-.farm-welcome-identity img { inline-size: clamp(54px, 10svh, 88px); block-size: auto; }
-.farm-welcome h1 {
-  color: #204a32;
-  font-size: clamp(1.6rem, 5.7vw, 4rem);
-  line-height: 1.05;
-  text-wrap: balance;
-}
-.farm-welcome-scene {
+﻿.farm-welcome {
   position: relative;
   isolation: isolate;
+  min-block-size: max(100dvh, 33rem);
+  padding: max(clamp(17px, 3.65svh, 56px), env(safe-area-inset-top))
+    max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+  background: #a1edf5;
+}
+
+.farm-welcome-scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   overflow: hidden;
-  border: 1px solid #b3c989;
-  border-radius: clamp(16px, 2.5vw, 34px);
-  background: #bbd396 url('/assets/generated/garden.webp') 50% 60% / cover no-repeat;
   pointer-events: none;
 }
-.farm-welcome h1:focus { outline: none; }
-.farm-welcome-scene::after {
-  position: absolute;
-  z-index: -1;
-  inset: 38% 0 0;
-  background: linear-gradient(transparent, #314e2560);
-  content: '';
+
+.farm-welcome-landscape, .farm-welcome-landscape img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
 }
-.farm-welcome-ground {
+
+.farm-welcome-landscape img { object-fit: fill; }
+
+.farm-welcome-plot {
   position: absolute;
-  inset: auto 2% 11%;
+  inset-inline-start: var(--pet-x);
+  inset-block-start: var(--pet-y);
+  inline-size: var(--pet-size);
+  aspect-ratio: var(--pet-ratio);
+  translate: -50% -100%;
+}
+
+.farm-welcome-plot :is(.pet-visual > img, .pet-visual > .layered-pet) { max-block-size: none; }
+.farm-welcome-plot .pet-visual__fallback { color: #13563a; }
+.farm-welcome-plot .pet-visual__fallback span { display: none; }
+
+.farm-welcome-plot--kangkung {
+  --pet-x: 38%;
+  --pet-y: 61.5%;
+  --pet-size: min(32vw, 23svh);
+  --pet-ratio: 680 / 632;
+}
+
+.farm-welcome-plot--sorgum {
+  --pet-x: 81%;
+  --pet-y: 71%;
+  --pet-size: min(29vw, 20svh);
+  --pet-ratio: 704 / 840;
+}
+
+.farm-welcome-plot--petelur {
+  --pet-x: 26%;
+  --pet-y: 88%;
+  --pet-size: min(47vw, 31svh);
+  --pet-ratio: 840 / 702;
+}
+
+.farm-welcome-plot--mas {
+  --pet-x: 77.5%;
+  --pet-y: 92.8%;
+  --pet-size: min(41vw, 24svh);
+  --pet-ratio: 708 / 416;
+  translate: -50% -50%;
+}
+
+.farm-welcome-content {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  align-items: end;
-  gap: 1.5%;
-  max-inline-size: 1100px;
+  justify-items: center;
+  gap: clamp(20px, 4svh, 38px);
   margin-inline: auto;
 }
-.farm-welcome-plot {
-  position: relative;
+
+.farm-welcome-identity {
   display: grid;
-  place-items: end center;
-  min-inline-size: 0;
-  aspect-ratio: 1;
+  justify-items: center;
+  gap: 6px;
+  inline-size: 100%;
+  text-align: center;
 }
-.farm-welcome-plot::before {
-  position: absolute;
-  inset: auto 2% 0;
-  block-size: 27%;
-  border-radius: 53% 47% 44% 56% / 60% 52% 48% 40%;
-  background: repeating-linear-gradient(172deg, #745233, #876240 10%, #9f784c 18%, #805937 23%);
-  mask-image: radial-gradient(ellipse, #000 49%, #000b 65%, transparent 75%);
-  content: '';
+
+.farm-welcome h1 {
+  color: #72b999;
+  font-size: clamp(2rem, 10.8vw, 4.75rem);
+  font-weight: 900;
+  line-height: 1.06;
+  letter-spacing: -.022em;
+  text-wrap: balance;
+  -webkit-text-stroke: clamp(1.4px, .39vw, 2.2px) #155638;
+  paint-order: stroke fill;
+  text-shadow: 0 .045em 0 #206d4b;
 }
-.farm-welcome-plot--petelur::before { background: radial-gradient(ellipse at center, #b19861, #695739 75%); }
-.farm-welcome-plot--kangkung { margin-block-end: 10%; }
-.farm-welcome-plot--selada { margin-block-end: 3%; }
-.farm-welcome-plot > .pet-visual { position: absolute; inset: 0 0 auto; }
-.farm-welcome-plot :is(.pet-visual > img, .pet-visual > .layered-pet) { max-block-size: none; }
-.farm-welcome-plot .pet-visual__fallback { color: #204a32; background: #fff9ee; border-radius: 50%; }
-.farm-welcome-plot .pet-visual__fallback span { display: none; }
+
+.farm-welcome h1:focus { outline: none; }
+.farm-welcome-identity p {
+  color: #155e41;
+  font-size: clamp(1.07rem, 5.12vw, 1.65rem);
+  font-weight: 850;
+  line-height: 1.28;
+}
+
+.farm-welcome-identity p span { display: block; }
+
 .farm-welcome-actions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  inline-size: min(100%, 400px);
-  margin-inline: auto;
+  gap: clamp(12px, 2.4svh, 18px);
+  inline-size: min(100%, clamp(11.25rem, 52vw, 16rem));
 }
-.farm-welcome-actions .app-button--secondary { border-color: #73947b; }
+
+.farm-welcome-actions a {
+  min-block-size: clamp(46px, 7svh, 62px);
+  padding: 4px 18px;
+  border-width: 2px;
+  border-radius: 999px;
+  font-size: clamp(1.2rem, 5.85vw, 1.55rem);
+  line-height: 1.15;
+  transition: background-color .18s ease, transform .18s ease;
+}
+
+.farm-welcome-actions .farm-welcome-sign-in { background: #1c7951; color: #fff; }
+.farm-welcome-actions .farm-welcome-sign-in:hover { background: #126740; }
+.farm-welcome-actions .farm-welcome-sign-up { background: #e3fcfa54; border-color: #1a744c; color: #135d40; }
+.farm-welcome-actions .farm-welcome-sign-up:hover { background: #ecfff9d9; }
+.farm-welcome-actions a:focus-visible { outline: 3px solid #123d2f; outline-offset: 4px; }
 .farm-welcome-actions a:hover { transform: translateY(-1px); }
 .farm-welcome-actions a:active { transform: translateY(1px); }
-@media (min-width: 768px) {
-  .farm-welcome { padding-block-end: max(26px, env(safe-area-inset-bottom)); }
-  .farm-welcome-ground { inset-inline: 10%; gap: 6%; }
-  .farm-welcome-plot--kangkung { margin-block-end: 14%; }
+
+@media (orientation: landscape) {
+  .farm-welcome { min-block-size: max(100dvh, 20rem); }
+  .farm-welcome-content { gap: clamp(16px, 3svh, 38px); }
+  .farm-welcome h1 { font-size: clamp(2.8rem, min(6vw, 9.3svh), 5.25rem); }
+  .farm-welcome-identity p { font-size: clamp(1.07rem, 3.45svh, 1.65rem); }
+  .farm-welcome-plot--kangkung { --pet-x: 36%; --pet-y: 64%; --pet-size: min(12vw, 18svh); }
+  .farm-welcome-plot--sorgum { --pet-x: 76%; --pet-y: 70%; --pet-size: min(12vw, 18svh); }
+  .farm-welcome-plot--petelur { --pet-x: 22%; --pet-y: 89%; --pet-size: min(22vw, 34svh); }
+  .farm-welcome-plot--mas { --pet-x: 83%; --pet-y: 91.5%; --pet-size: min(17vw, 27svh); }
 }
-@media (min-width: 1024px) {
-  .farm-welcome-identity { gap: 10px; }
-  .farm-welcome-ground { inset-block-end: 8%; inset-inline: 14%; }
-  .farm-welcome-scene { background-position: 50% 54%; }
+
+@media (orientation: landscape) and (max-height: 580px) {
+  .farm-welcome-content { gap: clamp(10px, 3svh, 17px); }
+  .farm-welcome h1 { font-size: clamp(1.85rem, 9svh, 2.7rem); }
+  .farm-welcome-identity { gap: 4px; }
+  .farm-welcome-identity p { font-size: clamp(1rem, 4.1svh, 1.2rem); }
+  .farm-welcome-identity p span { display: inline; }
+  .farm-welcome-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    inline-size: min(100%, 23rem);
+  }
+  .farm-welcome-actions a { min-block-size: 44px; font-size: 1.1rem; }
 }
-@media (orientation: landscape) and (max-height: 480px) {
-  .farm-welcome { grid-template-rows: auto minmax(166px, 1fr) auto; gap: 9px; padding-block: 8px max(8px, env(safe-area-inset-bottom)); }
-  .farm-welcome-identity { display: flex; justify-content: center; align-items: center; gap: 10px; }
-  .farm-welcome-identity img { inline-size: 48px; }
-  .farm-welcome h1 { font-size: 1.8rem; }
-  .farm-welcome-ground { inset-inline: 19%; }
-}
+
 @media (prefers-reduced-motion: reduce) {
   .farm-welcome-actions a { transition: none; }
   .farm-welcome-actions a:is(:hover, :active) { transform: none; }
+}
+
+@media (forced-colors: active) {
+  .farm-welcome h1 { color: CanvasText; -webkit-text-stroke: 0; text-shadow: none; }
 }

@@ -36,7 +36,8 @@ test('production preserves all 42 lessons, fallback media and installable shell'
   const steps = cultivationTutorials.flatMap(item => item.steps);
   assert.equal(steps.length, 42);
   for (const {clip} of steps) animation(`/assets/cultivation-tutorials/v1/${clip}.json`);
-  for (const file of ['/manifest.webmanifest', '/offline.html', '/assets/generated/avatar-penyuluh.png', '/assets/generated/garden.webp']) asset(file);
+  for (const file of ['/manifest.webmanifest', '/offline.html', '/assets/generated/avatar-penyuluh.png', '/assets/generated/garden.webp',
+    '/assets/generated/farm-landing-portrait.webp', '/assets/generated/farm-landing-wide.webp']) asset(file);
   assert(existsSync('dist/service-worker.js'));
   assert(!existsSync('dist/assets/generated/garden.png'));
   assert(!existsSync('dist/assets/generated/prompts.json'));

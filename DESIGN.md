@@ -46,7 +46,7 @@ Rincian perubahan dan hasil pemeriksaan ada di [penyempurnaan responsif V1.1](do
 
 ## Rasa gerak
 
-Halaman publik menempatkan logo KWT dan judul di atas satu adegan kebun. Ayam Petelur, Kangkung, dan Selada berdiri pada bidang tanah masing-masing. Dua tautan akun berada di bawah adegan, di luar ilustrasi. Tampilan lanskap pendek menyusun logo dan judul dalam satu baris untuk menjaga tindakan tetap terjangkau. Gerak idle memakai rig Pet yang sama dan beralih ke ilustrasi diam saat pengguna memilih pengurangan gerak. [Phase 11F](docs/phase-11f-bmkg-and-landing-redesign.md)
+Halaman publik menampilkan satu lanskap kebun yang memenuhi layar. Judul Virtual Farm bergaris tepi hijau. Tautan Masuk dan Daftar berada di langit dengan bentuk pil. Kangkung dan Sorgum tumbuh di lereng, Ayam Petelur berada di kiri depan, dan Ikan Mas berenang di kolam kanan bawah. Ilustrasi potret dan lanskap menjaga posisi Pet pada beragam ukuran layar. Pada layar lanskap pendek, kedua tautan tampil sejajar. Keempat Pet memakai rig yang sama dengan aplikasi dan mengulang gerak idle. Pengaturan pengurangan gerak menampilkan ilustrasi diam.
 
 Gerakan singkat menegaskan aksi pengguna—merawat, memilih peliharaan, atau membuka konsultasi. Hormati `prefers-reduced-motion`; animasi dekoratif tidak boleh menghalangi isi atau kontrol.
 

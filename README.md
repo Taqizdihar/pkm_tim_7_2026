@@ -29,7 +29,7 @@ npm run schema:multi-pet
 
 ## Akses anggota KWT
 
-Halaman publik `/` menampilkan **Virtual Farm Assistant** dengan Ayam Petelur, Kangkung, dan Selada di kebun. Pilih **Masuk** atau **Daftar**. Logo KWT Dewi Sri pada kedua formulir membuka kembali halaman publik. [Phase 11F](docs/phase-11f-bmkg-and-landing-redesign.md)
+Halaman publik `/` menampilkan **Virtual Farm** dengan lanskap kebun dan kolam. Kangkung, Sorgum, Ayam Petelur, dan Ikan Mas memakai animasi idle dari aplikasi. Pilih **Masuk** atau **Daftar**. Logo KWT Dewi Sri pada kedua formulir membuka kembali halaman publik.
 
 Isi nama lengkap, nomor HP, kata sandi minimal delapan karakter, dan ulangi kata sandi. Email opsional. Akun langsung aktif dan membuka Beranda. Gunakan nomor HP atau email yang diisi saat mendaftar untuk masuk kembali. Login tetap menerima username akun yang sudah memilikinya. Nomor dengan awalan `+62` atau `62`, spasi, dan tanda hubung dinormalisasi ke `08…`. Nomor HP dan email dipakai untuk masuk dan belum diverifikasi. [Phase 11D.1](docs/phase-11d1-public-member-registration.md)
 
