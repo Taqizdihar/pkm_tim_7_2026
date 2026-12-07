@@ -32,6 +32,43 @@ async function routeWeather(page: Page, getResult: () => MemberWeatherResult) {
   await page.route('**/member/weather', route => route.fulfill({ json: { success: true, data: getResult() } }));
 }
 
+test('Cuaca Tani keeps sideways scrolling inside the hourly forecast strip', async ({ page }) => {
+  const now = new Date('2026-12-02T02:00:00Z');
+  await page.route('https://fonts.googleapis.com/**', route => route.abort());
+  await page.clock.install({time:now});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.setViewportSize({width:360,height:800});
+  const {states} = await memberFixture(page);
+  states.a.profile.textSize = 'large';
+  const snapshot = forecast(now, 'overcast', 3);
+  snapshot.hourly = Array.from({length:24}, (_, hour) => ({
+    validAt:new Date(now.getTime() + hour * 3_600_000).toISOString(),
+    condition:'overcast', weatherCode:3, temperatureC:24, humidityPercent:75, windSpeedKmh:10,
+    cloudCoverPercent:80, precipitationProbabilityPercent:0, precipitationMm:0,
+  }));
+  await routeWeather(page, () => ({status:'ready',weather:snapshot,advisories:[]}));
+  await page.goto('/?screen=beranda', {waitUntil:'domcontentloaded'});
+  const opener = page.getByRole('button',{name:/Cuaca tani/});
+  await opener.focus();
+  await opener.press('Enter');
+  const sheet = page.getByRole('dialog',{name:'Cuaca Tani'});
+  const hourly = sheet.locator('.weather-hourly-scroll');
+  await expect(hourly.getByRole('listitem')).toHaveCount(12);
+  await sheet.getByRole('button',{name:'Tampilkan hingga 24 jam'}).click();
+  await expect(hourly.getByRole('listitem')).toHaveCount(24);
+  expect(await sheet.evaluate(node => node.scrollWidth - node.clientWidth)).toBe(0);
+  await hourly.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(() => hourly.evaluate(node => node.scrollLeft)).toBeGreaterThan(0);
+  expect(await sheet.evaluate(node => node.scrollLeft)).toBe(0);
+  const initialTop = await sheet.evaluate(node => node.scrollTop);
+  await sheet.evaluate(node => node.scrollBy({top:400}));
+  expect(await sheet.evaluate(node => node.scrollTop)).toBeGreaterThan(initialTop);
+  await page.keyboard.press('Escape');
+  await expect(sheet).toHaveCount(0);
+  await expect(opener).toBeFocused();
+});
+
 test('BMKG shows forecast intervals and actual attribution, while Open-Meteo can show rain chance', async ({ page }) => {
   const now = new Date('2026-12-02T02:00:00Z');
   await page.clock.install({time:now});
