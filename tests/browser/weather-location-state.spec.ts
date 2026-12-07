@@ -1,6 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
-import type { MemberWeatherResult, WeatherSettings } from '../../src/features/weather/types';
+import type { LocationResult, MemberWeatherResult, WeatherSettings } from '../../src/features/weather/types';
 import { memberFixture } from './memberFixture';
+
+test.use({serviceWorkers:'block'});
 
 const now = '2026-12-02T05:00:00.000Z';
 const location = {
@@ -53,6 +55,81 @@ async function attachWeather(page: Page, settings: WeatherSettings) {
   });
   return forecastCalls;
 }
+
+const area = (locationId: string, level: NonNullable<LocationResult['level']>, name: string, administrativeArea: string): LocationResult => ({
+  locationId, level, name, administrativeArea, label: [name, administrativeArea].join(', '), countryCode: 'ID', timezone: 'Asia/Jakarta',
+});
+const cipagalo = area('big:32.04.08.2004', 'village', 'Cipagalo', 'Bojongsoang, Kabupaten Bandung, Jawa Barat');
+const bojongsoang = area('big:32.04.08', 'district', 'Bojongsoang', 'Kabupaten Bandung, Jawa Barat');
+const kotaBandung = area('big:32.73', 'regency', 'Kota Bandung', 'Jawa Barat');
+const coblong = area('big:32.73.02', 'district', 'Coblong', 'Kota Bandung, Jawa Barat');
+const dago = area('big:32.73.02.1004', 'village', 'Dago', 'Coblong, Kota Bandung, Jawa Barat');
+
+for (const scenario of [
+  {level:'village',query:'Cipagalo',steps:[cipagalo],width:320},
+  {level:'kecamatan',query:'Bojongsoang',steps:[bojongsoang,cipagalo],width:390},
+  {level:'city',query:'Kota Bandung',steps:[kotaBandung,coblong,dago],width:1365},
+]) test(`official ${scenario.level} search saves only the member's selected village`, async ({page},info) => {
+  await page.setViewportSize({width:scenario.width,height:scenario.width===320?568:844});
+  const settings: WeatherSettings = {location,enabled:true,skyMode:'garden',onboardingDismissed:true};
+  await attachWeather(page,settings);
+  const queries: {query: string; parentId?: string}[] = [];
+  const saved: string[] = [];
+  const selected = scenario.steps.at(-1)!;
+  await page.route('**/weather/location/search', route => {
+    const body = route.request().postDataJSON();
+    queries.push(body);
+    const next = body.parentId ? scenario.steps[scenario.steps.findIndex(step=>step.locationId===body.parentId)+1] : scenario.steps[0];
+    return route.fulfill({json:{data:{results:next?[next]:[]}}});
+  });
+  await page.route('**/weather/location', route => {
+    if (route.request().method()==='PUT') {
+      const body = route.request().postDataJSON();
+      expect(body).toEqual({source:'manual',locationId:selected.locationId});
+      saved.push(body.locationId);
+      settings.location={...location,label:selected.label};
+    }
+    return route.fulfill({json:{data:settings}});
+  });
+  await page.goto('/?screen=pengaturan',{waitUntil:'domcontentloaded'});
+  const profileLocation = target(page,'profile.weather-location');
+  await profileLocation.click();
+  await target(page,'location.search').click();
+  const box = page.getByRole('searchbox');
+  await box.fill(scenario.query);
+  await box.press('Enter');
+  const results = target(page,'location.results');
+  for (const step of scenario.steps) {
+    const row = results.getByRole('button',{name:new RegExp(step.name)});
+    await expect(row).toContainText(step.administrativeArea);
+    await expect(page.getByRole('link',{name:'Badan Informasi Geospasial'})).toBeVisible();
+    await expect(target(page,'location.confirm')).toHaveCount(0);
+    expect(saved).toEqual([]);
+    expect(await results.evaluate(el => {
+      const rect=el.getBoundingClientRect();
+      const dialog=el.closest('dialog')!.getBoundingClientRect();
+      return rect.left>=dialog.left && rect.right<=dialog.right && rect.right<=innerWidth &&
+        [...el.querySelectorAll('button')].every(button=>button.offsetHeight>=44 && button.scrollWidth<=button.clientWidth &&
+          button.getBoundingClientRect().bottom<=Math.min(dialog.bottom,innerHeight));
+    })).toBe(true);
+    if (step.level === 'village') {
+      await page.getByRole('dialog',{name:'Lokasi kebun'}).screenshot({path:info.outputPath('official-location.png')});
+      await page.getByRole('button',{name:'Cari lokasi',exact:true}).focus();
+      await page.keyboard.press('Tab');
+      await expect(row).toBeFocused();
+      await page.keyboard.press('Enter');
+    } else {
+      await row.click();
+      await expect(box).toBeFocused();
+      await expect(box).toHaveValue('');
+    }
+  }
+  await expect(page.getByText(selected.label,{exact:true})).toBeVisible();
+  await target(page,'location.confirm').click();
+  await expect(profileLocation).toContainText(selected.label);
+  expect(queries).toEqual([{query:scenario.query},...scenario.steps.slice(0,-1).map(step=>({query:'',parentId:step.locationId}))]);
+  expect(saved).toEqual([selected.locationId]);
+});
 
 test('location changes in another tab invalidate forecasts even after skipping a location', async ({ page, context }) => {
   const settings: WeatherSettings = { location: null, enabled: true, skyMode: 'garden', onboardingDismissed: false };

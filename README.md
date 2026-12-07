@@ -259,7 +259,7 @@ Satu anggota dapat membuat **lebih dari satu `user_cultivations`** per jenis. `c
 
 ## Cuaca Tani dan lokasi kebun
 
-Buka **Cuaca Tani** di Beranda atau **Lokasi dan cuaca** di Profil. BMKG menyediakan prakiraan setiap tiga jam hingga tiga hari ketika kode desa atau kelurahan dapat diverifikasi. Open-Meteo menyediakan prakiraan koordinat sebagai cadangan. Sumber aktif ditampilkan pada panel. Anggota dapat mencari wilayah secara manual atau mengizinkan pengambilan perkiraan lokasi perangkat melalui HTTPS atau `localhost`. Lokasi yang disimpan berlaku untuk semua Pet pada akun.
+Buka **Cuaca Tani** di Beranda atau **Lokasi dan cuaca** di Profil. Cari desa/kelurahan di data wilayah BIG, atau pilih kabupaten/kota dan kecamatan untuk menelusuri daftar desa. **Gunakan lokasi saya** juga tersedia melalui HTTPS atau `localhost`. BMKG menyediakan prakiraan setiap tiga jam hingga tiga hari ketika kode desa atau kelurahan dapat diverifikasi. Open-Meteo menyediakan prakiraan koordinat sebagai cadangan. Sumber aktif ditampilkan pada panel. Lokasi yang disimpan berlaku untuk semua Pet pada akun.
 
 Phase 9E memakai `user_preferences.preferences_json` melalui kunci `weatherLocation`, `weatherOnboardingDismissed`, dan `weatherSkyMode`. ERD dan jumlah tabel aplikasi tetap sama. Kolom zona perawatan dan waktu jadwal menggunakan pengaturan yang sudah ada. Saran cuaca membantu pemeriksaan budidaya. Berbagi fakta cuaca di Tanya Tani memerlukan pilihan untuk setiap pertanyaan.
 

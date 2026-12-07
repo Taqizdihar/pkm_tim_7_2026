@@ -27,6 +27,7 @@ export interface LocationResult {
   label: string;
   timezone: string;
   countryCode: string;
+  level?: 'village' | 'district' | 'regency';
 }
 
 export type WeatherLocationInput =

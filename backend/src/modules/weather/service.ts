@@ -3,12 +3,13 @@ import { HttpError } from '../../utils/http.js';
 import { rows, typeMap } from '../member/shared.js';
 import { buildWeatherAdvisories } from './advisories.js';
 import { createAdministrativeResolver, type ResolveAdm4 } from './administrative-location.js';
+import { createAdministrativeSearch, type AdministrativeSearch } from './administrative-search.js';
 import { bmkgCurrent, bmkgIntervalMs, createBmkg } from './bmkg.js';
 import { BoundedCache } from './cache.js';
 import { defaultWeatherConfig, type WeatherConfig } from './config.js';
 import { readWeatherPreferences, roundWeatherCoordinates } from './location-repository.js';
 import { createOpenMeteo } from './open-meteo.js';
-import { isAdm4, WeatherProviderError, type BmkgProvider, type ProviderLocation, type WeatherProvider } from './provider.js';
+import { isAdm4, isAdministrativeVillageId, WeatherProviderError, type BmkgProvider, type ProviderLocation, type WeatherProvider } from './provider.js';
 import type { ConsultationWeatherContext, Coordinates, MemberWeatherResult, OwnedWeatherCategory, WeatherForecast,
   WeatherLocation, WeatherLocationCandidate, WeatherSnapshot } from './types.js';
 
@@ -105,18 +106,22 @@ export class WeatherRequestError extends HttpError {
 
 export function createWeatherService(config: WeatherConfig = defaultWeatherConfig,
   provider: WeatherProvider = createOpenMeteo(config.requestTimeoutMs), clock = () => new Date(),
-  bmkg: BmkgProvider = createBmkg(config.requestTimeoutMs), resolve: ResolveAdm4 = createAdministrativeResolver(config.requestTimeoutMs)) {
+  bmkg: BmkgProvider = createBmkg(config.requestTimeoutMs), resolve: ResolveAdm4 = createAdministrativeResolver(config.requestTimeoutMs),
+  directory: AdministrativeSearch = createAdministrativeSearch(config.requestTimeoutMs)) {
   const cache = new BoundedCache<ForecastEntry>(config.cacheMaxEntries);
   const localities = new BoundedCache<{ location: ProviderLocation; expiresAt: number }>(config.cacheMaxEntries);
+  const directorySearches = new BoundedCache<{ results: WeatherLocationCandidate[]; expiresAt: number }>(config.cacheMaxEntries);
+  const confirmedVillages = new BoundedCache<{ location: ProviderLocation & {adm4: string}; expiresAt: number }>(config.cacheMaxEntries);
   const inFlight = new Map<string, Promise<ForecastEntry>>();
   const administrative = new BoundedCache<{ code?: string; expiresAt: number }>(config.cacheMaxEntries);
   const resolving = new Map<string, Promise<string | undefined>>();
   const missingCodes = new BoundedCache<number>(config.cacheMaxEntries);
-  const endpoints: Record<'forecast' | 'geocoding' | 'bmkg' | 'administrative', ProviderEndpointState> = {
+  const endpoints: Record<'forecast' | 'geocoding' | 'bmkg' | 'administrative' | 'directory', ProviderEndpointState> = {
     forecast: { status: 'configured', blockedUntil: 0 },
     geocoding: { status: 'configured', blockedUntil: 0 },
     bmkg: { status: 'configured', blockedUntil: 0 },
     administrative: { status: 'configured', blockedUntil: 0 },
+    directory: { status: 'configured', blockedUntil: 0 },
   };
   let rateLimitedUntil = 0;
   const minuteBudget = rollingBudget(config.maxRequestsPerMinute, minute);
@@ -124,6 +129,7 @@ export function createWeatherService(config: WeatherConfig = defaultWeatherConfi
   const dayBudget = rollingBudget(dailyUnitLimit, day);
   const bmkgBudget = rollingBudget(45, minute);
   const administrativeBudget = rollingBudget(30, minute);
+  const directoryBudget = rollingBudget(15, minute);
   const now = () => clock().getTime();
   const coordinateKey = ({ latitude, longitude }: Coordinates) => `${latitude.toFixed(2)}:${longitude.toFixed(2)}`;
   const openMeteoKey = (coordinates: Coordinates) => `open-meteo:${coordinateKey(coordinates)}:${config.forecastDays}`;
@@ -135,7 +141,8 @@ export function createWeatherService(config: WeatherConfig = defaultWeatherConfi
     const openMeteo = endpoint === 'forecast' || endpoint === 'geocoding';
     if (openMeteo && time < rateLimitedUntil) throw new WeatherProviderError(429, Math.ceil((rateLimitedUntil - time) / 1000));
     if (time < state.blockedUntil) throw new WeatherProviderError(state.blockStatus, Math.ceil((state.blockedUntil - time) / 1000));
-    const budget = endpoint === 'bmkg' ? bmkgBudget : endpoint === 'administrative' ? administrativeBudget : minuteBudget;
+    const budget = endpoint === 'bmkg' ? bmkgBudget : endpoint === 'administrative' ? administrativeBudget
+      : endpoint === 'directory' ? directoryBudget : minuteBudget;
     const retryAfter = Math.max(budget.retryAfter(time, 1), openMeteo ? hourBudget.retryAfter(time, units) : 0,
       openMeteo ? dayBudget.retryAfter(time, units) : 0);
     if (retryAfter) throw new WeatherProviderError(429, retryAfter);
@@ -267,18 +274,39 @@ export function createWeatherService(config: WeatherConfig = defaultWeatherConfi
     if (!config.enabled) throw new HttpError(503, 'Layanan cuaca sedang dinonaktifkan.', 'WEATHER_DISABLED');
   };
 
+  const officialSearch = config.country === 'ID' && config.provider === 'bmkg';
+  const unverified = () => new HttpError(409, 'Lokasi belum dapat dikonfirmasi. Cari dan pilih lokasi lagi.', 'WEATHER_LOCATION_UNVERIFIED');
+
+  async function searchDirectory(query: string, parentId?: string) {
+    const key = `${parentId ?? ''}:${query.toUpperCase()}`;
+    const saved = directorySearches.get(key);
+    if (saved && saved.expiresAt > now()) return saved.results;
+    const results = await providerRequest('directory', 0, () => directory.search(query, parentId ? 50 : config.searchLimit, parentId));
+    directorySearches.set(key, { results, expiresAt: now() + (results.length ? searchResultAge : minute) });
+    return results;
+  }
+
   return {
     enabled: config.enabled,
     rateLimit: config.maxRequestsPerMinute,
     health: () => {
       if (!config.enabled) return { status: 'disabled' as const };
       const statuses = [endpoints.forecast.status, endpoints.geocoding.status];
-      if (config.provider === 'bmkg') statuses.push(endpoints.bmkg.status, endpoints.administrative.status);
+      if (config.provider === 'bmkg') statuses.push(endpoints.bmkg.status, endpoints.administrative.status, endpoints.directory.status);
       const status = statuses.includes('degraded') ? 'degraded' : statuses.includes('available') ? 'available' : 'configured';
       return { provider: config.provider, status };
     },
-    async search(query: string): Promise<WeatherLocationCandidate[]> {
+    async search(query: string, parentId?: string): Promise<WeatherLocationCandidate[]> {
       requireEnabled();
+      if (parentId || officialSearch) {
+        if (!officialSearch) return [];
+        try {
+          const found = await searchDirectory(query, parentId);
+          if (found.length || parentId) return found;
+        } catch (error) {
+          if (parentId) throw new WeatherRequestError(error);
+        }
+      }
       try {
         const results = await providerRequest('geocoding', 1, () => provider.search(query, config.country, config.searchLimit));
         const expiresAt = now() + searchResultAge;
@@ -291,6 +319,22 @@ export function createWeatherService(config: WeatherConfig = defaultWeatherConfi
     },
     async manualLocation(locationId: string): Promise<WeatherLocation> {
       requireEnabled();
+      if (isAdministrativeVillageId(locationId)) {
+        if (!officialSearch) throw unverified();
+        const cached = confirmedVillages.get(locationId);
+        let village = cached && cached.expiresAt > now() ? cached.location : undefined;
+        if (!village) {
+          try { village = await providerRequest('directory', 0, () => directory.confirmVillage(locationId)); }
+          catch (error) { throw new WeatherRequestError(error); }
+          if (!village) throw unverified();
+          confirmedVillages.set(locationId, { location: village, expiresAt: now() + searchResultAge });
+        }
+        return {
+          ...roundWeatherCoordinates(village), source: 'manual', version: 1,
+          label: village.label, timezone: village.timezone, countryCode: village.countryCode,
+          adm4: village.adm4, confirmedAt: clock().toISOString(),
+        };
+      }
       const result = localities.get(locationId);
       let location = result && now() < result.expiresAt ? result.location : undefined;
       if (!location) {
@@ -298,7 +342,7 @@ export function createWeatherService(config: WeatherConfig = defaultWeatherConfi
           location = await providerRequest('geocoding', 1, () => provider.findLocation(locationId, config.country)) ?? undefined;
         } catch (error) { throw new WeatherRequestError(error); }
       }
-      if (!location) throw new HttpError(409, 'Lokasi belum dapat dikonfirmasi. Cari dan pilih lokasi lagi.', 'WEATHER_LOCATION_UNVERIFIED');
+      if (!location) throw unverified();
       const confirmed: WeatherLocation = {
         latitude: location.latitude, longitude: location.longitude, source: 'manual', version: 1,
         label: location.label, timezone: location.timezone, countryCode: location.countryCode, confirmedAt: clock().toISOString(),

@@ -4,7 +4,7 @@ import { isAdm4, WeatherProviderError } from './provider.js';
 import { weatherJson } from './provider-http.js';
 import type { WeatherLocation } from './types.js';
 
-const endpoint = 'https://geoservices.big.go.id/rbi/rest/services/BATASWILAYAH/BATAS_DESAKEL_AR/MapServer/0/query';
+export const villageBoundaryEndpoint = 'https://geoservices.big.go.id/rbi/rest/services/BATASWILAYAH/BATAS_DESAKEL_AR/MapServer/0/query';
 type LocationQuery = Pick<WeatherLocation, 'source' | 'label' | 'latitude' | 'longitude'>;
 export type ResolveAdm4 = (location: LocationQuery) => Promise<string | undefined>;
 
@@ -41,7 +41,7 @@ export function createAdministrativeResolver(timeoutMs: number, fetcher: typeof 
     const { latitude, longitude } = device ? roundWeatherCoordinates(location) : location;
     // Resolve the entire 0.01° rounding cell for GPS so a village across the boundary cannot be guessed.
     const cell = [longitude - 0.005, latitude - 0.005, longitude + 0.005, latitude + 0.005].map(value => value.toFixed(3));
-    const result = providerObject(await get(endpoint, {
+    const result = providerObject(await get(villageBoundaryEndpoint, {
       f: 'json', where: 'TIPADM IN (1, 2)', inSR: '4326',
       geometry: device ? cell.join(',') : [longitude, latitude].join(','),
       geometryType: device ? 'esriGeometryEnvelope' : 'esriGeometryPoint',

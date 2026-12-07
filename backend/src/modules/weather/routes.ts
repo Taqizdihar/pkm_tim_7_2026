@@ -34,8 +34,8 @@ export function weatherRouter(pool: Pool, auth: MemberAuth, weather: WeatherServ
     res.json({ success: true, data: await publicWeatherPreferences(pool, user(res), weather.enabled) });
   });
   router.post('/location/search', limit, async (req, res) => {
-    const { query } = searchInput.parse(req.body);
-    res.json({ success: true, data: { results: await weather.search(query) } });
+    const { query, parentId } = searchInput.parse(req.body);
+    res.json({ success: true, data: { results: await weather.search(query, parentId) } });
   });
   router.put('/location', limit, async (req, res) => {
     const input = locationInput.parse(req.body);

@@ -191,7 +191,9 @@ test('BIG validates the geocoded village hierarchy and only queries the rounded 
   });
   const geocoder = { ...openMeteo(), search: async () => [geocoded] };
   const service = createWeatherService(bmkgConfig, geocoder, () => new Date(start),
-    createBmkg(1000, async () => Response.json(fixture())), resolver);
+    createBmkg(1000, async () => Response.json(fixture())), resolver, {
+      search: async () => [], confirmVillage: async () => undefined,
+    });
   const [candidate] = await service.search('Kemayoran');
   assert.equal(candidate.locationId, geocoded.locationId);
   assert.ok(!Object.hasOwn(candidate, 'latitude'));

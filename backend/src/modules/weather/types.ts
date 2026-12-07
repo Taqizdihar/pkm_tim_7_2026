@@ -32,6 +32,7 @@ export interface WeatherLocationCandidate {
   label: string;
   timezone: string;
   countryCode: string;
+  level?: 'village' | 'district' | 'regency';
 }
 
 export interface CurrentWeather {

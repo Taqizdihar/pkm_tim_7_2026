@@ -12,11 +12,12 @@ export function getWeather(manual: boolean) {
   return memberApi<MemberWeatherResult>(manual ? `${weatherPath}/refresh` : weatherPath, manual ? 'POST' : 'GET');
 }
 
-export async function searchWeatherLocation(query: string, signal: AbortSignal) {
-  const data = await memberApi<{ results: LocationResult[] }>(`${locationPath}/search`, 'POST', { query }, signal);
+export async function searchWeatherLocation(query: string, signal: AbortSignal, parentId?: string) {
+  const data = await memberApi<{ results: LocationResult[] }>(`${locationPath}/search`, 'POST', { query, parentId }, signal);
   if (!Array.isArray(data?.results) || data.results.some(item => !item ||
     typeof item.locationId !== 'string' || !item.locationId.trim() || typeof item.label !== 'string' || !item.label.trim() ||
-    typeof item.name !== 'string' || !item.name.trim() || typeof item.administrativeArea !== 'string')) {
+    typeof item.name !== 'string' || !item.name.trim() || typeof item.administrativeArea !== 'string' ||
+    (item.level !== undefined && !['village', 'district', 'regency'].includes(item.level)))) {
     throw new MemberApiError(502, 'WEATHER_LOCATION_INVALID', 'Hasil pencarian belum dapat digunakan. Coba cari lagi.');
   }
   return data;

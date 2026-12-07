@@ -10,7 +10,7 @@ Deskripsi Indonesia dipertahankan. “Cerah”, “Cerah Berawan”, “Berawan�
 
 ## Open-Meteo
 
-Forecast memakai `https://api.open-meteo.com/v1/forecast`. Pencarian memakai `https://geocoding-api.open-meteo.com/v1/search` dengan `language=id`, negara bawaan `ID`, dan maksimum delapan hasil. Pemilihan manual memverifikasi ID melalui cache hasil yang singkat atau lookup `/v1/get` sebelum menyimpan. Host dan rute provider ditentukan di adapter. [Forecast API](https://open-meteo.com/en/docs) · [Geocoding API](https://open-meteo.com/en/docs/geocoding-api)
+Forecast memakai `https://api.open-meteo.com/v1/forecast`. Pencarian manual utama memakai daftar wilayah BIG pada konfigurasi BMKG Indonesia. Pencarian GeoNames memakai `https://geocoding-api.open-meteo.com/v1/search` dengan `language=id`, negara bawaan `ID`, dan delapan hasil secara bawaan pada jalur cadangan. Pemilihan ID GeoNames memakai cache hasil atau lookup `/v1/get` sebelum menyimpan. Host dan rute provider ditentukan di adapter. [Forecast API](https://open-meteo.com/en/docs) · [Geocoding API](https://open-meteo.com/en/docs/geocoding-api) · [Pengaturan lokasi](location-management.md)
 
 Adapter meminta kondisi saat ini, prakiraan per jam, serta prakiraan harian dengan `timezone=auto`, `forecast_days=7`, `timeformat=unixtime`, `temperature_unit=celsius`, `wind_speed_unit=kmh`, dan `precipitation_unit=mm` secara bawaan. Respons diverifikasi terhadap unit, zona, dan rentang waktu yang didukung. Metrik yang hilang tetap `null`. Tanggal harian berupa tanggal kalender kebun dan stempel waktu yang lain berupa ISO UTC. Dasbor mencantumkan perkiraan model dan waktu pemutakhiran.
 

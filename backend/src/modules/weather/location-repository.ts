@@ -3,14 +3,14 @@ import type { PoolConnection } from 'mysql2/promise';
 import { timezoneInput } from '../care-planning/validation.js';
 import { careNotes, rows, type DB } from '../member/shared.js';
 import type { Coordinates, WeatherLocation, WeatherLocationResult } from './types.js';
-import { isAdm4 } from './provider.js';
+import { isAdm4, isAdministrativeParentId, isAdministrativeVillageId } from './provider.js';
 
 const coordinateFields = {
   latitude: z.number().min(-90).max(90),
   longitude: z.number().min(-180).max(180),
 };
 const locationLabel = z.string().trim().max(120).regex(/^[^\p{Cc}]*$/u);
-const locationId = z.string().regex(/^[1-9]\d{0,14}$/);
+const locationId = z.string().max(24).refine(value => /^[1-9]\d{0,14}$/.test(value) || isAdministrativeVillageId(value));
 const countryCode = z.string().regex(/^[A-Z]{2}$/);
 const storedLocation = z.object({
   version: z.literal(1),
@@ -27,7 +27,10 @@ export const locationInput = z.discriminatedUnion('source', [
   z.object({ source: z.literal('manual'), locationId }).strict(),
   z.object({ source: z.literal('device'), ...coordinateFields, label: locationLabel.optional(), confirmed: z.literal(true) }).strict(),
 ]);
-export const searchInput = z.object({ query: z.string().trim().min(2).max(100).regex(/^[^\p{Cc}]+$/u) }).strict();
+export const searchInput = z.object({
+  query: z.string().trim().max(100).regex(/^[^\p{Cc}]*$/u),
+  parentId: z.string().max(16).refine(isAdministrativeParentId).optional(),
+}).strict().refine(({ query, parentId }) => query.length >= 2 || !!parentId && query.length === 0);
 export const locationPreferencesInput = z.object({
   onboardingDismissed: z.boolean().optional(),
   skyMode: z.enum(['device', 'garden']).optional(),
