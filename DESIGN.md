@@ -46,6 +46,8 @@ Rincian perubahan dan hasil pemeriksaan ada di [penyempurnaan responsif V1.1](do
 
 ## Rasa gerak
 
+Halaman publik menempatkan logo KWT dan judul di atas satu adegan kebun. Ayam Petelur, Kangkung, dan Selada berdiri pada bidang tanah masing-masing. Dua tautan akun berada di bawah adegan, di luar ilustrasi. Tampilan lanskap pendek menyusun logo dan judul dalam satu baris untuk menjaga tindakan tetap terjangkau. Gerak idle memakai rig Pet yang sama dan beralih ke ilustrasi diam saat pengguna memilih pengurangan gerak. [Phase 11F](docs/phase-11f-bmkg-and-landing-redesign.md)
+
 Gerakan singkat menegaskan aksi pengguna—merawat, memilih peliharaan, atau membuka konsultasi. Hormati `prefers-reduced-motion`; animasi dekoratif tidak boleh menghalangi isi atau kontrol.
 
 Ayam Petelur bergantian antara gerak tenang dan perilaku alami dalam segmen lima detik. Ayam menoleh kiri dengan pergantian pose kepala, membuka sayap, mengais, mematuk, atau merapikan bulu. Kaki mengikuti perubahan panggul agar pijakan meyakinkan saat membungkuk. Telur, jerami, bayangan, dan wadah berpijak pada adegan. Satu ilustrasi mewakili satu Pet, termasuk kelompok yang tetap berlabel jumlah ekor. Tombol **Elus** memberi respons dekoratif. Animasi Beranda dijeda otomatis saat dialog terbuka. Gerak perawatan mengikuti respons backend. Pratinjau administrator menyediakan simulasi gerak anggota dan inspeksi klip V1, V1.1, dan V1.2 pada ukuran adegan yang dapat diatur.

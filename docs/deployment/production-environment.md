@@ -22,7 +22,7 @@ Template menetapkan `AI_ENABLED=true`, `AI_PRIMARY_PROVIDER=rag`, `AI_FALLBACK_P
 
 Alur teks yang berlaku adalah Full RAG Aiones → Hybrid Aiones dan Gemini → Local RAG dan Gemini → Gemini mandiri → panduan lokal. Masing-masing jalur mengikuti kelayakan permintaan, relevansi, pemutus sirkuit dan sisa deadline. Foto dikirim ke Gemini saat jalurnya tersedia. Kunci `RAG_API_KEY`, `GEMINI_API_KEY` dan `GEMINI_API_KEY_FALLBACK` berada di backend. Gunakan ID pengetahuan `kb_dewi_sri` dan hanya pakai model Gemini yang telah diverifikasi oleh pemilik proyek. Pengaturan `RAG_MEMBER_SHOW_*` bernilai `false` dan `RAG_ADMIN_SHOW_*` bernilai `true` di template. Uji koneksi penyedia melalui CMS secara sengaja setelah kredensial disetujui. [Rute, kuota, dan pemeriksaan korpus](../phase-11b-local-knowledge-and-ai-resilience.md)
 
-`LOCAL_KB_ENABLED`, `LOCAL_KB_INCLUDE_TUTORIALS`, dan `LOCAL_KB_INCLUDE_CMS_GUIDES` aktif. Pastikan `backend/dist/knowledge` ikut dalam artefak. `WEATHER_ENABLED=true` mengizinkan prakiraan Open-Meteo, dengan pencarian lokasi `ID`. Aktifkan bila akses keluar dan persetujuan penggunaan lokasi tersedia. Backend menjaga waktu lokal kegiatan melalui zona IANA yang dipilih anggota.
+`LOCAL_KB_ENABLED`, `LOCAL_KB_INCLUDE_TUTORIALS`, dan `LOCAL_KB_INCLUDE_CMS_GUIDES` aktif. Pastikan `backend/dist/knowledge` ikut dalam artefak. `WEATHER_ENABLED=true`, `WEATHER_PROVIDER=bmkg`, dan `WEATHER_LOCATION_SEARCH_COUNTRY=ID` mengaktifkan BMKG dengan cadangan Open-Meteo dan pencarian lokasi Indonesia. Izinkan HTTPS keluar ke BMKG, BIG, dan Open-Meteo. Backend menjaga waktu lokal kegiatan melalui zona IANA yang dipilih anggota. [Konfigurasi Phase 11F](../phase-11f-bmkg-and-landing-redesign.md)
 
 ### Notifikasi perangkat
 

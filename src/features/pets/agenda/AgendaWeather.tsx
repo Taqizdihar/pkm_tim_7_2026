@@ -53,10 +53,10 @@ export function AgendaWeather({ selected, today, petId, pets, activities }: {
   return <section className="agenda-weather" data-tour="schedule.weather-summary" aria-label="Prakiraan cuaca tanggal terpilih">
     <WeatherIcon condition={forecast.condition} size={26}/>
     <div className="agenda-weather-copy">
-      <h3>{weatherConditionLabels[forecast.condition]}{temperatureRange && ` · ${temperatureRange}`}</h3>
+      <h3>{forecast.description ?? weatherConditionLabels[forecast.condition]}{temperatureRange && ` · ${temperatureRange}`}</h3>
       <p>{label} · {timezoneLabel(timezone)} · {snapshot.attribution.label}</p>
-      <p>Peluang hujan {forecast.precipitationProbabilityPercent === null ? 'belum tersedia' : weatherValue(forecast.precipitationProbabilityPercent, '%')}</p>
-      {current && <p>Perkiraan saat ini {weatherConditionLabels[current.condition].toLowerCase()}
+      {snapshot.provider === 'open-meteo' && <p>Peluang hujan {forecast.precipitationProbabilityPercent === null ? 'belum tersedia' : weatherValue(forecast.precipitationProbabilityPercent, '%')}</p>}
+      {current && <p>Perkiraan saat ini {(current.description ?? weatherConditionLabels[current.condition]).toLowerCase()}
         {current.temperatureC !== null && ` · ${weatherValue(current.temperatureC, '°C')}`}</p>}
       {!fresh && <p>Prakiraan tersimpan{fetchedDate && ` · ${fetchedDate}, ${formatWeatherTime(snapshot.fetchedAt, timezone)} ${timezoneLabel(timezone)}`}</p>}
       {advisory && <aside className="agenda-weather-advisory" data-tour="schedule.weather-advisory" aria-label="Saran perawatan">

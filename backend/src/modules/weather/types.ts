@@ -16,7 +16,7 @@ export interface WeatherLocationSummary {
   confirmedAt: string;
 }
 
-export type WeatherLocation = WeatherLocationSummary & Coordinates;
+export type WeatherLocation = WeatherLocationSummary & Coordinates & { adm4?: string };
 
 export interface WeatherLocationResult {
   enabled: boolean;
@@ -45,6 +45,7 @@ export interface CurrentWeather {
   windSpeedKmh: number | null;
   weatherCode: number | null;
   condition: WeatherCondition;
+  description?: string;
   isDay: boolean | null;
 }
 
@@ -58,12 +59,14 @@ export interface HourlyWeather {
   windSpeedKmh: number | null;
   weatherCode: number | null;
   condition: WeatherCondition;
+  description?: string;
 }
 
 export interface DailyWeather {
   localDate: string;
   weatherCode: number | null;
   condition: WeatherCondition;
+  description?: string;
   temperatureMinC: number | null;
   temperatureMaxC: number | null;
   precipitationProbabilityPercent: number | null;
@@ -111,7 +114,7 @@ export type MemberWeatherResult =
 
 export type ConsultationWeatherContext = {
   source: WeatherSnapshot['provider'];
-  dataKind: 'model-estimate-and-forecast';
+  dataKind: 'model-estimate-and-forecast' | 'forecast';
   validAt: string | null;
   temperatureC: number | null;
   humidityPercent: number | null;

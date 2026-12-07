@@ -21,6 +21,7 @@ interface PetVisualProps {
   };
   compact?: boolean;
   animated?: boolean;
+  ambient?: boolean;
   paused?: boolean;
   reducedMotion?: boolean;
   expressionRef?: RefObject<HTMLSpanElement | null>;
@@ -52,7 +53,7 @@ export function PetVisual(props: PetVisualProps) {
 }
 
 function PetVisualContent({
-  pet, compact = false, animated = false, paused, reducedMotion, expressionRef, event, sound, onStatus, onProgress,
+  pet, compact = false, animated = false, ambient, paused, reducedMotion, expressionRef, event, sound, onStatus, onProgress,
 }: PetVisualProps) {
   const {species, visualState} = pet;
   const [motionPreference] = usePetMotion();
@@ -81,6 +82,7 @@ function PetVisualContent({
         state={visualState}
         authoritative={!!pet.condition}
         event={event}
+        ambient={ambient}
         paused={paused}
         reducedMotion={reducedMotion}
         motionPreference={motionPreference}

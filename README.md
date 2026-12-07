@@ -29,7 +29,9 @@ npm run schema:multi-pet
 
 ## Akses anggota KWT
 
-Dewi Sri ditujukan untuk KWT Dewi Sri. Calon anggota dapat membuka `/register` atau memilih **Daftar** dari `/login`. Isi nama lengkap, nomor HP, kata sandi minimal delapan karakter, dan ulangi kata sandi. Email opsional. Akun langsung aktif dan membuka Beranda. Gunakan nomor HP atau email yang diisi saat mendaftar untuk masuk kembali. Login tetap menerima username akun yang sudah memilikinya. Nomor dengan awalan `+62` atau `62`, spasi, dan tanda hubung dinormalisasi ke `08…`. Nomor HP dan email dipakai untuk masuk dan belum diverifikasi. [Phase 11D.1](docs/phase-11d1-public-member-registration.md)
+Halaman publik `/` menampilkan **Virtual Farm Assistant** dengan Ayam Petelur, Kangkung, dan Selada di kebun. Pilih **Masuk** atau **Daftar**. Logo KWT Dewi Sri pada kedua formulir membuka kembali halaman publik. [Phase 11F](docs/phase-11f-bmkg-and-landing-redesign.md)
+
+Isi nama lengkap, nomor HP, kata sandi minimal delapan karakter, dan ulangi kata sandi. Email opsional. Akun langsung aktif dan membuka Beranda. Gunakan nomor HP atau email yang diisi saat mendaftar untuk masuk kembali. Login tetap menerima username akun yang sudah memilikinya. Nomor dengan awalan `+62` atau `62`, spasi, dan tanda hubung dinormalisasi ke `08…`. Nomor HP dan email dipakai untuk masuk dan belum diverifikasi. [Phase 11D.1](docs/phase-11d1-public-member-registration.md)
 
 Administrator tetap dibuat melalui CLI dan masuk di `/admin/login`. Cookie HttpOnly `dewi_admin` dan `dewi_member`, tabel sesi, serta token CSRF keduanya terpisah. Anggota tidak dapat memakai API admin dan sesi admin tidak membuka kebun anggota.
 
@@ -257,11 +259,11 @@ Satu anggota dapat membuat **lebih dari satu `user_cultivations`** per jenis. `c
 
 ## Cuaca Tani dan lokasi kebun
 
-Buka **Cuaca Tani** di Beranda atau **Lokasi dan cuaca** di Profil. Setelah lokasi kebun dikonfirmasi, server mengambil perkiraan saat ini, prakiraan per jam, dan prakiraan hingga tujuh hari dari Open-Meteo. Anggota dapat memilih kota atau kecamatan, atau mengizinkan pengambilan perkiraan lokasi perangkat pada HTTPS atau `localhost`. Lokasi yang disimpan berlaku untuk semua Pet pada akun.
+Buka **Cuaca Tani** di Beranda atau **Lokasi dan cuaca** di Profil. BMKG menyediakan prakiraan setiap tiga jam hingga tiga hari ketika kode desa atau kelurahan dapat diverifikasi. Open-Meteo menyediakan prakiraan koordinat sebagai cadangan. Sumber aktif ditampilkan pada panel. Anggota dapat mencari wilayah secara manual atau mengizinkan pengambilan perkiraan lokasi perangkat melalui HTTPS atau `localhost`. Lokasi yang disimpan berlaku untuk semua Pet pada akun.
 
 Phase 9E memakai `user_preferences.preferences_json` melalui kunci `weatherLocation`, `weatherOnboardingDismissed`, dan `weatherSkyMode`. ERD dan jumlah tabel aplikasi tetap sama. Kolom zona perawatan dan waktu jadwal menggunakan pengaturan yang sudah ada. Saran cuaca membantu pemeriksaan budidaya. Berbagi fakta cuaca di Tanya Tani memerlukan pilihan untuk setiap pertanyaan.
 
-Backend mengaktifkan Open-Meteo dengan konfigurasi nonkomersial melalui [contoh lingkungan](backend/.env.example). Gunakan `WEATHER_ENABLED=false` untuk menonaktifkan permintaan. [Arsitektur](docs/weather/architecture.md) · [Ketentuan penyedia](docs/weather/provider-integration.md) · [Pengaturan lokasi](docs/weather/location-management.md) · [Privasi](docs/weather/privacy-and-permissions.md) · [UI Phase 9E](docs/ui-refinement/phase-9e.md)
+Konfigurasi produksi menggunakan `WEATHER_ENABLED=true`, `WEATHER_PROVIDER=bmkg`, dan `WEATHER_LOCATION_SEARCH_COUNTRY=ID`. Akses publik BMKG tidak memerlukan kunci. Gunakan `WEATHER_ENABLED=false` untuk menonaktifkan permintaan. [Template produksi](backend/.env.production.example) · [Arsitektur](docs/weather/architecture.md) · [Ketentuan penyedia](docs/weather/provider-integration.md) · [Pengaturan lokasi](docs/weather/location-management.md) · [Privasi](docs/weather/privacy-and-permissions.md)
 
 ### Aturan perubahan struktur selama PKM
 

@@ -2,6 +2,8 @@
 .member-auth .field input:not([type=checkbox]) { width:100%; min-height:48px; border:1px solid #7a887a; border-radius:12px; padding:12px; background:#fff; color:#2b1704; font:inherit; }
 .member-auth input::placeholder { color:#5a695f; opacity:1; }
 .member-auth-logo { display:block; flex:none; width:clamp(44px, 10vw, 52px); height:auto; }
+.member-auth-home { display:inline-flex; align-items:center; min-height:44px; color:inherit; text-decoration:none; border-radius:12px; }
+.member-auth-home:hover .app-brand strong { text-decoration:underline; text-underline-offset:3px; }
 .member-auth .ob-auth-heading h1:focus { outline:none; }
 .member-auth .ob-auth-art { max-height:140px; }
 .member-auth .ob-auth-art img { height:140px; object-fit:contain; }

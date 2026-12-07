@@ -1,6 +1,6 @@
 # Kesiapan produksi Dewi Sri
 
-Satu origin HTTPS menyajikan frontend statis React dan meneruskan `/api` ke Express. API dan worker opsional memakai MySQL, direktori media persisten, dan basis pengetahuan bundel. Aiones, Gemini, Open-Meteo, dan layanan push merupakan dependensi eksternal yang diperiksa sesuai fitur yang diaktifkan.
+Satu origin HTTPS menyajikan frontend statis React dan meneruskan `/api` ke Express. API dan worker opsional memakai MySQL, direktori media persisten, dan basis pengetahuan bundel. Aiones, Gemini, BMKG, BIG, Open-Meteo, dan layanan push merupakan dependensi eksternal sesuai fitur yang diaktifkan.
 
 | Kebutuhan MVP | Alur aplikasi |
 | --- | --- |

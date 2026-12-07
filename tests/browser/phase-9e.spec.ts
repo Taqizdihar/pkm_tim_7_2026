@@ -140,7 +140,7 @@ test('manual search, GPS denial, explicit save, agenda context, stale forecast a
   await expect(hourly.getByRole('listitem')).toHaveCount(12);
   await expect(target(page,'weather.daily').getByRole('listitem')).toHaveCount(7);
   await expect(target(page,'weather.source').getByRole('link',{name:'Open-Meteo',exact:true})).toHaveAttribute('href','https://open-meteo.com/');
-  await expect(target(page,'weather.source').getByRole('link',{name:/Prakiraan resmi BMKG/})).toBeVisible();
+  await expect(page.getByRole('link',{name:/Prakiraan resmi BMKG/})).toBeVisible();
   await target(page,'weather.current').scrollIntoViewIfNeeded();
   await page.screenshot({path:`${evidence}/weather-ui/current.png`});
   await target(page,'weather.hourly').scrollIntoViewIfNeeded();
@@ -188,7 +188,7 @@ test('manual search, GPS denial, explicit save, agenda context, stale forecast a
   await target(page,'profile.weather-location').click();
   await target(page,'location.remove').click();
   await target(page,'location.remove').click();
-  expect(fixture.settings.location).toBeNull();
+  await expect.poll(() => fixture.settings.location).toBeNull();
   await expect(target(page,'profile.cultivation-timezone')).toContainText(/WIB|Jakarta/);
   await target(page,'navigation.home').click();
   await expect(target(page,'home.pet-interaction')).toBeVisible();

@@ -60,7 +60,7 @@ export class GeminiProvider implements ConsultationProvider {
         const references = request.knowledge ?? [];
         const parts = [
           ...(references.length ? [{ text: 'Cuplikan dokumen untuk rujukan (JSON): ' + JSON.stringify(references) }] : []),
-          ...(weather ? [{ text: 'Fakta cuaca kebun yang disetujui untuk pertanyaan ini: ' + JSON.stringify({
+          ...(weather ? [{ text: 'Konteks prakiraan cuaca yang disetujui anggota. Ini prakiraan model, bukan pengamatan langsung. Nilai null tidak tersedia. ' + JSON.stringify({
             source: weather.source, dataKind: weather.dataKind, validAt: weather.validAt, condition: weather.condition,
             temperatureC: weather.temperatureC, humidityPercent: weather.humidityPercent,
             rainProbabilityNextHours: weather.rainProbabilityNextHours,

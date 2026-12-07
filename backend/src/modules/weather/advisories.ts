@@ -45,10 +45,10 @@ function collectSignals(samples: Iterable<{
   return signals;
 }
 
-function hourlySamples(hours: readonly HourlyWeather[]) {
+function hourlySamples(hours: readonly HourlyWeather[], interval: number) {
   return hours.map(item => {
     const from = Date.parse(item.validAt);
-    return { from, until: from + hour, condition: item.condition,
+    return { from, until: from + interval, condition: item.condition,
       rainChance: item.precipitationProbabilityPercent, temperature: item.temperatureC, wind: item.windSpeedKmh };
   });
 }
@@ -107,7 +107,7 @@ export function buildWeatherAdvisories(
   const today = utcToLocal(now, timezone).date;
   const categories = new Set(ownedCategories);
   const hoursByDate = new Map<string, ReturnType<typeof hourlySamples>>();
-  for (const sample of hourlySamples(snapshot.hourly)) {
+  for (const sample of hourlySamples(snapshot.hourly, snapshot.provider === 'bmkg' ? 3 * hour : hour)) {
     if (!Number.isFinite(sample.from) || sample.until <= time) continue;
     const date = utcToLocal(new Date(sample.from), timezone).date;
     const hours = hoursByDate.get(date) ?? [];

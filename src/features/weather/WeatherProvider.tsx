@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { MemberApiError } from '../../api/memberApi.ts';
 import type { MemberWeatherResult, WeatherLocationInput, WeatherSettings, WeatherSnapshot } from './types.ts';
+import { forecastIntervalMs } from './weatherPresentation.ts';
 import { getWeather, getWeatherSettings, removeWeatherLocation, saveWeatherLocation, updateWeatherSettings } from './weatherApi.ts';
 import './weather.css';
 
@@ -37,6 +38,12 @@ function weatherState(result: MemberWeatherResult | undefined, offline: boolean,
   if (!(Date.parse(available.weather.staleUntil) > now)) return { status: 'unavailable' } as const;
   if (offline || result?.status !== 'ready' || !(Date.parse(available.weather.expiresAt) > now)) {
     return { status: 'stale', weather: { ...available.weather, freshness: 'stale' }, advisories: [] } as const satisfies MemberWeatherResult;
+  }
+  if (result.weather.provider === 'bmkg') {
+    const record = result.weather.hourly.filter(item => Date.parse(item.validAt) <= now).at(-1);
+    const current = record && now < Date.parse(record.validAt) + forecastIntervalMs('bmkg')
+      ? { ...record, isDay: null, apparentTemperatureC: null, precipitationIntervalMinutes: null } : null;
+    return { ...result, weather: { ...result.weather, current, validAt: current?.validAt ?? null } };
   }
   return result;
 }

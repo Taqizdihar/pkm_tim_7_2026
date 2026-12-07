@@ -34,7 +34,7 @@ export function LoginScreen({notice, onLoginSuccess, onNavigate}: {
     }
   }
 
-  return <MemberAuthFrame heading="Selamat datang kembali" description="Masuk untuk merawat dan mencatat kegiatan bersama KWT Dewi Sri.">
+  return <MemberAuthFrame heading="Selamat datang kembali" description="Masuk untuk merawat dan mencatat kegiatan bersama KWT Dewi Sri." onNavigate={onNavigate}>
     {notice && <p className="status-note" role="status">{notice}</p>}
     <form className="ob-auth-form" onSubmit={submit}>
       <div className="field">

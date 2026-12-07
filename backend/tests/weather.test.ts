@@ -11,6 +11,8 @@ import { WeatherProviderError, type WeatherProvider } from '../src/modules/weath
 import { createWeatherService } from '../src/modules/weather/service.js';
 import type { WeatherLocation } from '../src/modules/weather/types.js';
 
+const openMeteoConfig = { ...defaultWeatherConfig, provider: 'open-meteo' as const };
+
 // The fixture excludes public test coordinates and retains eight of the recorded hourly rows.
 const recorded = JSON.parse(readFileSync(new URL('./fixtures/open-meteo-bandung-forecast.json', import.meta.url), 'utf8'));
 const forecastFixture = normalizeForecast(recorded, 7);
@@ -153,7 +155,7 @@ test('service deduplicates shared forecasts, uses fresh cache, serves bounded st
     if (failing) throw new WeatherProviderError(429, 90);
     return forecastFixture;
   });
-  const weather = createWeatherService({ ...defaultWeatherConfig, advisoriesEnabled: false }, provider, () => new Date(now));
+  const weather = createWeatherService({ ...openMeteoConfig, advisoriesEnabled: false }, provider, () => new Date(now));
   const pool = memberPool({ alice: sampleLocation('Kebun A'), bob: sampleLocation('Kebun B') });
   assert.deepEqual(weather.health(), { provider: 'open-meteo', status: 'configured' });
   assert.deepEqual(await weather.get(pool, 'other'), { status: 'location-required' });
@@ -198,9 +200,12 @@ test('forecast and geocoding outages have independent cooldowns', async () => {
         administrativeArea: 'Jawa Barat', timezone: 'Asia/Jakarta', countryCode: 'ID' }];
     },
   };
-  const weather = createWeatherService(defaultWeatherConfig, provider, () => new Date(now));
+  const weather = createWeatherService(openMeteoConfig, provider, () => new Date(now));
 
-  await assert.rejects(weather.deviceLocation(coordinates), { status: 503 });
+  const confirmed = await weather.deviceLocation(coordinates);
+  assert.equal(confirmed.source, 'device');
+  assert.equal(confirmed.timezone, 'UTC');
+  assert.deepEqual({latitude: confirmed.latitude, longitude: confirmed.longitude}, coordinates);
   const [candidate] = await weather.search('Bandung');
   assert.equal((await weather.manualLocation(candidate.locationId)).label, candidate.label);
   assert.equal(weather.health().status, 'degraded');
@@ -221,7 +226,7 @@ test('forecast and geocoding outages have independent cooldowns', async () => {
 test('cache eviction and per-process budget prevent repeated unbounded provider requests', async () => {
   let now = start;
   let calls = 0;
-  const service = createWeatherService({ ...defaultWeatherConfig, advisoriesEnabled: false, cacheMaxEntries: 1, maxRequestsPerMinute: 2 },
+  const service = createWeatherService({ ...openMeteoConfig, advisoriesEnabled: false, cacheMaxEntries: 1, maxRequestsPerMinute: 2 },
     forecastingWith(async () => { calls++; return forecastFixture; }), () => new Date(now));
   const pool = memberPool({ alice: sampleLocation('Lahan A'), bob: sampleLocation('Lahan B', [-8, 115]) });
   assert.equal((await service.get(pool, 'alice')).status, 'ready');
@@ -248,7 +253,7 @@ test('consultation only reads a fresh cache entry, bounds rain to the next six h
       { ...forecastFixture.hourly[0], validAt: new Date(start + 7 * 3600000).toISOString(), precipitationProbabilityPercent: 95 },
     ] };
   });
-  const service = createWeatherService({ ...defaultWeatherConfig, advisoriesEnabled: false }, provider, () => new Date(now));
+  const service = createWeatherService({ ...openMeteoConfig, advisoriesEnabled: false }, provider, () => new Date(now));
   const pool = memberPool({ alice: sampleLocation('Lokasi anggota') });
   assert.equal(await service.consultation(pool, 'alice'), null);
   assert.equal(calls, 0);
@@ -264,7 +269,7 @@ test('consultation only reads a fresh cache entry, bounds rain to the next six h
 
 test('only verified all-hydroponic plants get method-specific guidance and optional schema errors preserve forecasts', async () => {
   let behavior: 'hydroponic' | 'mixed' | 'legacy' | 'failure' = 'hydroponic';
-  const service = createWeatherService(defaultWeatherConfig, forecastingWith(async () => forecastFixture), () => new Date(start));
+  const service = createWeatherService(openMeteoConfig, forecastingWith(async () => forecastFixture), () => new Date(start));
   const pool = {
     async query(sql: string) {
       if (sql.includes('user_preferences')) return [[{ preferences_json: { weatherLocation: sampleLocation('Lahan') } }]];

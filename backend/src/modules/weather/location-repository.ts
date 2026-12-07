@@ -3,6 +3,7 @@ import type { PoolConnection } from 'mysql2/promise';
 import { timezoneInput } from '../care-planning/validation.js';
 import { careNotes, rows, type DB } from '../member/shared.js';
 import type { Coordinates, WeatherLocation, WeatherLocationResult } from './types.js';
+import { isAdm4 } from './provider.js';
 
 const coordinateFields = {
   latitude: z.number().min(-90).max(90),
@@ -18,6 +19,7 @@ const storedLocation = z.object({
   timezone: timezoneInput,
   countryCode: countryCode.nullable(),
   confirmedAt: z.iso.datetime(),
+  adm4: z.custom<string>(isAdm4).optional().catch(undefined),
   ...coordinateFields,
 }).strict().refine(location => location.source !== 'manual' || location.countryCode !== null);
 
@@ -50,7 +52,7 @@ export async function readWeatherPreferences(db: DB, user: string) {
 export async function publicWeatherPreferences(db: DB, user: string, enabled: boolean): Promise<WeatherLocationResult> {
   const { location, ...preferences } = await readWeatherPreferences(db, user);
   if (!location) return { enabled, ...preferences, location: null };
-  const { latitude: _latitude, longitude: _longitude, ...summary } = location;
+  const { latitude: _latitude, longitude: _longitude, adm4: _adm4, ...summary } = location;
   return { enabled, ...preferences, location: summary };
 }
 

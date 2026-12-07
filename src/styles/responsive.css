@@ -65,16 +65,6 @@
   .app-toast, .sc-toast { left: calc(50% + var(--app-rail-width) / 2); bottom: 22px; }
   .rank-main, .sc-main { padding-bottom: 64px; }
   .garden-shell--auth { max-width: none; }
-  .ob-welcome { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); grid-template-rows: auto auto auto auto 1fr; align-content: center; column-gap: clamp(36px, 5vw, 90px); max-width: 1180px; min-height: 100dvh; margin-inline: auto; padding: clamp(32px, 5vw, 72px); }
-  .ob-welcome-header { grid-column: 1 / -1; margin-bottom: 18px; }
-  .ob-welcome-intro { grid-column: 1; grid-row: 2; }
-  .ob-welcome-intro h1 { font-size: clamp(2.5rem, 3.7vw, 4rem); }
-  .ob-welcome-intro p { max-width: 48ch; }
-  .ob-welcome-landscape { grid-column: 2; grid-row: 2 / 6; min-height: 490px; }
-  .ob-welcome-plant { width: 280px; height: 340px; }
-  .ob-species-strip { grid-column: 1; grid-row: 3; }
-  .ob-welcome-benefits { grid-column: 1; grid-row: 4; justify-content: flex-start; }
-  .ob-welcome-actions { grid-column: 1; grid-row: 5; align-self: start; max-width: 420px; margin-top: 16px; }
   .ob-auth { min-height: 100dvh; background: #edf3e9; }
   .ob-auth-header { max-width: 1140px; width: 100%; margin-inline: auto; padding: 24px 36px; }
   .ob-auth-main { max-width: 520px; flex: none; margin: auto; padding: 30px 36px 44px; border: 1px solid #dce8d9; border-radius: 28px; background: var(--paper); box-shadow: 0 18px 45px #244c2a12; }

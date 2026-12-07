@@ -2,11 +2,13 @@ import type { Pool } from 'mysql2/promise';
 import { HttpError } from '../../utils/http.js';
 import { rows, typeMap } from '../member/shared.js';
 import { buildWeatherAdvisories } from './advisories.js';
+import { createAdministrativeResolver, type ResolveAdm4 } from './administrative-location.js';
+import { bmkgCurrent, bmkgIntervalMs, createBmkg } from './bmkg.js';
 import { BoundedCache } from './cache.js';
 import { defaultWeatherConfig, type WeatherConfig } from './config.js';
 import { readWeatherPreferences, roundWeatherCoordinates } from './location-repository.js';
 import { createOpenMeteo } from './open-meteo.js';
-import { WeatherProviderError, type ProviderLocation, type WeatherProvider } from './provider.js';
+import { isAdm4, WeatherProviderError, type BmkgProvider, type ProviderLocation, type WeatherProvider } from './provider.js';
 import type { ConsultationWeatherContext, Coordinates, MemberWeatherResult, OwnedWeatherCategory, WeatherForecast,
   WeatherLocation, WeatherLocationCandidate, WeatherSnapshot } from './types.js';
 
@@ -102,41 +104,57 @@ export class WeatherRequestError extends HttpError {
 }
 
 export function createWeatherService(config: WeatherConfig = defaultWeatherConfig,
-  provider: WeatherProvider = createOpenMeteo(config.requestTimeoutMs), clock = () => new Date()) {
+  provider: WeatherProvider = createOpenMeteo(config.requestTimeoutMs), clock = () => new Date(),
+  bmkg: BmkgProvider = createBmkg(config.requestTimeoutMs), resolve: ResolveAdm4 = createAdministrativeResolver(config.requestTimeoutMs)) {
   const cache = new BoundedCache<ForecastEntry>(config.cacheMaxEntries);
   const localities = new BoundedCache<{ location: ProviderLocation; expiresAt: number }>(config.cacheMaxEntries);
   const inFlight = new Map<string, Promise<ForecastEntry>>();
-  const endpoints: Record<'forecast' | 'geocoding', ProviderEndpointState> = {
+  const administrative = new BoundedCache<{ code?: string; expiresAt: number }>(config.cacheMaxEntries);
+  const resolving = new Map<string, Promise<string | undefined>>();
+  const missingCodes = new BoundedCache<number>(config.cacheMaxEntries);
+  const endpoints: Record<'forecast' | 'geocoding' | 'bmkg' | 'administrative', ProviderEndpointState> = {
     forecast: { status: 'configured', blockedUntil: 0 },
     geocoding: { status: 'configured', blockedUntil: 0 },
+    bmkg: { status: 'configured', blockedUntil: 0 },
+    administrative: { status: 'configured', blockedUntil: 0 },
   };
   let rateLimitedUntil = 0;
   const minuteBudget = rollingBudget(config.maxRequestsPerMinute, minute);
   const hourBudget = rollingBudget(hourlyUnitLimit, hour);
   const dayBudget = rollingBudget(dailyUnitLimit, day);
+  const bmkgBudget = rollingBudget(45, minute);
+  const administrativeBudget = rollingBudget(30, minute);
   const now = () => clock().getTime();
-  const key = ({ latitude, longitude }: Coordinates) => `${provider.id}:${latitude.toFixed(2)}:${longitude.toFixed(2)}:${config.forecastDays}`;
+  const coordinateKey = ({ latitude, longitude }: Coordinates) => `${latitude.toFixed(2)}:${longitude.toFixed(2)}`;
+  const openMeteoKey = (coordinates: Coordinates) => `open-meteo:${coordinateKey(coordinates)}:${config.forecastDays}`;
+  const bmkgKey = (adm4: string) => `bmkg:${adm4}`;
 
   async function providerRequest<T>(endpoint: keyof typeof endpoints, units: number, request: () => Promise<T>): Promise<T> {
     const time = now();
     const state = endpoints[endpoint];
-    if (time < rateLimitedUntil) throw new WeatherProviderError(429, Math.ceil((rateLimitedUntil - time) / 1000));
+    const openMeteo = endpoint === 'forecast' || endpoint === 'geocoding';
+    if (openMeteo && time < rateLimitedUntil) throw new WeatherProviderError(429, Math.ceil((rateLimitedUntil - time) / 1000));
     if (time < state.blockedUntil) throw new WeatherProviderError(state.blockStatus, Math.ceil((state.blockedUntil - time) / 1000));
-    const retryAfter = Math.max(minuteBudget.retryAfter(time, 1), hourBudget.retryAfter(time, units), dayBudget.retryAfter(time, units));
+    const budget = endpoint === 'bmkg' ? bmkgBudget : endpoint === 'administrative' ? administrativeBudget : minuteBudget;
+    const retryAfter = Math.max(budget.retryAfter(time, 1), openMeteo ? hourBudget.retryAfter(time, units) : 0,
+      openMeteo ? dayBudget.retryAfter(time, units) : 0);
     if (retryAfter) throw new WeatherProviderError(429, retryAfter);
-    minuteBudget.consume(time, 1);
-    hourBudget.consume(time, units);
-    dayBudget.consume(time, units);
+    budget.consume(time, 1);
+    if (openMeteo) {
+      hourBudget.consume(time, units);
+      dayBudget.consume(time, units);
+    }
     try {
       const response = await request();
-      if (now() >= Math.max(state.blockedUntil, rateLimitedUntil)) state.status = 'available';
+      if (now() >= Math.max(state.blockedUntil, openMeteo ? rateLimitedUntil : 0)) state.status = 'available';
       return response;
     } catch (error) {
       const failure = error instanceof WeatherProviderError ? error : new WeatherProviderError();
+      if (endpoint === 'bmkg' && [400, 404].includes(failure.status ?? 0)) throw failure;
       state.status = 'degraded';
       const wait = failure.retryAfterSeconds ?? (failure.status === 429 ? 60 : 30);
       const until = now() + wait * 1000;
-      if (failure.status === 429) {
+      if (openMeteo && failure.status === 429) {
         rateLimitedUntil = Math.max(rateLimitedUntil, until);
       } else if (until > state.blockedUntil) {
         state.blockedUntil = until;
@@ -146,11 +164,41 @@ export function createWeatherService(config: WeatherConfig = defaultWeatherConfi
     }
   }
 
-  function getForecast(coordinates: Coordinates) {
-    const cacheKey = key(coordinates);
+  const administrativeKey = (location: WeatherLocation) => location.source === 'device' ? `device:${coordinateKey(location)}`
+    : `manual:${location.latitude}:${location.longitude}:${location.label}`;
+  function knownAdm4(location: WeatherLocation) {
+    if (config.provider !== 'bmkg' || location.countryCode && location.countryCode !== 'ID') return;
+    if (isAdm4(location.adm4)) return { code: location.adm4 };
+    const match = administrative.get(administrativeKey(location));
+    return match && match.expiresAt > now() ? match : undefined;
+  }
+
+  async function resolveAdm4(location: WeatherLocation): Promise<string | undefined> {
+    if (config.provider !== 'bmkg' || location.countryCode && location.countryCode !== 'ID') return;
+    const match = knownAdm4(location);
+    if (match) return match.code;
+    const key = administrativeKey(location);
+    const pending = resolving.get(key);
+    if (pending) return pending;
+    const lookup = providerRequest('administrative', 0, () => resolve(location))
+      .then(code => {
+        const verified = isAdm4(code) ? code : undefined;
+        administrative.set(key, { code: verified, expiresAt: now() + (verified ? 7 * day : hour) });
+        return verified;
+      }).catch(() => undefined).finally(() => resolving.delete(key));
+    resolving.set(key, lookup);
+    return lookup;
+  }
+
+  function getForecast(cacheKey: string, location: Coordinates, adm4?: string) {
     const pending = inFlight.get(cacheKey);
     if (pending) return pending;
-    const loading = providerRequest('forecast', forecastUnits, () => provider.forecast(roundWeatherCoordinates(coordinates), config.forecastDays))
+    const loading = (adm4
+      ? providerRequest('bmkg', 0, () => bmkg.forecast(adm4, now())).catch(error => {
+        if (error instanceof WeatherProviderError && [400, 404].includes(error.status ?? 0)) missingCodes.set(adm4, now() + hour);
+        throw error;
+      })
+      : providerRequest('forecast', forecastUnits, () => provider.forecast(roundWeatherCoordinates(location), config.forecastDays)))
       .then(forecast => {
         const entry = { forecast, fetchedAt: now(), refreshFailed: false };
         cache.set(cacheKey, entry);
@@ -160,36 +208,59 @@ export function createWeatherService(config: WeatherConfig = defaultWeatherConfi
     return loading;
   }
 
+  const ttl = (entry: ForecastEntry) => entry.forecast.provider === 'bmkg' ? config.bmkgCacheTtlMs : config.cacheTtlMs;
+  const staleAge = (entry: ForecastEntry) => Math.max(ttl(entry), config.staleMaxAgeMs);
+  function expiresAt(entry: ForecastEntry) {
+    const ttlEnd = entry.fetchedAt + ttl(entry);
+    const last = entry.forecast.provider === 'bmkg' ? entry.forecast.hourly.at(-1) : undefined;
+    return last ? Math.min(ttlEnd, Date.parse(last.validAt) + bmkgIntervalMs) : ttlEnd;
+  }
   const fresh = (entry: ForecastEntry | undefined, time: number): entry is ForecastEntry =>
-    !!entry && !entry.refreshFailed && time < entry.fetchedAt + config.cacheTtlMs;
+    !!entry && !entry.refreshFailed && time < expiresAt(entry);
+  const currentFor = (forecast: WeatherForecast, time: number) =>
+    forecast.provider === 'bmkg' ? bmkgCurrent(forecast.hourly, time) : forecast.current;
+
   function snapshot(entry: ForecastEntry, location: WeatherLocation, freshness: WeatherSnapshot['freshness']): WeatherSnapshot {
     const { forecast, fetchedAt } = entry;
     const { timezone, ...data } = forecast;
+    const current = currentFor(forecast, freshness === 'fresh' ? now() : fetchedAt);
     return {
       ...data, location: { label: location.label, timezone },
-      fetchedAt: new Date(fetchedAt).toISOString(), validAt: forecast.current?.validAt ?? null,
-      expiresAt: new Date(fetchedAt + config.cacheTtlMs).toISOString(),
-      staleUntil: new Date(fetchedAt + config.staleMaxAgeMs).toISOString(), freshness,
+      current, fetchedAt: new Date(fetchedAt).toISOString(), validAt: current?.validAt ?? null,
+      expiresAt: new Date(expiresAt(entry)).toISOString(),
+      staleUntil: new Date(fetchedAt + staleAge(entry)).toISOString(), freshness,
     };
   }
 
   async function forecastFor(location: WeatherLocation, refresh: boolean) {
-    const cached = cache.get(key(location));
-    const time = now();
-    if (fresh(cached, time) && (!refresh || time < cached.fetchedAt + minute)) {
-      return { status: 'ready' as const, weather: snapshot(cached, location, 'fresh') };
-    }
-    try {
-      return { status: 'ready' as const, weather: snapshot(await getForecast(location), location, 'fresh') };
-    } catch (error) {
-      const fallback = cache.get(key(location)) ?? cached;
-      const retryAfterSeconds = error instanceof WeatherProviderError ? error.retryAfterSeconds : undefined;
-      if (fallback && now() <= fallback.fetchedAt + config.staleMaxAgeMs) {
-        fallback.refreshFailed = true;
-        return { status: 'stale' as const, weather: snapshot(fallback, location, 'stale'), advisories: [] as [], retryAfterSeconds };
+    const adm4 = await resolveAdm4(location);
+    const choices = [...(adm4 ? [{ key: bmkgKey(adm4), adm4 }] : []), { key: openMeteoKey(location), adm4: undefined }];
+    let stale: ForecastEntry | undefined;
+    const waits: number[] = [];
+    for (const choice of choices) {
+      const entry = cache.get(choice.key);
+      const time = now();
+      if (fresh(entry, time) && (choice.adm4 || !refresh || time < entry.fetchedAt + minute)) {
+        return { status: 'ready' as const, weather: snapshot(entry, location, 'fresh') };
       }
-      return { status: 'unavailable' as const, retryAfterSeconds };
+      if (!choice.adm4 || (missingCodes.get(choice.adm4) ?? 0) <= time) {
+        try {
+          const loaded = await getForecast(choice.key, location, choice.adm4);
+          return { status: 'ready' as const, weather: snapshot(loaded, location, 'fresh') };
+        } catch (error) {
+          if (error instanceof WeatherProviderError && error.retryAfterSeconds) waits.push(error.retryAfterSeconds);
+        }
+      }
+      const candidate = cache.get(choice.key) ?? entry;
+      if (candidate) {
+        candidate.refreshFailed = true;
+        if (now() <= candidate.fetchedAt + staleAge(candidate) && (!stale || candidate.fetchedAt > stale.fetchedAt)) stale = candidate;
+      }
     }
+    const retryAfterSeconds = waits.length ? Math.min(...waits) : undefined;
+    return stale && now() <= stale.fetchedAt + staleAge(stale)
+      ? { status: 'stale' as const, weather: snapshot(stale, location, 'stale'), advisories: [] as [], retryAfterSeconds }
+      : { status: 'unavailable' as const, retryAfterSeconds };
   }
 
   const requireEnabled = () => {
@@ -202,8 +273,9 @@ export function createWeatherService(config: WeatherConfig = defaultWeatherConfi
     health: () => {
       if (!config.enabled) return { status: 'disabled' as const };
       const statuses = [endpoints.forecast.status, endpoints.geocoding.status];
+      if (config.provider === 'bmkg') statuses.push(endpoints.bmkg.status, endpoints.administrative.status);
       const status = statuses.includes('degraded') ? 'degraded' : statuses.includes('available') ? 'available' : 'configured';
-      return { provider: provider.id, status };
+      return { provider: config.provider, status };
     },
     async search(query: string): Promise<WeatherLocationCandidate[]> {
       requireEnabled();
@@ -227,22 +299,29 @@ export function createWeatherService(config: WeatherConfig = defaultWeatherConfi
         } catch (error) { throw new WeatherRequestError(error); }
       }
       if (!location) throw new HttpError(409, 'Lokasi belum dapat dikonfirmasi. Cari dan pilih lokasi lagi.', 'WEATHER_LOCATION_UNVERIFIED');
-      return {
-        ...roundWeatherCoordinates(location), source: 'manual', version: 1,
+      const confirmed: WeatherLocation = {
+        latitude: location.latitude, longitude: location.longitude, source: 'manual', version: 1,
         label: location.label, timezone: location.timezone, countryCode: location.countryCode, confirmedAt: clock().toISOString(),
       };
+      const adm4 = await resolveAdm4(confirmed);
+      const rounded = { ...confirmed, ...roundWeatherCoordinates(location) };
+      if (!adm4 && config.provider === 'bmkg') {
+        const match = administrative.get(administrativeKey(confirmed));
+        if (match) administrative.set(administrativeKey(rounded), match);
+      }
+      return adm4 ? { ...rounded, adm4 } : rounded;
     },
     async deviceLocation(input: Coordinates, label?: string): Promise<WeatherLocation> {
       requireEnabled();
-      const coordinates = roundWeatherCoordinates(input);
-      const cached = cache.get(key(coordinates));
-      try {
-        const entry = fresh(cached, now()) ? cached : await getForecast(coordinates);
-        return {
-          ...coordinates, source: 'device', version: 1, label: label || 'Area lokasi perangkat',
-          timezone: entry.forecast.timezone, countryCode: null, confirmedAt: clock().toISOString(),
-        };
-      } catch (error) { throw new WeatherRequestError(error); }
+      const location: WeatherLocation = {
+        ...roundWeatherCoordinates(input), source: 'device', version: 1, label: label || 'Area lokasi perangkat',
+        timezone: 'UTC', countryCode: null, confirmedAt: clock().toISOString(),
+      };
+      const adm4 = await resolveAdm4(location);
+      if (adm4) location.adm4 = adm4;
+      const result = await forecastFor(location, false);
+      if (result.status === 'ready' || result.status === 'stale') location.timezone = result.weather.location.timezone;
+      return location;
     },
     async get(pool: Pool, user: string, refresh = false): Promise<MemberWeatherResult> {
       if (!config.enabled) return { status: 'disabled' };
@@ -260,11 +339,14 @@ export function createWeatherService(config: WeatherConfig = defaultWeatherConfi
       const { location } = await readWeatherPreferences(pool, user);
       if (!location) return null;
       const time = now();
-      const entry = cache.get(key(location));
+      const adm4 = knownAdm4(location)?.code;
+      const primary = adm4 ? cache.get(bmkgKey(adm4)) : undefined;
+      const entry = fresh(primary, time) ? primary : cache.get(openMeteoKey(location));
       if (!fresh(entry, time)) return null;
       const forecast = entry.forecast;
-      const validAt = forecast.current?.validAt;
-      const current = validAt && Math.abs(time - Date.parse(validAt)) <= 90 * minute ? forecast.current : null;
+      const record = currentFor(forecast, time);
+      const validAt = record?.validAt;
+      const current = validAt && (forecast.provider === 'bmkg' || Math.abs(time - Date.parse(validAt)) <= 90 * minute) ? record : null;
       const upcoming = forecast.hourly.flatMap(hour => {
         const validAt = Date.parse(hour.validAt);
         return validAt > time && validAt <= time + 6 * 60 * minute && hour.precipitationProbabilityPercent !== null
@@ -272,7 +354,8 @@ export function createWeatherService(config: WeatherConfig = defaultWeatherConfi
       });
       if ((!current || current.temperatureC === null && current.humidityPercent === null && current.condition === 'unknown') && !upcoming.length) return null;
       return {
-        source: forecast.provider, dataKind: 'model-estimate-and-forecast', validAt: current?.validAt ?? null,
+        source: forecast.provider, dataKind: forecast.provider === 'bmkg' ? 'forecast' : 'model-estimate-and-forecast',
+        validAt: current?.validAt ?? null,
         temperatureC: current?.temperatureC ?? null, humidityPercent: current?.humidityPercent ?? null,
         rainProbabilityNextHours: upcoming.length ? Math.max(...upcoming) : null,
         condition: current?.condition ?? 'unknown',

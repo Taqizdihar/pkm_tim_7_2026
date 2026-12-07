@@ -43,6 +43,7 @@ export interface HourlyWeather {
   windSpeedKmh: number | null;
   weatherCode: number | null;
   condition: WeatherCondition;
+  description?: string;
 }
 
 export interface CurrentWeather extends Omit<HourlyWeather, 'precipitationProbabilityPercent'> {
@@ -55,6 +56,7 @@ export interface DailyWeather {
   localDate: string;
   weatherCode: number | null;
   condition: WeatherCondition;
+  description?: string;
   temperatureMinC: number | null;
   temperatureMaxC: number | null;
   precipitationProbabilityPercent: number | null;

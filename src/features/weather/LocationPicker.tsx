@@ -107,7 +107,7 @@ export function LocationPicker({ onDone, onCancel, onBusy, onLocationSaved }: {
   if (candidate) return <form className="weather-location-picker" onSubmit={event => { event.preventDefault(); confirm(); }}>
     <h3 ref={stepHeading} tabIndex={-1}>Gunakan lokasi ini?</h3>
     <p className="weather-place-name"><MapPin size={19} aria-hidden="true" />{candidate.source === 'manual' ? candidate.result.label : 'Area lokasi perangkat'}</p>
-    <p>Pastikan area ini adalah tempat Anda merawat tanaman, ikan, atau ayam. Dewi Sri menyimpan posisi perkiraan dan mengirimkannya ke penyedia prakiraan cuaca.</p>
+    <p>Pastikan area ini adalah tempat Anda merawat tanaman, ikan, atau ayam. Kami menyimpan posisi perkiraan untuk mencocokkan wilayah dan mengambil prakiraan cuaca.</p>
     {candidate.source === 'device' && <label className="field"><span>Nama lokasi (opsional)</span>
       <input value={label} onChange={event => setLabel(event.target.value)} placeholder="Contoh: Kebun rumah" maxLength={120} disabled={busy} />
     </label>}

@@ -2,12 +2,21 @@ import type { Coordinates, WeatherForecast, WeatherLocationCandidate } from './t
 
 export type ProviderLocation = WeatherLocationCandidate & Coordinates;
 
-export interface WeatherProvider {
-  readonly id: WeatherForecast['provider'];
-  forecast(coordinates: Coordinates, days: number): Promise<WeatherForecast>;
+export interface WeatherLocationResolver {
   search(query: string, country: string, limit: number): Promise<ProviderLocation[]>;
   findLocation(locationId: string, country: string): Promise<ProviderLocation | null>;
 }
+
+export interface WeatherProvider extends WeatherLocationResolver {
+  readonly id: 'open-meteo';
+  forecast(coordinates: Coordinates, days: number): Promise<WeatherForecast>;
+}
+
+export interface BmkgProvider {
+  forecast(adm4: string, time: number): Promise<WeatherForecast>;
+}
+
+export const isAdm4 = (value: unknown): value is string => typeof value === 'string' && /^\d{2}\.\d{2}\.\d{2}\.\d{4}$/.test(value);
 
 export class WeatherProviderError extends Error {
   constructor(public readonly status?: number, public readonly retryAfterSeconds?: number) {

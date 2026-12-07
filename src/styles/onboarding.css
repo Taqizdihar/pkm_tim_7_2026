@@ -1,22 +1,4 @@
 .ob-screen { min-height: 100svh; background: var(--paper, #fffaf2); color: var(--ink, #263d2e); }
-.ob-welcome { display: flex; flex-direction: column; gap: 19px; padding: 24px 22px calc(28px + env(safe-area-inset-bottom)); }
-.ob-welcome-header { display: flex; align-items: center; min-height: 45px; }
-.ob-welcome-intro { margin-top: 6px; }
-.ob-welcome-intro h1 { margin-top: 8px; color: #234c33; font-size: clamp(1.9rem, 6.4vw, 2.35rem); font-weight: 900; line-height: 1.12; letter-spacing: -.045em; }
-.ob-welcome-intro p { max-width: 380px; margin-top: 12px; color: #526757; font-size: 1rem; line-height: 1.55; }
-.ob-welcome-landscape { position: relative; min-height: 244px; overflow: hidden; border: 1px solid #d2dfc2; border-radius: 26px; background: #c1dfa2 url('/assets/generated/garden.webp') 50% 64% / cover no-repeat; }
-.ob-welcome-landscape::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, #21452f26, transparent 40%); pointer-events: none; }
-.ob-welcome-plant { position: absolute; z-index: 1; right: 10%; bottom: 4px; width: 185px; height: 220px; object-fit: contain; filter: drop-shadow(0 9px 6px #234d2e30); }
-.ob-welcome-garden-label { position: absolute; z-index: 2; left: 15px; bottom: 15px; display: inline-flex; align-items: center; gap: 6px; padding: 8px 11px; border-radius: 12px; background: #fffdf1ed; color: #2f5638; font-size: .8rem; font-weight: 850; }
-.ob-species-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
-.ob-species-strip > div { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 57px; padding: 5px 7px; border: 1px solid #e2e6d7; border-radius: 15px; background: #fff; color: #33553d; font-size: .8125rem; font-weight: 850; }
-.ob-species-strip img { width: 40px; height: 42px; object-fit: contain; }
-.ob-welcome-benefits { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px 24px; color: #526b57; font-size: .8125rem; font-weight: 800; }
-.ob-welcome-benefits > span { display: inline-flex; align-items: center; gap: 6px; }
-.ob-welcome-actions { display: flex; flex-direction: column; gap: 9px; margin-top: auto; padding-top: 2px; text-align: center; }
-.ob-welcome-actions > p { color: #64745f; font-size: .8125rem; }
-.ob-welcome-profile-links { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 5px 14px; }
-.ob-welcome-profile-links > button { min-height: 44px; padding: 8px 5px; color: #006a3e; font-size: .875rem; font-weight: 850; text-decoration: underline; text-underline-offset: 4px; }
 .ob-auth { display: flex; flex-direction: column; }
 .ob-auth-header { display: flex; align-items: center; gap: 12px; min-height: 88px; padding: 20px 22px; }
 .ob-auth-header .app-brand small { font-size: .65rem; }
@@ -89,14 +71,6 @@
 .rank-how h2 { margin: 0 0 6px; color: #2a4d34; font-size: 1rem; }
 .rank-how p { margin: 0; color: #5b6e5e; font-size: .8125rem; line-height: 1.6; }
 @media (max-width: 380px) {
-  .ob-welcome { padding-inline: 17px; gap: 17px; }
-  .ob-welcome-intro h1 { font-size: 1.8rem; }
-  .ob-welcome-intro p { font-size: .9375rem; }
-  .ob-welcome-landscape { min-height: 215px; }
-  .ob-welcome-plant { width: 157px; height: 194px; right: 6%; }
-  .ob-species-strip { gap: 7px; }
-  .ob-species-strip > div { flex-direction: column; gap: 2px; padding: 6px; }
-  .ob-species-strip img { height: 33px; }
   .ob-auth-header { padding: 18px 16px; gap: 10px; }
   .ob-auth-main { padding-inline: 18px; }
   .ob-auth-heading h1 { font-size: 1.6rem; }

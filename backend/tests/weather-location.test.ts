@@ -81,7 +81,7 @@ test('MySQL weather locations are confirmed, rounded, account-scoped and merged 
       },
       findLocation: async () => null,
     };
-    const weather = createWeatherService(defaultWeatherConfig, provider, () => new Date(providerClock));
+    const weather = createWeatherService({ ...defaultWeatherConfig, provider: 'open-meteo' }, provider, () => new Date(providerClock));
     const app = createApp({ frontendOrigin: origin, pool, checkDatabase: async () => {}, catalog: createCatalogRepository(pool), weather });
     await request(app).get(locationPath).expect(401);
     await request(app).get('/api/v1/health/weather').expect(200, { success: true, data: { provider: 'open-meteo', status: 'configured' } });
@@ -138,8 +138,11 @@ test('MySQL weather locations are confirmed, rounded, account-scoped and merged 
     assert.equal(ready.advisories.some((item: { category: string }) => item.category === 'poultry'), true);
 
     providerUp = false;
-    await put({ source: 'device', latitude: -8.789123, longitude: 113.24561, confirmed: true }, 503);
-    assert.deepEqual((await settings(a.agent)).location, device.location);
+    const duringOutage = (await put({ source: 'device', latitude: -8.789123, longitude: 113.24561, confirmed: true })).body.data.location;
+    assert.equal(duringOutage.source, 'device');
+    assert.equal(duringOutage.timezone, 'UTC');
+    assert.deepEqual((await settings(a.agent)).location, duringOutage);
+    assert.equal((await a.agent.get(weatherPath)).body.data.status, 'unavailable');
     await Promise.all([
       a.auth(a.agent.patch(locationPath)).send({ skyMode: 'device' }).expect(200),
       a.auth(a.agent.patch(`${prefix}/preferences`)).send({ activePetType: 'kuning' }).expect(200),

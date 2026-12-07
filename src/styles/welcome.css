@@ -1,0 +1,99 @@
+.farm-welcome {
+  --frame-gutter: clamp(10px, 2.7vw, 48px);
+  display: grid;
+  grid-template-rows: auto minmax(240px, 1fr) auto;
+  gap: clamp(14px, 2.6svh, 30px);
+  min-block-size: 100svh;
+  padding: max(16px, env(safe-area-inset-top)) max(var(--frame-gutter), env(safe-area-inset-right))
+    max(18px, env(safe-area-inset-bottom)) max(var(--frame-gutter), env(safe-area-inset-left));
+  background: #fff9ee;
+}
+.farm-welcome-identity { display: grid; justify-items: center; gap: 6px; text-align: center; }
+.farm-welcome-identity img { inline-size: clamp(54px, 10svh, 88px); block-size: auto; }
+.farm-welcome h1 {
+  color: #204a32;
+  font-size: clamp(1.6rem, 5.7vw, 4rem);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+.farm-welcome-scene {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid #b3c989;
+  border-radius: clamp(16px, 2.5vw, 34px);
+  background: #bbd396 url('/assets/generated/garden.webp') 50% 60% / cover no-repeat;
+  pointer-events: none;
+}
+.farm-welcome h1:focus { outline: none; }
+.farm-welcome-scene::after {
+  position: absolute;
+  z-index: -1;
+  inset: 38% 0 0;
+  background: linear-gradient(transparent, #314e2560);
+  content: '';
+}
+.farm-welcome-ground {
+  position: absolute;
+  inset: auto 2% 11%;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  align-items: end;
+  gap: 1.5%;
+  max-inline-size: 1100px;
+  margin-inline: auto;
+}
+.farm-welcome-plot {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  min-inline-size: 0;
+  aspect-ratio: 1;
+}
+.farm-welcome-plot::before {
+  position: absolute;
+  inset: auto 2% 0;
+  block-size: 27%;
+  border-radius: 53% 47% 44% 56% / 60% 52% 48% 40%;
+  background: repeating-linear-gradient(172deg, #745233, #876240 10%, #9f784c 18%, #805937 23%);
+  mask-image: radial-gradient(ellipse, #000 49%, #000b 65%, transparent 75%);
+  content: '';
+}
+.farm-welcome-plot--petelur::before { background: radial-gradient(ellipse at center, #b19861, #695739 75%); }
+.farm-welcome-plot--kangkung { margin-block-end: 10%; }
+.farm-welcome-plot--selada { margin-block-end: 3%; }
+.farm-welcome-plot > .pet-visual { position: absolute; inset: 0 0 auto; }
+.farm-welcome-plot :is(.pet-visual > img, .pet-visual > .layered-pet) { max-block-size: none; }
+.farm-welcome-plot .pet-visual__fallback { color: #204a32; background: #fff9ee; border-radius: 50%; }
+.farm-welcome-plot .pet-visual__fallback span { display: none; }
+.farm-welcome-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  inline-size: min(100%, 400px);
+  margin-inline: auto;
+}
+.farm-welcome-actions .app-button--secondary { border-color: #73947b; }
+.farm-welcome-actions a:hover { transform: translateY(-1px); }
+.farm-welcome-actions a:active { transform: translateY(1px); }
+@media (min-width: 768px) {
+  .farm-welcome { padding-block-end: max(26px, env(safe-area-inset-bottom)); }
+  .farm-welcome-ground { inset-inline: 10%; gap: 6%; }
+  .farm-welcome-plot--kangkung { margin-block-end: 14%; }
+}
+@media (min-width: 1024px) {
+  .farm-welcome-identity { gap: 10px; }
+  .farm-welcome-ground { inset-block-end: 8%; inset-inline: 14%; }
+  .farm-welcome-scene { background-position: 50% 54%; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .farm-welcome { grid-template-rows: auto minmax(166px, 1fr) auto; gap: 9px; padding-block: 8px max(8px, env(safe-area-inset-bottom)); }
+  .farm-welcome-identity { display: flex; justify-content: center; align-items: center; gap: 10px; }
+  .farm-welcome-identity img { inline-size: 48px; }
+  .farm-welcome h1 { font-size: 1.8rem; }
+  .farm-welcome-ground { inset-inline: 19%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .farm-welcome-actions a { transition: none; }
+  .farm-welcome-actions a:is(:hover, :active) { transform: none; }
+}

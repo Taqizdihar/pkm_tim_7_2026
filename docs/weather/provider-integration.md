@@ -1,4 +1,14 @@
-# Integrasi Open-Meteo
+# Integrasi BMKG dan Open-Meteo
+
+## BMKG
+
+Server meminta `https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4={adm4}` tanpa akun atau kunci. Adapter memeriksa kode pada respons, zona IANA, dan kesesuaian waktu lokal dengan UTC sebelum menormalisasi catatan `data[].cuaca`. Urutan aslinya berinterval tiga jam dengan cakupan hingga tiga tanggal lokal. BMKG memperbarui prakiraan dua kali sehari. [Dokumentasi BMKG](https://data.bmkg.go.id/prakiraan-cuaca/) · [Contoh pengolahan resmi](https://github.com/infoBMKG/data-cuaca)
+
+Panel memakai catatan untuk interval yang mencakup waktu sekarang. Ringkasan harian memakai min/maks suhu, angin maksimum, serta kondisi terberat dari catatan hari itu. Data yang hilang tetap `null`, termasuk peluang hujan, suhu terasa, dan waktu matahari terbit atau terbenam. Aplikasi tidak memakai `tp` sebagai peluang hujan atau mengimpor ikon dari penyedia.
+
+Deskripsi Indonesia dipertahankan. “Cerah”, “Cerah Berawan”, “Berawan” atau “Berawan Tebal”, “Kabut”, “Hujan Ringan/Sedang/Lebat”, dan “Hujan Petir” dipetakan ke kondisi internal untuk ikon dan saran. Deskripsi yang belum dipetakan memakai ikon kondisi tak diketahui. Kode cuaca BMKG dan kode WMO adalah skema berbeda.
+
+## Open-Meteo
 
 Forecast memakai `https://api.open-meteo.com/v1/forecast`. Pencarian memakai `https://geocoding-api.open-meteo.com/v1/search` dengan `language=id`, negara bawaan `ID`, dan maksimum delapan hasil. Pemilihan manual memverifikasi ID melalui cache hasil yang singkat atau lookup `/v1/get` sebelum menyimpan. Host dan rute provider ditentukan di adapter. [Forecast API](https://open-meteo.com/en/docs) · [Geocoding API](https://open-meteo.com/en/docs/geocoding-api)
 
@@ -31,4 +41,4 @@ Gangguan dan batas waktu prakiraan maupun geocoding memakai jeda per endpoint. K
 
 Ketentuan yang ditinjau pada 2 Desember 2026 mengizinkan API bebas kunci untuk pemakaian nonkomersial dengan batas kurang dari 600 panggilan per menit, 5.000 per jam, dan 10.000 per hari. Halaman harga mencantumkan 300.000 per bulan. Permintaan dengan banyak variabel dapat dihitung sebagai beberapa panggilan. PKM komunitas memakai konfigurasi akses nonkomersial. Tinjau kembali cakupan penggunaan, kuota dan paket sebelum penerapan produksi. Atribusi menautkan penyedia dan menyatakan bahwa aplikasi menampilkan ringkasan data. GeoNames dikreditkan di pencarian lokasi. Paket komersial menggunakan host khusus dan kunci yang hanya boleh berada di server. [Ketentuan Open-Meteo](https://open-meteo.com/en/terms) · [Harga dan atribusi](https://open-meteo.com/en/pricing)
 
-Cuaca Tani menautkan prakiraan resmi dan peringatan dini BMKG. Adapter aktif hanya Open-Meteo. ID GeoNames dan kode administrasi `adm4` adalah skema identitas terpisah. [Prakiraan BMKG](https://www.bmkg.go.id/cuaca/prakiraan-cuaca) · [Peringatan dini BMKG](https://www.bmkg.go.id/peringatan-dini/curah-hujan/nowcasting) · [API BMKG](https://data.bmkg.go.id/prakiraan-cuaca/)
+Kode `adm4` yang belum terverifikasi, batas permintaan, timeout, HTTP gagal, dan respons BMKG tidak valid memicu cadangan Open-Meteo. Cuaca Tani menautkan nama sumber yang dipakai. Prakiraan resmi dan peringatan dini tetap dapat dibuka. [Prakiraan BMKG](https://www.bmkg.go.id/cuaca/prakiraan-cuaca) · [Peringatan dini BMKG](https://www.bmkg.go.id/peringatan-dini/curah-hujan/nowcasting)

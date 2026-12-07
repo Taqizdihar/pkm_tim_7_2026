@@ -62,7 +62,7 @@ const providerCalls: string[] = [];
 const recordedForecast = normalizeForecast(JSON.parse(
   readFileSync(new URL('./fixtures/open-meteo-bandung-forecast.json', import.meta.url), 'utf8'),
 ), 7);
-const weather = createWeatherService(defaultWeatherConfig, {
+const weather = createWeatherService({ ...defaultWeatherConfig, provider: 'open-meteo' }, {
   id: 'open-meteo',
   forecast: async () => { providerCalls.push('forecast'); return recordedForecast; },
   search: async () => { providerCalls.push('search'); return []; },

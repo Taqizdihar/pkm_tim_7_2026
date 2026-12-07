@@ -75,7 +75,7 @@ export function RegisterScreen({online, onRegister, onNavigate}: {
   }
   const fieldError = (field: Field) => issues[field] && <p id={`register-${field}-error`} className="field-error">{issues[field]}</p>;
 
-  return <MemberAuthFrame heading="Buat akun baru" description="Mari mulai merawat tanaman dan ternak bersama Dewi Sri.">
+  return <MemberAuthFrame heading="Buat akun baru" description="Mari mulai merawat tanaman dan ternak bersama Dewi Sri." onNavigate={onNavigate}>
     <form className="ob-auth-form" ref={formRef} noValidate onSubmit={submit}>
       <div className="field">
         <label htmlFor="register-name">Nama lengkap</label>

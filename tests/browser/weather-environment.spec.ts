@@ -32,6 +32,47 @@ async function routeWeather(page: Page, getResult: () => MemberWeatherResult) {
   await page.route('**/member/weather', route => route.fulfill({ json: { success: true, data: getResult() } }));
 }
 
+test('BMKG shows forecast intervals and actual attribution, while Open-Meteo can show rain chance', async ({ page }) => {
+  const now = new Date('2026-12-02T02:00:00Z');
+  await page.clock.install({time:now});
+  await page.setViewportSize({width:390,height:844});
+  await memberFixture(page);
+  const openMeteo = forecast(now, 'rain', 61);
+  const bmkgDays = ['2026-12-02', '2026-12-03', '2026-12-04'].map(localDate => ({
+    ...day, localDate, weatherCode:null, description:'Hujan Sedang', sunriseAt:null, sunsetAt:null,
+    precipitationProbabilityPercent:null, precipitationSumMm:null,
+  }));
+  const bmkg: WeatherSnapshot = {
+    ...openMeteo, provider:'bmkg', attribution:{label:'BMKG',url:'https://data.bmkg.go.id/prakiraan-cuaca/'},
+    current:null, daily:bmkgDays,
+    hourly:[0,3].map(hour => ({
+      validAt:new Date(Date.UTC(2026,11,2,hour)).toISOString(), temperatureC:27+hour, humidityPercent:75, windSpeedKmh:12,
+      cloudCoverPercent:80, precipitationProbabilityPercent:null, precipitationMm:null, weatherCode:null,
+      condition:'rain', description:'Hujan Sedang',
+    })),
+  };
+  let snapshot = bmkg;
+  await routeWeather(page, () => ({status:'ready', weather:snapshot, advisories:[]}));
+  await page.goto('/?screen=beranda');
+  await page.getByRole('button',{name:/Cuaca tani/}).click();
+  const dialog = page.getByRole('dialog',{name:'Cuaca Tani'});
+  await expect(dialog.getByRole('link',{name:'BMKG',exact:true})).toHaveAttribute('href',bmkg.attribution.url);
+  await expect(dialog.getByRole('heading',{name:'Prakiraan setiap 3 jam'})).toBeVisible();
+  await expect(dialog.locator('.weather-current')).toContainText(/Berlaku.*08[.:]00.*11[.:]00/);
+  await expect(dialog.locator('.weather-current')).toContainText('Hujan Sedang');
+  await expect(dialog.locator('.weather-details')).toContainText('75%');
+  await expect(dialog.locator('.weather-details')).toContainText('12 km/jam');
+  await expect(dialog.locator('.weather-daily li')).toHaveCount(3);
+  await expect(dialog.getByText(/peluang hujan|matahari terbit|matahari terbenam/i)).toHaveCount(0);
+  await dialog.screenshot({path:'.artifacts/phase-11f/weather-bmkg-390x844.png',animations:'disabled'});
+
+  snapshot = openMeteo;
+  await page.route('**/member/weather/refresh', route => route.fulfill({json:{success:true,data:{status:'ready',weather:snapshot,advisories:[]}}}));
+  await dialog.getByRole('button',{name:'Perbarui'}).click();
+  await expect(dialog.getByRole('link',{name:'Open-Meteo',exact:true})).toHaveAttribute('href',openMeteo.attribution.url);
+  await expect(dialog.getByText('Peluang hujan hari ini')).toContainText('75%');
+});
+
 for (const scenario of [
   { condition: 'fog', code: 45, phase: 'sunset', greeting: 'Selamat sore', time: '2026-12-02T10:00:00Z', motion: 'no-preference', drops: 0 },
   { condition: 'thunderstorm', code: 95, phase: 'night', greeting: 'Selamat malam', time: '2026-12-02T12:00:00Z', motion: 'reduce', drops: 12 },

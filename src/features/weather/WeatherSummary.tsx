@@ -19,7 +19,7 @@ export function WeatherSummary({ onOpen }: { onOpen: () => void }) {
     <span className="weather-shortcut-copy" data-tour="home.weather-summary">
       <strong>Cuaca tani</strong>
       {current && <small>{current.temperatureC != null && `${weatherValue(current.temperatureC, '°C', 0)} · `}
-        {weatherConditionLabels[current.condition]}</small>}
+        {current.description ?? weatherConditionLabels[current.condition]}</small>}
       <small>{details}</small>
     </span>
     <ChevronRight size={17} aria-hidden="true" />

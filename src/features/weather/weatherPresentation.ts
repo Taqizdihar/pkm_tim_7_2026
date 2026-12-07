@@ -1,4 +1,6 @@
-import type { WeatherCondition } from './types.ts';
+import type { WeatherCondition, WeatherSnapshot } from './types.ts';
+
+export const forecastIntervalMs = (provider: WeatherSnapshot['provider']) => (provider === 'bmkg' ? 3 : 1) * 3_600_000;
 
 export const weatherConditionLabels: Record<WeatherCondition, string> = {
   clear: 'Cerah', 'partly-cloudy': 'Cerah berawan', overcast: 'Berawan tebal',
@@ -19,8 +21,8 @@ const intensityLabels: Record<number, string> = {
   96: 'Hujan petir disertai hujan es ringan', 97: 'Badai petir kuat', 99: 'Hujan petir disertai hujan es lebat',
 };
 
-export function weatherConditionLabel(condition: WeatherCondition, code: number | null) {
-  return (code === null || condition === 'unknown' ? undefined : intensityLabels[code]) ?? weatherConditionLabels[condition];
+export function weatherConditionLabel(condition: WeatherCondition, code: number | null, description?: string) {
+  return description ?? (code === null || condition === 'unknown' ? undefined : intensityLabels[code]) ?? weatherConditionLabels[condition];
 }
 
 export function weatherLocalDate(date: Date, timeZone: string): string {

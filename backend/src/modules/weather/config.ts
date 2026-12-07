@@ -5,9 +5,10 @@ const integer = (min: number, max: number, fallback: number) => z.coerce.number(
 
 export const weatherEnvFields = {
   WEATHER_ENABLED: flag.default(true),
-  WEATHER_PROVIDER: z.enum(['open-meteo']).default('open-meteo'),
+  WEATHER_PROVIDER: z.enum(['bmkg', 'open-meteo']).default('bmkg'),
   WEATHER_REQUEST_TIMEOUT_MS: integer(1000, 20000, 8000),
   WEATHER_CACHE_TTL_SECONDS: integer(60, 3600, 900),
+  WEATHER_BMKG_CACHE_TTL_SECONDS: integer(10800, 21600, 14400),
   WEATHER_STALE_MAX_AGE_SECONDS: integer(60, 86400, 21600),
   WEATHER_CACHE_MAX_ENTRIES: integer(1, 2000, 500),
   WEATHER_MAX_REQUESTS_PER_MINUTE: integer(1, 120, 30),
@@ -28,6 +29,7 @@ export function weatherConfig(env: z.infer<typeof weatherEnv>) {
     provider: env.WEATHER_PROVIDER,
     requestTimeoutMs: env.WEATHER_REQUEST_TIMEOUT_MS,
     cacheTtlMs: env.WEATHER_CACHE_TTL_SECONDS * 1000,
+    bmkgCacheTtlMs: env.WEATHER_BMKG_CACHE_TTL_SECONDS * 1000,
     staleMaxAgeMs: env.WEATHER_STALE_MAX_AGE_SECONDS * 1000,
     cacheMaxEntries: env.WEATHER_CACHE_MAX_ENTRIES,
     maxRequestsPerMinute: env.WEATHER_MAX_REQUESTS_PER_MINUTE,

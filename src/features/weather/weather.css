@@ -52,7 +52,8 @@
 .weather-temperature[data-missing="true"] { font-size: 1.13rem; letter-spacing: 0; }
 .weather-current-condition { font-size: 1.06rem; margin-top: 5px; font-weight: 850; }
 .weather-current-meta { display: grid; gap: 4px; padding-top: 12px; border-top: 1px solid #bccec4; }
-.weather-current-meta > :first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; }
+.weather-current-probability { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; }
+.weather-card-source a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; font-weight: 800; text-underline-offset: 3px; }
 .weather-advisories {
   display: grid;
   align-content: start;

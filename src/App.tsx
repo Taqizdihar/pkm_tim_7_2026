@@ -1,5 +1,6 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {Check} from 'lucide-react';
+import CatalogApp from './CatalogApp.tsx';
 import {clearMemberMemory,memberApi,MemberApiError} from './api/memberApi.ts';
 import type {MemberSession} from './api/memberTypes.ts';
 import {WelcomeScreen} from './components/WelcomeScreen.tsx';
@@ -52,6 +53,7 @@ export default function App() {
   const [sessionNotice,setSessionNotice]=useState('');
   const [registeredMemberId,setRegisteredMemberId]=useState<string|null>(null);
   const [path,setPath]=useState(location.pathname);
+  const [search,setSearch]=useState(location.search);
   const [notification,setNotification]=useState(notificationFromLocation);
   const memberRef=useRef(member);
   const localLogout=useRef(pendingLocalLogout());
@@ -128,7 +130,7 @@ export default function App() {
 
   useEffect(()=>{
     void inspect();
-    const update=()=>{setPath(location.pathname);setNotification(notificationFromLocation());};
+    const update=()=>{setPath(location.pathname);setSearch(location.search);setNotification(notificationFromLocation());};
     const changed=(event:Event)=>{
       if((event as CustomEvent).detail==='PASSWORD_CHANGE_REQUIRED'){void inspect();return;}
       if(signingOut.current)return;
@@ -146,6 +148,7 @@ export default function App() {
       const url=new URL(location.href);
       url.searchParams.set('notification',id);
       history.replaceState(history.state,'',url);
+      setSearch(url.search);
       setNotification(id);
       void inspect();
     };
@@ -178,13 +181,13 @@ export default function App() {
   useEffect(()=>{
     if(checking||error)return;
     if(!member){
-      if(path!=='/login'&&path!=='/register'&&(path!=='/'||location.search)){
+      if(path!=='/login'&&path!=='/register'&&(path!=='/'||search)){
         pendingCultivation.current=cultivationDestination()??pendingCultivation.current;
         route('/login',notification);
       }
     }else if(member.must_change_password&&path!=='/change-password')route('/change-password',notification);
     else if(['/login','/register','/forgot-password'].includes(path))route('/?screen=beranda',notification);
-  },[member,checking,error,path,notification]);
+  },[member,checking,error,path,search,notification]);
 
   const acceptLogin=(session:MemberSession,registered=false)=>{
     inspection.current++;
@@ -225,7 +228,7 @@ export default function App() {
 
   const navigateAuth=(destination:PublicAuthPath)=>{
     setSessionNotice('');
-    route(destination,notification,true);
+    route(destination,destination==='/'?null:notification,true);
   };
 
   const logout=async()=>{
@@ -261,23 +264,25 @@ export default function App() {
     const url=new URL(location.href);
     url.searchParams.delete('notification');
     history.replaceState(history.state,'',url);
+    setSearch(url.search);
     setNotification(null);
   };
   const retry=()=>{setChecking(true);void inspect();};
 
   if(!online&&!member&&path!=='/register')return <OfflineScreen onRetry={retry}/>;
   if(checking)return <main className="member-load" role="status">Memeriksa sesi anggota…</main>;
+  if(!member&&path==='/'&&!search&&!notification)return <WelcomeScreen onNavigate={navigateAuth}/>;
   if(error&&!member&&path!=='/register')return <main className="member-load"><h1>Akses belum tersedia</h1><p role="alert">{error}</p>
     <button className="app-button" type="button" onClick={retry}>Coba lagi</button></main>;
   if(!member)return <>
     <AppEnvironmentNotices/>
-    {path==='/'&&!notification?<WelcomeScreen onStart={()=>route('/login')}/>:path==='/register'
+    {path==='/register'
       ?<RegisterScreen online={online} onRegister={register} onNavigate={navigateAuth}/>
       :<LoginScreen notice={sessionNotice} onLoginSuccess={acceptLogin} onNavigate={navigateAuth}/>}
   </>;
   if(member.must_change_password||path==='/change-password')return <ChangePasswordScreen required={!!member.must_change_password}
     onSuccess={acceptLogin} onLogout={()=>void logout()}/>;
-  return <PetMotionProvider key={member.id} memberId={member.id}><WeatherProvider memberId={member.id}>
+  return <CatalogApp><PetMotionProvider key={member.id} memberId={member.id}><WeatherProvider memberId={member.id}>
     {sessionNotice&&<p className="status-note" role="status">{sessionNotice}</p>}
     {registeredMemberId===member.id&&<div className="app-toast app-toast--registration" role="status">
       <Check size={20} aria-hidden="true"/>
@@ -285,5 +290,5 @@ export default function App() {
     </div>}
     <MemberGarden memberId={member.id} onLogout={()=>void logout()} connectionProblem={error}
       notificationIntent={notification} onNotificationOpened={consumeNotification}/>
-  </WeatherProvider></PetMotionProvider>;
+  </WeatherProvider></PetMotionProvider></CatalogApp>;
 }
