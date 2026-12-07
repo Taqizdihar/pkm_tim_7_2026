@@ -17,7 +17,7 @@
 .member-password button { position:absolute; right:2px; min-width:44px; min-height:44px; display:grid; place-items:center; color:#006a3e; background:transparent; border:0; border-radius:8px; }
 .member-password button:hover { background:#e8f4e9; }
 .member-password button:active { background:#d4e7d5; }
-.member-auth :is(input, button, a):focus-visible { outline:2px solid #006a3e; outline-offset:2px; }
+.member-auth :is(button, a):focus-visible { outline:2px solid #006a3e; outline-offset:2px; }
 .member-checkbox { display:flex; gap:12px; align-items:center; min-height:44px; }
 .member-checkbox input { width:20px; height:20px; }
 .member-load { max-width:480px; margin:10vh auto; padding:24px; color:#2b1704; }

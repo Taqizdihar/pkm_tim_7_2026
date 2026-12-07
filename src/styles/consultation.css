@@ -20,12 +20,6 @@
   cursor: not-allowed;
 }
 
-.consultation-screen :is(button, select, textarea, input):focus-visible,
-.consultation-dialog button:focus-visible {
-  outline: 3px solid #006a3e;
-  outline-offset: 3px;
-}
-
 .consultation-main {
   width: min(var(--consultation-content-width), calc(100% - 2 * var(--app-gutter)));
   margin-inline: auto;

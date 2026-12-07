@@ -4,8 +4,6 @@
   gap: clamp(1.5rem, 3vw, 2.25rem);
 }
 .agenda-date-column, .agenda-task-column { min-inline-size: 0; display: grid; gap: 1rem; }
-.agenda-pet-heading, .schedule-legacy-filters { display: grid; gap: .65rem; }
-.agenda-pet-heading h2, .schedule-legacy-filters h2 { margin: 0; font-size: 1.15rem; }
 .agenda-task-column { border-block-start: 1px solid #d7e2d5; padding-block-start: 1rem; align-content: start; }
 .agenda-calendar, .agenda-progress {
   border: 1px solid #d8e2d2;

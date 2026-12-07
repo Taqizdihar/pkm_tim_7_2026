@@ -125,8 +125,8 @@
 .sc-input-wrap > svg { flex: none; }
 .sc-input-wrap input { min-width: 0; width: 100%; min-height: 50px; padding: 10px 0; border: 0; border-radius: 7px; background: transparent; color: #2b1704; font-size: 1rem; font-weight: 650; }
 .sc-input-wrap input::placeholder, .sc-readonly-input::placeholder { color: #637367; font-weight: 500; }
-.sc-input-wrap:focus-within { border-color: #006a3e; box-shadow: 0 0 0 2px #c4dfc8; }
-.sc-input-wrap input:focus-visible { outline: 2px solid #006a3e; outline-offset: 2px; }
+.sc-input-wrap:focus-within { outline: 2px solid var(--field-focus); outline-offset: -2px; }
+.sc-input-wrap input:focus { outline: none; }
 .sc-identity-fields input { min-width: 0; width: 100%; min-height: 52px; padding: 10px 12px; border: 1px solid #829680; border-radius: 12px; background: #fff; color: #2b1704; font-size: 1rem; }
 .sc-identity-fields input[readonly] { border-color: #d0d8cc; background: #f2f4ee; color: #59695e; }
 .sc-field-error { margin: 0; color: #a32f29; font-size: .875rem; font-weight: 750; line-height: 1.45; }
@@ -166,7 +166,6 @@
 .sc-delete-conversation:hover { background: #f9e8de; }
 .sc-history-storage { display: flex; align-items: flex-start; gap: 7px; margin: 0; color: #596c5f; font-size: .8125rem; line-height: 1.5; }
 .sc-history-storage svg { flex: none; margin-top: 2px; }
-.sc-screen :is(button, a, input):focus-visible, .sc-dialog button:focus-visible { outline: 3px solid #006a3e; outline-offset: 3px; }
 .sc-screen .sc-link-list > :is(a, button):focus-visible { outline-offset: -4px; }
 @media (min-width: 768px) {
   .sc-settings-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(22px, 3vw, 34px); }

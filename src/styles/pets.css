@@ -127,7 +127,6 @@
 .pet-journal-entry ul { padding-left:22px; }
 .pet-journal-entry li { padding-block:7px; overflow-wrap:anywhere; }
 .pet-filters .schedule-filters,.schedule-page .schedule-filters { flex-wrap:wrap; overflow:visible; }
-.pet-dialog input:focus-visible,.pet-dialog select:focus-visible,.pet-library input:focus-visible,.pet-library select:focus-visible,.pet-filter-label select:focus-visible { outline:3px solid #006a3e; outline-offset:3px; }
 @media(min-width:640px){.pet-card-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.pet-filters{grid-template-columns:1fr 1fr;align-items:end;}.pet-filters>.schedule-filters{grid-column:1/-1;}.pet-mode-options{grid-template-columns:1fr 1fr;}}
 @media(min-width:1024px){.pet-card-grid{grid-template-columns:repeat(3,minmax(0,1fr));}.pet-home .gh-subject{height:260px;}.pet-home .gh-habitat{min-height:400px;}.pet-home .gh-today{align-self:start;}.pet-home .gh-journey{align-self:start;}}
 @media(max-width:360px){.pet-home-links>button{padding:8px;gap:5px;}.pet-home-links>button>svg{width:17px;}.pet-visual--compact{flex-basis:50px;width:50px;height:65px;}.pet-card{gap:10px;padding:12px;}.pet-dialog .pet-bulk-choice{gap:7px;padding:10px;}.pet-bulk-choice .pet-visual{display:none;}.pet-detail-facts>div{grid-template-columns:90px minmax(0,1fr);}}
@@ -143,7 +142,7 @@
 .pet-category-options svg { color:#006a3e; flex:none; }
 .pet-category-options input,.pet-species-options input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; margin:0; }
 .pet-category-options label.is-selected,.pet-species-options label.is-selected { border-color:#006a3e; background:#e8f4e9; box-shadow:inset 0 0 0 1px #006a3e; }
-.pet-category-options label:focus-within,.pet-species-options label:focus-within { outline:3px solid #006a3e; outline-offset:3px; }
+.pet-category-options label:focus-within,.pet-species-options label:focus-within { outline:2px solid var(--field-focus); outline-offset:-2px; }
 .pet-visual-options:disabled label { opacity:.55; cursor:not-allowed; }
 .pet-species-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
 .pet-species-options label { flex-direction:column; min-height:128px; padding:12px 10px; font-size:.95rem; }

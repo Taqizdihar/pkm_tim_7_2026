@@ -26,7 +26,7 @@
 .settings-choice-trigger[aria-expanded="true"] svg { transform: rotate(180deg); }
 .settings-choice button:not(:disabled):not([aria-disabled="true"]):hover { background: #e8f4e9; }
 .settings-choice button:not(:disabled):not([aria-disabled="true"]):active { background: #d9ecd9; }
-.settings-choice button:focus-visible { outline-offset: -3px; }
+.settings-choice button:focus-visible { outline: 2px solid var(--field-focus); outline-offset: -2px; }
 .settings-choice button:is(:disabled, [aria-disabled="true"]) { cursor: not-allowed; opacity: .6; }
 .settings-choice button > span { min-inline-size: 0; overflow-wrap: anywhere; }
 .settings-choice button > svg { flex: none; }

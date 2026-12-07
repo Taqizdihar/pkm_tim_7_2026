@@ -114,8 +114,8 @@ export function CalendarAgenda({version,pets,petId,timezone,evaluatedAt,initialD
   const mixedZones=!petId&&new Set(daysActivities.map(item=>item.timezone)).size>1;
 
   return <div className="calendar-agenda">
-    <section className="agenda-date-column" aria-labelledby="agenda-pet-heading">
-    <div className="agenda-pet-heading"><h2 id="agenda-pet-heading">Jadwal Pet</h2>{petFilter}</div>
+    <section className="agenda-date-column" aria-label="Jadwal Pet">
+    {petFilter}
     <section className="agenda-calendar" aria-label="Kalender jadwal">
       <div className="agenda-period" data-tour="schedule.month-navigation">
         <NavButton direction="previous" label="Bulan sebelumnya" onClick={()=>choose(moveMonth(selected,-1))}/>

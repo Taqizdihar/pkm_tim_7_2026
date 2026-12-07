@@ -9,6 +9,7 @@
   --leaf: #eaf3e4;
   --peach: #ffeadb;
   --line: #e2e7d9;
+  --field-focus: #4b5563;
   --app-nav-height: 80px;
   --app-rail-width: 0px;
   --app-gutter: 22px;
@@ -24,7 +25,9 @@ button { border: 0; color: inherit; background: none; transition: background .16
 button:active:not(:disabled) { transform: scale(.98); }
 button:disabled { cursor: not-allowed; opacity: .55; }
 a { color: var(--forest); }
-button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid #006a3e; outline-offset: 3px; }
+button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid #006a3e; outline-offset: 3px; }
+:is(input, select, textarea):focus-visible { outline: 2px solid var(--field-focus); outline-offset: -2px; }
+input:is([type='checkbox'], [type='radio']):focus-visible { outline-offset: 2px; }
 img { display: block; max-width: 100%; }
 svg { flex-shrink: 0; }
 h1, h2, h3, p { margin: 0; }

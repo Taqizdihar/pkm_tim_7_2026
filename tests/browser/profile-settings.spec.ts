@@ -3,6 +3,51 @@ import {fixtureCatalog,memberFixture} from './memberFixture';
 
 test.use({serviceWorkers:'block'});
 
+test('profile fields use a single neutral focus border with a mouse or keyboard',async({page})=>{
+  await page.setViewportSize({width:360,height:800});
+  await page.route('https://fonts.googleapis.com/**',route=>route.abort());
+  await memberFixture(page);
+  await page.goto('/?screen=edit_profile',{waitUntil:'domcontentloaded'});
+  const name=page.getByRole('textbox',{name:/Nama panggilan/});
+  const region=page.getByRole('textbox',{name:/Daerah tempat tinggal/});
+  const frame=region.locator('..');
+  async function checkRegionFocus(){
+    await expect(region).toBeFocused();
+    await expect(region).toHaveCSS('outline-style','none');
+    await expect(frame).toHaveCSS('outline-color','rgb(75, 85, 99)');
+    await expect(frame).toHaveCSS('outline-offset','-2px');
+  }
+  await region.click();
+  await checkRegionFocus();
+  await name.focus();
+  await page.keyboard.press('Tab');
+  await checkRegionFocus();
+  const phone=page.getByRole('textbox',{name:'Nomor HP',exact:true});
+  await phone.click();
+  await expect(phone).toHaveCSS('outline-color','rgb(75, 85, 99)');
+  await expect(phone).toHaveCSS('outline-offset','-2px');
+});
+
+for(const calendar of [true,false])test(`Jadwal hides the two labels and keeps its filter available (${calendar?'calendar':'legacy'})`,async({page})=>{
+  await page.setViewportSize({width:360,height:800});
+  await page.route('https://fonts.googleapis.com/**',route=>route.abort());
+  const {states}=await memberFixture(page);
+  if(calendar)Object.assign(states.a,{conditionEngineReady:true,conditionEngineStatus:'ready',careOccurrences:[]});
+  await page.goto('/?screen=jadwal',{waitUntil:'domcontentloaded'});
+  const filter=page.getByRole('combobox',{name:'Pet',exact:true});
+  await expect(filter).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Jadwal Pet',exact:true})).toHaveCount(0);
+  await expect(page.getByText('Pet',{exact:true})).toHaveCount(0);
+  await expect(filter.locator('option:checked')).toHaveText('Semua Pet');
+  await filter.press('Tab');
+  await page.keyboard.press('Shift+Tab');
+  await expect(filter).toBeFocused();
+  await expect(filter).toHaveCSS('outline-color','rgb(75, 85, 99)');
+  await filter.selectOption('2');
+  await expect(filter.locator('option:checked')).toContainText('Lele');
+  await expect(page.getByRole('button',{name:'Buka kalender bulanan'})).toHaveCount(calendar?1:0);
+});
+
 test('member branding, schedule header and profile edits work at phone width',async({page})=>{
   await page.setViewportSize({width:343,height:755});
   const {states}=await memberFixture(page);

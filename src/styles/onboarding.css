@@ -16,9 +16,9 @@
 .ob-auth-input { display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 0 12px; border: 1px solid #829680; border-radius: 13px; background: white; color: #55735a; }
 .ob-auth-form .field .ob-auth-input input { width: 100%; min-width: 0; min-height: 52px; padding: 11px 0; border: 0; border-radius: 7px; background: transparent; color: #263d2e; font-size: 1rem; }
 .ob-auth-form .field .ob-auth-input input::placeholder { color: #677969; }
-.ob-auth-input:focus-within { border-color: #006a3e; box-shadow: 0 0 0 2px #c9e0c7; }
+.ob-auth-input:focus-within { outline: 2px solid var(--field-focus); outline-offset: -2px; }
 .ob-auth-input > svg { flex: none; }
-.ob-auth-input input:focus-visible { outline: 2px solid #006a3e; outline-offset: 2px; }
+.ob-auth-input input:focus { outline: none; }
 .ob-field-requirement { color: #607260; font-size: .75rem; font-weight: 650; }
 .ob-field-help { color: #5f705f; font-size: .8125rem; line-height: 1.5; }
 .ob-access-help { align-self: center; min-height: 44px; }

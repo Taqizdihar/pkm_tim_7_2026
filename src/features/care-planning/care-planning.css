@@ -19,7 +19,7 @@
 .care-weekdays legend { font-weight: 750; }
 :is(.pet-form,.admin-shell) .care-weekdays label { display: inline-flex; align-items: center; gap: .3rem; padding-inline: .3rem; min-height: 44px; }
 :is(.pet-form,.admin-shell) .care-weekdays input { min-height: 0; width: 1.1rem; height: 1.1rem; }
-.schedule-plan-filters { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap: .65rem; }
+.schedule-plan-filters { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,12rem),1fr)); align-items: end; gap: .65rem; }
 .schedule-plan-link { justify-self: start; text-align: start; }
 .schedule-definition-lists { display: grid; gap: .65rem; }
 .pet-schedule-time { flex-wrap: wrap; }

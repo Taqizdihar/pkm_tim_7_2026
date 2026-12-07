@@ -87,9 +87,11 @@ export function PetSchedules({pets,schedules,defaults=[],plans=[],timezone=JAKAR
       onChange={e=>{setSource(e.target.value);if(e.target.value==='default')setFilter('all');}}>
       <option value="">Semua sumber</option><option value="default">Jadwal bawaan</option><option value="custom">Jadwal sendiri</option>
     </select></label>;
-  const petFilter=<label className="pet-filter-label" data-tour="schedule.pet-filter">Pet<select value={petId} onChange={e=>setPetId(e.target.value)}>
-    <option value="">Semua Pet</option>{pets.map(p=><option value={p.id} key={p.id}>{p.nickname} · {p.species.name}{p.locationLabel?` · ${p.locationLabel}`:''}</option>)}
-  </select></label>;
+  const petFilter=<div className="pet-filter-label" data-tour="schedule.pet-filter">
+    <select aria-label="Pet" value={petId} onChange={e=>setPetId(e.target.value)}>
+      <option value="">Semua Pet</option>{pets.map(p=><option value={p.id} key={p.id}>{p.nickname} · {p.species.name}{p.locationLabel?` · ${p.locationLabel}`:''}</option>)}
+    </select>
+  </div>;
   const definitions=<>
     {agenda&&sourceFilter}
     {source!=='default'&&<div className="schedule-filters" data-tour="schedule.status-filter" role="group" aria-label="Tampilkan jadwal">
@@ -119,10 +121,7 @@ export function PetSchedules({pets,schedules,defaults=[],plans=[],timezone=JAKAR
       {!eligible.length&&<div className="status-note"><p>{pets.length?'Konfirmasikan Pet aktif sebelum membuat jadwal.':'Tambahkan Pet untuk mulai mengatur jadwal perawatan.'}</p><button type="button" className="text-button" onClick={pets.length?onManage:onAddPet}>{pets.length?'Buka Pet Saya':'Tambah Pet'}</button></div>}
       {agenda?<CalendarAgenda version={agenda} pets={pets} petId={petId} timezone={summaryZone}
         evaluatedAt={evaluatedAt} initialDate={initialDate} onOpen={onOpenOccurrence} stale={stale} petFilter={petFilter}/>:
-        <section className="schedule-legacy-filters" aria-label="Jadwal Pet">
-          <h2>Jadwal Pet</h2>
-          <div className="schedule-plan-filters">{petFilter}{sourceFilter}</div>
-        </section>}
+        <section className="schedule-plan-filters" aria-label="Jadwal Pet">{petFilter}{sourceFilter}</section>}
       {planning&&focused&&<section className={agenda?'condition-surface':''}>
         {agenda&&<h2>Rencana dan rekomendasi</h2>}
         <button type="button" className="text-button schedule-plan-link" onClick={()=>onPlan(focused)}>Atur rencana perawatan {focused.nickname}</button>
