@@ -1,28 +1,34 @@
-import type { ReactNode } from 'react';
+import { Fragment, memo, type ReactNode } from 'react';
+import { Lexer, type MarkedToken, type Token } from 'marked';
 import { memberReply } from '../../../backend/src/integrations/ai/replyText.ts';
 
-function emphasis(text: string): ReactNode[] {
-  return text.split(/(\*\*[^*\n]+\*\*)/g).map((part,index)=>part.startsWith('**')&&part.endsWith('**')?<strong key={index}>{part.slice(2,-2)}</strong>:part);
+function renderTokens(tokens: Token[]): ReactNode {
+  return tokens.map((token, index) => <Fragment key={index}>{renderToken(token as MarkedToken)}</Fragment>);
 }
 
-// A small text-only Markdown subset. HTML, images, and links are never interpreted.
-export function AnswerText({text}:{text:string}) {
-  const nodes:ReactNode[]=[];
-  const lines=memberReply(text).split('\n');
-  for(let i=0;i<lines.length;i++) {
-    const line=lines[i];
-    if(!line.trim())continue;
-    if(/^#{1,3}\s/.test(line)){nodes.push(<h3 key={i}>{emphasis(line.replace(/^#{1,3}\s+/,''))}</h3>);continue;}
-    const unordered=/^\s*[-*]\s+/.test(line),ordered=/^\s*\d+[.)]\s+/.test(line);
-    if(unordered||ordered){
-      const start=i,items:ReactNode[]=[];
-      const pattern=unordered?/^\s*[-*]\s+/:/^\s*\d+[.)]\s+/;
-      while(i<lines.length&&pattern.test(lines[i])){items.push(<li key={i}>{emphasis(lines[i].replace(pattern,''))}</li>);i++;}
-      i--;nodes.push(unordered?<ul key={start}>{items}</ul>:<ol key={start}>{items}</ol>);continue;
+function renderToken(token: MarkedToken): ReactNode {
+  switch (token.type) {
+    case 'heading': return <h3>{renderTokens(token.tokens)}</h3>;
+    case 'paragraph': return <p>{renderTokens(token.tokens)}</p>;
+    case 'strong': return <strong>{renderTokens(token.tokens)}</strong>;
+    case 'em': return <em>{renderTokens(token.tokens)}</em>;
+    case 'blockquote': return <blockquote>{renderTokens(token.tokens)}</blockquote>;
+    case 'codespan': return <code>{token.text}</code>;
+    case 'code': return <pre><code>{token.text}</code></pre>;
+    case 'hr': return <hr />;
+    case 'br': return <br />;
+    case 'escape': return token.text;
+    case 'text': return token.tokens ? renderTokens(token.tokens) : token.text;
+    case 'link': return token.autolink ? null : renderTokens(token.tokens);
+    case 'list': {
+      const items = token.items.map((item, index) => <li key={index}>{renderTokens(item.tokens)}</li>);
+      return token.ordered ? <ol start={Number(token.start)}>{items}</ol> : <ul>{items}</ul>;
     }
-    const start=i,paragraph=[line];
-    while(i+1<lines.length&&lines[i+1].trim()&&!/^\s*(?:#{1,3}\s|[-*]\s|\d+[.)]\s)/.test(lines[i+1]))paragraph.push(lines[++i]);
-    nodes.push(<p key={start}>{emphasis(paragraph.join('\n'))}</p>);
+    default: return null;
   }
-  return <div className="consultation-answer">{nodes}</div>;
 }
+
+// The lexer supplies structure. The component chooses every element and never renders model HTML.
+export const AnswerText = memo(function AnswerText({ text }: { text: string }) {
+  return <div className="consultation-answer">{renderTokens(Lexer.lex(memberReply(text), { gfm: false }))}</div>;
+});

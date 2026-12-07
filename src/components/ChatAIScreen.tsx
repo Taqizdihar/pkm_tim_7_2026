@@ -1,4 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { memberReply } from '../../backend/src/integrations/ai/replyText.ts';
 import type { ChangeEvent, FormEvent, KeyboardEvent } from 'react';
 import { Camera, Check, ChevronDown, ChevronRight, Copy, History, ImagePlus, Info, Leaf, LoaderCircle, Plus, Send, Sun, Trash2, X } from 'lucide-react';
 import type { ChatConversation, ChatMessage, ConsultationDisplay, PetVariety } from '../types/index.ts';
@@ -444,7 +445,7 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
 
   async function copyMessage(text: string) {
     try {
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(memberReply(text));
       setFeedback('Jawaban berhasil disalin.');
     } catch {
       setFeedback('Teks belum bisa disalin di browser ini.');

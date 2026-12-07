@@ -64,3 +64,19 @@ test('whitespace-separated references and empty markup do not break list formatt
   assert.equal(cleanReply('Lihat daun.Periksa akar!!'), 'Lihat daun. Periksa akar!');
   assert.equal(cleanReply('Periksa .. ,Lalu ukur 0.5 cm dan catat [KB.Versi2].'), 'Periksa. Lalu ukur 0.5 cm dan catat [KB.Versi2].');
 });
+
+test('member answers preserve formatting while hiding source sections and retrieval fields', () => {
+  const raw = '### Pemeriksaan\n\n• **Periksa** media ［R1］,.\n' +
+    '  – Catat *hasilnya* &lbrack;R2&rbrack; .\n' +
+    '- __[R3], .__\n\n3) Baca [panduan](https://example.invalid/retrieval/fixture).\n' +
+    '4) Lihat [KB-T02].\n\n<!-- fixture-internal -->\n' +
+    'chunkId: fixture-internal\n\n**Daftar sumber:**\nCuplikan internal fixture';
+  const visible = '### Pemeriksaan\n\n- **Periksa** media.\n' +
+    '  - Catat *hasilnya*.\n\n3) Baca panduan.\n4) Lihat [KB-T02].';
+  assert.equal(memberReply(raw), visible);
+  assert.equal(memberReply(visible), visible);
+  assert.equal(memberReply('### Referensi\n- Sumber internal'), emptyReply);
+  assert.equal(memberReply('Periksa media.\n\n```json\n{\n"retrievalScope":"fixture-internal",\n"raw":"Cuplikan fixture"\n}\n```'), 'Periksa media.');
+  assert.equal(memberReply('Periksa media.<retrieval_context>Cuplikan internal fixture</retrieval_context>'), 'Periksa media.');
+  assert.equal(memberReply('Periksa media.\n\nSumber air harus bersih.'), 'Periksa media.\n\nSumber air harus bersih.');
+});

@@ -795,10 +795,17 @@
 }
 
 .consultation-answer { overflow-wrap: anywhere; }
-.consultation-answer p { white-space: pre-wrap; }
-.consultation-answer :is(ul,ol) { padding-left: 1.4em; margin: 10px 0; }
-.consultation-answer li + li { margin-top: 6px; }
-.consultation-answer h3 { margin: 14px 0 7px; font-size: 1rem; color: #174a32; }
+.consultation-answer :is(p, li, pre) { white-space: pre-wrap; }
+.consultation-answer > * + *, .consultation-answer li > p + p { margin-block-start: .65em; }
+.consultation-answer :is(ul, ol) { padding-inline-start: 1.5em; list-style-position: outside; }
+.consultation-answer ul { list-style-type: disc; }
+.consultation-answer ul ul { list-style-type: circle; }
+.consultation-answer ol { list-style-type: decimal; padding-inline-start: 2em; }
+.consultation-answer li + li, .consultation-answer li > :is(ul, ol) { margin-block-start: .3em; }
+.consultation-answer li::marker { color: var(--consultation-forest); }
+.consultation-answer h3 { font-size: 1rem; color: #174a32; }
+.consultation-answer blockquote { border-inline-start: 2px solid #acc6b1; padding-inline-start: .75em; }
+.consultation-answer hr { border-color: #e5dacd; }
 .consultation-attribution { display: grid; gap: 4px; margin-top: 14px; color: var(--consultation-muted); font-size: .8rem; }
 .consultation-attribution p { margin: 0; font-size: inherit; }
 .consultation-attribution summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; text-decoration: underline; text-underline-offset: 3px; }

@@ -10,7 +10,7 @@ import { localProvider } from '../../integrations/ai/local.js';
 import { namedSpecies } from '../../integrations/ai/knowledge/language.js';
 import { redact } from '../../integrations/ai/prompts.js';
 import { failureCodes, ProviderError } from '../../integrations/ai/errors.js';
-import { cleanReply, memberReply, photoQuestion } from '../../integrations/ai/style.js';
+import { memberReply, photoQuestion } from '../../integrations/ai/style.js';
 import type { DiagnosticDisplay } from '../../integrations/ai/types.js';
 import { timezonePreference } from '../care-planning/custom-data.js';
 import { HttpError } from '../../utils/http.js';
@@ -24,12 +24,14 @@ export async function conversation(db:DB,user:string,key:string,offset=0,display
     AND a.uploaded_by=? AND a.visibility='private' WHERE m.conversation_id=? ORDER BY m.id DESC LIMIT 100 OFFSET ?`,[user,key,offset]);
   const history=messages.reverse().map(m=>({id:String(m.id),sender:m.role,text:m.role==='assistant'?memberReply(m.content):m.content,
       timestamp:new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit'}).format(new Date(iso(m.created_at))),
-      ...(m.role==='assistant'?{providerMetadata:display ? memberMetadata(m.rag_metadata_json,display) : publicMetadata(m.rag_metadata_json)}:{}),
+      ...(m.role==='assistant'?{providerMetadata:memberMetadata(m.rag_metadata_json,display)}:{}),
       ...(m.role==='user'&&m.client_request_id?{request:{...json<Record<string,unknown>>(m.rag_metadata_json,{}),client_request_id:m.client_request_id,state:m.request_state,media_id:m.media_asset_id?String(m.media_asset_id):undefined}}:{}),
       ...(m.storage_path?{photoUrl:m.storage_path,photoName:'Foto konsultasi'}:{})}));
   return {id:String(c.id),title:c.title,snippet:history.at(-1)?.text||'',updatedAt:iso(c.updated_at),timestamp:'',dateCategory:'hari_ini',dateLabel:'',messages:history};
 }
-export function memberMetadata(value: unknown, display: DiagnosticDisplay) {
+const hiddenDiagnostics: DiagnosticDisplay = { status: false, latency: false, sources: false };
+
+export function memberMetadata(value: unknown, display: DiagnosticDisplay = hiddenDiagnostics) {
   const metadata = publicMetadata(value);
   if (!metadata) return undefined;
   return {
@@ -177,7 +179,7 @@ export async function generateTurn(pool:Pool,auth:MemberAuth,ai:AIService,root:s
       return ['user','assistant'].includes(m.role)&&metadata.refused!==true&&metadata.weatherContextUsed!==true;
     })
       .map(m=>({role:m.role as 'user'|'assistant',text:redact(
-        (m.role==='assistant'?cleanReply(m.content):String(m.content)).slice(0,4000),personal)}));
+        (m.role==='assistant'?memberReply(m.content):String(m.content)).slice(0,4000),personal)}));
     const [species, timezone] = await Promise.all([consultationSpecies(pool,input.species),
       reserved.firstAssistantTurn ? timezonePreference(pool,user) : undefined]);
     const image=input.media_id ? await consultationImage(pool,root,user,input.media_id,key,true) : undefined;
@@ -194,7 +196,7 @@ export async function generateTurn(pool:Pool,auth:MemberAuth,ai:AIService,root:s
       if(!current||current.lease_token!==lease||current.request_state!=='pending')throw new HttpError(409,'Permintaan sedang dipulihkan. Muat ulang percakapan.','LEASE_CHANGED');
       const metadata=messageMetadata.parse({...response,weatherContextUsed:input.include_weather
         ? Boolean(weatherContext)&&response.provider==='gemini'&&!response.refused : undefined});
-      await db.execute(`INSERT INTO chat_messages (conversation_id,role,content,client_request_id,rag_metadata_json,created_at) VALUES (?,'assistant',?,?,?,UTC_TIMESTAMP(3))`,[key,response.text,input.client_request_id,JSON.stringify(metadata)]);
+      await db.execute(`INSERT INTO chat_messages (conversation_id,role,content,client_request_id,rag_metadata_json,created_at) VALUES (?,'assistant',?,?,?,UTC_TIMESTAMP(3))`,[key,memberReply(response.text),input.client_request_id,JSON.stringify(metadata)]);
       await db.execute("UPDATE chat_messages SET request_state='completed',lease_token=NULL,lease_expires_at=NULL WHERE id=?",[current.id]);
       await db.execute('UPDATE chat_conversations SET updated_at=UTC_TIMESTAMP(3) WHERE id=? AND user_id=?',[key,user]);
     });

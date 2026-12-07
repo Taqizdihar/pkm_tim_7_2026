@@ -1,7 +1,12 @@
 import {test,expect,type Page} from '@playwright/test';
 import {memberFixture} from './memberFixture';
 
-const longAnswer='### Yang perlu diperiksa\n\n**Periksa kelembapan** sebelum menyiram [[R1], [R2]], .\n\n1. Amati bagian bawah daun [R3 R4].\n2. Pastikan drainase baik.\n\n'+('Catat perubahan daun dan minta bantuan penyuluh jika meluas.\n\n'.repeat(12))+'<script>window.aiXss=true</script>';
+const longAnswer='### Yang perlu diperiksa\n\n**Periksa kelembapan** sebelum menyiram [[R1], [R2]], .\n\n' +
+  '• Amati *permukaan media*.\n  - Catat perubahan.\n• Lihat sekeliling pot.\n\n' +
+  '3) Amati bagian bawah daun [R3 R4].\n\n4) Pastikan drainase baik.\n\n' +
+  'Baca [panduan](https://example.invalid/internal-fixture). ![Sumber](https://example.invalid/hidden-fixture.png)\n\n' +
+  ('Catat perubahan daun dan minta bantuan penyuluh jika meluas.\n\n'.repeat(12)) +
+  '<script>window.aiXss=true</script>\n\nchunkId: private-fixture\n\n**Daftar sumber:**\n- Cuplikan fixture privat.';
 async function fixture(page:Page,retry=false,externalEnabled=true){
   const state=await memberFixture(page);let attempts=0;const ids:string[]=[],payloads:any[]=[];
   await page.route('**/api/v1/catalog',r=>r.fulfill({status:503,json:{}}));
@@ -42,6 +47,11 @@ for(const [width,height] of sizes)test(`AI consultation reflows safely at ${widt
   expect(f.payloads[0]).not.toHaveProperty('external_consent');
   await expect(page.locator('.consultation-answer h3')).toHaveText('Yang perlu diperiksa');
   await expect(page.locator('.consultation-answer strong')).toHaveText('Periksa kelembapan');
+  await expect(page.locator('.consultation-answer em')).toHaveText('permukaan media');
+  await expect(page.locator('.consultation-answer > ul')).toHaveCSS('list-style-type','disc');
+  await expect(page.locator('.consultation-answer ul ul')).toHaveCSS('list-style-type','circle');
+  await expect(page.locator('.consultation-answer ol')).toHaveCSS('list-style-type','decimal');
+  await expect(page.locator('.consultation-answer ol')).toHaveAttribute('start','3');
   await expect(page.locator('.consultation-answer ol li')).toHaveText(['Amati bagian bawah daun.', 'Pastikan drainase baik.']);
   await expect(page.locator('.consultation-answer')).not.toContainText(/\bR\d+\b|,\s*\./);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
@@ -50,6 +60,39 @@ for(const [width,height] of sizes)test(`AI consultation reflows safely at ${widt
   await expect.poll(()=>page.locator('.consultation-copy').evaluate(element=>element.getBoundingClientRect().bottom<=document.querySelector('.consultation-composer')!.getBoundingClientRect().top)).toBe(true);
   if([341,768,1440].includes(width))await page.screenshot({path:`.artifacts/tanya-tani-review/answer-${width}.png`});
   expect(errors).toEqual([]);
+});
+
+test('only assistant text is formatted and member copies omit source artifacts',async({page})=>{
+  const f=await fixture(page);
+  await page.setViewportSize({width:360,height:800});
+  await page.addInitScript(()=>{
+    Object.defineProperty(navigator,'clipboard',{value:{writeText:async(text:string)=>{Reflect.set(window,'copiedAnswer',text);}}});
+  });
+  await page.goto('/?screen=chat_ai');
+  const question='**Catatan** *miring* [R1], .\n- Butir yang saya ketik';
+  const input=page.getByLabel('Tulis pertanyaan',{exact:true});
+  await input.fill(question);
+  await expect(input).toHaveValue(question);
+  await page.getByRole('button',{name:'Kirim pertanyaan',exact:true}).click();
+  const sent=page.getByRole('article',{name:'Pesan Anda'}).locator('.consultation-bubble');
+  await expect(sent.locator('p')).toHaveText(question);
+  await expect(sent.locator('strong, em, ul, ol')).toHaveCount(0);
+  expect(f.payloads[0].content).toBe(question);
+
+  const reply=page.getByRole('article',{name:'Jawaban Dewi Sri'});
+  const answer=reply.locator('.consultation-answer');
+  await expect(answer).toContainText('Baca panduan.');
+  await expect(answer).not.toContainText(/R\d+|,\s*\.|fixture|daftar sumber/i);
+  await expect(answer.locator('a, img, script')).toHaveCount(0);
+  await reply.getByRole('button',{name:'Salin jawaban'}).click();
+  await expect.poll(()=>page.evaluate(()=>Reflect.get(window,'copiedAnswer'))).toContain('**Periksa kelembapan**');
+  const copied=await page.evaluate(()=>Reflect.get(window,'copiedAnswer')) as string;
+  expect(copied).not.toMatch(/R\d+|,\s*\.|fixture|daftar sumber|<script/i);
+
+  await page.getByRole('button',{name:'Riwayat',exact:true}).click();
+  await page.getByRole('button',{name:/Buka percakapan/}).click();
+  await expect(page.locator('.consultation-answer em')).toHaveText('permukaan media');
+  await expect(page.locator('.consultation-answer > ul')).toHaveCSS('list-style-type','disc');
 });
 
 test('a failed turn retries the same saved question and request ID',async({page})=>{

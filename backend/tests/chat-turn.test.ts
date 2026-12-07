@@ -64,7 +64,7 @@ test('turn persistence is ordered, metadata is actual, duplicate IDs deduplicate
   assert.equal(db.messages[0].request_state,'completed');assert.equal(JSON.parse(db.messages[1].rag_metadata_json).provider,'gemini');
   assert.equal('external_consent' in JSON.parse(db.messages[0].rag_metadata_json),false);
   assert.equal('external_consent' in JSON.parse(db.messages[1].rag_metadata_json),false);
-  const saved=await conversation(db.pool,'7','1');assert.equal(saved.messages[1].providerMetadata?.model,'fixture-model');
+  const saved=await conversation(db.pool,'7','1');assert.equal(publicMetadata(db.messages[1].rag_metadata_json)?.model,'fixture-model');
   assert.match(saved.messages[1].text,/^Selamat (?:pagi|siang|sore|malam)!\n\nPeriksa tanah\./);
   const memberView=await conversation(db.pool,'7','1',0,ai.memberDisplay);
   assert.deepEqual(JSON.parse(JSON.stringify(memberView.messages[1].providerMetadata)),{imageAnalyzed:false});
@@ -80,7 +80,7 @@ test('turn persistence is ordered, metadata is actual, duplicate IDs deduplicate
 test('reopening and following up on a conversation cleans legacy assistant text only',async()=>{
   const db=store();
   const savedQuestion='Apa arti [R1]?';
-  const storedAnswer='Periksa media [[R1], [R2]], .';
+  const storedAnswer='Periksa media [[R1], [R2]], .\n\n**Daftar sumber:**\n- Cuplikan internal fixture';
   db.messages.push(
     {id:'1',role:'user',content:savedQuestion,request_state:'completed',created_at:new Date()},
     {id:'2',role:'assistant',content:storedAnswer,created_at:new Date()},
@@ -146,7 +146,8 @@ test('Full RAG fallback persists one sanitized Hybrid answer that reopens with i
   assert.deepEqual(calls, ['/api/v1/query', '/api/v1/search', 'gemini']);
   assert.equal(db.messages.filter(message => message.role === 'assistant').length, 1);
   const reopened = await conversation(db.pool, '7', '1');
-  const metadata = reopened.messages[1].providerMetadata;
+  assert.deepEqual(JSON.parse(JSON.stringify(reopened.messages[1].providerMetadata)), {imageAnalyzed:false});
+  const metadata = publicMetadata(db.messages[1].rag_metadata_json);
   assert.equal(metadata?.generationMode, 'hybrid_rag');
   assert.equal(metadata?.fullRag?.reason, 'upstream_error');
   assert.equal(metadata?.retrieval?.chunksUsed, 1);
@@ -187,22 +188,27 @@ for(const interruption of ['delete','revoke'])test(`a conversation ${interruptio
 test('Local RAG persists provenance without exposing technical metadata to members by default',async()=>{
   const db=store();
   const config=env();
-  const provider=new GeminiProvider(config,()=>({models:{generateContent:async()=>({text:'Siapkan media gembur [R1] ,.'} as any)}}));
+  const provider=new GeminiProvider(config,()=>({models:{generateContent:async()=>({
+    text:'Siapkan **media gembur** [R1] ,.\n\nchunkId: fixture-only\n\n**Daftar sumber:**\n- Cuplikan dokumen fixture',
+  } as any)}}));
   const ai=createAI(config,provider);
   await ai.knowledge.warm();
   const body=messageInput.parse({content:'Bagaimana menyiapkan media kangkung darat di polybag?',client_request_id:randomUUID()});
   await generateTurn(db.pool,db.auth,ai,'unused',member,'token','1',body);
-  const saved=(await conversation(db.pool,'7','1')).messages.at(-1)?.providerMetadata;
+  const saved=publicMetadata(db.messages.at(-1)?.rag_metadata_json);
   assert.equal(saved?.generationMode,'local_rag');
   assert.equal(saved?.provider,'gemini');
   assert.equal(saved?.sourceAttribution,'model_referenced_context');
-  assert.match(db.messages[1].content,/\n\nSiapkan media gembur\.$/);
+  assert.match(db.messages[1].content,/\n\nSiapkan \*\*media gembur\*\*\.$/);
   assert.equal(saved?.localRetrieval?.provider,'local_kb');
   assert.match(saved?.localRetrieval?.references?.[0]?.documentId??'',/^KB-T02A$/);
   assert.equal(saved?.localRetrieval?.chunksUsed,saved?.localRetrieval?.references?.length);
   assert.doesNotMatch(JSON.stringify(db.messages[1]),/Cuplikan dokumen|Ruang lingkup|fixture-only/);
   const memberView=(await conversation(db.pool,'7','1',0,ai.memberDisplay)).messages.at(-1)?.providerMetadata;
   assert.deepEqual(JSON.parse(JSON.stringify(memberView)),{imageAnalyzed:false});
+  const defaultView=await conversation(db.pool,'7','1');
+  assert.deepEqual(JSON.parse(JSON.stringify(defaultView.messages.at(-1)?.providerMetadata)),{imageAnalyzed:false});
+  assert.doesNotMatch(JSON.stringify(defaultView),/fixture-only|Cuplikan dokumen|daftar sumber|chunkId|localRetrieval/i);
 });
 
 test('global disable uses local guidance and foreign media remain inaccessible',async()=>{
@@ -211,7 +217,7 @@ test('global disable uses local guidance and foreign media remain inaccessible',
   const ai=createAI(disabled,new GeminiProvider(disabled,()=>({models:{generateContent:async()=>{calls++;return {text:'Answer'} as any;}}})));
   const b=messageInput.parse({content:'Cara menanam sorgum',client_request_id:randomUUID()});
   await generateTurn(db.pool,db.auth,ai,'unused',member,'token','1',b);assert.equal(calls,0);
-  const saved=await conversation(db.pool,'7','1');assert.equal(saved.messages[1].providerMetadata?.provider,'local');
+  const saved=await conversation(db.pool,'7','1');assert.equal(saved.messages[1].providerMetadata?.guidance,'local');
   await assert.rejects(generateTurn(db.pool,db.auth,ai,'unused',member,'token','2',{...b,client_request_id:randomUUID(),media_id:'999'}),{status:404});
 });
 

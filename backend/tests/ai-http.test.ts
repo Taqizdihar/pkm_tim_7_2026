@@ -43,7 +43,7 @@ test('consultation rate limit is keyed by member and cannot be bypassed with cli
 });
 
 test('chat history previews clean old assistant replies and preserve member text',async()=>{
-  const content='Periksa media [R1], .';
+  const content='Periksa media [R1], .\n\n### Referensi\n- Cuplikan fixture';
   const pool={query:async(_sql:string, params:unknown[])=>{
     assert.deepEqual(params,['7',0]);
     return [[
