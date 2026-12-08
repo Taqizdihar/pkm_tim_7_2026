@@ -1,0 +1,657 @@
+{
+  "canvas": {
+    "width": 1920,
+    "height": 1080,
+    "content": {
+      "x": 80,
+      "y": 178,
+      "width": 1760,
+      "height": 800
+    }
+  },
+  "tutorial_pages": 33,
+  "total_manual_pages": 40,
+  "slides": [
+    {
+      "section": "Pengenalan aplikasi",
+      "section_number": 1,
+      "slide_number": 1,
+      "manual_page": 6,
+      "title": "Mengenal empat menu utama",
+      "filename": "generated/01-pengenalan/01-01-menu-utama.png",
+      "feature": "Gunakan menu di bawah layar untuk berpindah kegiatan.",
+      "source_screenshots": [
+        "introduction/home.png"
+      ],
+      "source_ui_routes": [
+        "/?screen=beranda"
+      ],
+      "verification": "local-ui",
+      "canva_upload": "uploaded",
+      "canva_placement": "staged-in-existing-design"
+    },
+    {
+      "section": "Pengenalan aplikasi",
+      "section_number": 1,
+      "slide_number": 2,
+      "manual_page": 7,
+      "title": "Mengenal Beranda",
+      "filename": "generated/01-pengenalan/01-02-beranda.png",
+      "feature": "Gunakan Beranda untuk memeriksa kegiatan hari ini.",
+      "source_screenshots": [
+        "introduction/home.png",
+        "introduction/shortcuts.png"
+      ],
+      "source_ui_routes": [
+        "/?screen=beranda"
+      ],
+      "verification": "local-ui",
+      "canva_upload": "uploaded",
+      "canva_placement": "staged-in-existing-design"
+    },
+    {
+      "section": "Pengenalan aplikasi",
+      "section_number": 1,
+      "slide_number": 3,
+      "manual_page": 8,
+      "title": "Membuka fitur dari Beranda",
+      "filename": "generated/01-pengenalan/01-03-pintasan.png",
+      "feature": "Pintasan membantu Anda langsung masuk ke kegiatan berikutnya.",
+      "source_screenshots": [
+        "introduction/shortcuts.png",
+        "introduction/guide.png"
+      ],
+      "source_ui_routes": [
+        "/?screen=beranda"
+      ],
+      "verification": "local-ui",
+      "canva_upload": "uploaded",
+      "canva_placement": "staged-in-existing-design"
+    },
+    {
+      "section": "Memulai aplikasi",
+      "section_number": 2,
+      "slide_number": 1,
+      "manual_page": 9,
+      "title": "Membuka aplikasi",
+      "filename": "generated/02-memulai-aplikasi/02-01-membuka-aplikasi.png",
+      "feature": "Siapkan akun yang diberikan pengelola KWT.",
+      "source_screenshots": [
+        "authentication/landing.png"
+      ],
+      "source_ui_routes": [
+        "/"
+      ],
+      "verification": "local-ui",
+      "canva_upload": "uploaded",
+      "canva_placement": "staged-in-existing-design"
+    },
+    {
+      "section": "Memulai aplikasi",
+      "section_number": 2,
+      "slide_number": 2,
+      "manual_page": 10,
+      "title": "Masuk dan meminta bantuan akun",
+      "filename": "generated/02-memulai-aplikasi/02-02-masuk-dan-bantuan.png",
+      "feature": "Gunakan identitas yang terhubung ke akun Anda.",
+      "source_screenshots": [
+        "authentication/login.png",
+        "authentication/login.png"
+      ],
+      "source_ui_routes": [
+        "/login"
+      ],
+      "verification": "local-ui",
+      "canva_upload": "uploaded",
+      "canva_placement": "staged-in-existing-design"
+    },
+    {
+      "section": "Pengelolaan Pet",
+      "section_number": 3,
+      "slide_number": 1,
+      "manual_page": 11,
+      "title": "Mengenal Pet Saya",
+      "filename": "generated/03-pengelolaan-pet/03-01-pet-saya.png",
+      "feature": "Pet mewakili tanaman atau hewan yang sungguh Anda rawat.",
+      "source_screenshots": [
+        "pet-management/pet-library.png",
+        "pet-management/pet-search.png"
+      ],
+      "source_ui_routes": [
+        "/?screen=pet_saya"
+      ],
+      "verification": "local-ui",
+      "canva_upload": "uploaded",
+      "canva_placement": "staged-in-existing-design"
+    },
+    {
+      "section": "Pengelolaan Pet",
+      "section_number": 3,
+      "slide_number": 2,
+      "manual_page": 12,
+      "title": "Menambahkan Pet",
+      "filename": "generated/03-pengelolaan-pet/03-02-pilih-kategori-dan-jenis.png",
+      "feature": "Mulai dari Pet Saya, lalu pilih Tambah Pet.",
+      "source_screenshots": [
+        "pet-management/pet-category.png",
+        "pet-management/pet-main.png"
+      ],
+      "source_ui_routes": [
+        "/?screen=pet_saya"
+      ],
+      "verification": "local-ui",
+      "canva_upload": "uploaded",
+      "canva_placement": "staged-in-existing-design"
+    },
+    {
+      "section": "Pengelolaan Pet",
+      "section_number": 3,
+      "slide_number": 3,
+      "manual_page": 13,
+      "title": "Spesies Utama dan Spesies Tambahan",
+      "filename": "generated/03-pengelolaan-pet/03-03-spesies-utama-dan-tambahan.png",
+      "feature": "Kedua kelompok tampil di dalam kategori yang sama bila tersedia.",
+      "source_screenshots": [
+        "pet-management/pet-main.png",
+        "pet-management/pet-additional-livestock.png",
+        "pet-management/pet-additional-plant.png"
+      ],
+      "source_ui_routes": [
+        "/?screen=pet_saya"
+      ],
+      "verification": "local-ui",
+      "canva_upload": "uploaded",
+      "canva_placement": "staged-in-existing-design"
+    },
+    {
+      "section": "Pengelolaan Pet",
+      "section_number": 3,
+      "slide_number": 4,
+      "manual_page": 14,
+      "title": "Mengisi identitas dan jumlah Pet",
+      "filename": "generated/03-pengelolaan-pet/03-04-individual-kelompok.png",
+      "feature": "Lanjutkan dari jenis yang sudah dipilih.",
+      "source_screenshots": [
+        "pet-management/pet-group.png",
+        "pet-management/pet-save.png"
+      ],
+      "source_ui_routes": [
+        "/?screen=pet_saya"
+      ],
+      "verification": "local-ui",
+      "canva_upload": "uploaded",
+      "canva_placement": "staged-in-existing-design"
+    },
+    {
+      "section": "Pengelolaan Pet",
+      "section_number": 3,
+      "slide_number": 5,
+      "manual_page": 15,
+      "title": "Melihat dan mengubah detail Pet",
+      "filename": "generated/03-pengelolaan-pet/03-05-detail-dan-ubah.png",
+      "feature": "Pilih salah satu Pet dari Pet Saya.",
+      "source_screenshots": [
+        "pet-management/pet-detail.png",
+        "pet-management/pet-edit.png"
+      ],
+      "source_ui_routes": [
+        "/?screen=pet_saya"
+      ],
+      "verification": "local-ui",
+      "canva_upload": "uploaded",
+      "canva_placement": "staged-in-existing-design"
+    },
+    {
+      "section": "Pengelolaan Pet",
+      "section_number": 3,
+      "slide_number": 6,
+      "manual_page": 16,
+      "title": "Membaca kondisi Pet",
+      "filename": "generated/03-pengelolaan-pet/03-06-kondisi.png",
+      "feature": "Kondisi di aplikasi adalah pengingat perawatan digital.",
+      "source_screenshots": [
+        "introduction/home.png",
+        "pet-management/pet-condition.png"
+      ],
+      "source_ui_routes": [
+        "/?screen=beranda",
+        "/?screen=pet_saya"
+      ],
+      "verification": "local-ui",
+      "canva_upload": "uploaded",
+      "canva_placement": "staged-in-existing-design"
+    },
+    {
+      "section": "Pengelolaan Pet",
+      "section_number": 3,
+      "slide_number": 7,
+      "manual_page": 17,
+      "title": "Mencatat perawatan satu Pet",
+      "filename": "generated/03-pengelolaan-pet/03-07-mencatat-perawatan.png",
+      "feature": "Buat catatan sesudah kegiatan benar-benar dilakukan.",
+      "source_screenshots": [
+        "pet-management/care-actions.png",
+        "pet-management/care-record.png"
+      ],
+      "source_ui_routes": [
+        "/?screen=pet_saya"
+      ],
+      "verification": "local-ui",
+      "canva_upload": "uploaded",
+      "canva_placement": "staged-in-existing-design"
+    },
+    {
+      "section": "Pengelolaan Pet",
+      "section_number": 3,
+      "slide_number": 8,
+      "manual_page": 18,
+      "title": "Mencatat perawatan bersama",
+      "filename": "generated/03-pengelolaan-pet/03-08-rawat-bersama.png",
+      "feature": "Catat satu tindakan untuk beberapa Pet sejenis yang sudah dirawat.",
+      "source_screenshots": [
+        "pet-management/bulk-choices.png",
+        "pet-management/bulk-save.png"
+      ],
+      "source_ui_routes": [
+        "/?screen=pet_saya"
+      ],
+      "verification": "local-ui",
+      "canva_upload": "uploaded",
+      "canva_placement": "staged-in-existing-design"
+    },
+    {
+      "section": "Pengelolaan Pet",
+      "section_number": 3,
+      "slide_number": 9,
+      "manual_page": 19,
+      "title": "Mengarsipkan dan memulihkan Pet",
+      "filename": "generated/03-pengelolaan-pet/03-09-arsip-dan-pulihkan.png",
+      "feature": "Riwayat perawatan tetap tersedia untuk Pet yang diarsipkan.",
+      "source_screenshots": [
+        "pet-management/pet-archive.png",
+        "pet-management/pet-restore.png"
+      ],
+      "source_ui_routes": [
+        "/?screen=pet_saya"
+      ],
+      "verification": "local-ui",
+      "canva_upload": "uploaded",
+      "canva_placement": "staged-in-existing-design"
+    },
+    {
+      "section": "Pengelolaan Pet",
+      "section_number": 3,
+      "slide_number": 10,
+      "manual_page": 20,
+      "title": "Membaca jurnal perawatan",
+      "filename": "generated/03-pengelolaan-pet/03-10-jurnal-perawatan.png",
+      "feature": "Gunakan jurnal untuk melihat kegiatan yang sudah dicatat.",
+      "source_screenshots": [
+        "pet-management/journal.png"
+      ],
+      "source_ui_routes": [
+        "/?screen=jurnal"
+      ],
+      "verification": "local-ui",
+      "canva_upload": "uploaded",
+      "canva_placement": "staged-in-existing-design"
+    },
+    {
+      "section": "Jadwal perawatan",
+      "section_number": 4,
+      "slide_number": 1,
+      "manual_page": 21,
+      "title": "Membaca kalender dan menyaring jadwal",
+      "filename": "generated/04-jadwal-perawatan/04-01-kalender-dan-filter.png",
+      "feature": "Buka Jadwal dari navigasi utama untuk memeriksa kegiatan pada hari tertentu.",
+      "source_screenshots": [
+        "schedules/schedule-calendar.png",
+        "schedules/schedule-month.png",
+        "schedules/schedule-filters.png"
+      ],
+      "source_ui_routes": [
+        "/?screen=jadwal"
+      ],
+      "verification": "local-ui",
+      "canva_upload": "uploaded",
+      "canva_placement": "staged-in-existing-design"
+    },
+    {
+      "section": "Jadwal perawatan",
+      "section_number": 4,
+      "slide_number": 2,
+      "manual_page": 22,
+      "title": "Menambahkan jadwal perawatan",
+      "filename": "generated/04-jadwal-perawatan/04-02-tambah-jadwal.png",
+      "feature": "Mulai dengan Pet aktif yang kepemilikannya sudah dikonfirmasi.",
+      "source_screenshots": [
+        "schedules/schedule-add.png",
+        "schedules/schedule-repeat.png",
+        "schedules/schedule-save.png"
+      ],
+      "source_ui_routes": [
+        "/?screen=jadwal"
+      ],
+      "verification": "local-ui",
+      "canva_upload": "uploaded",
+      "canva_placement": "staged-in-existing-design"
+    },
+    {
+      "section": "Jadwal perawatan",
+      "section_number": 4,
+      "slide_number": 3,
+      "manual_page": 23,
+      "title": "Mencatat kegiatan dari Jadwal",
+      "filename": "generated/04-jadwal-perawatan/04-03-catat-kegiatan-jadwal.png",
+      "feature": "Buka kegiatan pada tanggal yang sesuai setelah perawatan dilakukan.",
+      "source_screenshots": [
+        "schedules/schedule-filters.png",
+        "schedules/schedule-occurrence.png"
+      ],
+      "source_ui_routes": [
+        "/?screen=jadwal"
+      ],
+      "verification": "local-ui",
+      "canva_upload": "uploaded",
+      "canva_placement": "staged-in-existing-design"
+    },
+    {
+      "section": "Jadwal perawatan",
+      "section_number": 4,
+      "slide_number": 4,
+      "manual_page": 24,
+      "title": "Membuka notifikasi dan pengingat",
+      "filename": "generated/04-jadwal-perawatan/04-04-notifikasi.png",
+      "feature": "Pengingat membantu Anda memeriksa kegiatan yang perlu diperhatikan.",
+      "source_screenshots": [
+        "schedules/notifications.png",
+        "profile/preferences.png"
+      ],
+      "source_ui_routes": [
+        "/?screen=beranda",
+        "/?screen=pengaturan"
+      ],
+      "verification": "local-ui",
+      "canva_upload": "uploaded",
+      "canva_placement": "staged-in-existing-design"
+    },
+    {
+      "section": "Jadwal perawatan",
+      "section_number": 4,
+      "slide_number": 5,
+      "manual_page": 25,
+      "title": "Memakai prakiraan untuk rencana perawatan",
+      "filename": "generated/04-jadwal-perawatan/04-05-cuaca-tani.png",
+      "feature": "Cuaca Tani menampilkan prakiraan untuk lokasi kebun yang dipilih.",
+      "source_screenshots": [
+        "schedules/weather.png"
+      ],
+      "source_ui_routes": [
+        "/?screen=beranda"
+      ],
+      "verification": "local-ui",
+      "canva_upload": "uploaded",
+      "canva_placement": "staged-in-existing-design"
+    },
+    {
+      "section": "Tutorial budidaya",
+      "section_number": 5,
+      "slide_number": 1,
+      "manual_page": 26,
+      "title": "Mencari Tutorial Budidaya",
+      "filename": "generated/05-tutorial-budidaya/05-01-mencari-tutorial.png",
+      "feature": "Buka Tutorial Budidaya dari Beranda.",
+      "source_screenshots": [
+        "cultivation-tutorials/tutorial-library.png",
+        "cultivation-tutorials/tutorial-player.png"
+      ],
+      "source_ui_routes": [
+        "/?screen=tutorial_budidaya",
+        "/?screen=tutorial_budidaya&species=sorgum"
+      ],
+      "verification": "local-ui",
+      "canva_upload": "uploaded",
+      "canva_placement": "staged-in-existing-design"
+    },
+    {
+      "section": "Tutorial budidaya",
+      "section_number": 5,
+      "slide_number": 2,
+      "manual_page": 27,
+      "title": "Mengikuti langkah dan animasi",
+      "filename": "generated/05-tutorial-budidaya/05-02-menonton-dan-menyelesaikan.png",
+      "feature": "Animasi Layered 2D memperlihatkan contoh tindakan pada langkah yang aktif.",
+      "source_screenshots": [
+        "cultivation-tutorials/tutorial-controls.png",
+        "cultivation-tutorials/tutorial-finish.png",
+        "cultivation-tutorials/tutorial-progress.png"
+      ],
+      "source_ui_routes": [
+        "/?screen=tutorial_budidaya&species=sorgum",
+        "/?screen=tutorial_budidaya&species=sorgum&step=selesai",
+        "/?screen=tutorial_budidaya&species=sorgum&step=sorgum.panen"
+      ],
+      "verification": "local-ui",
+      "canva_upload": "uploaded",
+      "canva_placement": "staged-in-existing-design"
+    },
+    {
+      "section": "Tutorial budidaya",
+      "section_number": 5,
+      "slide_number": 3,
+      "manual_page": 28,
+      "title": "Membuka panduan tertulis",
+      "filename": "generated/05-tutorial-budidaya/05-03-panduan-tertulis.png",
+      "feature": "Ketersediaan materi berbeda menurut jenis budidaya.",
+      "source_screenshots": [
+        "cultivation-tutorials/tutorial-written.png",
+        "cultivation-tutorials/tutorial-pending.png"
+      ],
+      "source_ui_routes": [
+        "/?screen=tutorial_budidaya&species=bebek",
+        "/?screen=tutorial_budidaya&species=petelur"
+      ],
+      "verification": "local-ui",
+      "canva_upload": "uploaded",
+      "canva_placement": "staged-in-existing-design"
+    },
+    {
+      "section": "Tanya Tani",
+      "section_number": 6,
+      "slide_number": 1,
+      "manual_page": 29,
+      "title": "Bertanya melalui teks",
+      "filename": "generated/06-tanya-tani/06-01-konsultasi-teks.png",
+      "feature": "Jelaskan masalah singkat dan sebutkan jenis budidayanya.",
+      "source_screenshots": [
+        "tanya-tani/chat-start.png",
+        "tanya-tani/chat-answer.png"
+      ],
+      "source_ui_routes": [
+        "/?screen=chat_ai"
+      ],
+      "verification": "local-ui",
+      "canva_upload": "uploaded",
+      "canva_placement": "staged-in-existing-design"
+    },
+    {
+      "section": "Tanya Tani",
+      "section_number": 6,
+      "slide_number": 2,
+      "manual_page": 30,
+      "title": "Bertanya menggunakan foto",
+      "filename": "generated/06-tanya-tani/06-02-konsultasi-foto.png",
+      "feature": "Pilih foto yang jelas dan jelaskan apa yang terlihat.",
+      "source_screenshots": [
+        "tanya-tani/chat-photo-picker.png",
+        "tanya-tani/chat-photo-details.png"
+      ],
+      "source_ui_routes": [
+        "/?screen=chat_ai"
+      ],
+      "verification": "local-ui",
+      "canva_upload": "uploaded",
+      "canva_placement": "staged-in-existing-design"
+    },
+    {
+      "section": "Tanya Tani",
+      "section_number": 6,
+      "slide_number": 3,
+      "manual_page": 31,
+      "title": "Membuka percakapan sebelumnya",
+      "filename": "generated/06-tanya-tani/06-03-riwayat-konsultasi.png",
+      "feature": "Riwayat menyimpan percakapan pada akun yang digunakan.",
+      "source_screenshots": [
+        "tanya-tani/chat-history.png"
+      ],
+      "source_ui_routes": [
+        "/?screen=chat_history"
+      ],
+      "verification": "local-ui",
+      "canva_upload": "uploaded",
+      "canva_placement": "staged-in-existing-design"
+    },
+    {
+      "section": "Profil & pengaturan",
+      "section_number": 7,
+      "slide_number": 1,
+      "manual_page": 32,
+      "title": "Melihat dan memperbarui profil",
+      "filename": "generated/07-profil-pengaturan/07-01-profil-akun.png",
+      "feature": "Buka Profil untuk memeriksa informasi akun Anda.",
+      "source_screenshots": [
+        "profile/profile.png",
+        "profile/profile-edit.png"
+      ],
+      "source_ui_routes": [
+        "/?screen=edit_profile",
+        "/?screen=pengaturan"
+      ],
+      "verification": "local-ui",
+      "canva_upload": "uploaded",
+      "canva_placement": "staged-in-existing-design"
+    },
+    {
+      "section": "Profil & pengaturan",
+      "section_number": 7,
+      "slide_number": 2,
+      "manual_page": 33,
+      "title": "Mengatur preferensi dan keluar",
+      "filename": "generated/07-profil-pengaturan/07-02-preferensi-dan-keluar.png",
+      "feature": "Sesuaikan tampilan dan pengingat sesuai kebutuhan Anda.",
+      "source_screenshots": [
+        "profile/preferences.png",
+        "profile/profile-logout.png"
+      ],
+      "source_ui_routes": [
+        "/?screen=pengaturan"
+      ],
+      "verification": "local-ui",
+      "canva_upload": "uploaded",
+      "canva_placement": "staged-in-existing-design"
+    },
+    {
+      "section": "Administrator & penutup",
+      "section_number": 8,
+      "slide_number": 1,
+      "manual_page": 34,
+      "title": "Membuka CMS Administrator",
+      "filename": "generated/08-administrator/08-01-masuk-admin.png",
+      "feature": "Bagian ini hanya untuk pengelola yang berwenang.",
+      "source_screenshots": [
+        "administrator/admin-login.png",
+        "administrator/admin-dashboard.png"
+      ],
+      "source_ui_routes": [
+        "/admin",
+        "/admin/login"
+      ],
+      "verification": "local-ui",
+      "canva_upload": "uploaded",
+      "canva_placement": "staged-in-existing-design"
+    },
+    {
+      "section": "Administrator & penutup",
+      "section_number": 8,
+      "slide_number": 2,
+      "manual_page": 35,
+      "title": "Membuat dan membantu akun anggota",
+      "filename": "generated/08-administrator/08-02-membuat-akun-anggota.png",
+      "feature": "Siapkan akun untuk anggota yang berhak menerima akses.",
+      "source_screenshots": [
+        "administrator/admin-members.png",
+        "administrator/admin-member-form.png"
+      ],
+      "source_ui_routes": [
+        "/admin/members"
+      ],
+      "verification": "local-ui",
+      "canva_upload": "uploaded",
+      "canva_placement": "staged-in-existing-design"
+    },
+    {
+      "section": "Administrator & penutup",
+      "section_number": 8,
+      "slide_number": 3,
+      "manual_page": 36,
+      "title": "Mengelola kategori dan jenis budidaya",
+      "filename": "generated/08-administrator/08-03-kategori-dan-katalog.png",
+      "feature": "Tempatkan jenis pada kategori yang sesuai sebelum menerbitkannya.",
+      "source_screenshots": [
+        "administrator/admin-category.png",
+        "administrator/admin-species.png"
+      ],
+      "source_ui_routes": [
+        "/admin/categories",
+        "/admin/pets"
+      ],
+      "verification": "local-ui",
+      "canva_upload": "uploaded",
+      "canva_placement": "staged-in-existing-design"
+    },
+    {
+      "section": "Administrator & penutup",
+      "section_number": 8,
+      "slide_number": 4,
+      "manual_page": 37,
+      "title": "Menyiapkan ilustrasi dan menerbitkan jenis",
+      "filename": "generated/08-administrator/08-04-ilustrasi-dan-terbit.png",
+      "feature": "Lengkapi isi draf sebelum jenis tampil pada katalog anggota.",
+      "source_screenshots": [
+        "administrator/admin-media.png",
+        "administrator/admin-species.png"
+      ],
+      "source_ui_routes": [
+        "/admin/pets"
+      ],
+      "verification": "local-ui",
+      "canva_upload": "uploaded",
+      "canva_placement": "staged-in-existing-design"
+    },
+    {
+      "section": "Administrator & penutup",
+      "section_number": 8,
+      "slide_number": 5,
+      "manual_page": 38,
+      "title": "Menerbitkan panduan dengan aman",
+      "filename": "generated/08-administrator/08-05-panduan-dan-keamanan.png",
+      "feature": "Periksa isi bersama pihak yang berwenang sebelum dibaca anggota.",
+      "source_screenshots": [
+        "administrator/admin-guides.png"
+      ],
+      "source_ui_routes": [
+        "/admin/guides"
+      ],
+      "verification": "local-ui",
+      "canva_upload": "uploaded",
+      "canva_placement": "staged-in-existing-design"
+    }
+  ],
+  "canva": {
+    "url": "https://canva.link/2wc4qp88jariyfv",
+    "state": "draft-awaiting-approval",
+    "draft_pages": 40,
+    "saved_pages_at_verification": 27,
+    "protected_pages_preserved": 7
+  }
+}

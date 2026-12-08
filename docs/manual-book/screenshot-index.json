@@ -1,0 +1,1068 @@
+{
+  "captured": {
+    "landing": {
+      "file": "authentication/landing.png",
+      "route": "/",
+      "marks": [
+        {
+          "number": 1,
+          "x": 0.23998397435897437,
+          "y": 0.1970156990521327,
+          "w": 0.5199919871794871,
+          "h": 0.06999777843601895
+        }
+      ],
+      "description": ""
+    },
+    "login": {
+      "file": "authentication/login.png",
+      "route": "/login",
+      "marks": [
+        {
+          "number": 1,
+          "x": 0.06153846153846154,
+          "y": 0.47221193720379145,
+          "w": 0.8769230769230769,
+          "h": 0.05924170616113744
+        },
+        {
+          "number": 2,
+          "x": 0.06153846153846154,
+          "y": 0.6422356338862559,
+          "w": 0.8769230769230769,
+          "h": 0.05924170616113744
+        },
+        {
+          "number": 3,
+          "x": 0.06153846153846154,
+          "y": 0.7228043542654028,
+          "w": 0.8769230769230769,
+          "h": 0.05924170616113744
+        }
+      ],
+      "description": ""
+    },
+    "home": {
+      "file": "introduction/home.png",
+      "route": "/?screen=beranda",
+      "marks": [
+        {
+          "number": 1,
+          "x": 0.05641025641025641,
+          "y": 0.026066350710900472,
+          "w": 0.8871794871794871,
+          "h": 0.13981042654028436
+        },
+        {
+          "number": 3,
+          "x": 0,
+          "y": 0.9052132701421801,
+          "w": 1,
+          "h": 0.0947867298578199
+        }
+      ],
+      "description": ""
+    },
+    "shortcuts": {
+      "file": "introduction/shortcuts.png",
+      "route": "/?screen=beranda",
+      "marks": [
+        {
+          "number": 1,
+          "x": 0.05641025641025641,
+          "y": 0.46008590047393366,
+          "w": 0.43333333333333335,
+          "h": 0.08056872037914692
+        }
+      ],
+      "description": ""
+    },
+    "guide": {
+      "file": "introduction/guide.png",
+      "route": "/?screen=beranda",
+      "marks": [
+        {
+          "number": 1,
+          "x": 0.05641025641025641,
+          "y": 0.7786766883886256,
+          "w": 0.3764022435897436,
+          "h": 0.05781620260663507
+        }
+      ],
+      "description": ""
+    },
+    "pet-library": {
+      "file": "pet-management/pet-library.png",
+      "route": "/?screen=pet_saya",
+      "marks": [
+        {
+          "number": 1,
+          "x": 0.05641025641025641,
+          "y": 0.10785693127962086,
+          "w": 0.39294871794871794,
+          "h": 0.05924170616113744
+        }
+      ],
+      "description": ""
+    },
+    "pet-search": {
+      "file": "pet-management/pet-search.png",
+      "route": "/?screen=pet_saya",
+      "marks": [
+        {
+          "number": 1,
+          "x": 0.05641025641025641,
+          "y": 0.6895734597156398,
+          "w": 0.8871794871794871,
+          "h": 0.05687203791469194
+        },
+        {
+          "number": 2,
+          "x": 0.05641025641025641,
+          "y": 0.7559241706161137,
+          "w": 0.1406650641025641,
+          "h": 0.052132701421800945
+        },
+        {
+          "number": 3,
+          "x": 0.2124599358974359,
+          "y": 0.7559241706161137,
+          "w": 0.14783653846153846,
+          "h": 0.052132701421800945
+        }
+      ],
+      "description": ""
+    },
+    "pet-category": {
+      "file": "pet-management/pet-category.png",
+      "route": "/?screen=pet_saya",
+      "marks": [
+        {
+          "number": 1,
+          "x": 0.05641025641025641,
+          "y": 0.22522956161137442,
+          "w": 0.8871794871794871,
+          "h": 0.2024585308056872
+        }
+      ],
+      "description": ""
+    },
+    "pet-main": {
+      "file": "pet-management/pet-main.png",
+      "route": "/?screen=pet_saya",
+      "marks": [
+        {
+          "number": 1,
+          "x": 0.08205128205128205,
+          "y": 0.6689314277251185,
+          "w": 0.8358974358974359,
+          "h": 0.02493705568720379
+        }
+      ],
+      "description": ""
+    },
+    "pet-additional-plant": {
+      "file": "pet-management/pet-additional-plant.png",
+      "route": "/?screen=pet_saya",
+      "marks": [
+        {
+          "number": 2,
+          "x": 0.16650641025641025,
+          "y": 0.7202495556872038,
+          "w": 0.21057692307692308,
+          "h": 0.02551095971563981
+        }
+      ],
+      "description": ""
+    },
+    "pet-additional-tomato": {
+      "file": "pet-management/pet-additional-tomato.png",
+      "route": "/?screen=pet_saya",
+      "marks": [
+        {
+          "number": 2,
+          "x": 0.16650641025641025,
+          "y": 0.7202495556872038,
+          "w": 0.21057692307692308,
+          "h": 0.02551095971563981
+        }
+      ],
+      "description": ""
+    },
+    "pet-additional-livestock": {
+      "file": "pet-management/pet-additional-livestock.png",
+      "route": "/?screen=pet_saya",
+      "marks": [
+        {
+          "number": 2,
+          "x": 0.08205128205128205,
+          "y": 0.6807797689573459,
+          "w": 0.8358974358974359,
+          "h": 0.02493705568720379
+        }
+      ],
+      "description": ""
+    },
+    "pet-group": {
+      "file": "pet-management/pet-group.png",
+      "route": "/?screen=pet_saya",
+      "marks": [
+        {
+          "number": 3,
+          "x": 0.05641025641025641,
+          "y": 0.40573163507109006,
+          "w": 0.8871794871794871,
+          "h": 0.05687203791469194
+        },
+        {
+          "number": 4,
+          "x": 0.05641025641025641,
+          "y": 0.7019401658767772,
+          "w": 0.8871794871794871,
+          "h": 0.05687203791469194
+        }
+      ],
+      "description": ""
+    },
+    "pet-save": {
+      "file": "pet-management/pet-save.png",
+      "route": "/?screen=pet_saya",
+      "marks": [
+        {
+          "number": 6,
+          "x": 0.05641025641025641,
+          "y": 0.8384922985781991,
+          "w": 0.05641025641025641,
+          "h": 0.026066350710900472
+        },
+        {
+          "number": 7,
+          "x": 0.05641025641025641,
+          "y": 0.914321682464455,
+          "w": 0.8871794871794871,
+          "h": 0.05781620260663507
+        }
+      ],
+      "description": ""
+    },
+    "pet-detail": {
+      "file": "pet-management/pet-detail.png",
+      "route": "/?screen=pet_saya",
+      "marks": [
+        {
+          "number": 1,
+          "x": 0.05641025641025641,
+          "y": 0.10422837677725119,
+          "w": 0.3341746794871795,
+          "h": 0.03324940758293839
+        },
+        {
+          "number": 2,
+          "x": 0.05641025641025641,
+          "y": 0.42890995260663506,
+          "w": 0.2956330128205128,
+          "h": 0.02551095971563981
+        }
+      ],
+      "description": ""
+    },
+    "pet-detail-actions": {
+      "file": "pet-management/pet-detail-actions.png",
+      "route": "/?screen=pet_saya",
+      "marks": [
+        {
+          "number": 1,
+          "x": 0.05641025641025641,
+          "y": 0.6124666765402843,
+          "w": 0.4307692307692308,
+          "h": 0.05924170616113744
+        },
+        {
+          "number": 2,
+          "x": 0.5128205128205128,
+          "y": 0.6835567239336493,
+          "w": 0.4307692307692308,
+          "h": 0.05924170616113744
+        }
+      ],
+      "description": ""
+    },
+    "pet-edit": {
+      "file": "pet-management/pet-edit.png",
+      "route": "/?screen=pet_saya",
+      "marks": [
+        {
+          "number": 2,
+          "x": 0.05641025641025641,
+          "y": 0.9292246741706162,
+          "w": 0.8871794871794871,
+          "h": 0.05687203791469194
+        }
+      ],
+      "description": ""
+    },
+    "pet-archive": {
+      "file": "pet-management/pet-archive.png",
+      "route": "/?screen=pet_saya",
+      "marks": [
+        {
+          "number": 3,
+          "x": 0.05641025641025641,
+          "y": 0.9123222748815166,
+          "w": 0.8871794871794871,
+          "h": 0.05924170616113744
+        }
+      ],
+      "description": ""
+    },
+    "pet-restore": {
+      "file": "pet-management/pet-restore.png",
+      "route": "/?screen=pet_saya",
+      "marks": [
+        {
+          "number": 4,
+          "x": 0.5128205128205128,
+          "y": 0.6183908471563981,
+          "w": 0.4307692307692308,
+          "h": 0.05924170616113744
+        }
+      ],
+      "description": ""
+    },
+    "pet-condition": {
+      "file": "pet-management/pet-condition.png",
+      "route": "/?screen=pet_saya",
+      "marks": [
+        {
+          "number": 2,
+          "x": 0.0938301282051282,
+          "y": 0.9174874111374408,
+          "w": 0.8123397435897436,
+          "h": 0.023696682464454975
+        }
+      ],
+      "description": ""
+    },
+    "care-actions": {
+      "file": "pet-management/care-actions.png",
+      "route": "/?screen=pet_saya",
+      "marks": [
+        {
+          "number": 1,
+          "x": 0.05641025641025641,
+          "y": 0.6198718898104265,
+          "w": 0.8871794871794871,
+          "h": 0.10143290876777251
+        }
+      ],
+      "description": ""
+    },
+    "care-record": {
+      "file": "pet-management/care-record.png",
+      "route": "/?screen=pet_saya",
+      "marks": [
+        {
+          "number": 2,
+          "x": 0.08974358974358974,
+          "y": 0.5377665876777251,
+          "w": 0.8205128205128205,
+          "h": 0.08530805687203792
+        },
+        {
+          "number": 3,
+          "x": 0.08974358974358974,
+          "y": 0.8122778436018957,
+          "w": 0.05641025641025641,
+          "h": 0.026066350710900472
+        }
+      ],
+      "description": ""
+    },
+    "journal": {
+      "file": "pet-management/journal.png",
+      "route": "/?screen=jurnal",
+      "marks": [
+        {
+          "number": 1,
+          "x": 0.05641025641025641,
+          "y": 0.11537322274881516,
+          "w": 0.8871794871794871,
+          "h": 0.05687203791469194
+        }
+      ],
+      "description": ""
+    },
+    "schedule-calendar": {
+      "file": "schedules/schedule-calendar.png",
+      "route": "/?screen=jadwal",
+      "marks": [
+        {
+          "number": 1,
+          "x": 0.6584535256410257,
+          "y": 0.014218009478672985,
+          "w": 0.28513621794871796,
+          "h": 0.052132701421800945
+        },
+        {
+          "number": 2,
+          "x": 0.05641025641025641,
+          "y": 0.12677725118483413,
+          "w": 0.8871794871794871,
+          "h": 0.05687203791469194
+        },
+        {
+          "number": 3,
+          "x": 0.8015625,
+          "y": 0.23505998222748814,
+          "w": 0.11282051282051282,
+          "h": 0.052132701421800945
+        }
+      ],
+      "description": ""
+    },
+    "tutorial-library": {
+      "file": "cultivation-tutorials/tutorial-library.png",
+      "route": "/?screen=tutorial_budidaya",
+      "marks": [
+        {
+          "number": 1,
+          "x": 0.16919070512820514,
+          "y": 0.2546652843601896,
+          "w": 0.7369791666666666,
+          "h": 0.054502369668246446
+        },
+        {
+          "number": 2,
+          "x": 0.05641025641025641,
+          "y": 0.3785730154028436,
+          "w": 0.8871794871794871,
+          "h": 0.13686685426540285
+        }
+      ],
+      "description": ""
+    },
+    "tutorial-player": {
+      "file": "cultivation-tutorials/tutorial-player.png",
+      "route": "/?screen=tutorial_budidaya&species=sorgum",
+      "marks": [
+        {
+          "number": 1,
+          "x": 0.05641025641025641,
+          "y": 0.629480154028436,
+          "w": 0.8871794871794871,
+          "h": 0.02843601895734597
+        },
+        {
+          "number": 2,
+          "x": 0.1671474358974359,
+          "y": 0.7894882997630331,
+          "w": 0.17083333333333334,
+          "h": 0.026066350710900472
+        }
+      ],
+      "description": ""
+    },
+    "tutorial-controls": {
+      "file": "cultivation-tutorials/tutorial-controls.png",
+      "route": "/?screen=tutorial_budidaya&species=sorgum",
+      "marks": [
+        {
+          "number": 3,
+          "x": 0.4358974358974359,
+          "y": 0.5232523696682464,
+          "w": 0.32431891025641024,
+          "h": 0.052132701421800945
+        },
+        {
+          "number": 4,
+          "x": 0.05641025641025641,
+          "y": 0.5232523696682464,
+          "w": 0.358974358974359,
+          "h": 0.052132701421800945
+        }
+      ],
+      "description": ""
+    },
+    "tutorial-steps": {
+      "file": "cultivation-tutorials/tutorial-steps.png",
+      "route": "/?screen=tutorial_budidaya&species=sorgum",
+      "marks": [
+        {
+          "number": 1,
+          "x": 0.05641025641025641,
+          "y": 0.6703754443127962,
+          "w": 0.3232772435897436,
+          "h": 0.05924170616113744
+        },
+        {
+          "number": 2,
+          "x": 0.6567307692307692,
+          "y": 0.6703754443127962,
+          "w": 0.28685897435897434,
+          "h": 0.05924170616113744
+        }
+      ],
+      "description": ""
+    },
+    "tutorial-finish": {
+      "file": "cultivation-tutorials/tutorial-finish.png",
+      "route": "/?screen=tutorial_budidaya&species=sorgum&step=sorgum.panen",
+      "marks": [
+        {
+          "number": 3,
+          "x": 0.48020833333333335,
+          "y": 0.6703199052132701,
+          "w": 0.4633814102564103,
+          "h": 0.05924170616113744
+        }
+      ],
+      "description": ""
+    },
+    "tutorial-progress": {
+      "file": "cultivation-tutorials/tutorial-progress.png",
+      "route": "/?screen=tutorial_budidaya&species=sorgum&step=selesai",
+      "marks": [
+        {
+          "number": 4,
+          "x": 0.05641025641025641,
+          "y": 0.08956605450236967,
+          "w": 0.8871794871794871,
+          "h": 0.035026658767772514
+        }
+      ],
+      "description": ""
+    },
+    "tutorial-pending": {
+      "file": "cultivation-tutorials/tutorial-pending.png",
+      "route": "/?screen=tutorial_budidaya&species=bebek",
+      "marks": [
+        {
+          "number": 2,
+          "x": 0.09743589743589744,
+          "y": 0.19472008293838863,
+          "w": 0.8051282051282052,
+          "h": 0.05687203791469194
+        }
+      ],
+      "description": ""
+    },
+    "tutorial-written": {
+      "file": "cultivation-tutorials/tutorial-written.png",
+      "route": "/?screen=tutorial_budidaya&species=petelur",
+      "marks": [
+        {
+          "number": 1,
+          "x": 0.05641025641025641,
+          "y": 0.1151510663507109,
+          "w": 0.8871794871794871,
+          "h": 0.035026658767772514
+        }
+      ],
+      "description": ""
+    },
+    "chat-start": {
+      "file": "tanya-tani/chat-start.png",
+      "route": "/?screen=chat_ai",
+      "marks": [
+        {
+          "number": 1,
+          "x": 0.05641025641025641,
+          "y": 0.46893513033175355,
+          "w": 0.43333333333333335,
+          "h": 0.05687203791469194
+        },
+        {
+          "number": 2,
+          "x": 0.18461538461538463,
+          "y": 0.8329383886255924,
+          "w": 0.6307692307692307,
+          "h": 0.058056872037914695
+        },
+        {
+          "number": 3,
+          "x": 0.8358974358974359,
+          "y": 0.8341232227488151,
+          "w": 0.12307692307692308,
+          "h": 0.05687203791469194
+        }
+      ],
+      "description": ""
+    },
+    "chat-answer": {
+      "file": "tanya-tani/chat-answer.png",
+      "route": "/?screen=chat_ai",
+      "marks": [
+        {
+          "number": 4,
+          "x": 0.18461538461538463,
+          "y": 0.8329383886255924,
+          "w": 0.6307692307692307,
+          "h": 0.058056872037914695
+        }
+      ],
+      "description": "Jawaban Panduan lokal dari backend terisolasi."
+    },
+    "chat-photo-picker": {
+      "file": "tanya-tani/chat-photo-picker.png",
+      "route": "/?screen=chat_ai",
+      "marks": [
+        {
+          "number": 1,
+          "x": 0.05641025641025641,
+          "y": 0.7215639810426541,
+          "w": 0.8871794871794871,
+          "h": 0.09893364928909952
+        },
+        {
+          "number": 2,
+          "x": 0.05641025641025641,
+          "y": 0.832345971563981,
+          "w": 0.8871794871794871,
+          "h": 0.09893364928909952
+        }
+      ],
+      "description": "Pemilih sumber foto dirender oleh aplikasi. Kamera perangkat fisik belum diuji."
+    },
+    "chat-photo-details": {
+      "file": "tanya-tani/chat-photo-details.png",
+      "route": "/?screen=chat_ai",
+      "marks": [
+        {
+          "number": 3,
+          "x": 0.10256410256410256,
+          "y": 0.3233486374407583,
+          "w": 0.7948717948717948,
+          "h": 0.058056872037914695
+        },
+        {
+          "number": 4,
+          "x": 0.10256410256410256,
+          "y": 0.44005479857819907,
+          "w": 0.7948717948717948,
+          "h": 0.058056872037914695
+        },
+        {
+          "number": 5,
+          "x": 0.10256410256410256,
+          "y": 0.7754369075829384,
+          "w": 0.7948717948717948,
+          "h": 0.06042654028436019
+        }
+      ],
+      "description": "Ilustrasi proyek sebagai lampiran contoh. Layanan analisis eksternal dinonaktifkan."
+    },
+    "chat-history": {
+      "file": "tanya-tani/chat-history.png",
+      "route": "/?screen=chat_history",
+      "marks": [
+        {
+          "number": 2,
+          "x": 0.04871794871794872,
+          "y": 0.3755924170616114,
+          "w": 0.9025641025641026,
+          "h": 0.1646919431279621
+        }
+      ],
+      "description": ""
+    },
+    "profile": {
+      "file": "profile/profile.png",
+      "route": "/?screen=pengaturan",
+      "marks": [
+        {
+          "number": 1,
+          "x": 0.19487179487179487,
+          "y": 0.023215343601895734,
+          "w": 0.524198717948718,
+          "h": 0.030694609004739335
+        },
+        {
+          "number": 2,
+          "x": 0.3076923076923077,
+          "y": 0.2570534656398104,
+          "w": 0.34202724358974357,
+          "h": 0.052132701421800945
+        }
+      ],
+      "description": ""
+    },
+    "profile-edit": {
+      "file": "profile/profile-edit.png",
+      "route": "/?screen=edit_profile",
+      "marks": [
+        {
+          "number": 1,
+          "x": 0.19743589743589743,
+          "y": 0.3240521327014218,
+          "w": 0.6794871794871795,
+          "h": 0.05924170616113744
+        },
+        {
+          "number": 2,
+          "x": 0.19743589743589743,
+          "y": 0.45023696682464454,
+          "w": 0.6794871794871795,
+          "h": 0.05924170616113744
+        },
+        {
+          "number": 3,
+          "x": 0.08974358974358974,
+          "y": 0.8909952606635071,
+          "w": 0.8205128205128205,
+          "h": 0.061611374407582936
+        }
+      ],
+      "description": ""
+    },
+    "preferences": {
+      "file": "profile/preferences.png",
+      "route": "/?screen=pengaturan",
+      "marks": [
+        {
+          "number": 1,
+          "x": 0.046153846153846156,
+          "y": 0.3601340343601896,
+          "w": 0.9076923076923077,
+          "h": 0.027510367298578198
+        },
+        {
+          "number": 2,
+          "x": 0.782051282051282,
+          "y": 0.8202939869668247,
+          "w": 0.13333333333333333,
+          "h": 0.052132701421800945
+        }
+      ],
+      "description": ""
+    },
+    "profile-logout": {
+      "file": "profile/profile-logout.png",
+      "route": "/?screen=pengaturan",
+      "marks": [
+        {
+          "number": 1,
+          "x": 0.5128205128205128,
+          "y": 0.9158767772511849,
+          "w": 0.43333333333333335,
+          "h": 0.05924170616113744
+        }
+      ],
+      "description": ""
+    },
+    "admin-login": {
+      "file": "administrator/admin-login.png",
+      "route": "/admin/login",
+      "marks": [
+        {
+          "number": 1,
+          "x": 0.053064903846153845,
+          "y": 0.45859375,
+          "w": 0.323828125,
+          "h": 0.06
+        },
+        {
+          "number": 2,
+          "x": 0.053064903846153845,
+          "y": 0.5725390625,
+          "w": 0.323828125,
+          "h": 0.06
+        },
+        {
+          "number": 3,
+          "x": 0.053064903846153845,
+          "y": 0.6575390625,
+          "w": 0.323828125,
+          "h": 0.06125
+        }
+      ],
+      "description": ""
+    },
+    "admin-dashboard": {
+      "file": "administrator/admin-dashboard.png",
+      "route": "/admin",
+      "marks": [
+        {
+          "number": 1,
+          "x": 0.2552436440677966,
+          "y": 0.11996951219512195,
+          "w": 0.35370762711864406,
+          "h": 0.038147865853658536
+        },
+        {
+          "number": 2,
+          "x": 0.013559322033898305,
+          "y": 0.529592225609756,
+          "w": 0.18728813559322033,
+          "h": 0.05975609756097561
+        }
+      ],
+      "description": ""
+    },
+    "admin-members": {
+      "file": "administrator/admin-members.png",
+      "route": "/admin/members",
+      "marks": [
+        {
+          "number": 1,
+          "x": 0.7617319915254237,
+          "y": 0.14226371951219513,
+          "w": 0.19827860169491526,
+          "h": 0.05609756097560976
+        }
+      ],
+      "description": ""
+    },
+    "admin-member-form": {
+      "file": "administrator/admin-member-form.png",
+      "route": "/admin/members",
+      "marks": [
+        {
+          "number": 2,
+          "x": 0.26949152542372884,
+          "y": 0.8472942073170732,
+          "w": 0.4610169491525424,
+          "h": 0.05609756097560976
+        }
+      ],
+      "description": ""
+    },
+    "admin-category": {
+      "file": "administrator/admin-category.png",
+      "route": "/admin/categories",
+      "marks": [
+        {
+          "number": 1,
+          "x": 0.27558262711864406,
+          "y": 0.5595274390243903,
+          "w": 0.6640889830508474,
+          "h": 0.05609756097560976
+        }
+      ],
+      "description": ""
+    },
+    "admin-species": {
+      "file": "administrator/admin-species.png",
+      "route": "/admin/pets",
+      "marks": [
+        {
+          "number": 2,
+          "x": 0.6152542372881356,
+          "y": 0.6551448170731707,
+          "w": 0.020338983050847456,
+          "h": 0.02926829268292683
+        }
+      ],
+      "description": ""
+    },
+    "admin-media": {
+      "file": "administrator/admin-media.png",
+      "route": "/admin/pets",
+      "marks": [
+        {
+          "number": 1,
+          "x": 0.27558262711864406,
+          "y": 0.43441310975609754,
+          "w": 0.6640889830508474,
+          "h": 0.06097560975609756
+        }
+      ],
+      "description": ""
+    },
+    "admin-guides": {
+      "file": "administrator/admin-guides.png",
+      "route": "/admin/guides",
+      "marks": [
+        {
+          "number": 2,
+          "x": 0.27558262711864406,
+          "y": 0.6706935975609756,
+          "w": 0.3244173728813559,
+          "h": 0.05609756097560976
+        }
+      ],
+      "description": ""
+    },
+    "bulk-choices": {
+      "file": "pet-management/bulk-choices.png",
+      "route": "/?screen=pet_saya",
+      "marks": [
+        {
+          "number": 1,
+          "x": 0.05641025641025641,
+          "y": 0.04287618483412322,
+          "w": 0.8871794871794871,
+          "h": 0.05687203791469194
+        },
+        {
+          "number": 2,
+          "x": 0.649198717948718,
+          "y": 0.23600414691943128,
+          "w": 0.29439102564102565,
+          "h": 0.052132701421800945
+        }
+      ],
+      "description": ""
+    },
+    "bulk-save": {
+      "file": "pet-management/bulk-save.png",
+      "route": "/?screen=pet_saya",
+      "marks": [
+        {
+          "number": 3,
+          "x": 0.05641025641025641,
+          "y": 0.8366780213270142,
+          "w": 0.05641025641025641,
+          "h": 0.026066350710900472
+        },
+        {
+          "number": 4,
+          "x": 0.05641025641025641,
+          "y": 0.9125074052132701,
+          "w": 0.8871794871794871,
+          "h": 0.05924170616113744
+        }
+      ],
+      "description": ""
+    },
+    "schedule-add": {
+      "file": "schedules/schedule-add.png",
+      "route": "/?screen=jadwal",
+      "marks": [
+        {
+          "number": 1,
+          "x": 0.08974358974358974,
+          "y": 0.20734597156398105,
+          "w": 0.8205128205128205,
+          "h": 0.05687203791469194
+        },
+        {
+          "number": 2,
+          "x": 0.08974358974358974,
+          "y": 0.3771845379146919,
+          "w": 0.8205128205128205,
+          "h": 0.05687203791469194
+        }
+      ],
+      "description": ""
+    },
+    "schedule-repeat": {
+      "file": "schedules/schedule-repeat.png",
+      "route": "/?screen=jadwal",
+      "marks": [
+        {
+          "number": 3,
+          "x": 0.08974358974358974,
+          "y": 0.578125,
+          "w": 0.8205128205128205,
+          "h": 0.05687203791469194
+        },
+        {
+          "number": 4,
+          "x": 0.08974358974358974,
+          "y": 0.6785952310426541,
+          "w": 0.8205128205128205,
+          "h": 0.05687203791469194
+        }
+      ],
+      "description": ""
+    },
+    "schedule-save": {
+      "file": "schedules/schedule-save.png",
+      "route": "/?screen=jadwal",
+      "marks": [
+        {
+          "number": 5,
+          "x": 0.08974358974358974,
+          "y": 0.8202939869668247,
+          "w": 0.05641025641025641,
+          "h": 0.026066350710900472
+        },
+        {
+          "number": 6,
+          "x": 0.05641025641025641,
+          "y": 0.9233745556872038,
+          "w": 0.8871794871794871,
+          "h": 0.05924170616113744
+        }
+      ],
+      "description": ""
+    },
+    "schedule-month": {
+      "file": "schedules/schedule-month.png",
+      "route": "/?screen=jadwal",
+      "marks": [
+        {
+          "number": 1,
+          "x": 0,
+          "y": 0.25349896327014215,
+          "w": 1,
+          "h": 0.7465010367298578
+        }
+      ],
+      "description": ""
+    },
+    "schedule-filters": {
+      "file": "schedules/schedule-filters.png",
+      "route": "/?screen=jadwal",
+      "marks": [
+        {
+          "number": 2,
+          "x": 0.5266826923076923,
+          "y": 0.6527695497630331,
+          "w": 0.4169070512820513,
+          "h": 0.052132701421800945
+        }
+      ],
+      "description": ""
+    },
+    "schedule-occurrence": {
+      "file": "schedules/schedule-occurrence.png",
+      "route": "/?screen=jadwal",
+      "marks": [
+        {
+          "number": 3,
+          "x": 0.05641025641025641,
+          "y": 0.8677799170616114,
+          "w": 0.4307692307692308,
+          "h": 0.08482671800947868
+        }
+      ],
+      "description": ""
+    },
+    "weather": {
+      "file": "schedules/weather.png",
+      "route": "/?screen=beranda",
+      "marks": [
+        {
+          "number": 1,
+          "x": 0.05641025641025641,
+          "y": 0.0971563981042654,
+          "w": 0.29735576923076923,
+          "h": 0.034360189573459717
+        },
+        {
+          "number": 2,
+          "x": 0.7040064102564103,
+          "y": 0.16587677725118483,
+          "w": 0.23958333333333334,
+          "h": 0.052132701421800945
+        }
+      ],
+      "description": "Prakiraan contoh dengan respons lokal."
+    },
+    "notifications": {
+      "file": "schedules/notifications.png",
+      "route": "/?screen=beranda",
+      "marks": [
+        {
+          "number": 1,
+          "x": 0.05641025641025641,
+          "y": 0.5423451645114411,
+          "w": 0.24731570512820514,
+          "h": 0.03324940758293839
+        }
+      ],
+      "description": ""
+    }
+  }
+}
