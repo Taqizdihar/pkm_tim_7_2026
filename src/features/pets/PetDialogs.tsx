@@ -8,7 +8,8 @@ import {PET_CATEGORIES,PET_CATEGORY_ICONS,PetVisual,petDescription,quantityLabel
 import {useTutorialScene} from '../tutorial/tutorialScene.ts';
 import {HabitatBackground} from '../environment/HabitatBackground.tsx';
 import {speciesDisplayName} from '../../../backend/src/modules/catalog/species-name.ts';
-import {catalogImages,catalogPetType,pendingCultivationGuide,type Catalog} from '../../data/catalog.ts';
+import {catalogCategoryIndex,catalogImages,pendingCultivationGuide,type Catalog} from '../../data/catalog.ts';
+import {resolvePetCategory} from '../../../backend/src/modules/catalog/pet-types.ts';
 
 export type PetMutation=(path:string,method:'POST'|'PATCH'|'PUT',body:unknown,message?:string)=>Promise<MemberBootstrap>;
 export function useRequestId(){
@@ -18,12 +19,22 @@ export function useRequestId(){
 export function PetDialogFrame({title,children,onClose,busy=false}:{title:string;children:ReactNode;onClose:()=>void;busy?:boolean}){
   const id=useId();return <Dialog className="pet-dialog" labelledBy={id} dismissible={!busy} onClose={onClose}><div className="dialog-top"><h2 id={id} tabIndex={-1}>{title}</h2><button type="button" className="icon-button" disabled={busy} onClick={onClose} aria-label={`Tutup ${title.toLowerCase()}`}><X size={21}/></button></div>{children}</Dialog>;
 }
-interface Choice {slug:string;name:string;type:PetType;images:Record<string,string>;note?:string;additional?:boolean;hasGuide:boolean}
+interface Choice {
+  slug:string;name:string;type:PetType;images:Record<string,string>;categoryName:string;note?:string;
+  description?:string|null;additional?:boolean;hasGuide:boolean;
+  subgroup?:{id:string;label:string;order:number};
+}
 function catalogChoices(value:Catalog):Choice[]{
+  const categories=catalogCategoryIndex(value.categories);
   return value.species.flatMap(s=>{
-    const type=catalogPetType(value.categories,s.categoryId);
-    return type&&s.available!==false?[{slug:s.slug,name:speciesDisplayName(s.slug,s.name),type,images:catalogImages(s.media),
-      note:s.shortNote??undefined,additional:s.additional,hasGuide:!!s.guides?.length}]:[];
+    const {type,active}=resolvePetCategory(categories,s.categoryId);
+    if (!type || !active || s.available===false) return [];
+    const category=categories.get(s.categoryId);
+    const categoryName=category?.name || s.categoryName || PET_CATEGORIES[type];
+    const subgroup=category?.parentId && categoryName!==PET_CATEGORIES[type]
+      ? {id:category.id,label:categoryName,order:category.sortOrder??0}:undefined;
+    return [{slug:s.slug,name:speciesDisplayName(s.slug,s.name),type,images:catalogImages(s.media),categoryName,subgroup,
+      note:s.shortNote||s.description||undefined,description:s.description||s.shortNote,additional:s.additional,hasGuide:!!s.guides?.length}];
   });
 }
 
@@ -31,10 +42,12 @@ export function PetForm({pet,type='tunas',initialSpecies,mutate,onClose,onCreate
   const tutorial = useTutorialScene();
   const confirming = !!pet && !pet.ownershipConfirmed;
   const [category,setCategory] = useState(type);
+  const [subgroup,setSubgroup] = useState('');
   const [choices,setChoices] = useState<Choice[]>([]);
   const [species,setSpecies] = useState(initialSpecies ?? '');
   const [search,setSearch] = useState('');
   const [loaded,setLoaded] = useState(!!pet);
+  const [bundledGuides,setBundledGuides] = useState<Set<string>>();
   const [nickname,setNickname] = useState(pet?.nickname || '');
   const [mode,setMode] = useState<'individual'|'group'>(pet?.petMode || (tutorial?.panel==='add-group'?'group':'individual'));
   const [catalogAttempt,setCatalogAttempt] = useState(0);
@@ -46,6 +59,15 @@ export function PetForm({pet,type='tunas',initialSpecies,mutate,onClose,onCreate
   const submitting = useRef(false);
   const choiceId = useId();
   const requestId = useRequestId();
+
+  useEffect(()=>{
+    if (pet) return;
+    let active=true;
+    void import('../../../backend/src/content/cultivation.ts').then(({cultivationTutorials,writtenCultivationGuides})=>{
+      if (active) setBundledGuides(new Set([...cultivationTutorials,...writtenCultivationGuides].map(guide=>guide.slug)));
+    }).catch(()=>{});
+    return ()=>{active=false;};
+  },[pet]);
 
   useEffect(() => {
     if (pet) return;
@@ -63,10 +85,15 @@ export function PetForm({pet,type='tunas',initialSpecies,mutate,onClose,onCreate
   }, [pet,catalogAttempt,initialSpecies]);
 
   const options = choices.filter(choice => choice.type === category);
+  const subgroups = [...new Map(options.flatMap(choice=>choice.subgroup?[[choice.subgroup.id,choice.subgroup] as const]:[])).values()]
+    .sort((a,b)=>a.order-b.order||a.label.localeCompare(b.label,'id-ID'));
   const query = search.trim().toLocaleLowerCase('id-ID');
-  const shownOptions = options.filter(choice=>`${choice.name} ${choice.note??''}`.toLocaleLowerCase('id-ID').includes(query));
-  const selected = options.find(choice => choice.slug === species) || (!query ? options[0] : undefined);
+  const shownOptions = options.filter(choice=>(!subgroup||choice.subgroup?.id===subgroup)&&
+    `${choice.name} ${choice.categoryName} ${choice.note??''}`.toLocaleLowerCase('id-ID').includes(query));
+  const selected = shownOptions.find(choice => choice.slug === species) || (!query ? shownOptions[0] : undefined);
+  const preparing = selected && !selected.hasGuide && (selected.additional || (bundledGuides&&!bundledGuides.has(selected.slug)));
   const previewSpecies = pet?.species || selected;
+  const previewCategory = previewSpecies?.type ? PET_CATEGORIES[previewSpecies.type] : undefined;
   const plant = (previewSpecies?.type || category) === 'tunas';
   const previewQuantity = mode === 'individual' ? 1 : Number(quantity);
   const validPreviewQuantity = Number.isInteger(previewQuantity) && previewQuantity >= 1 && previewQuantity <= 1000000;
@@ -101,7 +128,7 @@ export function PetForm({pet,type='tunas',initialSpecies,mutate,onClose,onCreate
             {(Object.entries(PET_CATEGORIES) as [PetType,string][]).map(([key,label]) => {
               const Icon = PET_CATEGORY_ICONS[key];
               return <label key={key} className={category === key ? 'is-selected' : ''}>
-                <input type="radio" name="pet-category" value={key} checked={category === key} onChange={() => {setCategory(key);setSpecies('');setSearch('');}} />
+                <input type="radio" name="pet-category" value={key} checked={category === key} onChange={() => {setCategory(key);setSubgroup('');setSpecies('');setSearch('');}} />
                 <Icon size={22} aria-hidden="true" /><span>{label}</span>
               </label>;
             })}
@@ -109,8 +136,12 @@ export function PetForm({pet,type='tunas',initialSpecies,mutate,onClose,onCreate
         </fieldset>
         <fieldset className="pet-visual-options" disabled={busy || !loaded} data-tour="add-pet.species">
           <legend>Jenis budidaya</legend>
+          {subgroups.length>0&&<div className="pet-category-filters" role="group" aria-label="Subkategori">
+            {[{id:'',label:'Semua jenis'},...subgroups].map(group=><button type="button" key={group.id} aria-pressed={subgroup===group.id}
+              onClick={()=>{setSubgroup(group.id);setSpecies('');}}>{group.label}</button>)}
+          </div>}
           {!!options.length && <label className="pet-catalog-search">Cari jenis budidaya
-            <input type="search" value={search} maxLength={100} placeholder="Contoh: Tomat" onChange={event=>{setSearch(event.target.value);setSpecies('');}} />
+            <input type="search" value={search} maxLength={100} placeholder="Cari nama jenis" onChange={event=>setSearch(event.target.value)} />
           </label>}
           <div className="pet-species-options">
             {shownOptions.map(choice => <label key={choice.slug} className={selected?.slug === choice.slug ? 'is-selected' : ''}>
@@ -137,12 +168,15 @@ export function PetForm({pet,type='tunas',initialSpecies,mutate,onClose,onCreate
         <div className="pet-form-preview__copy">
           <span className="pet-form-preview__label">Pratinjau Pet</span>
           <strong>{nickname.trim() || previewSpecies.name}</strong>
-          <span>{previewSpecies.name}</span>
+          {nickname.trim()&&nickname.trim()!==previewSpecies.name&&<span>{previewSpecies.name}</span>}
+          <span>{[...new Set([previewCategory,previewSpecies.categoryName].filter(Boolean))].join(' · ')}
+            {previewSpecies.additional && ' · Jenis tambahan'}</span>
+          {previewSpecies.description&&<p>{previewSpecies.description}</p>}
           <span>{mode === 'individual' ? (plant ? 'Satu tanaman' : 'Satu ekor') : 'Kelompok'} · {validPreviewQuantity ? quantityLabel({species:previewSpecies,quantity:previewQuantity}) : 'Isi jumlah kelompok'}</span>
           {pet && <small>Jenis budidaya tetap</small>}
         </div>
       </section>}
-      {!pet&&selected?.additional&&!selected.hasGuide&&<p className="pet-help">{pendingCultivationGuide}</p>}
+      {!pet&&preparing&&<p className="pet-help">{pendingCultivationGuide}</p>}
       <label data-tour="add-pet.name">Nama Pet <span className="pet-help" id={`${choiceId}-nickname`}>(opsional)</span>
         <input aria-label="Nama Pet" aria-describedby={`${choiceId}-nickname`} maxLength={120} value={nickname} disabled={busy}
         placeholder={previewSpecies?.name ?? 'Nama panggilan Pet'} onChange={event=>setNickname(event.target.value)} /></label>

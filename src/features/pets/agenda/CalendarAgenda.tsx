@@ -156,11 +156,11 @@ export function CalendarAgenda({version,pets,petId,timezone,evaluatedAt,initialD
         </select></label>
       </div>
       {mixedZones&&<p className="pet-help">Waktu mengikuti zona tiap Pet.</p>}
-      {shown.length>0?<div data-tour="schedule.timeline"><OccurrenceList items={shown} onOpen={onOpen} timeline/></div>:
+      {shown.length>0?<div data-tour="schedule.timeline"><OccurrenceList items={shown} pets={pets} onOpen={onOpen} timeline/></div>:
         range.data&&daysActivities.length>0?<p className="pet-help">Tidak ada kegiatan dengan status ini.</p>:null}
     </section>
     {older.length>0&&(filter==='all'||filter==='open'||filter==='overdue')&&<section className="agenda-activities" aria-label="Kegiatan sebelumnya">
-      <h2>Sebelumnya, masih perlu dicatat</h2><OccurrenceList items={older} onOpen={onOpen} timeline/>
+      <h2>Sebelumnya, masih perlu dicatat</h2><OccurrenceList items={older} pets={pets} onOpen={onOpen} timeline/>
     </section>}
     </div>
     {(picker||tutorial?.panel==='calendar')&&<MonthPicker selected={selected} today={today} maxDate={maxDate} petId={petId} version={version}

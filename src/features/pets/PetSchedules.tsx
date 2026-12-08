@@ -8,7 +8,7 @@ import type {CareOccurrence} from '../../api/careConditionTypes.ts';
 import {CalendarAgenda} from './agenda/CalendarAgenda.tsx';
 import type {CareSlot} from '../../data/care.ts';
 import {PetDialogFrame,type PetMutation} from './PetDialogs.tsx';
-import {petDescription} from './PetVisual.tsx';
+import {PetVisual,petDescription,quantityLabel} from './PetVisual.tsx';
 import {fetchPetPlan} from './PetCarePlan.tsx';
 import {defaultRule,GraceFields,localDay,longDate,recurrenceLabel,RuleFields,TimezoneField,timezoneLabel} from '../care-planning/rules.tsx';
 import {JAKARTA_TIME_ZONE} from '../../utils/dateTime.ts';
@@ -17,7 +17,7 @@ const effective = (entry:InstanceSchedule)=>entry.effective??entry.enabled;
 export const scheduleDone = (entry:InstanceSchedule,today:string)=>entry.rule?.taskKind!=='check'&&entry.doneOn===(entry.localDay??today);
 const availableToday=(entry:InstanceSchedule)=>effective(entry)&&(entry.eligibleToday??true);
 
-export function InstanceScheduleItems({entries,today,onComplete,onEdit}:{entries:InstanceSchedule[];today:string;
+export function InstanceScheduleItems({entries,pets,today,onComplete,onEdit}:{entries:InstanceSchedule[];pets:Cultivation[];today:string;
   onComplete?:(entry:InstanceSchedule)=>Promise<unknown>;onEdit?:(entry:InstanceSchedule)=>void}){
   const [busy,setBusy]=useState<string|null>(null),[error,setError]=useState('');
   const complete=async(entry:InstanceSchedule)=>{
@@ -26,13 +26,17 @@ export function InstanceScheduleItems({entries,today,onComplete,onEdit}:{entries
     catch(e) {setError((e as Error).message);}
     finally {setBusy(null);}
   };
+  const byId=new Map(pets.map(pet=>[pet.id,pet]));
   return <div className="pet-schedule-list">{entries.map(s=>{
     const done=scheduleDone(s,today),blocked=s.petStatus!=='active'||!s.ownershipConfirmed;
     const check=s.rule?.taskKind==='check',active=effective(s);
+    const pet=byId.get(s.cultivationId);
     return <article key={s.id} className={`pet-schedule ${done?'is-done':''}`}>
       <span className="pet-schedule-time"><Clock3 size={18}/>{s.time}{s.timezone&&<small>{timezoneLabel(s.timezone)}</small>}</span>
-      <div className="pet-schedule-copy"><h3>{s.rule?.label||s.actionLabel} · {s.nickname}</h3>
-        <p>{s.speciesName} · {s.quantity.toLocaleString('id-ID')}</p>
+      <div className="pet-schedule-copy"><div className="pet-record-identity">
+        {pet&&<PetVisual pet={pet} compact/>}<div><h3>{s.rule?.label||s.actionLabel} · {s.nickname}</h3>
+          <p>{s.speciesName} · {pet?quantityLabel({species:pet.species,quantity:s.quantity}):s.quantity.toLocaleString('id-ID')}</p></div>
+      </div>
         <p>{s.phase9b?'Jadwal sendiri · ':''}{s.rule?recurrenceLabel(s.rule):'Setiap hari'}{active?'':' · Dijeda'}</p>
         {check&&<small>Pemeriksaan kondisi</small>}{s.rule?.instructions&&<p>{s.rule.instructions}</p>}
         {blocked&&<small>{s.petStatus==='archived'?'Pet diarsipkan':'Pet perlu dikonfirmasi'}</small>}
@@ -47,15 +51,16 @@ export function InstanceScheduleItems({entries,today,onComplete,onEdit}:{entries
 }
 
 function DefaultScheduleItems({entries,pets}:{entries:CareDefinition[];pets:Cultivation[]}) {
-  const names=new Map(pets.map(p=>[p.id,p.nickname]));
-  return <div className="pet-schedule-list">{entries.map(d=><article key={d.key} className="pet-schedule">
+  const byId=new Map(pets.map(pet=>[pet.id,pet]));
+  return <div className="pet-schedule-list">{entries.map(d=>{const pet=byId.get(d.cultivationId);return <article key={d.key} className="pet-schedule">
     <span className="pet-schedule-time"><Clock3 size={18}/>{d.time}<small>{timezoneLabel(d.timezone)}</small></span>
-    <div className="pet-schedule-copy"><h3>{d.label} · {names.get(d.cultivationId)}</h3>
+    <div className="pet-schedule-copy"><div className="pet-record-identity">{pet&&<PetVisual pet={pet} compact/>}
+      <h3>{d.label}{pet&&` · ${pet.nickname}`}</h3></div>
       <p>Jadwal bawaan · {recurrenceLabel(d)}</p>
       <small>{d.taskKind==='check'?'Pemeriksaan kondisi':'Perawatan langsung'}</small>
       {d.instructions&&<p>{d.instructions}</p>}
     </div>
-  </article>)}</div>;
+  </article>;})}</div>;
 }
 
 export function PetSchedules({pets,schedules,defaults=[],plans=[],timezone=JAKARTA_TIME_ZONE,today,ready,planning=false,initialPetId,
@@ -101,7 +106,7 @@ export function PetSchedules({pets,schedules,defaults=[],plans=[],timezone=JAKAR
     </div>}
     <section className="schedule-definition-lists" data-tour="schedule.activity-list" aria-label="Daftar jadwal">
       {defaultEntries.length>0&&<DefaultScheduleItems entries={defaultEntries} pets={pets}/>}
-      {entries.length>0&&<InstanceScheduleItems entries={entries} today={today} onComplete={agenda||conditionStatus==='incompatible'?undefined:onComplete}
+      {entries.length>0&&<InstanceScheduleItems entries={entries} pets={pets} today={today} onComplete={agenda||conditionStatus==='incompatible'?undefined:onComplete}
         onEdit={conditionStatus==='incompatible'?undefined:setEditor}/>}
       {!entries.length&&!defaultEntries.length&&<div className="pet-empty"><h2>Belum ada jadwal sesuai pilihan</h2></div>}
     </section>
@@ -186,7 +191,7 @@ function InstanceScheduleEditor({entry,pets,initialPetId,initialSlot,accountTime
         <label>Pet<select required disabled={!!entry} value={petId} onChange={e=>{setPetId(e.target.value);setSlot('');setPlan(undefined);setRule(defaultRule());setRuleEdited(false);setTimezoneEdited(false);}}>
           {(original&&!eligible.some(p=>p.id===original.id)?[original,...eligible]:eligible).map(p=><option key={p.id} value={p.id}>{p.nickname} · {p.species.name}</option>)}
         </select></label>
-        {pet&&<p className="pet-help">{petDescription(pet)}</p>}
+        {pet&&<div className="pet-record-identity"><PetVisual pet={pet} compact/><p className="pet-help">{petDescription(pet)}</p></div>}
         <label>Perawatan<select required disabled={!!entry} value={action?.slot||''} onChange={e=>{setSlot(e.target.value as CareSlot);setRule(defaultRule());setRuleEdited(false);}}>
           {pet?.species.careActions.map(a=><option value={a.slot} key={a.associationId}>{a.label}</option>)}
         </select></label>

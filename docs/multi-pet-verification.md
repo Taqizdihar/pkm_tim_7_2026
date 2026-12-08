@@ -6,13 +6,29 @@
 
 Catalog `species` describes a shared kind of cultivation. An owned Pet is one `user_cultivations` record, identified everywhere by its string BIGINT ID. Multiple members and multiple Pets of the same species are independent. Individual mode always represents one plant/animal; group mode represents 1–1,000,000. Quantity describes the current physical group; it never multiplies effects, activities or points.
 
-New accounts have no Pets. Category changes, selection, opening care, and scheduling never create cultivation records. Pet creation is an explicit form with ownership confirmation, a published species in an active category tree, required nickname, mode, quantity and optional location. Names may repeat. Species cannot be changed after creation; rename, mode/quantity and location edits preserve identity, metrics and history.
+New accounts have no Pets. Category changes, selection, opening care, and scheduling never create cultivation records. Pet creation requires ownership confirmation, a published species in an active category tree, mode and quantity. The nickname and location are optional. The species name is the default nickname. Names may repeat. Species cannot be changed after creation. Rename, mode/quantity and location edits preserve identity, metrics and history.
 
 The member workspace is in `src/features/pets/`. `MemberGarden` reads server-owned arrays and selected ID maps. `PetVisual` receives an owned DTO and renders its species media, with a neutral named category symbol when no asset exists. It does not invent ownership, modify catalog globals, or fall back to another species' image. Legacy utility validators remain for historical prototype tests; they are not the active owned-state store. The unused species-selection React screens were removed.
 
 Pet Saya (`/?screen=pet_saya`) supports category, search and Active/Archive views, details, creation, review, editing and archive/restore. It remains under Beranda in the four-destination navigation. Beranda displays the selected nickname, species, mode, physical quantity, location and honest empty states. Category tabs switch category; Pilih Pet selects an owned record.
 
-## Schema and migration
+## Phase 11G.1 overview
+
+Pet Saya reads the signed-in member's `cultivations` from bootstrap. The overview reflects all active records, including any that still need confirmation. View filters apply only to the collection.
+
+| Label | Calculation |
+| --- | --- |
+| Pet aktif | Number of active records |
+| Jenis budidaya | Distinct species IDs among active records |
+| Pet individual and Pet kelompok | Counts of active records by mode |
+| Tanaman dan hewan terwakili | Sum of `quantity` across active records |
+| Pet perlu konfirmasi | Active records with `ownershipConfirmed=false`, shown when nonzero |
+
+A group of 20 chickens counts as one group Pet, one species and 20 animals. Archived records appear under **Arsip** and are excluded from every active statistic. A new account starts with zero counts.
+
+The Phase 11G.1 browser fixture covers empty, individual, group, same-species, mixed, archived and unconfirmed records at nine phone through desktop viewport sizes. It verifies the catalog with both current and older category metadata. These checks use browser viewports and fixture member accounts. [Catalog audit and deployment notes](database/11g-additional-species.md)
+
+## Historical SQL 06 verification
 
 The actual local `dewi_sri` database was inspected read-only. Result: **21 tables**, existing `uq_care_logs_client_event` present, **all eleven SQL 06 fields absent**, creation unique key and mode/quantity CHECK absent. No schema changes, seed/reset, member writes, or test accounts were made in that database.
 

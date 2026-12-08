@@ -5,6 +5,7 @@ export interface MemberSession {id:string;name:string;must_change_password:numbe
 export interface PetSpecies {
   id:string;slug:string;name:string;type:PetType|null;categoryName:string;status:string;images:Record<string,string>;
   additional?:boolean;
+  description?:string|null;
   careActions:{id:string;associationId:string;slot:CareSlot;code?:string;label:string;description:string;icon:string}[];
   guides:{title:string;bodyText:string}[];
 }

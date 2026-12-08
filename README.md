@@ -4,7 +4,7 @@ Aplikasi kebun anggota KWT Dewi Sri menyediakan animasi Pet 11 jenis, Tutorial B
 
 ## Beranda adaptif Phase 9A
 
-Beranda menampilkan tanggal dan sapaan menurut zona perangkat, lima fase langit, serta habitat bersama untuk Tanaman, Ikan, dan Ayam. Kategori dan Pilih Pet mengikuti budidaya aktif anggota. Sentuh ilustrasi untuk Elus, lalu gunakan Informasi Pet untuk detail serta jeda animasi. Tambah Pet menyediakan pilihan jenis bergambar dan satu preview animasi senyap. Jadwal memakai satu tombol tambah dan filter yang tersusun responsif.
+Beranda menampilkan tanggal dan sapaan menurut zona perangkat, lima fase langit, serta habitat untuk Tanaman, Ikan, Ayam, dan Hewan Ternak. Kategori dan Pilih Pet mengikuti budidaya aktif anggota. Sentuh ilustrasi Pet beranimasi untuk Elus, lalu gunakan Informasi Pet untuk detail serta jeda animasi. Tambah Pet menyediakan pilihan jenis bergambar dari server, dengan satu pratinjau senyap untuk jenis beranimasi. Jadwal memakai satu tombol tambah dan filter yang tersusun responsif.
 
 Zona perangkat mengatur tampilan Beranda. Jadwal, tanggal pencatatan, dan hadiah mengikuti implementasi backend yang tersedia. Dokumentasi mencakup hasil pemeriksaan, aset image_gen, batas fase, kontrak tutorial, dan batas verifikasi perangkat. [Implementasi Phase 9A](docs/ui-refinement/phase-9a.md)
 
@@ -14,7 +14,7 @@ Zona perangkat mengatur tampilan Beranda. Jadwal, tanggal pencatatan, dan hadiah
 
 Buka **Beranda → Pet Saya** (`/?screen=pet_saya`) untuk menambah, meninjau, mengubah, mengarsipkan, atau memulihkan Pet. Pembuatan memerlukan konfirmasi bahwa anggota benar-benar memiliki atau merawat budidayanya. Catatan lama berlabel **Perlu konfirmasi**; tinjau baris yang sama sebelum mencatat perawatan baru. Indikator dan ilustrasi menggambarkan catatan virtual, bukan diagnosis kondisi nyata.
 
-Nama saran dapat diubah sebelum menyimpan, misalnya **Kangkung 1**, **Bedeng Kangkung 1**, atau **Kolam Lele 1**. Penomoran memperhitungkan Pet yang sudah ada. Nama pada catatan lama tetap tersimpan.
+Nama panggilan bersifat opsional. Pet baru memakai nama jenis bila isian ini dikosongkan. Ringkasan Pet Saya menghitung Pet aktif, jenis yang berbeda, Pet individual dan kelompok, serta jumlah tanaman dan hewan yang diwakili. [Katalog Pet tambahan](docs/database/11g-additional-species.md) · [Verifikasi Multi-Pet](docs/multi-pet-verification.md)
 
 **Rawat Bersama** mencatat satu tindakan untuk Pet sejenis yang dipilih dan dikonfirmasi. Tiga Pet (kelompok 12 ayam dan dua ayam individual) mewakili 14 ekor, menghasilkan tiga log dan satu kegiatan di jurnal. Efek perawatan berlaku sekali per Pet. Jurnal menyimpan nama/jumlah saat perawatan, mengelompokkan batch lengkap, dan memuat 20 kegiatan per halaman. Jadwal terikat ID Pet, bukan slug jenis. Arsip menonaktifkan jadwal tanpa menghapus riwayat; pemulihan tidak mengaktifkan jadwal otomatis.
 

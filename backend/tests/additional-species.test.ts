@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {randomUUID} from 'node:crypto';
+import {randomInt,randomUUID} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import test from 'node:test';
 import mysql, {type RowDataPacket} from 'mysql2/promise';
@@ -30,6 +30,56 @@ test('all additional illustrations decode as optimized WebP with real transparen
     assert.ok(hasAlpha && channels[3].min === 0 && channels[3].max === 255,slug);
     assert.ok(Math.max(width,height) >= 512 && Math.max(width,height) <= 650 && bytes.length < 125_000,slug);
   }
+});
+
+const populatedSchema=process.env.PHASE11G1_TEST_SCHEMA;
+test('existing isolated database preserves Pets across member login and manual scheduling', {skip:!populatedSchema}, async()=>{
+  assert.match(populatedSchema!,/^dewi_sri_phase11g_[a-z0-9_]+$/);
+  const pool=mysql.createPool({host:'127.0.0.1',database:populatedSchema,port:Number(process.env.PHASE9C_TEST_PORT??3306),
+    user:process.env.PHASE9C_TEST_USER??'root',password:process.env.PHASE9C_TEST_PASSWORD??'',supportBigNumbers:true,bigNumberStrings:true});
+  try {
+    const catalog=createCatalogRepository(pool);
+    assert.equal((await catalog.species()).length,25);
+    const app=createApp({pool,catalog,frontendOrigin:origin,trustedProxies:['127.0.0.1']});
+    const agent=request.agent(app),other=request.agent(app);
+    const password='kata sandi pengujian 11g1';
+    const register=(member:typeof agent,address:string)=>member.post('/api/v1/auth/register').set('Origin',origin).set('X-Forwarded-For',address)
+      .send({name:'Anggota uji 11G.1',phone_number:`08${randomInt(1_000_000_000,9_999_999_999)}`,password,confirm_password:password});
+    const {body:{data:account}}=await register(agent,'198.51.100.21').expect(201);
+    await register(other,'198.51.100.22').expect(201);
+    const write=(operation:request.Test)=>operation.set('Origin',origin).set('X-CSRF-Token',account.csrfToken);
+    const expected=[['bebek','ternak'],['kambing','ternak'],['kelinci','ternak'],['tomat','tunas'],['kacang-panjang','tunas'],
+      ['jagung','tunas'],['lele','koki'],['petelur','kuning']] as const;
+    const ids=new Map<string,string>();
+    for (const [i,[slug,type]] of expected.entries()) {
+      const isGroup=i%2===1;
+      const payload={species_slug:slug,pet_mode:isGroup?'group':'individual',quantity:isGroup?12:1,location_label:'Area uji',
+        ownership_confirmed:true,client_request_id:randomUUID()};
+      const created=(await write(agent.post(`${base}/cultivations`)).send(payload).expect(200)).body.data;
+      const key=created.createdCultivationId;
+      const pet=created.cultivations.find((item:{id:string})=>item.id===key);
+      assert.equal(typeof key,'string');
+      assert.equal(pet.species.slug,slug);
+      assert.equal(pet.species.type,type);
+      assert.equal(pet.nickname,pet.species.name);
+      assert.equal(pet.quantity,payload.quantity);
+      assert.equal(pet.locationLabel,'Area uji');
+      assert.match(pet.species.images.normal,/^\/assets\/generated\//);
+      assert.deepEqual(created.careRecords,[]);
+      assert.equal(created.totalCareCount,0);
+      ids.set(slug,key);
+    }
+    const duck=ids.get('bebek');
+    await other.get(`${base}/cultivations/${duck}`).expect(404);
+    await write(agent.post(`${base}/schedules`)).send({cultivation_id:duck,slot:'action2',time:'16:30',enabled:true}).expect(200);
+    await write(agent.post('/api/v1/auth/logout')).send({}).expect(200);
+    await agent.post('/api/v1/auth/login').set('Origin',origin).set('X-Forwarded-For','198.51.100.21')
+      .send({identifier:account.phone_number,password}).expect(200);
+    const refreshed=(await agent.get(`${base}/bootstrap`).expect(200)).body.data;
+    assert.deepEqual(refreshed.cultivations.map((item:{id:string})=>item.id),[...ids.values()]);
+    assert.equal(refreshed.schedules[0].cultivationId,duck);
+    assert.deepEqual((await other.get(`${base}/schedules`).expect(200)).body.data,[]);
+  } finally {await pool.end();}
 });
 
 test('additive catalog installs twice on MySQL and all 14 Pets work with isolated member ownership', {skip:!schema}, async () => {

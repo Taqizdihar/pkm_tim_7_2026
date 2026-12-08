@@ -20,6 +20,33 @@ test('empty ownership, explicit creation, same-species instances, BIGINT strings
   f.state.preferences={selected:{kuning:'petelur'},unrelated:'preserved'};assert.equal((await selections(f.db,'1',await listPets(f.db,'1'))).selectedCultivations.kuning,a);assert.equal(f.state.pets.length,2);
   const dynamic=await createPet(f.db,'1',input({species_slug:'baru-dinamis'}));assert.equal((await listPets(f.db,'1')).find(p=>p.id===dynamic)?.species.type,'koki');
 });
+test('legacy livestock habitat resolves consistently for creation, selection and existing Pet identity',async()=>{
+  const f=petFixture();
+  f.categories.push({id:'4',parent_id:null,habitat_key:'kandang',is_active:1,slug:'hewan-ternak'},
+    {id:'5',parent_id:'4',habitat_key:'kandang',is_active:1,slug:'unggas'});
+  f.species.push({id:'13',slug:'bebek',name:'Bebek',category_id:'5',status:'published'});
+  const payload=input({species_slug:'bebek',nickname:undefined});
+  const key=await createPet(f.db,'1',payload);
+  assert.equal(await createPet(f.db,'1',payload),key);
+  assert.equal((await listPets(f.db,'1'))[0].nickname,'Bebek');
+  assert.equal((await listPets(f.db,'1'))[0].species.type,'ternak');
+  f.state.preferences={activePetType:'kuning',selectedCultivations:{kuning:key}};
+  assert.deepEqual(await selections(f.db,'1',await listPets(f.db,'1')),
+    {activePetType:'ternak',selectedCultivations:{tunas:null,koki:null,kuning:null,ternak:key}});
+  await selectPet(f.db,'1','ternak',key);
+  await assert.rejects(selectPet(f.db,'1','kuning',key),{status:422});
+  await assert.rejects(selectPet(f.db,'2','ternak',key),{status:404});
+  f.categories.find(category=>category.id==='4')!.is_active=0;
+  await assert.rejects(createPet(f.db,'1',input({species_slug:'bebek'})),{status:422});
+  assert.equal((await listPets(f.db,'1'))[0].species.type,'ternak');
+  f.categories.find(category=>category.id==='4')!.is_active=1;
+  const species=f.species.find(species=>species.slug==='bebek')!;
+  for(const status of ['draft','archived']){
+    species.status=status;
+    await assert.rejects(createPet(f.db,'1',input({species_slug:'bebek'})),{status:422});
+    assert.equal((await listPets(f.db,'1'))[0].species.status,status);
+  }
+});
 test('mode, quantity, ownership confirmation, bulk shape and server-only fields are validated',()=>{
   for(const invalid of [{pet_mode:'individual',quantity:2},{quantity:0},{quantity:-1},{quantity:1.2},{quantity:1000001},{ownership_confirmed:false},{nickname:'A'.repeat(121)},{metrics:{stat1:100}},{user_id:'2'},{species_id:'10'}])assert.equal(createPetInput.safeParse({...input(),...invalid}).success,false,JSON.stringify(invalid));
   assert.equal(input({nickname:'  '}).nickname,'');

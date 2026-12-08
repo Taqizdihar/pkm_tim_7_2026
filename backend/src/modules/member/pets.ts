@@ -4,8 +4,8 @@ import type {ResultSetHeader} from 'mysql2/promise';
 import {HttpError} from '../../utils/http.js';
 import {id} from '../member-auth/validation.js';
 import {speciesDisplayName} from '../catalog/species-name.js';
-import {additionalPetExpression,petTypeForHabitat,petTypes,type PetType} from '../catalog/pet-types.js';
-import {rows,json,owned,iso,initialMetrics,typeMap,visualState,type DB} from './shared.js';
+import {additionalPetExpression,resolvePetCategory,petTypes,type PetType} from '../catalog/pet-types.js';
+import {rows,json,owned,iso,initialMetrics,petCategoryIndex,typeMap,visualState,type DB} from './shared.js';
 
 const petFields=z.object({nickname:z.string().trim().max(120),pet_mode:z.enum(['individual','group']),quantity:z.number().int().min(1).max(1000000),location_label:z.string().trim().max(160).default('')}).strict();
 const validQuantity=({pet_mode,quantity}:Pick<z.infer<typeof petFields>,'pet_mode'|'quantity'>)=>pet_mode==='group'||quantity===1;
@@ -15,7 +15,7 @@ export const createPetInput=petFields.extend({nickname:petFields.shape.nickname.
 export const confirmPetInput=petInfo.safeExtend({ownership_confirmed:z.literal(true)});
 export const archiveReasons=['harvested','sold','no_longer_cared','died','incorrect','other'] as const;
 export async function catalogDescriptor(db:DB,speciesId:string){
-  const s=(await rows(db,`SELECT s.id,s.slug,s.name,s.status,s.category_id,c.name AS category_name,
+  const s=(await rows(db,`SELECT s.id,s.slug,s.name,s.status,s.category_id,c.name AS category_name,s.description,s.short_note,
     ${additionalPetExpression} AS additional FROM species s JOIN cultivation_categories c ON c.id=s.category_id WHERE s.id=?`,[speciesId]))[0];
   if(!s)throw new HttpError(404,'Jenis budidaya tidak ditemukan.');
   const types=await typeMap(db);
@@ -23,6 +23,7 @@ export async function catalogDescriptor(db:DB,speciesId:string){
   const actions=await rows(db,`SELECT ca.id,sca.id AS association_id,sca.slot_key,ca.code,ca.name,COALESCE(sca.description,ca.description,'') AS description,ca.icon_key FROM species_care_actions sca JOIN care_actions ca ON ca.id=sca.care_action_id WHERE sca.species_id=? AND sca.is_active=1 AND ca.is_active=1 ORDER BY sca.sort_order,sca.id`,[speciesId]);
   const guides=await rows(db,"SELECT title,body_text FROM cultivation_guides WHERE species_id=? AND status='published' ORDER BY sort_order,id",[speciesId]);
   return {id:String(s.id),slug:s.slug,name:speciesDisplayName(s.slug,s.name),type:types[String(s.category_id)]||null,categoryName:s.category_name,status:s.status,additional:Boolean(Number(s.additional)),
+    description:s.description||s.short_note||null,
     images:Object.fromEntries([...media].reverse().map(m=>[m.state_key,m.storage_path])),careActions:actions.map(a=>({id:String(a.id),associationId:String(a.association_id),slot:a.slot_key,code:a.code,label:a.name,description:a.description,icon:a.icon_key})),guides:guides.map(g=>({title:g.title,bodyText:g.body_text}))};
 }
 export async function listPets(db:DB,user:string){
@@ -36,10 +37,8 @@ export async function listPets(db:DB,user:string){
 export async function availableSpecies(db:DB,slug:string){
   const s=(await rows(db,"SELECT id,category_id,name FROM species WHERE slug=? AND status='published'",[slug]))[0];
   if(!s)throw new HttpError(422,'Jenis ini tidak tersedia untuk Pet baru.');
-  const cats=await rows(db,'SELECT id,parent_id,is_active,habitat_key FROM cultivation_categories');
-  let cat=cats.find(c=>String(c.id)===String(s.category_id));const seen=new Set<string>();let habitat:string|undefined;
-  while(cat){if(!Number(cat.is_active)||seen.has(String(cat.id)))throw new HttpError(422,'Kategori jenis ini tidak tersedia.');seen.add(String(cat.id));habitat ||= cat.habitat_key;cat=cat.parent_id?cats.find(c=>String(c.id)===String(cat!.parent_id)):undefined;}
-  const type=petTypeForHabitat(habitat);
+  const {type,active}=resolvePetCategory(await petCategoryIndex(db),String(s.category_id));
+  if(!active)throw new HttpError(422,'Kategori jenis ini tidak tersedia.');
   if(!type)throw new HttpError(422,'Kategori jenis ini belum dapat dipakai.');
   return {id:String(s.id),category_id:String(s.category_id),type,name:s.name as string};
 }
@@ -58,11 +57,15 @@ export async function savePet(db:DB,user:string,key:string,input:z.infer<typeof 
 }
 export async function selections(db:DB,user:string,pets:Awaited<ReturnType<typeof listPets>>){
   const p=json<Record<string,any>>((await rows(db,'SELECT preferences_json FROM user_preferences WHERE user_id=?',[user]))[0]?.preferences_json,{});
+  const previousLivestock=pets.find(pet=>pet.status==='active'&&pet.species.type==='ternak'&&pet.id===String(p.selectedCultivations?.kuning));
   const selected:Record<string,string|null>={};
   for(const type of petTypes){
     const eligible=pets.filter(p=>p.status==='active'&&p.species.type===type);
-    selected[type]=eligible.find(c=>c.id===String(p.selectedCultivations?.[type]))?.id||eligible.find(c=>c.species.slug===p.selected?.[type])?.id||eligible[0]?.id||null;
-  }return {selectedCultivations:selected,activePetType:petTypes.includes(p.activePetType)?p.activePetType:'tunas'};
+    selected[type]=eligible.find(c=>c.id===String(p.selectedCultivations?.[type]))?.id||eligible.find(c=>c.species.slug===p.selected?.[type])?.id||
+      (type==='ternak'?previousLivestock?.id:undefined)||eligible[0]?.id||null;
+  }
+  const activePetType=p.activePetType==='kuning'&&previousLivestock?'ternak':petTypes.includes(p.activePetType)?p.activePetType:'tunas';
+  return {selectedCultivations:selected,activePetType};
 }
 export const selectionInput=z.object({type:z.enum(petTypes),cultivation_id:id.nullable()}).strict();
 export async function selectPet(db:DB,user:string,type:PetType,key:string|null){

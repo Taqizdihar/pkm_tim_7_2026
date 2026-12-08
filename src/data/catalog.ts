@@ -1,12 +1,13 @@
 import { SPECIES } from './species.ts';
 import type { Species } from './species.ts';
-import type { PetType } from '../types/index.ts';
 import type { CareAction } from './care.ts';
-import { petTypeForHabitat } from '../../backend/src/modules/catalog/pet-types.ts';
+import { resolvePetCategory, type PetCategory } from '../../backend/src/modules/catalog/pet-types.ts';
 
-interface Category { id: string; parentId: string | null; slug: string; habitatKey: string | null }
+interface Category extends PetCategory { name?: string; sortOrder?: number }
 export interface CatalogSpecies {
   slug: string; name: string; categoryId: string; shortNote: string | null;
+  description?: string | null;
+  categoryName?: string;
   media: { stateKey: string; storagePath: string }[];
   available?: boolean;
   additional?: boolean;
@@ -18,16 +19,7 @@ const cacheKey = 'dewi_sri_catalog_v1';
 const safeImage = (value: string) => /^\/(?:assets\/generated\/[a-zA-Z0-9._/-]+|api\/v1\/media\/[a-f0-9-]+\.webp)$/.test(value);
 export const pendingCultivationGuide = 'Panduan budidaya khusus untuk spesies ini sedang disiapkan.';
 
-export function catalogPetType(categories: Catalog['categories'], categoryId: string): PetType | undefined {
-  const visited = new Set<string>();
-  let category = categories.find(item => item.id === categoryId);
-  while (category && !visited.has(category.id)) {
-    visited.add(category.id);
-    if (category.habitatKey) return petTypeForHabitat(category.habitatKey);
-    const parentId = category.parentId;
-    category = categories.find(item => item.id === parentId);
-  }
-}
+export const catalogCategoryIndex = (categories: Catalog['categories']) => new Map(categories.map(category=>[category.id,category]));
 
 export function catalogImages(media: CatalogSpecies['media'] = []) {
   const images: Record<string,string> = {};
@@ -41,20 +33,23 @@ export function applyCatalog(catalog: Catalog, fresh = true) {
   if (!Array.isArray(catalog.categories) || !Array.isArray(catalog.species)) throw Error('Katalog tidak valid.');
   const groups: Record<string, Species['group']> = {sayuran:'sayuran', buah:'buah', bijian:'bijian', unggas:'unggas', ruminansia:'ruminansia', 'hewan-kecil':'hewan-kecil'};
   if (fresh) for (const species of Object.values(SPECIES).flat()) species.available = false;
+  const categories=catalogCategoryIndex(catalog.categories);
   for (const item of catalog.species) {
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.slug)) continue;
-    const type = catalogPetType(catalog.categories,item.categoryId);
-    if (!type) continue;
-    const existing = SPECIES[type].find(s => s.id === item.slug);
+    const {type,active} = resolvePetCategory(categories,item.categoryId);
+    if (!type || !active) continue;
+    const previousCategory=Object.values(SPECIES).find(group=>group.some(species=>species.id===item.slug));
+    const existing=previousCategory?.find(species=>species.id===item.slug);
     const stateImages = catalogImages(item.media);
     const actions: CareAction[] = item.careActions.filter(a => ['action1','action2','action3'].includes(a.slotKey)).map(a => ({
       slot: a.slotKey as CareAction['slot'], label: a.name, description: a.speciesDescription || a.description || '',
       icon: ['water','plant','sun','feed','clean'].includes(a.iconKey) ? a.iconKey as CareAction['icon'] : 'plant', effects: a.effects,
     }));
     const next: Species = { id: item.slug, label: item.name, image: stateImages.normal || existing?.image || '',
-      wiltedImage:stateImages.wilted, stateImages, note: item.shortNote || '', group: groups[catalog.categories.find(c => c.id === item.categoryId)?.slug || ''] || (type === 'tunas' ? 'sayuran' : type === 'koki' ? 'ikan' : 'unggas'),
+      wiltedImage:stateImages.wilted, stateImages, note: item.shortNote || '', group: groups[categories.get(item.categoryId)?.slug || ''] || (type === 'tunas' ? 'sayuran' : type === 'koki' ? 'ikan' : 'unggas'),
       available: item.available !== false, careActions: actions, guides: item.guides };
-    if (existing) Object.assign(existing,next); else SPECIES[type].push(next);
+    if (previousCategory && previousCategory!==SPECIES[type]) previousCategory.splice(previousCategory.findIndex(species=>species.id===item.slug),1);
+    if (previousCategory===SPECIES[type] && existing) Object.assign(existing,next); else SPECIES[type].push(next);
   }
 }
 

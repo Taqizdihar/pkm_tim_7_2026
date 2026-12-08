@@ -1,20 +1,26 @@
 import {Check,Clock3} from 'lucide-react';
 import type {CareOccurrence} from '../../../api/careConditionTypes.ts';
+import type {Cultivation} from '../../../api/memberTypes.ts';
 import {timezoneLabel} from '../../care-planning/rules.tsx';
 import {actualTime,occurrenceLabels} from './presentation.ts';
 import {timelineGroups} from '../agenda/calendar.ts';
+import {PetVisual} from '../PetVisual.tsx';
 
-export function OccurrenceList({items,onOpen,compact=false,timeline=false}:{items:CareOccurrence[];onOpen:(item:CareOccurrence)=>void;compact?:boolean;timeline?:boolean}) {
+export function OccurrenceList({items,pets,onOpen,compact=false,timeline=false}:{items:CareOccurrence[];pets:Cultivation[];onOpen:(item:CareOccurrence)=>void;compact?:boolean;timeline?:boolean}) {
+  const byId=new Map(pets.map(pet=>[pet.id,pet]));
   const render=(item:CareOccurrence,showTime=true)=>{
     const complete=item.state==='completed';
     const concern=item.outcome==='checked-concern'&&!item.concernResolvedAt;
+    const pet=byId.get(item.cultivationId);
     return <article key={item.id} className="pet-schedule occurrence-row" data-occurrence-status={item.status}
       data-tour={timeline?'schedule.occurrence':undefined} data-occurrence-id={timeline?item.id:undefined}>
       {showTime?<span className="pet-schedule-time"><Clock3 size={18} aria-hidden="true"/>{item.time}<small>{timezoneLabel(item.timezone)}</small></span>:
         <span className="agenda-same-time">{item.time} {timezoneLabel(item.timezone)}</span>}
       <div className="pet-schedule-copy">
-        <h3>{timeline ? item.label : `${item.label} · ${item.nickname}`}</h3>
-        {timeline&&<p className="occurrence-pet-name">{item.nickname}</p>}
+        <div className="pet-record-identity">{pet&&<PetVisual pet={pet} compact/>}<div>
+          <h3>{timeline ? item.label : `${item.label} · ${item.nickname}`}</h3>
+          {timeline&&<p className="occurrence-pet-name">{item.nickname}</p>}
+        </div></div>
         {!item.isToday&&<p><time dateTime={item.localDate}>{item.localDate.split('-').reverse().join('/')}</time></p>}
         <p className="occurrence-state">{complete&&<Check size={15} aria-hidden="true"/>}{occurrenceLabels[item.status]}
           {complete&&item.performedAt&&` · ${actualTime(item.performedAt,item.timezone)}`}</p>

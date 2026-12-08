@@ -227,8 +227,8 @@ export function PetsHome({pet, pets, type, ready, profile, now, schedules,agenda
           <div className="section-title"><h2 id="today-heading">Jadwal hari ini</h2>{(agenda?upcoming.length:entries.length)>0&&<button type="button" className="text-button" onClick={() => onNavigate('jadwal')}>Lihat semua <ChevronRight size={16}/></button>}</div>
           {agenda?<><p className={dated.length?'gh-today-count':'gh-today-empty'}>{dated.length?
             `${todayComplete} dari ${dated.length} kegiatan selesai hari ini`:'Belum ada kegiatan terjadwal hari ini.'}</p>
-            {upcoming.length>0&&<OccurrenceList items={upcoming} onOpen={onOpenOccurrence} compact/>}</>:
-            entries.length ? <><p className="gh-today-count">{entries.length - pending.length} dari {entries.length} perawatan langsung selesai</p><InstanceScheduleItems entries={[...pending, ...entries.filter(schedule=>scheduleDone(schedule,now.date))].slice(0, 2)} today={now.date}
+            {upcoming.length>0&&<OccurrenceList items={upcoming} pets={pets} onOpen={onOpenOccurrence} compact/>}</>:
+            entries.length ? <><p className="gh-today-count">{entries.length - pending.length} dari {entries.length} perawatan langsung selesai</p><InstanceScheduleItems entries={[...pending, ...entries.filter(schedule=>scheduleDone(schedule,now.date))].slice(0, 2)} pets={pets} today={now.date}
               onComplete={conditionStatus==='incompatible'?undefined:onComplete}/></> : <div className="gh-today-empty"><p>Belum ada perawatan langsung untuk dicatat hari ini.</p><button type="button" className="text-button" onClick={() => onNavigate('jadwal')}>Buka jadwal <ChevronRight size={16}/></button></div>}
           {conditionStatus==='absent'&&<p className="pet-help">Penilaian berbasis jadwal menunggu pembaruan database.</p>}
           {conditionStatus==='incompatible'&&<p className="status-note status-note--warning">Jadwal kegiatan belum tersedia.</p>}

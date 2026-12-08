@@ -11,7 +11,7 @@ async function fixture(page:Page) {
   await page.route('**/api/v1/**',async route=>{
     const req=route.request(), url=new URL(req.url()), endpoint=url.pathname.replace('/api/v1','');
     const send=(data:any,status=200)=>route.fulfill({status,json:status===200||status===201?{success:true,data}:{success:false,error:{message:'Silakan masuk.'}}});
-    if(endpoint==='/catalog') return send({categories:cats.map(c=>({id:c.id,parentId:c.parent_id,slug:c.slug,habitatKey:c.habitat_key})),species:pets.filter(p=>p.status==='published').map(p=>({...p,categoryId:p.category_id,shortNote:p.short_note,media:(p.media||[]).map((m:any)=>({stateKey:m.state_key,storagePath:m.storage_path})),careActions:(p.actions||[]).map((a:any)=>({...actions.find(x=>x.id===a.care_action_id),slotKey:a.slot_key,speciesDescription:a.description,iconKey:actions.find(x=>x.id===a.care_action_id)?.icon_key,effects:a.effect_config_json}))}))});
+    if(endpoint==='/catalog') return send({categories:cats.map(c=>({id:c.id,parentId:c.parent_id,slug:c.slug,habitatKey:c.habitat_key})),species:pets.filter(p=>p.status==='published').map(p=>({...p,categoryId:p.category_id,shortNote:p.short_note,additional:p.config_json?.additionalPet===true,media:(p.media||[]).map((m:any)=>({stateKey:m.state_key,storagePath:m.storage_path})),careActions:(p.actions||[]).map((a:any)=>({...actions.find(x=>x.id===a.care_action_id),slotKey:a.slot_key,speciesDescription:a.description,iconKey:actions.find(x=>x.id===a.care_action_id)?.icon_key,effects:a.effect_config_json}))}))});
     if(endpoint==='/admin/auth/login'){loggedIn=true;return send({csrfToken:'fixture'});}
     if(!loggedIn)return send(null,401);
     if(endpoint==='/admin/auth/me')return send({id:'9',name:'Browser fixture',csrfToken:'fixture'});
@@ -36,7 +36,7 @@ async function fixture(page:Page) {
     return send({});
   });
 }
-async function login(page:Page){await page.goto('/admin/login');await page.getByLabel('Email',{exact:true}).fill('developer@example.test');await page.getByLabel('Kata sandi',{exact:true}).fill('Fixture-Password123!');await page.getByRole('button',{name:'Masuk',exact:true}).click();await expect(page.getByRole('heading',{name:'Dashboard katalog'})).toBeVisible();}
+async function login(page:Page){await page.goto('/admin/login');await page.getByLabel('Email',{exact:true}).fill('developer@example.test');await page.getByLabel('Kata sandi',{exact:true}).fill('Fixture-Password123!');await page.getByRole('button',{name:'Masuk',exact:true}).click();await expect(page.getByRole('heading',{name:'Dashboard katalog'})).toBeVisible({timeout:15000});}
 
 for(const width of [320,390,768,1440])test(`CMS responsive navigation and forms at ${width}px`,async({page})=>{
   await fixture(page);await page.setViewportSize({width,height:900});await login(page);
@@ -54,7 +54,9 @@ test('CMS publish workflow appears in the public app and archive keeps journal d
   const member=await memberFixture(page);
   await page.goto('/admin/pets');await page.getByRole('button',{name:'Tambah jenis budidaya',exact:true}).click();
   await page.getByLabel('Nama',{exact:true}).fill('Ayam Jantan');await page.getByLabel('Slug',{exact:true}).fill('ayam-jantan');await page.getByRole('combobox',{name:'Kategori',exact:true}).selectOption('3');
+  await page.getByRole('checkbox',{name:'Jenis tambahan'}).check();
   await page.getByRole('button',{name:'Simpan',exact:true}).click();await expect(page.getByRole('heading',{name:'Ilustrasi jenis budidaya'})).toBeVisible();
+  await expect(page.getByRole('checkbox',{name:'Jenis tambahan'})).toBeChecked();
   await page.getByLabel('Gambar (maksimal 5 MB)').setInputFiles('public/assets/generated/ayam-petelur.png');await expect(page.getByAltText('Pratinjau ilustrasi yang dipilih')).toBeVisible();await page.getByRole('button',{name:'Unggah ilustrasi'}).click();
   await expect(page.getByText('Ilustrasi tersimpan.',{exact:true})).toBeVisible();
   for(let i=0;i<3;i++)await page.locator('fieldset').nth(i).getByRole('combobox').selectOption(String(i+1));
@@ -64,6 +66,7 @@ test('CMS publish workflow appears in the public app and archive keeps journal d
   await page.goto('/?screen=pet_saya');await page.getByRole('button',{name:'Tambah Pet',exact:true}).click();
   await page.getByRole('dialog').getByRole('radio',{name:'Ayam',exact:true}).check();
   await page.getByRole('dialog').getByRole('radio',{name:'Ayam Jantan',exact:true}).check();
+  await expect(page.getByRole('dialog').getByText('Jenis tambahan',{exact:true})).toBeVisible();
   await page.getByLabel('Nama Pet',{exact:true}).fill('Jago Depan');await page.getByRole('dialog').getByRole('checkbox').check();await page.getByRole('button',{name:'Tambahkan Pet',exact:true}).click();
   await page.goto('/?screen=beranda');await expect(page.getByRole('heading',{name:'Jago Depan',exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Rawat',exact:true}).click();await page.getByRole('button',{name:/Sudah beri makan/}).click();

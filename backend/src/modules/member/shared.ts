@@ -1,6 +1,6 @@
 import type {Pool,PoolConnection,RowDataPacket} from 'mysql2/promise';
 import {HttpError} from '../../utils/http.js';
-import {petTypeForHabitat,type PetType} from '../catalog/pet-types.js';
+import {resolvePetCategory,type PetCategory,type PetType} from '../catalog/pet-types.js';
 export type DB=Pool|PoolConnection;
 export const json=<T>(value:unknown,fallback:T):T=>value==null?fallback:typeof value==='string'?JSON.parse(value):value as T;
 export function careNotes(value:unknown):Record<string,any>{try{const v=json<unknown>(value,{});return v&&typeof v==='object'&&!Array.isArray(v)?v as Record<string,any>:{};}catch{return {};}}
@@ -15,12 +15,14 @@ export function assertCareEligible(pet: Record<string,unknown>) {
   if(pet.status!=='active')throw new HttpError(409,'Pulihkan Pet yang diarsipkan sebelum merawatnya.','PET_ARCHIVED');
   if(!pet.ownership_confirmed_at)throw new HttpError(409,'Tinjau dan konfirmasikan Pet sebelum mencatat perawatan atau jadwal.','PET_CONFIRMATION_REQUIRED');
 }
-export async function typeMap(db:DB){
-  const categories=await rows(db,'SELECT id,parent_id,habitat_key FROM cultivation_categories');
-  const result:Partial<Record<string,PetType>>={};
-  for(const category of categories){let current=category;const seen=new Set<string>();
-    while(current&&!seen.has(String(current.id))){seen.add(String(current.id));if(current.habitat_key){result[String(category.id)]=petTypeForHabitat(current.habitat_key);break;}current=categories.find(c=>String(c.id)===String(current.parent_id))!;}
-  }return result;
+export async function petCategoryIndex(db:DB):Promise<Map<string,PetCategory>>{
+  const categories=await rows(db,'SELECT id,parent_id,is_active,habitat_key,slug FROM cultivation_categories');
+  return new Map(categories.map(c=>[String(c.id),{id:String(c.id),parentId:c.parent_id==null?null:String(c.parent_id),
+    slug:c.slug,habitatKey:c.habitat_key,isActive:Number(c.is_active)===1}]));
+}
+export async function typeMap(db:DB):Promise<Partial<Record<string,PetType>>>{
+  const categories=await petCategoryIndex(db);
+  return Object.fromEntries([...categories.keys()].map(id=>[id,resolvePetCategory(categories,id).type]));
 }
 export const initialMetrics=(type:string)=>type==='tunas'?{stat1:30,stat2:10,stat3:25}:{stat1:15,stat2:40,stat3:30};
 export function applyEffects(metrics:Record<string,number>,effects:Record<string,number>){return Object.fromEntries(['stat1','stat2','stat3'].map(k=>[k,Math.max(0,Math.min(100,(Number(metrics[k])||0)+(Number(effects[k])||0)))]));}

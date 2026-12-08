@@ -1,10 +1,10 @@
 import {useEffect,useState} from 'react';
-import {ArrowLeft,Plus,Search,Users,MapPin} from 'lucide-react';
+import {ArrowLeft,ChevronRight,Layers3,MapPin,Plus,Search,Sprout,UserRound,Users} from 'lucide-react';
 import type {Cultivation} from '../../api/memberTypes.ts';
 import {pendingCultivationGuide} from '../../data/catalog.ts';
 import type {CareOccurrence} from '../../api/careConditionTypes.ts';
 import {ConditionDetails} from './condition/ConditionDetails.tsx';
-import {PET_CATEGORIES,PetVisual,petDescription,quantityLabel} from './PetVisual.tsx';
+import {PET_CATEGORIES,PET_CATEGORY_ICONS,PetVisual,quantityLabel} from './PetVisual.tsx';
 import {PetPreview} from './PetPlayback.tsx';
 import {PetDialogFrame,archiveLabels,type PetMutation} from './PetDialogs.tsx';
 import {canAnimateOwnedPet} from './careAnimation.ts';
@@ -14,18 +14,78 @@ import {useTutorialScene} from '../tutorial/tutorialScene.ts';
 
 export function PetLibrary({pets,ready,onBack,onAdd,onDetail,onBulk}:{pets:Cultivation[];ready:boolean;onBack:()=>void;onAdd:()=>void;onDetail:(pet:Cultivation)=>void;onBulk:()=>void}){
   const tutorial = useTutorialScene();
-  const [listStatus,setStatus]=useState<'active'|'archived'>('active'),[category,setCategory]=useState<PetType|''>(''),[search,setSearch]=useState('');
+  const [listStatus,setStatus]=useState<'active'|'archived'>('active');
+  const [category,setCategory]=useState<PetType|''>('');
+  const [search,setSearch]=useState('');
   const status = tutorial ? tutorial.archivedList ? 'archived' : 'active' : listStatus;
-  const visible=pets.filter(p=>p.status===status&&(!category||p.species.type===category)&&`${p.nickname} ${p.species.name} ${p.locationLabel}`.toLocaleLowerCase('id-ID').includes(search.toLocaleLowerCase('id-ID')));
-  const active=pets.filter(p=>p.status==='active'),individual=active.filter(p=>p.petMode==='individual').length;
-  return <main className="pet-library app-content"><header className="page-heading"><button className="icon-button" onClick={onBack} aria-label="Kembali ke beranda"><ArrowLeft/></button><div><span className="section-label">Budidaya milik Anda</span><h1>Pet Saya</h1><p>Tanaman dan hewan yang Anda rawat</p></div></header>
+  const active=pets.filter(pet=>pet.status==='active');
+  const statusPets=status==='active'?active:pets.filter(pet=>pet.status==='archived');
+  const categories=(Object.entries(PET_CATEGORIES) as [PetType,string][]).filter(([key])=>statusPets.some(pet=>pet.species.type===key));
+  const selectedCategory=categories.some(([key])=>key===category)?category:'';
+  const query=search.trim().toLocaleLowerCase('id-ID');
+  const visible=statusPets.filter(pet=>(!selectedCategory||pet.species.type===selectedCategory)&&
+    [pet.nickname,pet.species.name,pet.locationLabel].join(' ').toLocaleLowerCase('id-ID').includes(query));
+  const individual=active.filter(pet=>pet.petMode==='individual').length;
+  const unconfirmed=active.filter(pet=>!pet.ownershipConfirmed).length;
+  const quantity=active.reduce((total,pet)=>total+pet.quantity,0);
+  const stats=[
+    {label:'Pet aktif',value:active.length,Icon:Sprout},
+    {label:'Jenis budidaya',value:new Set(active.map(pet=>pet.species.id)).size,Icon:Layers3},
+    {label:'Pet individual',value:individual,Icon:UserRound},
+    {label:'Pet kelompok',value:active.length-individual,Icon:Users},
+  ];
+  return <main className="pet-library app-content">
+    <header className="pet-library-header">
+      <button type="button" className="icon-button" onClick={onBack} aria-label="Kembali ke beranda"><ArrowLeft aria-hidden="true"/></button>
+      <div><h1>Pet Saya</h1><p>Kelola tanaman dan hewan yang Anda rawat.</p></div>
+      {ready&&<button type="button" className="app-button" data-tour="pet-list.add-pet" onClick={onAdd}><Plus size={20} aria-hidden="true"/>Tambah Pet</button>}
+    </header>
     {!ready?<p className="status-note status-note--warning">Pengelolaan Pet sedang disiapkan. Hubungi pengelola untuk mengaktifkan fitur ini.</p>:<>
-    <div className="pet-library-summary"><span><strong>{active.length}</strong> Pet aktif</span><span>{individual} Pet satuan</span><span>{active.length-individual} kelompok</span><span>{pets.filter(p=>p.status==='archived').length} arsip</span></div>
-    <div className="pet-button-row"><button className="app-button" data-tour="pet-list.add-pet" onClick={onAdd}><Plus size={20}/>Tambah Pet</button><button className="app-button app-button--secondary" onClick={onBulk} disabled={!active.some(p=>p.ownershipConfirmed&&p.species.careActions.length)}><Users size={20}/>Rawat Bersama</button></div>
-    <div className="pet-filters"><div className="schedule-filters" role="group" aria-label="Status Pet">{(['active','archived'] as const).map(s=><button key={s} data-tour={s==='archived'?'pet-list.archived':undefined} className={status===s?'is-active':''} aria-pressed={status===s} onClick={()=>setStatus(s)}>{s==='active'?'Aktif':'Arsip'}</button>)}</div><label>Kategori<select value={category} onChange={e=>setCategory(e.target.value as PetType|'')}><option value="">Semua kategori</option>{Object.entries(PET_CATEGORIES).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label><label className="pet-search"><span><Search size={18}/>Cari Pet</span><input type="search" value={search} maxLength={120} placeholder="Nama, jenis, atau lokasi" onChange={e=>setSearch(e.target.value)}/></label></div>
-    <p className="pet-help">{visible.length} Pet ditampilkan. Satu Pet bisa mewakili satu tanaman / hewan atau satu kelompok.</p>
-    <div className="pet-card-grid">{visible.map((p,index)=><button className="pet-card" data-tour={tutorial&&index===0?"pet-list.tutorial-item":"pet-list.pet-item"} data-pet-id={p.id} key={p.id} onClick={()=>onDetail(p)}><PetVisual pet={p} compact/><span className="pet-card__copy"><strong>{p.nickname}</strong><span>{petDescription(p)}</span>{p.locationLabel&&<span className="pet-location"><MapPin size={15}/>{p.locationLabel}</span>}<span className={`pet-state ${!p.ownershipConfirmed?'pet-state--review':''}`}>{p.status==='archived'?'Diarsipkan':!p.ownershipConfirmed?'Perlu konfirmasi':'Aktif'}</span></span></button>)}</div>
-    {!visible.length&&<div className="pet-empty"><h2>{pets.length?'Belum ada Pet sesuai pilihan':'Belum ada Pet di kebun Anda'}</h2><p>{status==='archived'?'Pet yang diarsipkan akan tetap dapat dilihat dan dipulihkan di sini.':'Tambahkan budidaya yang benar-benar Anda miliki atau rawat.'}</p>{status==='active'&&<button className="app-button" onClick={onAdd}>Tambah Pet</button>}</div>}
+      <section className="pet-overview" aria-label="Ringkasan Pet aktif">
+        <dl className="pet-stat-grid">{stats.map(({label,value,Icon})=><div className="pet-stat" key={label}>
+          <dt>{label}<Icon size={19} aria-hidden="true"/></dt><dd>{value.toLocaleString('id-ID')}</dd>
+        </div>)}</dl>
+        <dl className="pet-overview-secondary">
+          <div><dt>Tanaman dan hewan terwakili</dt><dd>{quantity.toLocaleString('id-ID')}</dd></div>
+          {unconfirmed>0&&<div className="pet-overview-review"><dt>Pet perlu konfirmasi</dt><dd>{unconfirmed.toLocaleString('id-ID')}</dd></div>}
+        </dl>
+      </section>
+      <section className="pet-collection" aria-labelledby="pet-collection-title">
+        <div className="pet-collection-header"><div><h2 id="pet-collection-title">Daftar Pet</h2><p role="status">{visible.length.toLocaleString('id-ID')} Pet ditampilkan</p></div>
+          <button type="button" className="app-button app-button--secondary" onClick={onBulk}
+            disabled={!active.some(pet=>pet.ownershipConfirmed&&pet.species.careActions.length)}><Users size={18} aria-hidden="true"/>Rawat Bersama</button>
+        </div>
+        {categories.length>1&&<div className="pet-category-filters" role="group" aria-label="Kategori Pet">
+          <button type="button" aria-pressed={!selectedCategory} onClick={()=>setCategory('')}>Semua</button>
+          {categories.map(([key,label])=>{const Icon=PET_CATEGORY_ICONS[key];return <button type="button" key={key}
+            aria-pressed={selectedCategory===key} onClick={()=>setCategory(key)}><Icon size={17} aria-hidden="true"/>{label}</button>;})}
+        </div>}
+        <div className="pet-filters">
+          <label className="pet-search"><span><Search size={18} aria-hidden="true"/>Cari Pet</span><input type="search" value={search}
+            maxLength={120} placeholder="Nama, jenis, atau lokasi" onChange={e=>setSearch(e.target.value)}/></label>
+          <div className="pet-category-filters pet-status-filters" role="group" aria-label="Status Pet">
+            {(['active','archived'] as const).map(next=><button type="button" key={next} data-tour={next==='archived'?'pet-list.archived':undefined}
+              aria-pressed={status===next} onClick={()=>{setStatus(next);setCategory('');}}>{next==='active'?'Aktif':'Arsip'}</button>)}
+          </div>
+        </div>
+        <div className="pet-card-grid">{visible.map((pet,index)=><button type="button" className="pet-card"
+          data-tour={tutorial&&index===0?'pet-list.tutorial-item':'pet-list.pet-item'} data-pet-id={pet.id} key={pet.id} onClick={()=>onDetail(pet)}>
+          <span className="pet-card__visual" data-category={pet.species.type} aria-hidden="true"><PetVisual pet={pet} compact/></span>
+          <span className="pet-card__copy"><strong>{pet.nickname}</strong>
+            {pet.nickname===pet.species.name ? pet.species.type&&<span>{PET_CATEGORIES[pet.species.type]}</span> :
+              <span>{pet.species.name}{pet.species.type&&(' · '+PET_CATEGORIES[pet.species.type])}</span>}
+            <span>{pet.petMode==='group'?'Kelompok':'Individual'} · {quantityLabel(pet)}</span>
+            {pet.locationLabel&&<span className="pet-location"><MapPin size={15} aria-hidden="true"/>{pet.locationLabel}</span>}
+            <span className={'pet-state '+(status==='archived'?'pet-state--archived':pet.ownershipConfirmed?'':'pet-state--review')}>
+              {status==='archived'?'Diarsipkan':pet.ownershipConfirmed?'Aktif':'Perlu konfirmasi'}</span>
+          </span>
+          <ChevronRight size={18} aria-hidden="true"/>
+        </button>)}</div>
+        {!visible.length&&<div className="pet-empty">
+          <h3>{query||selectedCategory?'Belum ada Pet sesuai pilihan':status==='archived'?'Belum ada Pet di arsip':'Belum ada Pet aktif'}</h3>
+          <p>{query||selectedCategory?'Coba kata pencarian atau kategori lain.':status==='archived'?'Pet yang diarsipkan dapat dilihat dan dipulihkan di sini.':'Gunakan Tambah Pet untuk mulai mencatat tanaman atau hewan yang Anda rawat.'}</p>
+        </div>}
+      </section>
     </>}
   </main>;
 }

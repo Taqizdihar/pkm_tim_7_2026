@@ -67,6 +67,8 @@ Reset asks for email and a new masked password twice and revokes existing sessio
 
 To add **Ayam Jantan**, create a catalog draft with slug `ayam-jantan`, select **Ayam** (Kandang), and save. Upload a `normal` illustration, optionally `sick` or custom states, then assign care actions and save them. Set status to **Terbit** and save. In the member app, open **Pet Saya → Tambah Pet**, choose Ayam and the new species, enter the real Pet's identity and confirm ownership. Published guides appear in Pet details. Archiving a catalog species removes it from new creation while keeping existing Pet descriptors, relationships and history.
 
+For additional catalog entries, use the **Jenis tambahan** setting in the species editor. It stores `config_json.additionalPet`. Choose the appropriate child of Tanaman or Hewan Ternak. The livestock taxonomy accepts both the current `ternak` habitat and the earlier `kandang` values under the `hewan-ternak` root. [Catalog and metadata repair](../docs/database/11g-additional-species.md)
+
 Archive species/guides and deactivate categories/actions instead of deleting them. A member owns cultivation IDs, each with a species reference; multiple same-species IDs remain independent. Accounts are disabled rather than deleted. Members may delete their own conversations; deleted conversations no longer authorize access to their photos.
 
 ## KWT member accounts

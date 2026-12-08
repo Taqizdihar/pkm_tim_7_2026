@@ -1,7 +1,7 @@
 import {z} from 'zod';
 import type {PoolConnection} from 'mysql2/promise';
 import {id} from '../member-auth/validation.js';
-import {assertCareEligible,json,orderedIds,owned,rows,type DB} from '../member/shared.js';
+import {assertCareEligible,json,orderedIds,owned,rows,typeMap,type DB} from '../member/shared.js';
 import {HttpError} from '../../utils/http.js';
 import {loadTemplates,lockSpecies,memberProfile,profileActions} from './profiles.js';
 import {actionMode,resolveEffectiveSchedules,type CareMode,type EffectiveDefinition} from './effective.js';
@@ -26,20 +26,17 @@ export const modeInput = z.object({mode:z.enum(['inherit','custom','paused'])}).
 
 async function validateContext(db: DB, speciesId: string, context?: Context) {
   if (!context || !Object.keys(context).length) return;
-  const [row] = await rows(db,`WITH RECURSIVE ancestors AS (
-    SELECT c.id,c.parent_id,c.habitat_key FROM species s JOIN cultivation_categories c ON c.id=s.category_id WHERE s.id=?
-    UNION ALL SELECT c.id,c.parent_id,c.habitat_key FROM cultivation_categories c JOIN ancestors a ON c.id=a.parent_id
-  ) SELECT habitat_key FROM ancestors WHERE habitat_key IS NOT NULL LIMIT 1`,[speciesId]);
-  const fields: Record<string,string[]> = {kebun:['growingMedium','growthStage','cultivationMethod'],
-    kolam:['growthStage','pondType','cultivationMethod'],kandang:['growthStage','housingSystem','feedingSystem'],
+  const [species] = await rows(db,'SELECT category_id FROM species WHERE id=?',[speciesId]);
+  const type=(await typeMap(db))[String(species?.category_id)]??'';
+  const fields: Record<string,string[]> = {tunas:['growingMedium','growthStage','cultivationMethod'],
+    koki:['growthStage','pondType','cultivationMethod'],kuning:['growthStage','housingSystem','feedingSystem'],
     ternak:['growthStage','housingSystem','feedingSystem']};
-  const stages: Record<string,string[]> = {kebun:['seedling','vegetative','fruiting','adult','other'],
-    kolam:['juvenile','growout','adult','other'],kandang:['juvenile','adult','laying','other'],ternak:['juvenile','adult','other']};
-  const methods: Record<string,string[]> = {kebun:['soil','wet','hydroponic','other'],kolam:['biofloc','conventional','other']};
-  const habitat=String(row?.habitat_key);
-  if (Object.keys(context).some(key=>!fields[habitat]?.includes(key))
-      || (context.growthStage && !stages[habitat]?.includes(context.growthStage))
-      || (context.cultivationMethod && !methods[habitat]?.includes(context.cultivationMethod))) {
+  const stages: Record<string,string[]> = {tunas:['seedling','vegetative','fruiting','adult','other'],
+    koki:['juvenile','growout','adult','other'],kuning:['juvenile','adult','laying','other'],ternak:['juvenile','adult','other']};
+  const methods: Record<string,string[]> = {tunas:['soil','wet','hydroponic','other'],koki:['biofloc','conventional','other']};
+  if (Object.keys(context).some(key=>!fields[type]?.includes(key))
+      || (context.growthStage && !stages[type]?.includes(context.growthStage))
+      || (context.cultivationMethod && !methods[type]?.includes(context.cultivationMethod))) {
     throw new HttpError(422,'Konteks budidaya tidak sesuai dengan jenis Pet.');
   }
 }

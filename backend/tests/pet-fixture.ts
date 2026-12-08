@@ -2,7 +2,11 @@ import type {Pool} from 'mysql2/promise';
 
 export function petFixture(){
   const state={pets:[] as any[],logs:[] as any[],schedules:[] as any[],preferences:{unrelated:'preserved'} as any,ready:true,next:'9007199254740993',failLog:0};
-  const categories=[{id:'1',parent_id:null,habitat_key:'kandang',is_active:1},{id:'2',parent_id:null,habitat_key:'kebun',is_active:1},{id:'3',parent_id:null,habitat_key:'kolam',is_active:1}];
+  const categories:{id:string;parent_id:string|null;habitat_key:string|null;is_active:number;slug:string}[]=[
+    {id:'1',parent_id:null,habitat_key:'kandang',is_active:1,slug:'ayam'},
+    {id:'2',parent_id:null,habitat_key:'kebun',is_active:1,slug:'tanaman'},
+    {id:'3',parent_id:null,habitat_key:'kolam',is_active:1,slug:'ikan'},
+  ];
   const species=[{id:'10',slug:'petelur',name:'Ayam petelur',category_id:'1',status:'published'},{id:'11',slug:'sawi',name:'Sawi',category_id:'2',status:'published'},{id:'12',slug:'baru-dinamis',name:'Jenis CMS baru',category_id:'3',status:'published'}];
   const actions=[{id:'51',species_id:'10',care_action_id:'31',slot_key:'action1',code:'beri_makan',name:'Beri makan',effect_config_json:{stat1:30,stat3:15}},{id:'52',species_id:'10',care_action_id:'32',slot_key:'action2',code:'beri_minum',name:'Beri minum',effect_config_json:{stat2:30}},{id:'61',species_id:'11',care_action_id:'41',slot_key:'action1',code:'siram',name:'Siram',effect_config_json:{stat2:30,stat3:15}},{id:'71',species_id:'12',care_action_id:'31',slot_key:'action1',code:'beri_makan',name:'Beri makan',effect_config_json:{stat1:30}}];
   const joined=(pet:any)=>({...pet,category_id:species.find(s=>s.id===pet.species_id)!.category_id,species_name:species.find(s=>s.id===pet.species_id)!.name});
@@ -64,5 +68,5 @@ export function petFixture(){
   const db={query,execute} as unknown as Pool;
   let tail=Promise.resolve();
   const transaction=<T>(action:()=>Promise<T>):Promise<T>=>{const run=tail.then(async()=>{const before=structuredClone(state);try{return await action();}catch(e){Object.assign(state,before);throw e;}});tail=run.then(()=>{},()=>{});return run;};
-  return {state,db,species,actions,transaction};
+  return {state,db,categories,species,actions,transaction};
 }

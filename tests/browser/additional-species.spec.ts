@@ -1,15 +1,23 @@
 import {expect,test} from '@playwright/test';
+import {readFileSync} from 'node:fs';
 import {additionalSpecies,livestockCategory} from '../fixtures/additionalSpecies.ts';
-import {fixtureCatalog,memberFixture} from './memberFixture.ts';
+import {fixtureCatalog,fixturePet,memberFixture} from './memberFixture.ts';
 
 test.use({serviceWorkers:'block'});
 
-const parentIds={unggas:'5',ruminansia:'6','hewan-kecil':'7',sayuran:'8',bijian:'9'};
+const parentIds={unggas:'5',ruminansia:'6','hewan-kecil':'7',sayuran:'8',bijian:'9',buah:'10'};
+const groupNames={unggas:'Unggas',ruminansia:'Ruminansia','hewan-kecil':'Hewan Kecil',sayuran:'Sayuran',bijian:'Biji-bijian',buah:'Buah'};
+const canonical=[['sorgum','Sorgum',parentIds.bijian],['kangkung','Kangkung',parentIds.sayuran],['sawi','Sawi',parentIds.sayuran],
+  ['selada','Selada',parentIds.sayuran],['cabai','Cabai',parentIds.sayuran],['melon','Melon',parentIds.buah],['semangka','Semangka',parentIds.buah],
+  ['lele','Lele','2'],['nila','Nila','2'],['mas','Ikan Mas','2'],['petelur','Ayam Petelur','3']];
 const catalog={
-  categories:[...fixtureCatalog.categories,{id:'4',parentId:null,slug:'hewan-ternak',habitatKey:'ternak'},
-    ...Object.entries(parentIds).map(([slug,id])=>({id,slug,parentId:livestockCategory(slug)?'4':'1',habitatKey:null}))],
-  species:[...fixtureCatalog.species,...additionalSpecies.map(([slug,name,category])=>({slug,name,categoryId:parentIds[category],
-    additional:true,shortNote:`Ilustrasi dan catatan perawatan ${name}.`,guides:[],careActions:[],
+  categories:[...fixtureCatalog.categories,{id:'4',parentId:null,slug:'hewan-ternak',name:'Hewan Ternak',habitatKey:'kandang'},
+    ...Object.entries(parentIds).map(([slug,id])=>({id,slug,name:groupNames[slug as keyof typeof groupNames],
+      parentId:['unggas','ruminansia','hewan-kecil'].includes(slug)?'4':'1',habitatKey:['unggas','ruminansia','hewan-kecil'].includes(slug)?'kandang':'kebun'}))],
+  species:[...canonical.map(([slug,name,categoryId])=>({slug,name,categoryId,additional:false,shortNote:'Jenis budidaya',description:null,
+    guides:[],careActions:[],media:[{stateKey:'normal',storagePath:fixturePet(slug,slug).species.images.normal}]})),
+    ...additionalSpecies.map(([slug,name,category])=>({slug,name,categoryId:parentIds[category],
+    additional:true,shortNote:`Ilustrasi dan catatan perawatan ${name}.`,description:`Deskripsi ${name} dari katalog.`,guides:[],careActions:[],
     media:[{stateKey:'normal',storagePath:`/assets/generated/${slug}.webp`}] }))],
 };
 const preparation='Panduan budidaya khusus untuk spesies ini sedang disiapkan.';
@@ -61,7 +69,7 @@ for (const {name,width,height} of devices) {
     await category(plant?'Tanaman':'Hewan Ternak').check();
     const search=form.getByRole('searchbox',{name:'Cari jenis budidaya'});
     const cardImages=form.locator('.pet-species-options img');
-    await expect(cardImages).toHaveCount(plant?10:6);
+    await expect(cardImages).toHaveCount(plant?15:6);
     await expect.poll(()=>cardImages.evaluateAll(images=>images.every(image=>(image as HTMLImageElement).naturalWidth>0))).toBe(true);
     await search.scrollIntoViewIfNeeded();
     await form.screenshot({path:info.outputPath('species-cards.png'),animations:'disabled'});
@@ -71,6 +79,9 @@ for (const {name,width,height} of devices) {
     await search.fill(chosen);
     await species(chosen).check();
     await expect(form.getByText('Jenis tambahan',{exact:true})).toBeVisible();
+    const preview=form.getByRole('region',{name:'Pratinjau Pet'});
+    await expect(preview).toContainText(plant?'Tanaman · Sayuran':'Hewan Ternak · Unggas');
+    await expect(preview).toContainText(`Deskripsi ${chosen} dari katalog.`);
     await expect(form.getByText(preparation)).toBeVisible();
     const field=form.getByRole('textbox',{name:'Nama Pet',exact:true});
     await expect(field).toHaveValue('');
@@ -149,4 +160,38 @@ test('catalog recovers from a failed load and the missing image has a readable f
   await page.keyboard.press('Escape');
   await expect(form).toBeHidden();
   await expect(open).toBeFocused();
+});
+
+test('legacy kandang taxonomy discovers 25 species and filters subcategories from the API',async ({page})=>{
+  const snapshot=process.env.PHASE11G1_CATALOG_SNAPSHOT;
+  const unmarked=snapshot ? JSON.parse(readFileSync(snapshot,'utf8')).data :
+    {...catalog,species:catalog.species.map(species=>({...species,additional:false}))};
+  await memberFixture(page);
+  await page.route('**/api/v1/catalog',route=>route.fulfill({json:{success:true,data:unmarked}}));
+  await page.goto('/?screen=pet_saya');
+  await page.getByRole('button',{name:'Tambah Pet',exact:true}).click();
+  const form=page.getByRole('dialog',{name:'Tambah Pet'});
+  const selectCategory=(name:string)=>form.getByRole('radio',{name,exact:true}).check();
+  const choices=form.locator('.pet-species-options input');
+  const slugs=()=>choices.evaluateAll(inputs=>inputs.map(input=>(input as HTMLInputElement).value));
+  const seen=[];
+  for (const [category,count] of [['Tanaman',15],['Ikan',3],['Ayam',1],['Hewan Ternak',6]] as const) {
+    await selectCategory(category);
+    await expect(choices).toHaveCount(count);
+    seen.push(...await slugs());
+  }
+  expect(seen.sort()).toEqual(catalog.species.map(species=>species.slug).sort());
+  const group=form.getByRole('group',{name:'Subkategori'});
+  await group.getByRole('button',{name:'Ruminansia'}).click();
+  await expect.poll(slugs).toEqual(expect.arrayContaining(['kambing','domba','sapi']));
+  await expect(choices).toHaveCount(3);
+  await group.getByRole('button',{name:'Hewan Kecil'}).click();
+  await expect.poll(slugs).toEqual(['kelinci']);
+  await selectCategory('Tanaman');
+  await group.getByRole('button',{name:'Biji-bijian'}).click();
+  await form.getByRole('searchbox').fill('jagu');
+  await expect.poll(slugs).toEqual(['jagung']);
+  await form.getByRole('radio',{name:'Jagung',exact:true}).check();
+  await expect(form.getByRole('region',{name:'Pratinjau Pet'})).toContainText('Tanaman · Biji-bijian');
+  await expect(form.getByText(preparation)).toBeVisible();
 });
