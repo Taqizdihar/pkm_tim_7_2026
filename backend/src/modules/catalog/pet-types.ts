@@ -32,5 +32,3 @@ export function resolvePetCategory(categories: ReadonlyMap<string,PetCategory>, 
   }
   return {type:undefined,active:false};
 }
-
-export const additionalPetExpression = "COALESCE(JSON_UNQUOTE(JSON_EXTRACT(s.config_json,'$.additionalPet'))='true',0)";

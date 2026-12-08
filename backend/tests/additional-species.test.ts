@@ -133,6 +133,10 @@ test('additive catalog installs twice on MySQL and all 14 Pets work with isolate
     assert.equal(profiles.length,14);
     assert.ok(profiles.every(p=>p.status==='draft' && Number(p.source_count)===0));
 
+    const legacyReviewNote = 'Placeholder draft only. Requires verified agricultural or livestock references and expert review before publication. No default schedule is approved.';
+    await installer.execute('UPDATE species_care_profiles SET review_note=? WHERE species_id>11 AND version=1',[legacyReviewNote]);
+    await installer.query(`UPDATE species SET config_json=IF(slug='bebek',JSON_OBJECT('fixture',true),NULL) WHERE id>11`);
+
     const env = loadEnv({DB_HOST:'fixture',DB_PORT:'3306',DB_USER:'fixture',DB_PASSWORD:'',DB_NAME:'fixture',
       FRONTEND_ORIGIN:origin,GEMINI_API_KEY:'fixture',AI_PRIMARY_PROVIDER:'rag',RAG_ENABLED:'true',
       RAG_API_KEY:'fixture',RAG_MEMBER_SHOW_SOURCES:'true'});
@@ -155,6 +159,7 @@ test('additive catalog installs twice on MySQL and all 14 Pets work with isolate
     const b=await register('Anggota B','081244500002','198.51.100.12');
     const catalog = (await a.agent.get('/api/v1/catalog').expect(200)).body.data;
     assert.deepEqual(catalog.species.map((s:{slug:string})=>s.slug).sort(),[...canonical,...additionalSpecies.map(([slug])=>slug)].sort());
+    assert.deepEqual(catalog.species.filter((s:{additional:boolean})=>!s.additional).map((s:{slug:string})=>s.slug).sort(),[...canonical].sort());
     const categoryById = new Map<string,{slug:string;parentId:string;habitatKey:string}>(catalog.categories.map((c:{id:string})=>[c.id,c]));
     const body = (slug:string) => ({species_slug:slug,pet_mode:'individual',quantity:1,ownership_confirmed:true,client_request_id:randomUUID()});
     const create = (member:typeof a, payload:Record<string,unknown>) => member.write(member.agent.post(`${base}/cultivations`)).send(payload).expect(200);
@@ -180,6 +185,7 @@ test('additive catalog installs twice on MySQL and all 14 Pets work with isolate
       assert.equal(detail.nickname,nickname);
       assert.equal(detail.quantity,group ? 8 : 1);
       assert.equal(detail.species.type,livestockCategory(category)?'ternak':'tunas');
+      assert.equal(detail.species.additional,true);
       assert.equal(detail.species.careActions.length,3);
       if (slug==='bebek') {
         duckA=id;
@@ -240,13 +246,36 @@ test('additive catalog installs twice on MySQL and all 14 Pets work with isolate
     const password=randomUUID(), email='catalog-admin@example.test';
     await provisioning(pool).create('Administrator uji',email,password);
     const admin=request.agent(app);
-    await admin.post('/api/v1/admin/auth/login').set('Origin',origin).send({email,password}).expect(200);
+    const {body:{data:{csrfToken}}}=await admin.post('/api/v1/admin/auth/login').set('Origin',origin).send({email,password}).expect(200);
     await admin.get('/api/v1/admin/dashboard').expect(200);
     const pets = (await admin.get(`/api/v1/admin/members/${a.id}/cultivations`).expect(200)).body.data;
     assert.equal(pets.items.length,15);
     assert.match(JSON.stringify(pets.items),/Bebek/);
     const members = (await admin.get('/api/v1/admin/members').expect(200)).body.data.items;
     assert.ok(members.find((m:{id:string})=>m.id===a.id)?.petSummary);
+
+    const [[duck]] = await installer.query<RowDataPacket[]>(`SELECT s.id,s.config_json,p.id AS profile_id
+      FROM species s JOIN species_care_profiles p ON p.species_id=s.id AND p.version=1 WHERE s.slug='bebek'`);
+    const duckSpeciesPath = `/api/v1/admin/species/${duck.id}`;
+    assert.deepEqual(duck.config_json,{fixture:true});
+    const {body:{data:{config_json}}}=await admin.get(duckSpeciesPath).expect(200);
+    assert.deepEqual(config_json,{fixture:true,additionalPet:true});
+    const writeAsAdmin=(operation:request.Test)=>operation.set('Origin',origin).set('X-CSRF-Token',csrfToken);
+    const draft={title:'Standar perawatan Bebek',applicability:'Area uji',sources:{},reviewNote:'Catatan baru',templates:[]};
+    await writeAsAdmin(admin.patch(`/api/v1/admin/care-profiles/${duck.profile_id}`)).send(draft).expect(200);
+    const [[updated]] = await installer.query<RowDataPacket[]>(`SELECT s.config_json,p.review_note FROM species s
+      JOIN species_care_profiles p ON p.species_id=s.id AND p.version=1 WHERE s.id=?`,[duck.id]);
+    assert.deepEqual(updated.config_json,{fixture:true,additionalPet:true});
+    assert.equal(updated.review_note,draft.reviewNote);
+    assert.equal((await a.agent.get(`${base}/cultivations/${duckA}`).expect(200)).body.data.species.additional,true);
+
+    const [[quail]] = await installer.query<RowDataPacket[]>("SELECT id,category_id FROM species WHERE slug='puyuh'");
+    await writeAsAdmin(admin.patch(`/api/v1/admin/species/${quail.id}`)).send({config_json:{additionalPet:false}}).expect(200);
+    await writeAsAdmin(admin.post('/api/v1/admin/species')).send({name:'Unggas Uji',slug:'unggas-uji',category_id:quail.category_id,status:'published'}).expect(201);
+    const after = (await a.agent.get('/api/v1/catalog').expect(200)).body.data.species;
+    for (const slug of ['puyuh','unggas-uji']) {
+      assert.equal(after.find((s:{slug:string})=>s.slug===slug)?.additional,false);
+    }
   } finally {
     await pool.end();
     await installer.end();

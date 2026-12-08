@@ -1,6 +1,6 @@
 import type { Pool, PoolConnection, RowDataPacket } from 'mysql2/promise';
 import { speciesDisplayName } from './species-name.js';
-import { additionalPetExpression } from './pet-types.js';
+import { additionalPetExpression } from './species-origin.js';
 
 export interface Category extends RowDataPacket {
   id: string; parentId: string | null; name: string; slug: string;

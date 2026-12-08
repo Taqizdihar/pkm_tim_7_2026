@@ -8,7 +8,7 @@ Pada 8 Desember 2026, `GET /api/v1/catalog` produksi mengembalikan 25 spesies te
 
 Endpoint kesiapan database, Multi-Pet, dan kondisi perawatan melaporkan siap. Endpoint database mencocokkan schema yang telah dikonfigurasi di backend dan merahasiakan namanya. Untuk mengecek nama produksi, baca `DB_NAME` di konfigurasi backend Kroombox dan bandingkan dengan `SELECT DATABASE()` di tab SQL phpMyAdmin. Tidak ada koneksi langsung ke database produksi dalam pemeriksaan ini.
 
-Catalog produksi juga mengembalikan `additional: false` untuk keempat belas jenis. Jika script pemasangan yang dipakai mengosongkan `config_json`, periksa data dan tambahkan flag yang hilang melalui [11g1_additional_pet_metadata.sql](11g1_additional_pet_metadata.sql) atau lewat **Jenis tambahan** di CMS. Script ini hanya menambah flag yang belum ada pada baris yang sesuai di `dewi_sri`. Jika tidak ada flag yang perlu diperbaiki, lewati langkah ini. Kategori, gambar, dan pembuatan Pet bekerja dengan data yang sudah dipasang. Flag memberi label jenis tambahan dan menandai panduan yang masih disiapkan.
+Saat diperiksa, katalog produksi masih mengembalikan `additional: false` untuk keempat belas jenis karena SQL pemasangan awal tidak mengisi `config_json`. SQL itu meninggalkan catatan peninjauan khusus pada standar perawatan versi 1. Backend memakai penanda tersebut bila `additionalPet` belum diset. Setelah backend diperbarui, pemasangan awal yang masih memiliki penanda langsung menampilkan **TAMBAHAN** tanpa penyuntingan CMS atau impor SQL. Jika catatan itu sudah diubah sebelum pembaruan ini, [11g1_additional_pet_metadata.sql](11g1_additional_pet_metadata.sql) dapat mengisi flag yang belum ada secara sekaligus. Script tersebut mempertahankan nilai yang sudah diset.
 
 ## Data dan ilustrasi
 
@@ -28,7 +28,7 @@ Semua URL produksi di atas merespons HTTP 200 dan `image/webp`. Keempat belas ga
 
 Phase 11G.2 menampilkan kelompok spesies dalam kategori yang sama. `species.config_json.additionalPet` dibaca oleh server dan dikirim sebagai `additional` pada katalog serta data Pet milik anggota. Nilai `true` memakai label **TAMBAHAN**, sedangkan nilai `false` memakai **UTAMA**. Kategori, penerbitan, ilustrasi dan jumlah Pet tetap memakai data masing-masing.
 
-Anggota bisa mencari kedua kelompok sekaligus dalam kategori yang dipilih. Saat pencarian dikosongkan, filter subkategori sebelumnya kembali aktif. Label yang sama tampil pada pratinjau, kartu Pet Saya, detail dan formulir ubah. Dari CMS, gunakan **Jenis tambahan** dan terbitkan jenis ketika siap tampil. Perbaikan metadata Phase 11G.1 di atas berlaku bila jenis tambahan yang sudah ada belum ditandai.
+Anggota bisa mencari kedua kelompok sekaligus dalam kategori yang dipilih. Saat pencarian dikosongkan, filter subkategori sebelumnya kembali aktif. Label yang sama tampil pada pratinjau, kartu Pet Saya, detail dan formulir ubah. CMS menampilkan nilai bawaan dari pemasangan awal pada **Jenis tambahan** dan tetap memakai nilai yang disimpan secara eksplisit. Saat standar perawatan versi 1 disunting melalui CMS, backend menyimpan asal spesies sebelum mengganti catatan penanda.
 
 ## Pemasangan lewat phpMyAdmin
 

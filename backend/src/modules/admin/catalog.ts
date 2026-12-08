@@ -4,6 +4,7 @@ import { transaction } from './provision.js';
 import { HttpError } from '../../utils/http.js';
 import {invalidateCatalogRevisions} from '../care-condition/catalog-sync.js';
 import {orderedIds} from '../member/shared.js';
+import {additionalPetExpression} from '../catalog/species-origin.js';
 
 export const idSchema = z.string().regex(/^[1-9][0-9]{0,19}$/);
 const slug = z.string().trim().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(120);
@@ -62,12 +63,15 @@ export function adminCatalog(pool: Pool) {
       return rows;
     },
     async detail(id: string) {
-      const [rows] = await pool.execute<RowDataPacket[]>('SELECT * FROM species WHERE id=?', [id]);
+      const [rows] = await pool.execute<RowDataPacket[]>(`SELECT s.*, ${additionalPetExpression} AS is_additional
+        FROM species s WHERE s.id=?`, [id]);
       if (!rows[0]) throw new HttpError(404,'Pet tidak ditemukan.');
+      const {is_additional, ...species} = rows[0];
       const [actions] = await pool.execute<RowDataPacket[]>('SELECT * FROM species_care_actions WHERE species_id=? AND is_active=1 ORDER BY sort_order', [id]);
       const [media] = await pool.execute<RowDataPacket[]>(`SELECT sm.id,sm.state_key,ma.storage_path,ma.alt_text FROM species_media sm
         JOIN media_assets ma ON ma.id=sm.media_asset_id WHERE sm.species_id=? AND ma.visibility='public' ORDER BY sm.sort_order`, [id]);
-      return { ...rows[0], actions, media };
+      const config_json = Number(is_additional) ? {...species.config_json,additionalPet:true} : species.config_json;
+      return {...species,config_json,actions,media};
     },
     async save(resource: Resource, id: string | null, input: unknown, actor: string) {
       const definition = definitions[resource];

@@ -19,7 +19,7 @@ import { consultationImage } from './media.js';
 import type { PhotoCdn } from '../../integrations/cdn/client.js';
 import type { WeatherService } from '../weather/service.js';
 import { activeTree } from '../catalog/repository.js';
-import { additionalPetExpression } from '../catalog/pet-types.js';
+import { additionalPetExpression } from '../catalog/species-origin.js';
 import { speciesDisplayName } from '../catalog/species-name.js';
 
 export async function conversation(db:DB,user:string,key:string,offset=0,display?:DiagnosticDisplay) {

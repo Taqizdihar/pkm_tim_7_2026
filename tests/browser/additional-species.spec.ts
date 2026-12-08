@@ -163,12 +163,13 @@ test('catalog recovers from a failed load and the missing image has a readable f
   await expect(open).toBeFocused();
 });
 
-test('legacy kandang taxonomy discovers 25 species and filters subcategories from the API',async ({page})=>{
+test('legacy kandang taxonomy discovers 25 species and filters subcategories from the API',async ({page},info)=>{
+  await page.setViewportSize({width:390,height:844});
   const snapshot=process.env.PHASE11G1_CATALOG_SNAPSHOT;
-  const unmarked=snapshot ? JSON.parse(readFileSync(snapshot,'utf8')).data :
+  const responseCatalog: typeof catalog=snapshot ? JSON.parse(readFileSync(snapshot,'utf8')).data :
     {...catalog,species:catalog.species.map(species=>({...species,additional:false}))};
   await memberFixture(page);
-  await page.route('**/api/v1/catalog',route=>route.fulfill({json:{success:true,data:unmarked}}));
+  await page.route('**/api/v1/catalog',route=>route.fulfill({json:{success:true,data:responseCatalog}}));
   await page.goto('/?screen=pet_saya');
   await page.getByRole('button',{name:'Tambah Pet',exact:true}).click();
   const form=page.getByRole('dialog',{name:'Tambah Pet'});
@@ -182,6 +183,17 @@ test('legacy kandang taxonomy discovers 25 species and filters subcategories fro
     seen.push(...await slugs());
   }
   expect(seen.sort()).toEqual(catalog.species.map(species=>species.slug).sort());
+  const markedLivestock = responseCatalog.species.filter(species=>species.additional && additionalSpecies.some(
+    ([slug,,category])=>slug===species.slug && livestockCategory(category)));
+  const additionalSection=form.getByRole('region',{name:'Spesies Tambahan',exact:true});
+  await expect(additionalSection.getByRole('radio')).toHaveCount(markedLivestock.length);
+  await expect(additionalSection.getByText('TAMBAHAN',{exact:true})).toHaveCount(markedLivestock.length);
+  if (markedLivestock.length) {
+    await additionalSection.scrollIntoViewIfNeeded();
+    await expect.poll(()=>additionalSection.locator('img').evaluateAll(images=>
+      images.length>0 && images.every(image=>(image as HTMLImageElement).naturalWidth>0))).toBe(true);
+    await form.screenshot({path:info.outputPath('default-tambahan.png'),animations:'disabled'});
+  }
   const group=form.getByRole('group',{name:'Subkategori'});
   await group.getByRole('button',{name:'Ruminansia'}).click();
   await expect.poll(slugs).toEqual(expect.arrayContaining(['kambing','domba','sapi']));

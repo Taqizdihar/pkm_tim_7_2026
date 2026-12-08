@@ -2,6 +2,7 @@ import {z} from 'zod';
 import type {Pool,PoolConnection} from 'mysql2/promise';
 import {audit} from '../admin/catalog.js';
 import {transaction} from '../admin/provision.js';
+import {preserveLegacySpeciesOrigin} from '../catalog/species-origin.js';
 import {id} from '../member-auth/validation.js';
 import {json,rows,type DB} from '../member/shared.js';
 import {HttpError} from '../../utils/http.js';
@@ -174,7 +175,10 @@ export async function changeProfile(pool: Pool, actor: string, key: string, oper
     if (operation==='edit' || operation==='publish') {
       if (profile.status!=='draft') throw new HttpError(409,'Hanya draf yang dapat diubah atau diterbitkan.');
     }
-    if (operation==='edit') await writeDraft(db,key,speciesId,input!);
+    if (operation==='edit') {
+      if (Number(profile.version) === 1) await preserveLegacySpeciesOrigin(db,speciesId);
+      await writeDraft(db,key,speciesId,input!);
+    }
     if (operation==='clone') {
       result = await newVersion(db,speciesId,profile.title);
       await writeDraft(db,result,speciesId,profileContent(profile,await loadTemplates(db,[key])));

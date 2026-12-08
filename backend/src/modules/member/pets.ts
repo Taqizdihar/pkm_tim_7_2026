@@ -4,7 +4,8 @@ import type {ResultSetHeader} from 'mysql2/promise';
 import {HttpError} from '../../utils/http.js';
 import {id} from '../member-auth/validation.js';
 import {speciesDisplayName} from '../catalog/species-name.js';
-import {additionalPetExpression,resolvePetCategory,petTypes,type PetType} from '../catalog/pet-types.js';
+import {resolvePetCategory,petTypes,type PetType} from '../catalog/pet-types.js';
+import {additionalPetExpression} from '../catalog/species-origin.js';
 import {rows,json,owned,iso,initialMetrics,petCategoryIndex,typeMap,visualState,type DB} from './shared.js';
 
 const petFields=z.object({nickname:z.string().trim().max(120),pet_mode:z.enum(['individual','group']),quantity:z.number().int().min(1).max(1000000),location_label:z.string().trim().max(160).default('')}).strict();
