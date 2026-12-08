@@ -11,6 +11,7 @@ import {canAnimateOwnedPet} from './careAnimation.ts';
 import type {PetAnimationStatus} from './animation/types.ts';
 import type {PetType} from '../../types/index.ts';
 import {useTutorialScene} from '../tutorial/tutorialScene.ts';
+import {SpeciesOriginBadge} from './SpeciesOrigin.tsx';
 
 export function PetLibrary({pets,ready,onBack,onAdd,onDetail,onBulk}:{pets:Cultivation[];ready:boolean;onBack:()=>void;onAdd:()=>void;onDetail:(pet:Cultivation)=>void;onBulk:()=>void}){
   const tutorial = useTutorialScene();
@@ -76,8 +77,10 @@ export function PetLibrary({pets,ready,onBack,onAdd,onDetail,onBulk}:{pets:Culti
               <span>{pet.species.name}{pet.species.type&&(' · '+PET_CATEGORIES[pet.species.type])}</span>}
             <span>{pet.petMode==='group'?'Kelompok':'Individual'} · {quantityLabel(pet)}</span>
             {pet.locationLabel&&<span className="pet-location"><MapPin size={15} aria-hidden="true"/>{pet.locationLabel}</span>}
-            <span className={'pet-state '+(status==='archived'?'pet-state--archived':pet.ownershipConfirmed?'':'pet-state--review')}>
-              {status==='archived'?'Diarsipkan':pet.ownershipConfirmed?'Aktif':'Perlu konfirmasi'}</span>
+            <span className="pet-card__badges"><SpeciesOriginBadge additional={pet.species.additional}/>
+              <span className={'pet-state '+(status==='archived'?'pet-state--archived':pet.ownershipConfirmed?'':'pet-state--review')}>
+                {status==='archived'?'Diarsipkan':pet.ownershipConfirmed?'Aktif':'Perlu konfirmasi'}</span>
+            </span>
           </span>
           <ChevronRight size={18} aria-hidden="true"/>
         </button>)}</div>
@@ -111,7 +114,11 @@ export function PetDetail({pet,sound,animationPaused=false,onToggleAnimation,mut
   const names=pet.species.type==='tunas'?['Nutrisi','Air','Perawatan']:['Pakan',pet.species.type==='koki'?'Air':'Kandang','Perawatan'];
   return <PetDialogFrame title={pet.nickname} busy={busy} onClose={onClose}><PetPreview pet={pet} sound={sound} paused={animationPaused} onStatus={setAnimationStatus}/>
     {animationStatus==='ready'&&canAnimateOwnedPet(pet)&&onToggleAnimation&&<button type="button" className="text-button" data-tour="pet-detail.animation-control" aria-pressed={animationPaused} onClick={onToggleAnimation}>{animationPaused?'Lanjutkan animasi':'Jeda animasi'}</button>}
-    <p><strong>{pet.species.name} · {pet.petMode==='group'?'Kelompok budidaya':pet.species.type==='tunas'?'Satu tanaman':'Satu ekor'} · {quantityLabel(pet)}</strong></p>
+    <div className="pet-detail-identity">
+      <SpeciesOriginBadge additional={pet.species.additional} full/>
+      <p><strong>{pet.species.name}</strong>{pet.species.type&&` · ${PET_CATEGORIES[pet.species.type]}`}</p>
+      <p>{pet.petMode==='group'?'Kelompok budidaya':pet.species.type==='tunas'?'Satu tanaman':'Satu ekor'} · {quantityLabel(pet)}</p>
+    </div>
     {onCultivationTutorial && (bundledGuide||pet.species.guides.length>0||pet.species.additional) &&
       <button type="button" className="app-button app-button--secondary" onClick={onCultivationTutorial}>Pelajari cara budidaya</button>}
     <dl className="pet-detail-facts"><div><dt>Lokasi</dt><dd>{pet.locationLabel||'Belum diisi'}</dd></div><div><dt>Status</dt><dd>{pet.status==='archived'?'Arsip':pet.ownershipConfirmed?'Aktif':'Perlu konfirmasi'}</dd></div><div><dt>Mulai dicatat</dt><dd>{new Date(pet.startedAt).toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta'})}</dd></div>{pet.archivedAt&&<div><dt>Alasan arsip</dt><dd>{archiveLabels[pet.archiveReason||'']||'Tidak dicatat'}</dd></div>}</dl>

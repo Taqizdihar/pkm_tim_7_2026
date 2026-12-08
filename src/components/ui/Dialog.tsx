@@ -19,12 +19,14 @@ export function Dialog({
   labelledBy,
   className = "",
   dismissible = true,
+  fitVisualViewport = false,
 }: {
   children: ReactNode;
   onClose: () => void;
   labelledBy: string;
   className?: string;
   dismissible?: boolean;
+  fitVisualViewport?: boolean;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const onCloseRef = useRef(onClose);
@@ -205,6 +207,36 @@ export function Dialog({
     };
   }, []);
   useLayoutEffect(() => { if (!dismissible) cancelDrag.current(); }, [dismissible]);
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    const viewport = window.visualViewport;
+    if (!fitVisualViewport || !dialog || !viewport) return;
+    const touchLayout = window.matchMedia('(max-width: 600px), (pointer: coarse)');
+    const clear = () => {
+      delete dialog.dataset.viewportFit;
+      dialog.style.removeProperty('--dialog-visual-height');
+      dialog.style.removeProperty('--dialog-visual-bottom');
+    };
+    const update = () => {
+      if (!touchLayout.matches || viewport.scale !== 1 || window.innerHeight <= viewport.height + 1) {
+        clear();
+        return;
+      }
+      dialog.dataset.viewportFit = 'true';
+      dialog.style.setProperty('--dialog-visual-height', `${viewport.height}px`);
+      dialog.style.setProperty('--dialog-visual-bottom', `${Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop)}px`);
+    };
+    viewport.addEventListener('resize', update);
+    viewport.addEventListener('scroll', update);
+    touchLayout.addEventListener('change', update);
+    update();
+    return () => {
+      viewport.removeEventListener('resize', update);
+      viewport.removeEventListener('scroll', update);
+      touchLayout.removeEventListener('change', update);
+      clear();
+    };
+  }, [fitVisualViewport]);
   return (
     <dialog
       ref={dialogRef}

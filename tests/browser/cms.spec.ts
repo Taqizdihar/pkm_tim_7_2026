@@ -57,6 +57,10 @@ test('CMS publish workflow appears in the public app and archive keeps journal d
   await page.getByRole('checkbox',{name:'Jenis tambahan'}).check();
   await page.getByRole('button',{name:'Simpan',exact:true}).click();await expect(page.getByRole('heading',{name:'Ilustrasi jenis budidaya'})).toBeVisible();
   await expect(page.getByRole('checkbox',{name:'Jenis tambahan'})).toBeChecked();
+  expect(await page.evaluate(async()=>{
+    const catalog=await (await fetch('/api/v1/catalog')).json();
+    return catalog.data.species.some((species:{slug:string})=>species.slug==='ayam-jantan');
+  })).toBe(false);
   await page.getByLabel('Gambar (maksimal 5 MB)').setInputFiles('public/assets/generated/ayam-petelur.png');await expect(page.getByAltText('Pratinjau ilustrasi yang dipilih')).toBeVisible();await page.getByRole('button',{name:'Unggah ilustrasi'}).click();
   await expect(page.getByText('Ilustrasi tersimpan.',{exact:true})).toBeVisible();
   for(let i=0;i<3;i++)await page.locator('fieldset').nth(i).getByRole('combobox').selectOption(String(i+1));
@@ -66,7 +70,10 @@ test('CMS publish workflow appears in the public app and archive keeps journal d
   await page.goto('/?screen=pet_saya');await page.getByRole('button',{name:'Tambah Pet',exact:true}).click();
   await page.getByRole('dialog').getByRole('radio',{name:'Ayam',exact:true}).check();
   await page.getByRole('dialog').getByRole('radio',{name:'Ayam Jantan',exact:true}).check();
-  await expect(page.getByRole('dialog').getByText('Jenis tambahan',{exact:true})).toBeVisible();
+  const additional=page.getByRole('dialog').getByRole('region',{name:'Spesies Tambahan'});
+  await expect(additional.getByRole('radio',{name:'Ayam Jantan',exact:true})).toBeChecked();
+  await expect(additional.getByText('TAMBAHAN',{exact:true})).toBeVisible();
+  await expect(page.getByRole('dialog').getByRole('region',{name:'Spesies Utama'})).toHaveCount(0);
   await page.getByLabel('Nama Pet',{exact:true}).fill('Jago Depan');await page.getByRole('dialog').getByRole('checkbox').check();await page.getByRole('button',{name:'Tambahkan Pet',exact:true}).click();
   await page.goto('/?screen=beranda');await expect(page.getByRole('heading',{name:'Jago Depan',exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Rawat',exact:true}).click();await page.getByRole('button',{name:/Sudah beri makan/}).click();

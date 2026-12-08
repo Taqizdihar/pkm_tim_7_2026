@@ -2,6 +2,13 @@
 .garden-dialog[data-dragging="true"] { user-select: none; }
 .garden-dialog-content :is(h1, h2, h3)[tabindex="-1"]:focus { outline: none; }
 
+.garden-dialog[open][data-viewport-fit="true"] {
+  position: fixed;
+  inset: auto 0 var(--dialog-visual-bottom);
+  max-height: calc(var(--dialog-visual-height) - 12px);
+  margin: 0 auto;
+}
+
 @media (max-width: 600px) {
   .garden-dialog[open][data-sheet="true"] {
     width: 100%;

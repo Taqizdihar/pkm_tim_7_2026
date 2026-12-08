@@ -39,7 +39,10 @@ test('existing isolated database preserves Pets across member login and manual s
     user:process.env.PHASE9C_TEST_USER??'root',password:process.env.PHASE9C_TEST_PASSWORD??'',supportBigNumbers:true,bigNumberStrings:true});
   try {
     const catalog=createCatalogRepository(pool);
-    assert.equal((await catalog.species()).length,25);
+    const published=await catalog.species();
+    assert.equal(published.length,25);
+    const additionalSlugs=new Set<string>(additionalSpecies.map(([slug])=>slug));
+    assert.deepEqual(new Set(published.filter(species=>species.additional).map(species=>species.slug)),additionalSlugs);
     const app=createApp({pool,catalog,frontendOrigin:origin,trustedProxies:['127.0.0.1']});
     const agent=request.agent(app),other=request.agent(app);
     const password='kata sandi pengujian 11g1';
@@ -61,6 +64,7 @@ test('existing isolated database preserves Pets across member login and manual s
       assert.equal(typeof key,'string');
       assert.equal(pet.species.slug,slug);
       assert.equal(pet.species.type,type);
+      assert.equal(pet.species.additional,additionalSlugs.has(slug));
       assert.equal(pet.nickname,pet.species.name);
       assert.equal(pet.quantity,payload.quantity);
       assert.equal(pet.locationLabel,'Area uji');
@@ -77,6 +81,8 @@ test('existing isolated database preserves Pets across member login and manual s
       .send({identifier:account.phone_number,password}).expect(200);
     const refreshed=(await agent.get(`${base}/bootstrap`).expect(200)).body.data;
     assert.deepEqual(refreshed.cultivations.map((item:{id:string})=>item.id),[...ids.values()]);
+    assert.ok(refreshed.cultivations.every((item:{species:{slug:string;additional:boolean}})=>
+      item.species.additional===additionalSlugs.has(item.species.slug)));
     assert.equal(refreshed.schedules[0].cultivationId,duck);
     assert.deepEqual((await other.get(`${base}/schedules`).expect(200)).body.data,[]);
   } finally {await pool.end();}

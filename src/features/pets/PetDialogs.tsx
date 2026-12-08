@@ -10,14 +10,16 @@ import {HabitatBackground} from '../environment/HabitatBackground.tsx';
 import {speciesDisplayName} from '../../../backend/src/modules/catalog/species-name.ts';
 import {catalogCategoryIndex,catalogImages,pendingCultivationGuide,type Catalog} from '../../data/catalog.ts';
 import {resolvePetCategory} from '../../../backend/src/modules/catalog/pet-types.ts';
+import {SpeciesOriginBadge,speciesOrigin,speciesOrigins,type SpeciesOrigin} from './SpeciesOrigin.tsx';
 
 export type PetMutation=(path:string,method:'POST'|'PATCH'|'PUT',body:unknown,message?:string)=>Promise<MemberBootstrap>;
 export function useRequestId(){
   const request=useRef({signature:'',id:''});
   return Object.assign((body:unknown)=>{const signature=JSON.stringify(body);if(signature!==request.current.signature)request.current={signature,id:crypto.randomUUID()};return request.current.id;},{reset:()=>{request.current={signature:'',id:''};}});
 }
-export function PetDialogFrame({title,children,onClose,busy=false}:{title:string;children:ReactNode;onClose:()=>void;busy?:boolean}){
-  const id=useId();return <Dialog className="pet-dialog" labelledBy={id} dismissible={!busy} onClose={onClose}><div className="dialog-top"><h2 id={id} tabIndex={-1}>{title}</h2><button type="button" className="icon-button" disabled={busy} onClick={onClose} aria-label={`Tutup ${title.toLowerCase()}`}><X size={21}/></button></div>{children}</Dialog>;
+export function PetDialogFrame({title,children,onClose,busy=false,petForm=false}:{title:string;children:ReactNode;onClose:()=>void;busy?:boolean;petForm?:boolean}){
+  const id=useId();return <Dialog className={`pet-dialog${petForm?' pet-form-dialog':''}`} labelledBy={id} dismissible={!busy} onClose={onClose}
+    fitVisualViewport={petForm}><div className="dialog-top"><h2 id={id} tabIndex={-1}>{title}</h2><button type="button" className="icon-button" disabled={busy} onClick={onClose} aria-label={`Tutup ${title.toLowerCase()}`}><X size={21}/></button></div>{children}</Dialog>;
 }
 interface Choice {
   slug:string;name:string;type:PetType;images:Record<string,string>;categoryName:string;note?:string;
@@ -88,9 +90,11 @@ export function PetForm({pet,type='tunas',initialSpecies,mutate,onClose,onCreate
   const subgroups = [...new Map(options.flatMap(choice=>choice.subgroup?[[choice.subgroup.id,choice.subgroup] as const]:[])).values()]
     .sort((a,b)=>a.order-b.order||a.label.localeCompare(b.label,'id-ID'));
   const query = search.trim().toLocaleLowerCase('id-ID');
-  const shownOptions = options.filter(choice=>(!subgroup||choice.subgroup?.id===subgroup)&&
-    `${choice.name} ${choice.categoryName} ${choice.note??''}`.toLocaleLowerCase('id-ID').includes(query));
-  const selected = shownOptions.find(choice => choice.slug === species) || (!query ? shownOptions[0] : undefined);
+  const shownOptions = options.filter(choice=>query ?
+    `${choice.name} ${choice.categoryName} ${choice.note??''}`.toLocaleLowerCase('id-ID').includes(query):!subgroup||choice.subgroup?.id===subgroup);
+  const byOrigin:Record<SpeciesOrigin,Choice[]>={main:[],additional:[]};
+  for(const choice of shownOptions) byOrigin[speciesOrigin(choice.additional)].push(choice);
+  const selected = shownOptions.find(choice => choice.slug === species) || (!query ? byOrigin.main[0]??byOrigin.additional[0] : undefined);
   const preparing = selected && !selected.hasGuide && (selected.additional || (bundledGuides&&!bundledGuides.has(selected.slug)));
   const previewSpecies = pet?.species || selected;
   const previewCategory = previewSpecies?.type ? PET_CATEGORIES[previewSpecies.type] : undefined;
@@ -98,8 +102,22 @@ export function PetForm({pet,type='tunas',initialSpecies,mutate,onClose,onCreate
   const previewQuantity = mode === 'individual' ? 1 : Number(quantity);
   const validPreviewQuantity = Number.isInteger(previewQuantity) && previewQuantity >= 1 && previewQuantity <= 1000000;
 
-  return <PetDialogFrame title={pet ? (confirming ? 'Tinjau Pet' : 'Ubah Pet') : 'Tambah Pet'} onClose={onClose} busy={busy}>
-    <p>{pet ? 'Identitas dan riwayat Pet ini tetap tersimpan.' : 'Pilih tanaman atau hewan yang Anda miliki atau rawat.'}</p>
+  const renderChoice=(choice:Choice)=>{
+    const id=`${choiceId}-${choice.slug}`;
+    const checked=selected?.slug===choice.slug;
+    return <label key={choice.slug} className={checked?'is-selected':''}>
+      <input type="radio" name="pet-species" value={choice.slug} aria-label={choice.name}
+        aria-describedby={choice.note?`${id}-origin ${id}-note`:`${id}-origin`}
+        checked={checked} onChange={()=>setSpecies(choice.slug)}/>
+      <span className="pet-species-art" aria-hidden="true"><PetVisual pet={{species:choice,visualState:'normal'}} compact/></span>
+      <strong>{choice.name}</strong>
+      <SpeciesOriginBadge additional={choice.additional} id={`${id}-origin`}/>
+      {choice.note&&<span className="pet-species-note" id={`${id}-note`}>{choice.note}</span>}
+      {checked&&<Check className="pet-choice-check" size={17} aria-hidden="true"/>}
+    </label>;
+  };
+  return <PetDialogFrame title={pet ? (confirming ? 'Tinjau Pet' : 'Ubah Pet') : 'Tambah Pet'} onClose={onClose} busy={busy} petForm>
+    <p className="pet-form-intro">{pet ? 'Identitas dan riwayat Pet ini tetap tersimpan.' : 'Pilih tanaman atau hewan yang Anda miliki atau rawat.'}</p>
     <form className="pet-form" onSubmit={async event => {
       event.preventDefault();
       if (submitting.current) return;
@@ -129,35 +147,30 @@ export function PetForm({pet,type='tunas',initialSpecies,mutate,onClose,onCreate
               const Icon = PET_CATEGORY_ICONS[key];
               return <label key={key} className={category === key ? 'is-selected' : ''}>
                 <input type="radio" name="pet-category" value={key} checked={category === key} onChange={() => {setCategory(key);setSubgroup('');setSpecies('');setSearch('');}} />
-                <Icon size={22} aria-hidden="true" /><span>{label}</span>
+                <Icon size={22} aria-hidden="true" className="pet-category-icon"/><span>{label}</span>
+                {category===key&&<Check size={14} className="pet-choice-check" aria-hidden="true"/>}
               </label>;
             })}
           </div>
         </fieldset>
         <fieldset className="pet-visual-options" disabled={busy || !loaded} data-tour="add-pet.species">
           <legend>Jenis budidaya</legend>
-          {subgroups.length>0&&<div className="pet-category-filters" role="group" aria-label="Subkategori">
-            {[{id:'',label:'Semua jenis'},...subgroups].map(group=><button type="button" key={group.id} aria-pressed={subgroup===group.id}
-              onClick={()=>{setSubgroup(group.id);setSpecies('');}}>{group.label}</button>)}
-          </div>}
           {!!options.length && <label className="pet-catalog-search">Cari jenis budidaya
             <input type="search" value={search} maxLength={100} placeholder="Cari nama jenis" onChange={event=>setSearch(event.target.value)} />
           </label>}
-          <div className="pet-species-options">
-            {shownOptions.map(choice => <label key={choice.slug} className={selected?.slug === choice.slug ? 'is-selected' : ''}>
-              <input type="radio" name="pet-species" value={choice.slug} aria-label={choice.name}
-                aria-describedby={choice.note||choice.additional?`${choiceId}-${choice.slug}`:undefined}
-                checked={selected?.slug === choice.slug} onChange={() => setSpecies(choice.slug)} />
-              <span aria-hidden="true"><PetVisual pet={{species:choice,visualState:'normal'}} compact /></span>
-              <strong>{choice.name}</strong>
-              {(choice.note||choice.additional)&&<span className="pet-species-note" id={`${choiceId}-${choice.slug}`}>
-                {choice.note}{choice.additional&&<small>Jenis tambahan</small>}
-              </span>}
-              {selected?.slug === choice.slug && <Check className="pet-choice-check" size={17} aria-hidden="true" />}
-            </label>)}
-          </div>
+          {!query&&subgroups.length>0&&<div className="pet-category-filters" role="group" aria-label="Subkategori">
+            {[{id:'',label:'Semua jenis'},...subgroups].map(group=><button type="button" key={group.id} aria-pressed={subgroup===group.id}
+              onClick={()=>{setSubgroup(group.id);setSpecies('');}}>{group.label}</button>)}
+          </div>}
+          {query ? shownOptions.length>0&&<div className="pet-species-options">{shownOptions.map(renderChoice)}</div> :
+            (Object.keys(speciesOrigins) as SpeciesOrigin[]).map(origin=>byOrigin[origin].length>0&&
+              <section className={`pet-catalog-origin pet-catalog-origin--${origin}`} key={origin} aria-labelledby={`${choiceId}-${origin}`}>
+                <header><h3 id={`${choiceId}-${origin}`}>{speciesOrigins[origin].label}</h3><p>{speciesOrigins[origin].description}</p></header>
+                <div className="pet-species-options">{byOrigin[origin].map(renderChoice)}</div>
+              </section>)}
           {!options.length && <p className="pet-help" role="status">{loaded ? 'Belum ada jenis tersedia di kategori ini.' : error ? 'Katalog belum dapat dimuat.' : 'Memuat katalog…'}</p>}
-          {!!options.length && !shownOptions.length && <p className="pet-help" role="status">Tidak ada jenis yang cocok dengan pencarian.</p>}
+          {!!options.length && !shownOptions.length && <p className="pet-help pet-catalog-empty" role="status">
+            Jenis budidaya tidak ditemukan. Coba kata kunci atau kategori lain.</p>}
         </fieldset>
       </>}
       {previewSpecies && <section className={`pet-form-preview pet-form-preview--${previewSpecies.type || 'tunas'}`} aria-label="Pratinjau Pet" data-tour="add-pet.preview">
@@ -169,15 +182,16 @@ export function PetForm({pet,type='tunas',initialSpecies,mutate,onClose,onCreate
           <span className="pet-form-preview__label">Pratinjau Pet</span>
           <strong>{nickname.trim() || previewSpecies.name}</strong>
           {nickname.trim()&&nickname.trim()!==previewSpecies.name&&<span>{previewSpecies.name}</span>}
-          <span>{[...new Set([previewCategory,previewSpecies.categoryName].filter(Boolean))].join(' · ')}
-            {previewSpecies.additional && ' · Jenis tambahan'}</span>
+          <span className="pet-preview-identity"><span>{[...new Set([previewCategory,previewSpecies.categoryName].filter(Boolean))].join(' · ')}</span>
+            <SpeciesOriginBadge additional={previewSpecies.additional}/></span>
           {previewSpecies.description&&<p>{previewSpecies.description}</p>}
           <span>{mode === 'individual' ? (plant ? 'Satu tanaman' : 'Satu ekor') : 'Kelompok'} · {validPreviewQuantity ? quantityLabel({species:previewSpecies,quantity:previewQuantity}) : 'Isi jumlah kelompok'}</span>
+          {!pet&&previewSpecies.additional&&<p className="pet-help">Spesies tambahan yang dapat Anda rawat di Virtual Farm.</p>}
+          {!pet&&preparing&&<p className="pet-help">{pendingCultivationGuide}</p>}
           {pet && <small>Jenis budidaya tetap</small>}
         </div>
       </section>}
-      {!pet&&preparing&&<p className="pet-help">{pendingCultivationGuide}</p>}
-      <label data-tour="add-pet.name">Nama Pet <span className="pet-help" id={`${choiceId}-nickname`}>(opsional)</span>
+      <label data-tour="add-pet.name"><span>Nama Pet <small className="pet-help" id={`${choiceId}-nickname`}>(opsional)</small></span>
         <input aria-label="Nama Pet" aria-describedby={`${choiceId}-nickname`} maxLength={120} value={nickname} disabled={busy}
         placeholder={previewSpecies?.name ?? 'Nama panggilan Pet'} onChange={event=>setNickname(event.target.value)} /></label>
       <fieldset disabled={busy} data-tour="add-pet.representation"><legend>Pet ini mewakili</legend><div className="pet-mode-options">
@@ -188,7 +202,7 @@ export function PetForm({pet,type='tunas',initialSpecies,mutate,onClose,onCreate
         <label data-tour="add-pet.quantity">Jumlah {plant ? 'tanaman' : 'hewan'}<input type="number" inputMode="numeric" min={1} max={1000000} step={1} required value={quantity} disabled={busy} onChange={event => setQuantity(event.target.value)} /></label>
         <p className="pet-help">Kelompok boleh berjumlah satu. Perawatan dicatat satu kali per Pet. Perubahan jumlah tidak mengubah catatan lama.</p>
       </>}
-      <label>Lokasi <span className="pet-help">(opsional)</span><input maxLength={160} value={location} disabled={busy} onChange={event => setLocation(event.target.value)} placeholder="Contoh: Pekarangan depan" /></label>
+      <label><span>Lokasi <small className="pet-help">(opsional)</small></span><input maxLength={160} value={location} disabled={busy} onChange={event => setLocation(event.target.value)} placeholder="Contoh: Pekarangan depan" /></label>
       {(!pet || confirming) && <label className="pet-check"><input type="checkbox" required checked={confirmed} disabled={busy} onChange={event => setConfirmed(event.target.checked)} /><span>Saya benar-benar memiliki atau merawat tanaman / hewan ini.</span></label>}
       {error && <p className="status-note status-note--warning" role="alert">{error}</p>}
       {!pet && !loaded && error && <button type="button" className="app-button app-button--secondary" onClick={() => {setError('');setCatalogAttempt(attempt => attempt + 1);}}>Muat ulang katalog</button>}

@@ -24,6 +24,12 @@ MySQL → repositori katalog → `/api/v1/catalog` → kategori dan subkategori 
 
 Semua URL produksi di atas merespons HTTP 200 dan `image/webp`. Keempat belas gambar produksi cocok dengan hash SHA-256 file repositori. Pengujian lokal mendekode file WebP dan memeriksa kanal alpha. [Ringkasan dan definisi statistik Pet Saya](../multi-pet-verification.md#phase-11g1-overview)
 
+## Spesies Utama dan Spesies Tambahan
+
+Phase 11G.2 menampilkan kelompok spesies dalam kategori yang sama. `species.config_json.additionalPet` dibaca oleh server dan dikirim sebagai `additional` pada katalog serta data Pet milik anggota. Nilai `true` memakai label **TAMBAHAN**, sedangkan nilai `false` memakai **UTAMA**. Kategori, penerbitan, ilustrasi dan jumlah Pet tetap memakai data masing-masing.
+
+Anggota bisa mencari kedua kelompok sekaligus dalam kategori yang dipilih. Saat pencarian dikosongkan, filter subkategori sebelumnya kembali aktif. Label yang sama tampil pada pratinjau, kartu Pet Saya, detail dan formulir ubah. Dari CMS, gunakan **Jenis tambahan** dan terbitkan jenis ketika siap tampil. Perbaikan metadata Phase 11G.1 di atas berlaku bila jenis tambahan yang sudah ada belum ditandai.
+
 ## Pemasangan lewat phpMyAdmin
 
 1. Pastikan database tujuan sudah memakai [skema dan data awal produksi](production/README.md). Untuk instalasi baru, selesaikan verifikasi data dasar dahulu. Siapkan cadangan sebelum memperbarui database aktif.

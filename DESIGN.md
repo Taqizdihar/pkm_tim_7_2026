@@ -29,6 +29,8 @@ Formulir tambah memakai kategori dan subkategori katalog, jenis terbit, nama pan
 
 Formulir tambah memakai radio kategori dan thumbnail jenis dari katalog, lalu satu pratinjau animasi normal dengan habitat kategori. Thumbnail lain tetap statis. Preview senyap dan tidak membuat rekaman Pet. Pilihan satu tanaman/ekor menyembunyikan isian jumlah dan menyimpan nilai satu; isian jumlah hanya tampil untuk kelompok. Formulir ubah dan tinjau mempertahankan identitas jenis dengan pratinjau statis serta pengganti netral bila ilustrasi belum tersedia.
 
+Katalog menampilkan Spesies Utama dan Spesies Tambahan sesuai penanda server di dalam kategori terpilih. Gunakan label teks berwarna hijau untuk Utama dan aksen hangat untuk Tambahan di kartu, pratinjau, Pet Saya, dan detail. Pencarian tetap di kategori yang dipilih dan mencakup kedua kelompok. Formulir Pet memakai satu area gulir, termasuk saat papan ketik memperkecil area layar.
+
 Daftar Pet memakai satu kolom di ponsel, dua pada layar menengah dan tiga ketika ruang cukup. Dialog mengikuti panel bawah yang sama, bergulir pada konten panjang dan terpusat pada desktop. Semua pilihan memakai input native, label terlihat, tombol minimal 44 px dan fokus keyboard. Konsep individual/kelompok dan kebijakan kegiatan bersama masih menunggu tinjauan pembimbing PKM.
 
 ### Tata letak adaptif

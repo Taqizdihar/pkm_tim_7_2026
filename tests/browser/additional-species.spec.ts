@@ -74,13 +74,14 @@ for (const {name,width,height} of devices) {
     await search.scrollIntoViewIfNeeded();
     await form.screenshot({path:info.outputPath('species-cards.png'),animations:'disabled'});
     await search.fill('tidak ditemukan');
-    await expect(form.getByRole('status')).toHaveText('Tidak ada jenis yang cocok dengan pencarian.');
+    await expect(form.getByRole('status')).toHaveText('Jenis budidaya tidak ditemukan. Coba kata kunci atau kategori lain.');
     await expect(form.getByRole('button',{name:'Tambahkan Pet',exact:true})).toBeDisabled();
     await search.fill(chosen);
     await species(chosen).check();
-    await expect(form.getByText('Jenis tambahan',{exact:true})).toBeVisible();
+    await expect(form.locator('.pet-species-options').getByText('TAMBAHAN',{exact:true})).toBeVisible();
     const preview=form.getByRole('region',{name:'Pratinjau Pet'});
     await expect(preview).toContainText(plant?'Tanaman · Sayuran':'Hewan Ternak · Unggas');
+    await expect(preview.getByText('TAMBAHAN',{exact:true})).toBeVisible();
     await expect(preview).toContainText(`Deskripsi ${chosen} dari katalog.`);
     await expect(form.getByText(preparation)).toBeVisible();
     const field=form.getByRole('textbox',{name:'Nama Pet',exact:true});
