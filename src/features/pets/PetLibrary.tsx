@@ -1,6 +1,7 @@
 import {useEffect,useState} from 'react';
 import {ArrowLeft,Plus,Search,Users,MapPin} from 'lucide-react';
 import type {Cultivation} from '../../api/memberTypes.ts';
+import {pendingCultivationGuide} from '../../data/catalog.ts';
 import type {CareOccurrence} from '../../api/careConditionTypes.ts';
 import {ConditionDetails} from './condition/ConditionDetails.tsx';
 import {PET_CATEGORIES,PetVisual,petDescription,quantityLabel} from './PetVisual.tsx';
@@ -51,7 +52,8 @@ export function PetDetail({pet,sound,animationPaused=false,onToggleAnimation,mut
   return <PetDialogFrame title={pet.nickname} busy={busy} onClose={onClose}><PetPreview pet={pet} sound={sound} paused={animationPaused} onStatus={setAnimationStatus}/>
     {animationStatus==='ready'&&canAnimateOwnedPet(pet)&&onToggleAnimation&&<button type="button" className="text-button" data-tour="pet-detail.animation-control" aria-pressed={animationPaused} onClick={onToggleAnimation}>{animationPaused?'Lanjutkan animasi':'Jeda animasi'}</button>}
     <p><strong>{pet.species.name} · {pet.petMode==='group'?'Kelompok budidaya':pet.species.type==='tunas'?'Satu tanaman':'Satu ekor'} · {quantityLabel(pet)}</strong></p>
-    {onCultivationTutorial && (bundledGuide||pet.species.guides.length>0) && <button type="button" className="app-button app-button--secondary" onClick={onCultivationTutorial}>Pelajari cara budidaya</button>}
+    {onCultivationTutorial && (bundledGuide||pet.species.guides.length>0||pet.species.additional) &&
+      <button type="button" className="app-button app-button--secondary" onClick={onCultivationTutorial}>Pelajari cara budidaya</button>}
     <dl className="pet-detail-facts"><div><dt>Lokasi</dt><dd>{pet.locationLabel||'Belum diisi'}</dd></div><div><dt>Status</dt><dd>{pet.status==='archived'?'Arsip':pet.ownershipConfirmed?'Aktif':'Perlu konfirmasi'}</dd></div><div><dt>Mulai dicatat</dt><dd>{new Date(pet.startedAt).toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta'})}</dd></div>{pet.archivedAt&&<div><dt>Alasan arsip</dt><dd>{archiveLabels[pet.archiveReason||'']||'Tidak dicatat'}</dd></div>}</dl>
     {pet.species.status!=='published'&&<p className="status-note">Jenis ini sudah tidak tersedia untuk Pet baru. Pet Anda dan riwayatnya tetap disimpan.</p>}
     {!pet.ownershipConfirmed&&<p className="status-note">Tinjau catatan lama ini sebelum menambah perawatan atau jadwal.</p>}
@@ -69,7 +71,7 @@ export function PetDetail({pet,sound,animationPaused=false,onToggleAnimation,mut
     </section>
     <div className="pet-button-row"><button className="app-button" disabled={busy} data-tour="pet-detail.edit" onClick={onEdit}>{pet.ownershipConfirmed?'Ubah Pet':'Tinjau Pet'}</button>{pet.status==='active'?<><button className="app-button app-button--secondary" data-tour="pet-detail.care" disabled={!pet.ownershipConfirmed||busy} onClick={onCare}>Rawat</button><button className="app-button app-button--secondary" disabled={!pet.ownershipConfirmed||busy} onClick={onSchedule}>Jadwal Pet ini</button><button className="app-button app-button--secondary" disabled={busy} data-tour="pet-detail.archive" onClick={onArchive}>Arsipkan Pet</button></>:<button className="app-button app-button--secondary" disabled={busy} data-tour="pet-detail.restore" onClick={async()=>{setBusy(true);try{await mutate(`/cultivations/${pet.id}/restore`,'POST',{},'Pet dipulihkan. Periksa rencana dan jadwal Pet.');onClose();}catch(e){setError((e as Error).message);}finally{setBusy(false);}}}>{busy?'Menyimpan…':'Pulihkan Pet'}</button>}<button className="app-button app-button--secondary" onClick={onPhoto}>Tanya kondisi ke AI</button><button className="app-button app-button--secondary" onClick={onJournal}>Lihat jurnal</button></div>
     {pet.status==='archived'&&<p className="pet-help">Catatan lama tetap tersimpan. Setelah pemulihan, aktifkan kembali jadwal sendiri yang masih diperlukan.</p>}
-    <section className="pet-guides"><h3>Panduan {pet.species.name}</h3>{pet.species.guides.length?pet.species.guides.map((g,i)=><details key={`${g.title}-${i}`}><summary>{g.title}</summary><p>{g.bodyText}</p></details>):<p>Belum ada panduan terbit untuk jenis ini.</p>}</section>
+    <section className="pet-guides"><h3>Panduan {pet.species.name}</h3>{pet.species.guides.length?pet.species.guides.map((g,i)=><details key={`${g.title}-${i}`}><summary>{g.title}</summary><p>{g.bodyText}</p></details>):<p>{pet.species.additional?pendingCultivationGuide:'Belum ada panduan terbit untuk jenis ini.'}</p>}</section>
     {error&&<p role="alert">{error}</p>}
   </PetDialogFrame>;
 }

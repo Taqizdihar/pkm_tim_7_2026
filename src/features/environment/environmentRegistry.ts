@@ -13,4 +13,5 @@ export const HABITATS: Record<PetType, { id: string; image: string }> = {
   tunas: { id: 'garden', image: '/assets/environment/habitats/garden-v1.webp' },
   koki: { id: 'freshwater', image: '/assets/environment/habitats/freshwater-v1.webp' },
   kuning: { id: 'farmyard', image: '/assets/environment/habitats/farmyard-v1.webp' },
+  ternak: { id: 'farmyard', image: '/assets/environment/habitats/farmyard-v1.webp' },
 };

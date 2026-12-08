@@ -45,6 +45,11 @@ export const INITIAL_PETS: Record<PetType, PetState> = {
     speech: 'Pastikan pakan, air minum, dan kandang terjaga.',
     isHungryOrThirsty: true,
   },
+  ternak: {
+    type: 'ternak', variety: '', name: 'Hewan Ternak', species: 'Hewan Ternak',
+    stat1Name: 'Pakan', stat1: 15, stat2Name: 'Kandang', stat2: 40, stat3Name: 'Senang', stat3: 30,
+    speech: 'Periksa pakan, air minum, dan kandang.', isHungryOrThirsty: true,
+  },
 };
 
 export function calculateMood(pet: PetState): 'sad' | 'happy' {

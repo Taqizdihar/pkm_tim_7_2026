@@ -201,7 +201,7 @@ function Manager({ resource }: { resource: string }) {
           if(key==='status') options=statusOptions;
           if(key==='category_id' || key==='parent_id') options=categories.filter(c=>key!=='parent_id'||c.id!==edit.id).map(c=>[c.id,c.name]);
           if(key==='species_id') options=species.map(s=>[s.id,s.name]);
-          if(key==='habitat_key') options=[['kebun','Kebun'],['kolam','Kolam'],['kandang','Kandang']];
+          if(key==='habitat_key') options=[['kebun','Kebun'],['kolam','Kolam'],['kandang','Kandang'],['ternak','Halaman ternak']];
           if(key==='icon_key') options=[['water','Air'],['plant','Tanaman'],['sun','Cahaya'],['feed','Pakan'],['clean','Bersih']];
           const required=['name','slug','category_id','species_id','title','body_text','code','guide_type','status','icon_key'].includes(key);
           return <div key={key} className={`admin-field ${['body_text','description'].includes(key) ? 'wide' : ''}`}>

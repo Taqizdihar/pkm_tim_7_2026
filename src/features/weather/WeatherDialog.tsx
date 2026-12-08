@@ -12,7 +12,7 @@ import {
 import type { DailyWeather, WeatherAdvisory, WeatherSnapshot } from './types.ts';
 
 type TextSize = UserProfile['textSize'];
-const categoryForPet = { tunas: 'plant', koki: 'fish', kuning: 'poultry' } as const;
+const categoryForPet = { tunas: 'plant', koki: 'fish', kuning: 'poultry', ternak: undefined } as const;
 const advisoryCategoryLabels = { general: 'Umum', plant: 'Tanaman', fish: 'Ikan', poultry: 'Ayam' };
 
 function WeatherDialogFrame({ title, children, onClose, busy, textSize, narrow = false, headingRef }: {

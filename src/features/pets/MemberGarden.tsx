@@ -292,7 +292,10 @@ export function MemberGarden({memberId,onLogout,connectionProblem,notificationIn
           onChat={(species,target)=>{
             const id=`draft-${crypto.randomUUID()}`;
             setActiveConversationId(id);setChatContext(target);setPhotoHelpRequested(false);
-            setLessonQuestion({id,slug:species.slug,question:`Apa yang perlu saya perhatikan saat mulai menanam ${species.name.toLocaleLowerCase('id-ID')} di pekarangan?`});
+            const name=species.name.toLocaleLowerCase('id-ID');
+            const question=species.additional?`Apa yang perlu saya perhatikan saat merawat ${name}?`:
+              `Apa yang perlu saya perhatikan saat mulai menanam ${name} di pekarangan?`;
+            setLessonQuestion({id,slug:species.slug,question});
             navigate('chat_ai');
           }}/>
       </Suspense>}
@@ -311,7 +314,7 @@ export function MemberGarden({memberId,onLogout,connectionProblem,notificationIn
       {activeScreen==='pengaturan'&&<PengaturanScreen memberId={memberId} userProfile={data.profile} onOpenEditProfile={()=>navigate('edit_profile')} onUpdateProfile={updateProfile} onLogout={onLogout} onTutorial={open}/>}
       {activeScreen==='edit_profile'&&<EditProfileScreen userProfile={data.profile} onSaveProfile={saveProfile} onBack={()=>navigate('pengaturan')}/>}
     </div>
-    {panel?.kind==='add'&&<PetForm key={tutorial?.scene.panel??'add'} pets={pets} type={panel.species?'tunas':type} initialSpecies={panel.species} mutate={mutate} onCreated={data.carePlanningReady?reviewNewPet:undefined} onClose={()=>setPanel(null)}/>}
+    {panel?.kind==='add'&&<PetForm key={tutorial?.scene.panel??'add'} type={type} initialSpecies={panel.species} mutate={mutate} onCreated={data.carePlanningReady?reviewNewPet:undefined} onClose={()=>setPanel(null)}/>}
     {panel?.kind==='notifications'&&<NotificationInbox timezone={data.profile.cultivationTimezone??'Asia/Jakarta'}
       summary={data.notificationSummary} revision={data.evaluatedAt} onSummary={setNotificationSummary} onOpen={showNotificationActivity}
       onPet={showNotificationPet} onSettings={()=>navigate('pengaturan')} onClose={()=>setPanel(null)}/>}
@@ -320,7 +323,7 @@ export function MemberGarden({memberId,onLogout,connectionProblem,notificationIn
     {panel?.kind==='bulk'&&<BulkCare pets={pets} initialSpecies={pet?.species.id} visiblePet={activeScreen==='beranda'?pet:undefined}
       conditionReady={data.conditionEngineReady} timezoneFor={timezoneFor} evaluatedAt={data.evaluatedAt}
       sound={sound} takeReaction={takeReaction} limit={data.bulkCareMaxPets||50} mutate={mutate} onClose={()=>setPanel(null)}/>}
-    {modalPet&&panel?.kind==='edit'&&<PetForm pet={modalPet} pets={pets} mutate={mutate} onClose={()=>detail(modalPet)}/>}
+    {modalPet&&panel?.kind==='edit'&&<PetForm pet={modalPet} mutate={mutate} onClose={()=>detail(modalPet)}/>}
     {modalPet&&panel?.kind==='archive'&&<PetArchive pet={modalPet} mutate={mutate} onClose={()=>setPanel(null)}/>}
     {modalPet&&panel?.kind==='care'&&<IndividualCare key={`${modalPet.id}:${tutorial?.scene.panel??''}`} pet={modalPet} sound={sound} takeReaction={takeReaction}
       timezone={data.conditionEngineReady?timezoneFor(modalPet):undefined} evaluatedAt={data.evaluatedAt}

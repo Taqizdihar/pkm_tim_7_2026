@@ -2,8 +2,9 @@ import type { PetState, PetType, PetVariety, UserProfile } from '../types/index.
 import { SPECIES, getSpecies } from '../data/species.ts';
 import { INITIAL_PETS, calculateMood } from './petRules.ts';
 import { isRecord } from './storage.ts';
+import { petTypes } from '../../backend/src/modules/catalog/pet-types.ts';
 
-export const PET_TYPES: readonly PetType[] = ['tunas', 'koki', 'kuning'];
+export const PET_TYPES = petTypes;
 export type SpeciesPets = Partial<Record<PetVariety, PetState>>;
 export const DEFAULT_PROFILE: UserProfile = {
   name: 'Sobat Tani',
@@ -53,7 +54,7 @@ export function normalizeProfile(value: unknown): UserProfile {
 }
 
 export function normalizePetType(value: unknown): PetType {
-  return value === 'koki' || value === 'kuning' ? value : 'tunas';
+  return value === 'koki' || value === 'kuning' || value === 'ternak' ? value : 'tunas';
 }
 
 export function normalizeNonNegativeInteger(value: unknown): number {

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, ChevronRight, Search, Sprout } from 'lucide-react';
 import type { CultivationProgress, CultivationTutorial } from '../../../backend/src/content/cultivation.ts';
 import { findCultivationTutorial, findWrittenCultivationGuide } from '../../../backend/src/content/cultivation.ts';
-import type { Catalog } from '../../data/catalog.ts';
+import { pendingCultivationGuide, type Catalog } from '../../data/catalog.ts';
 import { CultivationSources } from './TutorialPlayer.tsx';
 
 export type LessonSpecies = Catalog['species'][number];
@@ -43,6 +43,8 @@ export function TutorialLibrary({species, owned, progress, onOpen, onBack, examp
     const hasWritten = !!item.guides?.length || !!guide;
     return hasWritten && !findCultivationTutorial(item.slug) && matches(item, guide?.aliases ?? []);
   });
+  const preparing = normalized ? species.filter(item=>item.additional && !item.guides?.length &&
+    !findCultivationTutorial(item.slug) && !findWrittenCultivationGuide(item.slug) && matches(item,[])) : [];
   return <>
     <button className="cultivation-back" type="button" data-tour="cultivation.home" onClick={onBack}><ArrowLeft size={19} aria-hidden="true"/> Beranda</button>
     <header className="cultivation-page-heading" data-tour="cultivation.library">
@@ -88,21 +90,31 @@ export function TutorialLibrary({species, owned, progress, onOpen, onBack, examp
         </button>)}
       </div>
     </section>}
-    {!visible.length && !written.length && <p className="cultivation-empty" role="status">
+    {!!preparing.length && <section className="cultivation-list-section" aria-labelledby="cultivation-preparing">
+      <h2 id="cultivation-preparing">Panduan sedang disiapkan</h2>
+      <div className="cultivation-list">{preparing.map(item=><button key={item.slug} type="button" className="cultivation-item" onClick={()=>onOpen(item.slug)}>
+        <Thumb species={item}/><span className="cultivation-item__copy"><strong>{item.name}</strong></span>
+        <ChevronRight size={18} aria-hidden="true"/>
+      </button>)}</div>
+    </section>}
+    {!visible.length && !written.length && !preparing.length && <p className="cultivation-empty" role="status">
       {normalized ? `Belum ada hasil untuk “${query.trim()}”.` : 'Belum ada panduan yang terbit di katalog.'}
     </p>}
   </>;
 }
 
-export function WrittenCultivation({species, tutorial, onBack}: {
-  species: LessonSpecies; tutorial?: CultivationTutorial; onBack?: () => void;
+export function WrittenCultivation({species, tutorial, onBack, onChat}: {
+  species: LessonSpecies; tutorial?: CultivationTutorial; onBack?: () => void; onChat?: () => void;
 }) {
   const starter = findWrittenCultivationGuide(species.slug);
   const guides = species.guides ?? [];
   if (tutorial && !guides.length) return null;
   return <section className="cultivation-written">
     {onBack && <button type="button" className="cultivation-back" onClick={onBack}><ArrowLeft size={19} aria-hidden="true"/> Daftar tutorial</button>}
-    {onBack ? <header className="cultivation-page-heading"><h1>{species.name}</h1><p>Panduan tertulis</p></header> : <h2>Panduan tertulis {species.name}</h2>}
+    {onBack ? <header className="cultivation-page-heading"><h1>{species.name}</h1>{(guides.length>0||starter)&&<p>Panduan tertulis</p>}</header> : <h2>Panduan tertulis {species.name}</h2>}
+    {species.additional&&!guides.length&&!starter&&<div className="cultivation-notice"><p>{pendingCultivationGuide}</p>
+      <p>Ilustrasi sudah tersedia. Panduan khusus akan ditambahkan setelah melalui peninjauan.</p>
+    </div>}
     {guides.map((guide, i) => <details key={i} className="cultivation-fold">
       <summary>{guide.title}</summary><p className="cultivation-guide-text">{guide.bodyText}</p>
     </details>)}
@@ -110,5 +122,6 @@ export function WrittenCultivation({species, tutorial, onBack}: {
       {starter.sections.map(section => <article key={section.id}><h2>{section.title}</h2><p>{section.body}</p></article>)}
       <CultivationSources ids={starter.sections.flatMap(item => item.sources)} review={starter.review}/>
     </>}
+    {onChat&&<button type="button" className="app-button app-button--secondary" onClick={onChat}>Tanya Tani</button>}
   </section>;
 }

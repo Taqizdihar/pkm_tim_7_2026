@@ -7,7 +7,7 @@ import { WeatherIcon } from '../../weather/WeatherIcon.tsx';
 import { useWeather } from '../../weather/WeatherProvider.tsx';
 import { formatWeatherTime, weatherConditionLabels, weatherLocalDate, weatherValue } from '../../weather/weatherPresentation.ts';
 
-const categories = { tunas: 'plant', koki: 'fish', kuning: 'poultry' } as const;
+const categories = { tunas: 'plant', koki: 'fish', kuning: 'poultry', ternak: undefined } as const;
 
 function wateringToReview(advisory: WeatherAdvisory | undefined, items: readonly CareOccurrence[], selected: string, timezone: string, now: Date) {
   if (advisory?.topic !== 'rain' || advisory.category !== 'plant') return;

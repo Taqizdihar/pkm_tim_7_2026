@@ -2,42 +2,57 @@ import { SPECIES } from './species.ts';
 import type { Species } from './species.ts';
 import type { PetType } from '../types/index.ts';
 import type { CareAction } from './care.ts';
+import { petTypeForHabitat } from '../../backend/src/modules/catalog/pet-types.ts';
 
 interface Category { id: string; parentId: string | null; slug: string; habitatKey: string | null }
-interface CatalogSpecies {
+export interface CatalogSpecies {
   slug: string; name: string; categoryId: string; shortNote: string | null;
   media: { stateKey: string; storagePath: string }[];
   available?: boolean;
+  additional?: boolean;
   guides?: { title: string; bodyText: string }[];
   careActions: { slotKey: string; name: string; speciesDescription: string; description: string; iconKey: string; effects: CareAction['effects'] }[];
 }
 export interface Catalog { categories: Category[]; species: CatalogSpecies[] }
 const cacheKey = 'dewi_sri_catalog_v1';
 const safeImage = (value: string) => /^\/(?:assets\/generated\/[a-zA-Z0-9._/-]+|api\/v1\/media\/[a-f0-9-]+\.webp)$/.test(value);
+export const pendingCultivationGuide = 'Panduan budidaya khusus untuk spesies ini sedang disiapkan.';
+
+export function catalogPetType(categories: Catalog['categories'], categoryId: string): PetType | undefined {
+  const visited = new Set<string>();
+  let category = categories.find(item => item.id === categoryId);
+  while (category && !visited.has(category.id)) {
+    visited.add(category.id);
+    if (category.habitatKey) return petTypeForHabitat(category.habitatKey);
+    const parentId = category.parentId;
+    category = categories.find(item => item.id === parentId);
+  }
+}
+
+export function catalogImages(media: CatalogSpecies['media'] = []) {
+  const images: Record<string,string> = {};
+  for (const {stateKey,storagePath} of media) {
+    if (safeImage(storagePath) && !Object.hasOwn(images,stateKey)) images[stateKey] = storagePath;
+  }
+  return images;
+}
+
 export function applyCatalog(catalog: Catalog, fresh = true) {
   if (!Array.isArray(catalog.categories) || !Array.isArray(catalog.species)) throw Error('Katalog tidak valid.');
-  const groups: Record<string, Species['group']> = { sayuran: 'sayuran', buah: 'buah', bijian: 'bijian' };
+  const groups: Record<string, Species['group']> = {sayuran:'sayuran', buah:'buah', bijian:'bijian', unggas:'unggas', ruminansia:'ruminansia', 'hewan-kecil':'hewan-kecil'};
   if (fresh) for (const species of Object.values(SPECIES).flat()) species.available = false;
   for (const item of catalog.species) {
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.slug)) continue;
-    let category = catalog.categories.find(c => c.id === item.categoryId);
-    const visited = new Set<string>();
-    let habitat: string | null = null;
-    while (category && !visited.has(category.id)) {
-      visited.add(category.id); habitat = category.habitatKey || habitat;
-      category = catalog.categories.find(c => c.id === category?.parentId);
-    }
-    const type: PetType | undefined = habitat === 'kebun' ? 'tunas' : habitat === 'kolam' ? 'koki' : habitat === 'kandang' ? 'kuning' : undefined;
+    const type = catalogPetType(catalog.categories,item.categoryId);
     if (!type) continue;
     const existing = SPECIES[type].find(s => s.id === item.slug);
-    const image = item.media.find(m => m.stateKey === 'normal' && safeImage(m.storagePath))?.storagePath;
-    const wiltedImage = item.media.find(m => m.stateKey === 'wilted' && safeImage(m.storagePath))?.storagePath;
+    const stateImages = catalogImages(item.media);
     const actions: CareAction[] = item.careActions.filter(a => ['action1','action2','action3'].includes(a.slotKey)).map(a => ({
       slot: a.slotKey as CareAction['slot'], label: a.name, description: a.speciesDescription || a.description || '',
       icon: ['water','plant','sun','feed','clean'].includes(a.iconKey) ? a.iconKey as CareAction['icon'] : 'plant', effects: a.effects,
     }));
-    const next: Species = { id: item.slug, label: item.name, image: image || existing?.image || '',
-      wiltedImage, stateImages:item.media.reduce<Record<string,string>>((images,m)=>{if(safeImage(m.storagePath)&&!images[m.stateKey])images[m.stateKey]=m.storagePath;return images;},{}), note: item.shortNote || '', group: groups[catalog.categories.find(c => c.id === item.categoryId)?.slug || ''] || (type === 'koki' ? 'ikan' : type === 'kuning' ? 'unggas' : 'sayuran'),
+    const next: Species = { id: item.slug, label: item.name, image: stateImages.normal || existing?.image || '',
+      wiltedImage:stateImages.wilted, stateImages, note: item.shortNote || '', group: groups[catalog.categories.find(c => c.id === item.categoryId)?.slug || ''] || (type === 'tunas' ? 'sayuran' : type === 'koki' ? 'ikan' : 'unggas'),
       available: item.available !== false, careActions: actions, guides: item.guides };
     if (existing) Object.assign(existing,next); else SPECIES[type].push(next);
   }

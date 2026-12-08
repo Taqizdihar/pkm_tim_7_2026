@@ -31,9 +31,10 @@ async function validateContext(db: DB, speciesId: string, context?: Context) {
     UNION ALL SELECT c.id,c.parent_id,c.habitat_key FROM cultivation_categories c JOIN ancestors a ON c.id=a.parent_id
   ) SELECT habitat_key FROM ancestors WHERE habitat_key IS NOT NULL LIMIT 1`,[speciesId]);
   const fields: Record<string,string[]> = {kebun:['growingMedium','growthStage','cultivationMethod'],
-    kolam:['growthStage','pondType','cultivationMethod'],kandang:['growthStage','housingSystem','feedingSystem']};
+    kolam:['growthStage','pondType','cultivationMethod'],kandang:['growthStage','housingSystem','feedingSystem'],
+    ternak:['growthStage','housingSystem','feedingSystem']};
   const stages: Record<string,string[]> = {kebun:['seedling','vegetative','fruiting','adult','other'],
-    kolam:['juvenile','growout','adult','other'],kandang:['juvenile','adult','laying','other']};
+    kolam:['juvenile','growout','adult','other'],kandang:['juvenile','adult','laying','other'],ternak:['juvenile','adult','other']};
   const methods: Record<string,string[]> = {kebun:['soil','wet','hydroponic','other'],kolam:['biofloc','conventional','other']};
   const habitat=String(row?.habitat_key);
   if (Object.keys(context).some(key=>!fields[habitat]?.includes(key))

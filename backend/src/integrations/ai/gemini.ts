@@ -65,13 +65,14 @@ export class GeminiProvider implements ConsultationProvider {
             temperatureC: weather.temperatureC, humidityPercent: weather.humidityPercent,
             rainProbabilityNextHours: weather.rainProbabilityNextHours,
           }) }] : []),
-          { text: `Tujuan: ${request.intent}. Jenis budidaya: ${request.species || 'belum diketahui'}.\n${request.question}` },
+          { text: `Tujuan: ${request.intent}. Jenis budidaya: ${request.species || 'belum diketahui'}.${request.speciesCategory ? ` Kategori: ${request.speciesCategory}.` : ''}\n${request.question}` },
           ...(request.image ? [{ inlineData: { mimeType: request.image.mimeType, data: request.image.data.toString('base64') } }] : [])];
         const response = await bounded(abortSignal => slot.client.models.generateContent({
           model: this.config.GEMINI_MODEL,
           contents: [...request.context.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.text }] })), { role: 'user', parts }],
           config: { systemInstruction: [SYSTEM_INSTRUCTION, replyStyle, references.length ? KNOWLEDGE_INSTRUCTION :
-            request.knowledgeUnavailable ? KNOWLEDGE_UNAVAILABLE_INSTRUCTION : ''].filter(Boolean).join('\n'),
+            request.knowledgeUnavailable ? KNOWLEDGE_UNAVAILABLE_INSTRUCTION : '',
+            request.unreviewedSpecies ? 'Berikan arahan umum yang sesuai dengan jenis dan kategori ini. Jangan mengklaim ada panduan khusus terverifikasi atau membuat rujukan.' : ''].filter(Boolean).join('\n'),
             maxOutputTokens: this.config.AI_MAX_OUTPUT_TOKENS, abortSignal,
             httpOptions: { timeout: this.config.AI_REQUEST_TIMEOUT_MS, retryOptions: { attempts: 1 } } },
         }), signal, this.config.AI_REQUEST_TIMEOUT_MS);

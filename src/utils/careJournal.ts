@@ -22,7 +22,7 @@ export interface CareRecordGroup {
 }
 
 function isPetType(value: unknown): value is PetType {
-  return value === 'tunas' || value === 'koki' || value === 'kuning';
+  return value === 'tunas' || value === 'koki' || value === 'kuning' || value === 'ternak';
 }
 
 function isoDate(value: unknown): string | undefined {

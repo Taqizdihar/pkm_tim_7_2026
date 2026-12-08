@@ -18,6 +18,9 @@ import { json } from './data.js';
 import { consultationImage } from './media.js';
 import type { PhotoCdn } from '../../integrations/cdn/client.js';
 import type { WeatherService } from '../weather/service.js';
+import { activeTree } from '../catalog/repository.js';
+import { additionalPetExpression } from '../catalog/pet-types.js';
+import { speciesDisplayName } from '../catalog/species-name.js';
 
 export async function conversation(db:DB,user:string,key:string,offset=0,display?:DiagnosticDisplay) {
   const c=await owned(db,'chat_conversations',key,user);
@@ -140,6 +143,21 @@ export async function consultationSpecies(db: DB, slug?: string): Promise<string
   return (await rows(db, "SELECT name FROM species WHERE slug=? AND status='published'", [slug]))[0]?.name;
 }
 
+async function consultationSelection(db: DB, slug?: string) {
+  if (!slug) return undefined;
+  const [row] = await rows(db, `${activeTree}
+    SELECT s.name,c.name AS category_name,${additionalPetExpression} AS additional,
+      EXISTS(SELECT 1 FROM cultivation_guides g WHERE g.species_id=s.id AND g.status='published') AS has_guide
+    FROM species s JOIN cultivation_categories c ON c.id=s.category_id
+    WHERE s.slug=? AND s.status='published' AND c.id IN (SELECT id FROM active_categories)`, [slug]);
+  return row ? {
+    species: speciesDisplayName(slug,row.name),
+    speciesSlug: slug,
+    speciesCategory: String(row.category_name),
+    unreviewedSpecies: Boolean(Number(row.additional)) && !Number(row.has_guide),
+  } : undefined;
+}
+
 export async function generateTurn(pool:Pool,auth:MemberAuth,ai:AIService,root:string,member:Member,token:string,key:string,input:MessageInput,weather?:Pick<WeatherService,'consultation'>,cdn?:PhotoCdn) {
   const user=member.id,lease=randomUUID();
   const content=input.content||photoQuestion;
@@ -181,15 +199,17 @@ export async function generateTurn(pool:Pool,auth:MemberAuth,ai:AIService,root:s
     })
       .map(m=>({role:m.role as 'user'|'assistant',text:redact(
         (m.role==='assistant'?memberReply(m.content):String(m.content)).slice(0,4000),personal)}));
-    const [species, timezone] = await Promise.all([consultationSpecies(pool,input.species),
+    const [selection, timezone] = await Promise.all([consultationSelection(pool,input.species),
       reserved.firstAssistantTurn ? timezonePreference(pool,user) : undefined]);
     const image=input.media_id ? await consultationImage(pool,root,user,input.media_id,key,true,cdn) : undefined;
     const weatherContext=input.include_weather&&ai.capabilities().externalEnabled
       ? await weather?.consultation(pool,user).catch(()=>null) : undefined;
-    const response=await ai.generate({question:redact(content,personal),context,species,speciesSlug:species?input.species:undefined,intent:input.intent,image,
+    const response=await ai.generate({question:redact(content,personal),context,...selection,intent:input.intent,image,
       imageOnly:Boolean(image&&content===photoQuestion),retrievalScope:user,
       style:{isFirstAssistantTurn:reserved.firstAssistantTurn===true,timezone},
-      ...(weatherContext ? {weatherContext} : {})},localProvider(()=>localReply(pool,content,input.species)));
+      ...(weatherContext ? {weatherContext} : {})},localProvider(()=>selection?.unreviewedSpecies
+      ? Promise.resolve('Catat perubahan yang terlihat, kapan mulai terjadi, dan perawatan terakhir. Bawa catatan itu saat berdiskusi dengan penyuluh atau petugas setempat.')
+      : localReply(pool,content,input.species)));
     await auth.mutate(user,token,async db=>{
       const c=await rows(db,'SELECT id FROM chat_conversations WHERE id=? AND user_id=? FOR UPDATE',[key,user]);
       if(!c.length)throw new HttpError(404,'Percakapan telah dihapus.');

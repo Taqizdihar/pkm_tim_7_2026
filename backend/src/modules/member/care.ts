@@ -71,7 +71,7 @@ async function recordLegacyCare(db:DB,user:string,input:CareRequest,now:Date){
       }
     }
     const metrics=applyEffects(json(pet.metrics_json,{}),json(action.effect_config_json,{}));
-    await db.execute('UPDATE user_cultivations SET metrics_json=?,visual_state=?,updated_at=UTC_TIMESTAMP(3) WHERE id=? AND user_id=?',[JSON.stringify(metrics),visualState(types[String(pet.category_id)],metrics),pet.id,user]);
+    await db.execute('UPDATE user_cultivations SET metrics_json=?,visual_state=?,updated_at=UTC_TIMESTAMP(3) WHERE id=? AND user_id=?',[JSON.stringify(metrics),visualState(types[String(pet.category_id)]??'',metrics),pet.id,user]);
     const batchId=input.operation==='bulk'?input.event:null,name=pet.nickname||pet.species_name;
     await db.execute(`INSERT INTO care_logs (user_cultivation_id,species_care_action_id,schedule_id,client_event_id,batch_id,pet_name_at_care,quantity_at_care,notes,performed_at,local_date,created_at)
       VALUES (?,?,?,?,?,?,?,?,UTC_TIMESTAMP(3),?,UTC_TIMESTAMP(3))`,[pet.id,action.id,scheduleId||null,input.event,batchId,name,pet.quantity,JSON.stringify({fingerprint,operation:input.operation,petMode:pet.pet_mode}),day]);

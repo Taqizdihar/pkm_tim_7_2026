@@ -1,4 +1,5 @@
-export type PetType = 'tunas' | 'koki' | 'kuning';
+export type { PetType } from '../../backend/src/modules/catalog/pet-types.ts';
+import type { PetType } from '../../backend/src/modules/catalog/pet-types.ts';
 
 export type PlantVariety = 'sorgum' | 'kangkung' | 'sawi' | 'selada' | 'melon' | 'semangka' | 'cabai';
 export type FishVariety = 'lele' | 'nila' | 'mas';

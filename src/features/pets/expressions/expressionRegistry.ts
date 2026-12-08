@@ -18,15 +18,15 @@ export const expressionRegistry: Record<PetExpressionId, {
   durationMs: number;
   emoji: Record<PetType, string>;
 }> = {
-  normal: {priority: 0, durationMs: 2600, emoji: {tunas: '🌱✨', koki: '🐟❤️', kuning: '🐔❤️'}},
-  'needs-care': {priority: 1, durationMs: 3600, emoji: {tunas: '🌱❗', koki: '😟❗', kuning: '😟❗'}},
-  petting: {priority: 2, durationMs: 2000, emoji: {tunas: '🌿❤️', koki: '😊❤️', kuning: '🥰❤️'}},
-  'care-success': {priority: 4, durationMs: 2800, emoji: {tunas: '🌱✨', koki: '🐟✨', kuning: '😄✨'}},
-  'inspection-success': {priority: 3, durationMs: 2600, emoji: {tunas:'✅✨',koki:'✅✨',kuning:'✅✨'}},
-  'inspection-concern': {priority: 3, durationMs: 3000, emoji: {tunas:'🔍❗',koki:'🔍❗',kuning:'🔍❗'}},
-  'condition-reason': {priority: 1, durationMs: 3400, emoji: {tunas:'🌱❔',koki:'🐟❔',kuning:'🐔❔'}},
-  resting: {priority: 0, durationMs: 2600, emoji: {tunas: '🌙', koki: '💤', kuning: '😴'}},
-  unknown: {priority: 0, durationMs: 2600, emoji: {tunas: '❔', koki: '❔', kuning: '❔'}},
+  normal: {priority: 0, durationMs: 2600, emoji: {tunas: '🌱✨', koki: '🐟❤️', kuning: '🐔❤️', ternak:'✨❤️'}},
+  'needs-care': {priority: 1, durationMs: 3600, emoji: {tunas: '🌱❗', koki: '😟❗', kuning: '😟❗', ternak:'😟❗'}},
+  petting: {priority: 2, durationMs: 2000, emoji: {tunas: '🌿❤️', koki: '😊❤️', kuning: '🥰❤️', ternak:'🥰❤️'}},
+  'care-success': {priority: 4, durationMs: 2800, emoji: {tunas: '🌱✨', koki: '🐟✨', kuning: '😄✨', ternak:'😄✨'}},
+  'inspection-success': {priority: 3, durationMs: 2600, emoji: {tunas:'✅✨',koki:'✅✨',kuning:'✅✨',ternak:'✅✨'}},
+  'inspection-concern': {priority: 3, durationMs: 3000, emoji: {tunas:'🔍❗',koki:'🔍❗',kuning:'🔍❗',ternak:'🔍❗'}},
+  'condition-reason': {priority: 1, durationMs: 3400, emoji: {tunas:'🌱❔',koki:'🐟❔',kuning:'🐔❔',ternak:'🔍❔'}},
+  resting: {priority: 0, durationMs: 2600, emoji: {tunas: '🌙', koki: '💤', kuning: '😴', ternak:'😴'}},
+  unknown: {priority: 0, durationMs: 2600, emoji: {tunas: '❔', koki: '❔', kuning: '❔', ternak:'❔'}},
 };
 
 export function resolvePetExpression(context: PetExpressionContext, interaction?: PetInteraction): PetExpressionId {

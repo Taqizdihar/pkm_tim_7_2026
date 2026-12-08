@@ -1,4 +1,4 @@
-import {Bird,Fish,Sprout} from 'lucide-react';
+import {Bird,Fish,PawPrint,Sprout} from 'lucide-react';
 import {Component, useEffect, useState} from 'react';
 import type {ReactNode, RefObject} from 'react';
 import type {Cultivation,PetSpecies} from '../../api/memberTypes.ts';
@@ -8,7 +8,8 @@ import {getPetAnimationPackage, usePetAnimationPackage} from './animation/regist
 import {reducesPetMotion, usePetMotion} from './animation/motionPreference.tsx';
 import type {PetAnimationEvent, PetAnimationProgress, PetAnimationStatus} from './animation/types.ts';
 
-export const PET_CATEGORIES={tunas:'Tanaman',koki:'Ikan',kuning:'Ayam'} as const;
+export const PET_CATEGORIES={tunas:'Tanaman',koki:'Ikan',kuning:'Ayam',ternak:'Hewan Ternak'} as const;
+export const PET_CATEGORY_ICONS={tunas:Sprout,koki:Fish,kuning:Bird,ternak:PawPrint};
 export const quantityLabel=(pet:{quantity:number;species:Pick<PetSpecies,'type'>})=>`${pet.quantity.toLocaleString('id-ID')} ${pet.species.type==='tunas'?'tanaman':'ekor'}`;
 export const petDescription=(pet:Cultivation)=>`${pet.species.name} · ${pet.petMode==='group'?'Kelompok':pet.species.type==='tunas'?'Satu tanaman':'Satu ekor'} · ${quantityLabel(pet)}`;
 
@@ -57,7 +58,7 @@ function PetVisualContent({
 }: PetVisualProps) {
   const {species, visualState} = pet;
   const [motionPreference] = usePetMotion();
-  const [failedImage, setFailedImage] = useState('');
+  const [failedImages, setFailedImages] = useState<string[]>([]);
   const [failedPackage, setFailedPackage] = useState('');
   const compatible = getPetAnimationPackage(species);
   const entry = animated && !compact ? compatible : undefined;
@@ -67,11 +68,13 @@ function PetVisualContent({
   const holdPlantState = wiltedFallback && status === 'loading' && event?.plantState && !paused && !reducedMotion &&
     !reducesPetMotion(motionPreference, window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   const displayState = holdPlantState ? event?.plantState?.before ?? visualState : visualState;
-  const image = wiltedFallback && displayState === 'wilted' ? species.images.wilted || wiltedFallback :
+  const preferredImage = wiltedFallback && displayState === 'wilted' ? species.images.wilted || wiltedFallback :
     status === 'failed' && entry ? entry.sourceImages[0] : species.images[displayState || 'normal'] || species.images.normal;
+  const image = [preferredImage, species.images.normal, compatible?.sourceImages[0]]
+    .find(candidate=>candidate&&!failedImages.includes(candidate));
   const packageUrl = entry?.manifestUrl || '';
   const rejectPackage = () => setFailedPackage(packageUrl);
-  const Icon = species.type === 'koki' ? Fish : species.type === 'kuning' ? Bird : Sprout;
+  const Icon = PET_CATEGORY_ICONS[species.type ?? 'tunas'];
   useEffect(() => { onStatus?.(status); }, [onStatus, status]);
 
   return <span className={`pet-visual${compact ? ' pet-visual--compact' : ''}${entry ? ' pet-visual--layered' : ''}`} data-pet-visual={status}>
@@ -92,8 +95,8 @@ function PetVisualContent({
         onProgress={onProgress}
         onError={rejectPackage}
       />
-    </PetVisualBoundary> : image && failedImage !== image
-      ? <img src={image} alt={species.name} width={260} height={260} draggable={false} onError={() => setFailedImage(image)} />
+    </PetVisualBoundary> : image
+      ? <img src={image} alt={species.name} width={260} height={260} draggable={false} onError={() => setFailedImages(values=>[...values,image])} />
       : <span className="pet-visual__fallback"><Icon aria-hidden="true" /><span>{species.name}</span></span>}
   </span>;
 }

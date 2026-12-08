@@ -11,7 +11,7 @@ export interface Species {
   available?: boolean;
   careActions?: CareAction[];
   guides?: { title: string; bodyText: string }[];
-  group: 'sayuran' | 'buah' | 'bijian' | 'ikan' | 'unggas';
+  group: 'sayuran' | 'buah' | 'bijian' | 'ikan' | 'unggas' | 'ruminansia' | 'hewan-kecil';
 }
 
 export const SPECIES: Record<PetType, Species[]> = {
@@ -32,10 +32,13 @@ export const SPECIES: Record<PetType, Species[]> = {
   kuning: [
     { id: 'petelur', label: 'Ayam petelur', image: '/assets/generated/ayam-petelur.webp', note: 'Unggas darat', group: 'unggas' },
   ],
+  ternak: [],
 };
 
+const unknownLivestock: Species = {id:'', label:'Hewan Ternak', image:'', note:'', group:'unggas', available:false};
+
 export function getSpecies(type: PetType, variety?: PetVariety): Species {
-  return SPECIES[type].find((item) => item.id === variety) ?? SPECIES[type][0];
+  return SPECIES[type].find((item) => item.id === variety) ?? SPECIES[type][0] ?? unknownLivestock;
 }
 
 export function getSpeciesDisplayImage(pet: PetState): string {

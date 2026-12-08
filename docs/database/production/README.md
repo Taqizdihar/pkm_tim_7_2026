@@ -13,6 +13,8 @@ Gunakan paket ini untuk database baru yang benar-benar kosong. Skema memuat 32 t
 
 Tabel jadwal memakai kontrak kanonik, sehingga urutan migrasi historis dan arsip `legacy_10e_*` hanya relevan bagi instalasi yang pernah memakai kontrak lama. Status standar perawatan awal masih menunggu tinjauan dan penerbitan di CMS. Data Phase 9B yang tersedia adalah draf. Panduan tertulis kanonis ikan dan ayam serta sumber budidaya lokal tersedia di bundel aplikasi. Panduan tambahan dapat diterbitkan di CMS setelah peninjauan.
 
+Setelah verifikasi data dasar, ikuti [panduan pemasangan katalog Pet tambahan](../11g-additional-species.md) untuk membuka 14 spesies tambahan bagi anggota. Langkah ini juga berlaku pada database yang sudah memakai kontrak produksi.
+
 ## Pemeriksaan aplikasi
 
 Periksa koneksi, login CMS, dan **Pengaturan → Kesiapan jadwal dan pengingat**. Periksa juga endpoint `/api/v1/health/member-schema`, `/api/v1/health/multi-pet-schema`, `/api/v1/health/care-condition-schema`, `/api/v1/health/notification-schema`, dan `/api/v1/health/push-schema`. Kesiapan tabel Web Push dan status layanan `/api/v1/health/web-push` perlu diperiksa terpisah karena layanan memerlukan konfigurasi, cakupan HTTPS, izin perangkat, dan proses worker bila diaktifkan.
@@ -23,4 +25,4 @@ Pengujian otomatis `backend/tests/production-database.test.ts` memakai database 
 
 ## Database pengembangan yang sudah ada
 
-**No additional SQL is required for the existing development database.** Pemeriksaan baca-saja pada MySQL 8.0.30 menemukan tabel aktif Phase 10E beserta enam arsip historis. Untuk database lain yang sudah berisi data, ambil cadangan dan periksa skema sebelum memilih migrasi khusus yang mempertahankan data. [Catatan perbaikan Phase 10E](../10e-schedule-repair.md)
+Pemeriksaan baca-saja pada MySQL 8.0.30 menemukan tabel aktif Phase 10E beserta enam arsip historis. Untuk database lain yang sudah berisi data, ambil cadangan dan periksa skema sebelum memilih migrasi khusus yang mempertahankan data. [Catatan perbaikan Phase 10E](../10e-schedule-repair.md)

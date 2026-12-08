@@ -13,7 +13,7 @@ const optionalText = (limit: number) => z.string().trim().max(limit).nullable().
 const definitions = {
   categories: { table: 'cultivation_categories', schema: z.object({
     name: z.string().trim().min(1).max(100), slug: slug.max(100), parent_id: idSchema.nullable().default(null),
-    habitat_key: z.enum(['kebun','kolam','kandang']).nullable().default(null), sort_order: order.default(0), is_active: z.boolean().default(true),
+    habitat_key: z.enum(['kebun','kolam','kandang','ternak']).nullable().default(null), sort_order: order.default(0), is_active: z.boolean().default(true),
   }).strict() },
   species: { table: 'species', schema: z.object({
     name: z.string().trim().min(1).max(120), slug, category_id: idSchema,

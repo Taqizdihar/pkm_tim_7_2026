@@ -20,11 +20,12 @@ import {mountNotificationRoutes} from '../notifications/routes.js';
 import type { WeatherService } from '../weather/service.js';
 import { mountTutorialProgressRoutes } from './tutorial-progress.js';
 import { mountCultivationProgressRoutes } from './cultivation-progress.js';
+import { petTypes } from '../catalog/pet-types.js';
 
 const page=z.object({offset:z.coerce.number().int().min(0).max(1000000).default(0)}).strict();
 const prefs=z.object({region:z.string().trim().max(160).optional(),careFocus:z.array(z.enum(['tanaman','ikan','ayam'])).min(1).max(3).optional(),
   textSize:z.enum(['small','medium','large']).optional(),soundEnabled:z.boolean().optional(),reminderEnabled:z.boolean().optional(),language:z.literal('Indonesia').optional(),
-  activePetType:z.enum(['tunas','koki','kuning']).optional(),cultivationTimezone:timezoneInput.optional(),
+  activePetType:z.enum(petTypes).optional(),cultivationTimezone:timezoneInput.optional(),
   cultivationTimezoneSource:z.enum(['manual','device']).optional()}).strict()
   .refine(value=>!value.cultivationTimezoneSource||!!value.cultivationTimezone,'Isi zona waktu yang dikonfirmasi.');
 const upload=multer({storage:multer.memoryStorage(),limits:{fileSize:5*1024*1024,files:1,fields:0}}).single('image');

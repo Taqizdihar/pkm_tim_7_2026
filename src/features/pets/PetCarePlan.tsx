@@ -24,6 +24,11 @@ const contextGroups={
     ['growthStage','Tahap tumbuh',{juvenile:'Anakan',adult:growthStages.adult,laying:growthStages.laying,other:'Lainnya'}],
     ['feedingSystem','Pemberian pakan',{manual:'Manual',feeder:'Wadah pakan otomatis',other:'Lainnya'}],
   ],
+  ternak:[
+    ['housingSystem','Sistem kandang',{coop:'Kandang',free_range:'Umbaran',other:'Lainnya'}],
+    ['growthStage','Tahap tumbuh',{juvenile:'Anakan',adult:growthStages.adult,other:'Lainnya'}],
+    ['feedingSystem','Pemberian pakan',{manual:'Manual',feeder:'Wadah pakan otomatis',other:'Lainnya'}],
+  ],
 } as const;
 
 export const petPlanPath = (petId:string) => `/cultivations/${petId}/care-plan`;
@@ -92,7 +97,7 @@ export function PetCarePlan({pet,initial,mutate,onClose,onCustom}:{pet:Cultivati
         <Scope profile={recommendation}/>
         <DefinitionList definitions={recommendation.definitions}/>
       </section>}
-      {!accepted&&!recommendation&&<p>Belum ada jadwal rekomendasi untuk jenis ini.</p>}
+      {!accepted&&!recommendation&&<p>{pet.species.additional?'Belum ada jadwal bawaan untuk jenis ini. Anda bisa membuat jadwal sendiri.':'Belum ada jadwal rekomendasi untuk jenis ini.'}</p>}
       {active&&(accepted||recommendation)&&<form className="pet-form care-plan-section" onSubmit={event=>{
         event.preventDefault();
         if(recommendation&&acceptedReview)void send('/accept','POST',{profileId:recommendation.id,confirmed:true,timezone,context:contextValues},'Jadwal rekomendasi digunakan.');

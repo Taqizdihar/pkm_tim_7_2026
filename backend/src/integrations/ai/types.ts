@@ -41,6 +41,8 @@ export interface ConsultationRequest {
   context: { role: 'user' | 'assistant'; text: string }[];
   species?: string;
   speciesSlug?: string;
+  speciesCategory?: string;
+  unreviewedSpecies?: boolean;
   intent: Intent;
   image?: { data: Buffer; mimeType: 'image/webp' };
   weatherContext?: ConsultationWeatherContext;

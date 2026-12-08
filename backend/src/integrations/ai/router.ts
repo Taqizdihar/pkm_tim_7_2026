@@ -58,7 +58,7 @@ export function createAI(config?: Env, geminiOverride?: GeminiProvider, ragOverr
   async function generate(request: ConsultationRequest, local: ConsultationProvider, options: GenerateOptions = {}): Promise<ConsultationResponse> {
     const strategy = options.playground && options.playground !== 'app' ? options.playground : undefined;
     const isolatedRag = strategy === 'full' || strategy === 'hybrid';
-    const useRag = isolatedRag ? Boolean(config?.RAG_ENABLED && config.RAG_MODE !== 'gemini_only') : !strategy && ragActive;
+    const useRag = !request.unreviewedSpecies && (isolatedRag ? Boolean(config?.RAG_ENABLED && config.RAG_MODE !== 'gemini_only') : !strategy && ragActive);
     const start = performance.now();
     const deadline = start + totalTimeout;
     const signal = options.signal ?? new AbortController().signal;
@@ -99,7 +99,9 @@ export function createAI(config?: Env, geminiOverride?: GeminiProvider, ragOverr
     }
 
     function finish(response: ProviderResponse, generationMode: GenerationMode): ConsultationResponse {
-      const text = response.refused ? cleanReply(response.text) || emptyReply : formatReply(response.text, request);
+      const answer = response.refused ? cleanReply(response.text) || emptyReply : formatReply(response.text, request);
+      const text = answer && request.unreviewedSpecies && !response.refused
+        ? `${answer}\n\nIni panduan umum. Panduan budidaya khusus untuk spesies ini sedang disiapkan.` : answer;
       if (!text) throw new ProviderError('invalid_response');
       if (generationMode === 'hybrid_rag') {
         retrieval.status = 'success';
@@ -108,7 +110,8 @@ export function createAI(config?: Env, geminiOverride?: GeminiProvider, ragOverr
       }
       return {
         ...response, text, generationMode,
-        ragStatus: externalEnabled() ? useRag ? 'active' : strategy ? 'not_selected' : ragStatus : 'disabled',
+        ...(request.unreviewedSpecies ? {sources:[],sourceAttribution:undefined} : {}),
+        ragStatus: externalEnabled() ? useRag ? 'active' : strategy || request.unreviewedSpecies ? 'not_selected' : ragStatus : 'disabled',
         mode: response.imageAnalyzed ? 'image_understanding' : 'text',
         fallbackUsed: Boolean(firstFallback) || response.keySlot === 'fallback',
         fallbackReason: (generationMode === 'local' ? reason : firstFallback) ?? response.fallbackReason,
@@ -119,7 +122,7 @@ export function createAI(config?: Env, geminiOverride?: GeminiProvider, ragOverr
     }
 
     async function searchLocal(reserve = 0) {
-      if (localSearched || !knowledge.enabled) return localResult;
+      if (localSearched || !knowledge.enabled || request.unreviewedSpecies) return localResult;
       localSearched = true;
       try {
         localResult = await timed('localRetrievalMs', Math.min(knowledge.limits.timeoutMs,budget(reserve)),

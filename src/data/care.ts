@@ -29,6 +29,11 @@ export const CARE_ACTIONS: Record<PetType, readonly CareAction[]> = {
     { slot: 'action2', label: 'Beri minum', description: 'Catat pengisian air minum bersih.', icon: 'water' },
     { slot: 'action3', label: 'Bersihkan kandang', description: 'Catat pembersihan alas dan kandang.', icon: 'clean' },
   ],
+  ternak: [
+    { slot: 'action1', label: 'Beri makan', description: 'Catat pemberian pakan bila diperlukan.', icon: 'feed' },
+    { slot: 'action2', label: 'Beri minum', description: 'Catat pengisian air minum bersih.', icon: 'water' },
+    { slot: 'action3', label: 'Bersihkan kandang', description: 'Catat pembersihan kandang.', icon: 'clean' },
+  ],
 };
 
 export function isCareSlot(value: unknown): value is CareSlot {

@@ -4,6 +4,7 @@ import type {CareOccurrence,CareResult,PetCareCondition} from './careConditionTy
 export interface MemberSession {id:string;name:string;must_change_password:number;csrfToken:string}
 export interface PetSpecies {
   id:string;slug:string;name:string;type:PetType|null;categoryName:string;status:string;images:Record<string,string>;
+  additional?:boolean;
   careActions:{id:string;associationId:string;slot:CareSlot;code?:string;label:string;description:string;icon:string}[];
   guides:{title:string;bodyText:string}[];
 }
@@ -48,7 +49,7 @@ export interface JournalEntry {
 export interface JournalActivity {id:string;batchId:string|null;createdAt:string;actionLabel:string;representedQuantity:number|null;entries:JournalEntry[]}
 export interface JournalPage {items:JournalActivity[];total:number;hasMore:boolean}
 export interface MemberBootstrap {
-  profile:UserProfile;cultivations:Cultivation[];selectedCultivations:Record<PetType,string|null>;activePetType:PetType;
+  profile:UserProfile;cultivations:Cultivation[];selectedCultivations:Partial<Record<PetType,string|null>>;activePetType:PetType;
   schedules:InstanceSchedule[];careRecords:JournalActivity[];journalTotal:number;journalHasMore:boolean;multiPetReady:boolean;bulkCareMaxPets?:number;
   carePlanningReady?:boolean;defaultSchedules?:CareDefinition[];
   acceptedCarePlans?:{cultivationId:string;version:number;timezone:string}[];

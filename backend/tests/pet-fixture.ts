@@ -18,9 +18,9 @@ export function petFixture(){
     if(sql.includes('COUNT(*) AS total FROM care_logs'))return [[{total:ownLogs(p[0]).length}]];
     if(sql.includes('preferences_json FROM user_preferences'))return [[{preferences_json:state.preferences}]];
     if(sql.includes('FROM cultivation_categories'))return [categories];
-    if(sql.startsWith('SELECT id,category_id FROM species'))return [species.filter(s=>s.slug===p[0]&&s.status==='published')];
+    if(sql.startsWith('SELECT id,category_id,name FROM species'))return [species.filter(s=>s.slug===p[0]&&s.status==='published')];
     if(sql.startsWith('SELECT category_id FROM species'))return [species.filter(s=>s.id===String(p[0]))];
-    if(sql.includes('c.name AS category_name FROM species'))return [species.filter(s=>s.id===String(p[0])).map(s=>({...s,category_name:categories.find(c=>c.id===s.category_id)?.habitat_key}))];
+    if(sql.includes('c.name AS category_name,')&&sql.includes('FROM species s'))return [species.filter(s=>s.id===String(p[0])).map(s=>({...s,category_name:categories.find(c=>c.id===s.category_id)?.habitat_key}))];
     if(sql.includes('FROM species_media')||sql.includes('FROM cultivation_guides'))return [[]];
     if(sql.includes('FROM species_care_actions')){
       let matching=actions.filter(a=>a.species_id===String(p[0]));

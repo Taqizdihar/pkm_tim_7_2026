@@ -12,7 +12,7 @@ const input=(extra:Record<string,unknown>={})=>createPetInput.parse({nickname:'K
 async function three(f:ReturnType<typeof petFixture>){return Promise.all([input(),input({nickname:'Ayam 1',pet_mode:'individual',quantity:1}),input({nickname:'Ayam 2',pet_mode:'individual',quantity:1})].map(b=>f.transaction(()=>createPet(f.db,'1',b))));}
 
 test('empty ownership, explicit creation, same-species instances, BIGINT strings and canonical retry',async()=>{
-  const f=petFixture();assert.deepEqual(await listPets(f.db,'1'),[]);assert.deepEqual((await selections(f.db,'1',[])).selectedCultivations,{tunas:null,koki:null,kuning:null});assert.equal(f.state.pets.length,0);
+  const f=petFixture();assert.deepEqual(await listPets(f.db,'1'),[]);assert.deepEqual((await selections(f.db,'1',[])).selectedCultivations,{tunas:null,koki:null,kuning:null,ternak:null});assert.equal(f.state.pets.length,0);
   const b=input(),[a,retry]=await Promise.all([f.transaction(()=>createPet(f.db,'1',b)),f.transaction(()=>createPet(f.db,'1',b))]);assert.equal(a,retry);assert.equal(a,'9007199254740993');assert.equal(f.state.pets.length,1);
   await assert.rejects(f.transaction(()=>createPet(f.db,'1',{...b,quantity:10})),e=>(e as any).status===409);
   const other=await createPet(f.db,'1',input({nickname:b.nickname}));assert.notEqual(a,other);assert.equal(f.state.pets.length,2);
@@ -21,7 +21,8 @@ test('empty ownership, explicit creation, same-species instances, BIGINT strings
   const dynamic=await createPet(f.db,'1',input({species_slug:'baru-dinamis'}));assert.equal((await listPets(f.db,'1')).find(p=>p.id===dynamic)?.species.type,'koki');
 });
 test('mode, quantity, ownership confirmation, bulk shape and server-only fields are validated',()=>{
-  for(const invalid of [{pet_mode:'individual',quantity:2},{quantity:0},{quantity:-1},{quantity:1.2},{quantity:1000001},{ownership_confirmed:false},{nickname:'  '},{metrics:{stat1:100}},{user_id:'2'},{species_id:'10'}])assert.equal(createPetInput.safeParse({...input(),...invalid}).success,false,JSON.stringify(invalid));
+  for(const invalid of [{pet_mode:'individual',quantity:2},{quantity:0},{quantity:-1},{quantity:1.2},{quantity:1000001},{ownership_confirmed:false},{nickname:'A'.repeat(121)},{metrics:{stat1:100}},{user_id:'2'},{species_id:'10'}])assert.equal(createPetInput.safeParse({...input(),...invalid}).success,false,JSON.stringify(invalid));
+  assert.equal(input({nickname:'  '}).nickname,'');
   assert.equal(createPetInput.safeParse(input({quantity:1})).success,true);
   assert.equal(bulkInput().safeParse({cultivation_ids:['1','1'],care_action_id:'31',client_event_id:randomUUID(),confirmed:true}).success,false);
   assert.equal(bulkInput(2).safeParse({cultivation_ids:['1','2','3'],care_action_id:'31',client_event_id:randomUUID(),confirmed:true}).success,false);

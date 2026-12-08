@@ -1,5 +1,6 @@
 import type { Pool, PoolConnection, RowDataPacket } from 'mysql2/promise';
 import { speciesDisplayName } from './species-name.js';
+import { additionalPetExpression } from './pet-types.js';
 
 export interface Category extends RowDataPacket {
   id: string; parentId: string | null; name: string; slug: string;
@@ -10,6 +11,7 @@ export interface Species extends RowDataPacket {
   description: string | null; shortNote: string | null;
   categoryId: string; categoryName: string; categorySlug: string;
   parentCategoryId: string | null; sortOrder: number;
+  additional?: boolean;
 }
 export interface Media extends RowDataPacket {
   id: string; stateKey: string; storagePath: string; mimeType: string;
@@ -40,7 +42,7 @@ export function createCatalogRepository(pool: Pool) {
       const [rows] = await pool.execute<Species[]>(`${activeTree} ${speciesSelect}
         WHERE s.status = 'published' AND c.id IN (SELECT id FROM active_categories)
         ORDER BY s.sort_order, s.id`);
-      return rows.map(row => ({...row, name: speciesDisplayName(row.slug, row.name)}));
+      return rows.map(presentSpecies);
     },
     async publishedSpeciesWithNormalMedia() {
       const [rows] = await pool.execute<(RowDataPacket & {slug: string; normal: string | null})[]>(`${activeTree}
@@ -91,7 +93,7 @@ export function createCatalogRepository(pool: Pool) {
 const speciesSelect = `SELECT s.id, s.name, s.slug, s.scientific_name AS scientificName,
   s.description, s.short_note AS shortNote, s.category_id AS categoryId,
   c.name AS categoryName, c.slug AS categorySlug,
-  c.parent_id AS parentCategoryId, s.sort_order AS sortOrder
+  c.parent_id AS parentCategoryId, s.sort_order AS sortOrder, ${additionalPetExpression} AS additional
   FROM species s JOIN cultivation_categories c ON c.id = s.category_id
   LEFT JOIN cultivation_categories p ON p.id = c.parent_id`;
 
@@ -101,10 +103,14 @@ export async function publishedSpeciesBySlug(db: Pool | PoolConnection, slug: st
   const [rows] = await db.execute<Species[]>(`${activeTree} ${speciesSelect}
     WHERE s.slug = ? AND s.status = 'published' AND c.id IN (SELECT id FROM active_categories) LIMIT 1`, [slug]);
   const row = rows[0];
-  return row ? {...row, name: speciesDisplayName(row.slug, row.name)} : null;
+  return row ? presentSpecies(row) : null;
 }
 
-const activeTree = `WITH RECURSIVE active_categories AS (
+const presentSpecies = (row: Species) => ({
+  ...row, name: speciesDisplayName(row.slug, row.name), additional: Boolean(Number(row.additional)),
+});
+
+export const activeTree = `WITH RECURSIVE active_categories AS (
   SELECT id FROM cultivation_categories WHERE parent_id IS NULL AND is_active=1
   UNION ALL SELECT c.id FROM cultivation_categories c JOIN active_categories p ON c.parent_id=p.id WHERE c.is_active=1
 )`;

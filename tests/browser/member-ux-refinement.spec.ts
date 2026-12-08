@@ -73,7 +73,7 @@ for (const width of [390,1365]) {
       }
     });
 
-    test('catalog spelling, group and individual suggestions leave saved nicknames editable',async({page},info)=>{
+    test('catalog spelling and optional nicknames preserve existing saved names',async({page},info)=>{
       const {states}=await memberFixture(page);
       const existing=fixturePet('20','kangkung',{nickname:'Kangkun 1'});
       states.a.cultivations.push(existing);
@@ -85,11 +85,13 @@ for (const width of [390,1365]) {
       const form=page.getByRole('dialog',{name:'Tambah Pet'});
       await form.getByRole('radio',{name:'Kangkung',exact:true}).check();
       const field=form.getByRole('textbox',{name:'Nama Pet'});
-      await expect(field).toHaveValue('Kangkung 2');
+      await expect(field).toHaveValue('');
+      await expect(field).toHaveAttribute('placeholder','Kangkung');
       await field.scrollIntoViewIfNeeded();
       await form.screenshot({path:info.outputPath('pet-kangkung.png')});
       await form.getByRole('radio',{name:'Kelompok tanaman'}).check();
-      await expect(field).toHaveValue('Bedeng Kangkung 1');
+      await expect(field).toHaveValue('');
+      await expect(field).toHaveAttribute('placeholder','Kangkung');
       await field.fill('Kangkung untuk rapat');
       await form.getByRole('checkbox').check();
       await form.getByRole('button',{name:'Tambahkan Pet'}).click();

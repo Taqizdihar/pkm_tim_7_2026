@@ -22,7 +22,7 @@ export interface ScheduledCare extends ScheduleEntry {
   slot: CareSlot;
 }
 
-const PET_TYPES: PetType[] = ['tunas', 'koki', 'kuning'];
+const PET_TYPES: PetType[] = ['tunas', 'koki', 'kuning', 'ternak'];
 
 function normalizeEntry(value: unknown): ScheduleEntry | undefined {
   if (!isRecord(value) || !isTimeKey(value.time) || typeof value.enabled !== 'boolean') return undefined;

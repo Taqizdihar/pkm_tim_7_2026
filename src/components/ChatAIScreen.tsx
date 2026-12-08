@@ -6,6 +6,8 @@ import type { ChatConversation, ChatMessage, ConsultationDisplay, PetVariety } f
 import { createChatId } from '../utils/chatStorage.ts';
 import { playPop } from '../utils/audioEffects.ts';
 import { SPECIES } from '../data/species.ts';
+import { PET_CATEGORIES } from '../features/pets/PetVisual.tsx';
+import { petTypes } from '../../backend/src/modules/catalog/pet-types.ts';
 import { Dialog } from './ui/Dialog.tsx';
 import {memberApi,MemberApiError,memberSessionGeneration,uploadDataImage} from '../api/memberApi.ts';
 import {MemberSectionHeader} from './ui/MemberSectionHeader.tsx';
@@ -286,7 +288,7 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
     if (!text || isSending || sendingRef.current || pending.current) return;
     const lessonSpecies = text === initialQuestion ? contextSpecies.current : undefined;
     const payload:TurnPayload={content:text,client_request_id:crypto.randomUUID(),intent:lessonSpecies?'grow':'condition',
-      ...(lessonSpecies ? {species:lessonSpecies} : {}),
+      ...(contextSpecies.current ? {species:contextSpecies.current} : {}),
       ...(shareWeather ? {include_weather:true} : {})};
     await submitTurn(payload);
   }
@@ -412,7 +414,7 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
       const url = await compressPhoto(file);
       if (!mountedRef.current || version !== photoVersion.current || activeThreadVersion !== requestVersion.current) return;
       setPhotoDraft({ url, name: file.name || 'Foto kebun' });
-      setPhotoSpecies(Object.values(SPECIES).flat().some(s=>s.id===contextSpecies.current&&s.available!==false)?contextSpecies.current!:'');
+      setPhotoSpecies(contextSpecies.current??'');
       setPhotoIntent('condition');
       setPhotoDescription('');
     } catch (error) {
@@ -529,9 +531,14 @@ export function ChatAIScreen({ conversationId, conversation, onConversationChang
           <label htmlFor="photo-species">Jenis tanaman atau hewan</label>
           <select id="photo-species" ref={speciesRef} value={photoSpecies} disabled={isSending||Boolean(pending.current)} onChange={(event) => {setPhotoSpecies(event.target.value as PetVariety|'');setPhotoError('');}}>
             <option value="">Belum tahu jenisnya</option>
-            <optgroup label="Tanaman">{SPECIES.tunas.filter(s => s.available !== false).map((species) => <option key={species.id} value={species.id}>{species.label}</option>)}</optgroup>
-            <optgroup label="Ikan">{SPECIES.koki.filter(s => s.available !== false).map((species) => <option key={species.id} value={species.id}>{species.label}</option>)}</optgroup>
-            <optgroup label="Ayam">{SPECIES.kuning.filter(s => s.available !== false).map((species) => <option key={species.id} value={species.id}>{species.label}</option>)}</optgroup>
+            {photoSpecies&&!Object.values(SPECIES).some(group=>group.some(species=>species.id===photoSpecies&&species.available!==false))&&
+              <option value={photoSpecies}>{cultivationContext??photoSpecies}</option>}
+            {petTypes.map(type=>{
+              const available=SPECIES[type].filter(species=>species.available!==false);
+              return available.length>0?<optgroup key={type} label={PET_CATEGORIES[type]}>
+                {available.map(species=><option key={species.id} value={species.id}>{species.label}</option>)}
+              </optgroup>:null;
+            })}
           </select>
           <label htmlFor="photo-intent">Apa yang ingin diketahui?</label><select id="photo-intent" value={photoIntent} disabled={isSending||Boolean(pending.current)} onChange={e=>setPhotoIntent(e.target.value as TurnPayload['intent'])}>{INTENTS.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}</select>
           <label htmlFor="photo-description">Ceritakan kondisinya <span>(opsional)</span></label>

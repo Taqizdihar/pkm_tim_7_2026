@@ -45,6 +45,7 @@ function SavedMemberCultivation({catalog, location, pets, ready, suspended, onOp
   const {progress, message, retry, record} = useCultivationProgress();
   const current = catalog?.find(item => item.slug === location.slug);
   const tutorial = current && findCultivationTutorial(current.slug);
+  const canOpenWritten = current && (current.additional || !!current.guides?.length || !!findWrittenCultivationGuide(current.slug));
   const entry = tutorial && progress?.tutorials[tutorial.id];
   const activePets = pets.filter(item => item.status === 'active');
   const owned = activePets.find(item => item.species.slug === current?.slug);
@@ -65,9 +66,9 @@ function SavedMemberCultivation({catalog, location, pets, ready, suspended, onOp
         <button type="button" className="app-button app-button--secondary" onClick={() => onChat(current, owned)}>Tanya Tani</button>
       </>}/>}
     {current && tutorial && !progress && !message && <p role="status">Memuat kemajuan tutorial…</p>}
-    {current && !tutorial && (!!current.guides?.length || findWrittenCultivationGuide(current.slug)) &&
-      <WrittenCultivation species={current} onBack={() => onOpen('')}/>}
-    {catalog && location.slug && !tutorial && (!current || (!current.guides?.length && !findWrittenCultivationGuide(current.slug))) &&
+    {current && !tutorial && canOpenWritten && <WrittenCultivation species={current} onBack={() => onOpen('')}
+      onChat={current.additional?()=>onChat(current,owned):undefined}/>}
+    {catalog && location.slug && !tutorial && !canOpenWritten &&
       <><h1>Tutorial tidak tersedia</h1><button type="button" className="app-button" onClick={() => onOpen('')}>Kembali ke daftar tutorial</button></>}
   </>;
 }

@@ -72,7 +72,7 @@ async function ownedContext(pool: Pool, user: string) {
   const plantCategoryIds: string[] = [];
   for (const row of active) {
     const id = String(row.category_id);
-    const category = categoryTypes[types[id]];
+    const category = categoryTypes[types[id]??''];
     if (category) categories.add(category);
     if (category === 'plant') plantCategoryIds.push(id);
   }

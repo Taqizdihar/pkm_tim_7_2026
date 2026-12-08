@@ -1,5 +1,5 @@
 ﻿import {useEffect, useRef, useState} from 'react';
-import {Bell, Bird, BookOpen, ChevronRight, CircleCheck, CircleHelp, Clock3, Fish, History, NotebookPen, Plus, Sprout, Users, Volume2, VolumeX} from 'lucide-react';
+import {Bell, BookOpen, ChevronRight, CircleCheck, CircleHelp, Clock3, History, NotebookPen, Plus, Sprout, Users, Volume2, VolumeX} from 'lucide-react';
 import type {ActiveScreen, PetType, UserProfile} from '../../types/index.ts';
 import type {Cultivation, InstanceSchedule} from '../../api/memberTypes.ts';
 import type {CareOccurrence,CareOutcome} from '../../api/careConditionTypes.ts';
@@ -8,7 +8,8 @@ import {Brand} from '../../components/ui/Brand.tsx';
 import {HomeActionIcon} from '../../components/garden/HomeActionIcon.tsx';
 import {DynamicSky, HabitatBackground, useDeviceEnvironment} from '../environment/index.ts';
 import {useWeather} from '../weather/WeatherProvider.tsx';
-import {PET_CATEGORIES, PetVisual} from './PetVisual.tsx';
+import {PET_CATEGORIES, PET_CATEGORY_ICONS, PetVisual} from './PetVisual.tsx';
+import {HOME_CATEGORY_ORDER} from './focusedPet.ts';
 import {InstanceScheduleItems,scheduleDone} from './PetSchedules.tsx';
 import {WeatherDialog} from '../weather/WeatherDialog.tsx';
 import {WeatherSummary} from '../weather/WeatherSummary.tsx';
@@ -21,9 +22,6 @@ import {conditionLabels,homeOccurrences,todayOccurrences} from './condition/pres
 import {OccurrenceList} from './condition/OccurrenceList.tsx';
 import {useTutorialScene} from '../tutorial/tutorialScene.ts';
 import type {ReactNode} from 'react';
-
-const categoryOrder: PetType[] = ['tunas', 'koki', 'kuning'];
-const icons = {tunas: Sprout, koki: Fish, kuning: Bird};
 
 function HabitatPet({pet, category, sound, obscured, animationPaused, careSuccessId,careOutcome}: {
   pet: Cultivation;
@@ -139,7 +137,7 @@ export function PetsHome({pet, pets, type, ready, profile, now, schedules,agenda
   const todayComplete=dated.filter(item=>item.state==='completed').length;
   const upcoming=homeOccurrences(dated);
   const activePets = pets.filter(candidate => candidate.status === 'active');
-  const categories = categoryOrder.filter(category => activePets.some(candidate => candidate.species.type === category));
+  const categories = HOME_CATEGORY_ORDER.filter(category => activePets.some(candidate => candidate.species.type === category));
   const categoryPets = activePets.filter(candidate => candidate.species.type === type);
   const bulkAvailable = ready && activePets.some(candidate => candidate.ownershipConfirmed && candidate.species.careActions.length);
   const firstName = profile.name?.trim().split(/\s+/)[0];
@@ -187,7 +185,7 @@ export function PetsHome({pet, pets, type, ready, profile, now, schedules,agenda
           {categories.length > 1 && <div className="gh-categories" data-tour="home.category-navigation" role="group" aria-label="Kategori Pet"
             style={{gridTemplateColumns: `repeat(${categories.length}, minmax(0, 1fr))`}}>
             {categories.map(category => {
-              const Icon = icons[category];
+              const Icon = PET_CATEGORY_ICONS[category];
               return <button type="button" key={category} aria-pressed={type === category} className={type === category ? 'is-active' : ''}
                 onClick={() => onSelectCategory(category)}><Icon size={19}/><span>{PET_CATEGORIES[category]}</span></button>;
             })}

@@ -73,7 +73,7 @@
 .pet-form-species small { display:block; }
 .pet-form-preview { display:grid; grid-template-columns:100px minmax(0,1fr); align-items:center; gap:16px; padding:16px; border:1px solid #c2d6bc; border-radius:18px; background:#e8f4e9; }
 .pet-form-preview--koki { border-color:#cde3df; background:#e2f2ef; }
-.pet-form-preview--kuning { border-color:#e8d9c1; background:#f5ead7; }
+.pet-form-preview--kuning,.pet-form-preview--ternak { border-color:#e8d9c1; background:#f5ead7; }
 .pet-form-preview__visual { min-width:0; height:128px; }
 .pet-form-preview__copy { display:grid; gap:5px; min-width:0; overflow-wrap:anywhere; font-size:.85rem; line-height:1.45; }
 .pet-form-preview__copy>strong { font-size:1.1rem; color:#005c36; line-height:1.3; }
@@ -136,7 +136,7 @@
 
 .pet-form .pet-visual-options { padding:0; border:0; }
 .pet-visual-options legend { padding:0; margin-bottom:10px; }
-.pet-category-options { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.pet-category-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
 .pet-category-options label,.pet-species-options label { position:relative; display:flex; align-items:center; justify-content:center; gap:7px; min-width:0; min-height:48px; padding:10px 6px; border:1px solid #a3b69c; border-radius:12px; background:#fffefa; color:#2b1704; cursor:pointer; text-align:center; line-height:1.35; }
 .pet-category-options label { flex-wrap:wrap; font-size:.9rem; font-weight:700; }
 .pet-category-options svg { color:#006a3e; flex:none; }
@@ -147,6 +147,9 @@
 .pet-species-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
 .pet-species-options label { flex-direction:column; min-height:128px; padding:12px 10px; font-size:.95rem; }
 .pet-species-options .pet-visual--compact { width:80px; height:76px; flex:none; }
+.pet-catalog-search { margin-block-end:10px; }
+.pet-species-note { font-size:.8rem; color:var(--muted); overflow-wrap:anywhere; }
+.pet-species-note small { display:block; margin-block-start:4px; color:var(--forest-deep); font-weight:750; }
 .pet-choice-check { position:absolute; top:8px; right:8px; color:#006a3e; }
 .pet-form-preview { grid-template-columns:minmax(0,1fr); padding:0; gap:0; overflow:hidden; }
 .pet-form-preview__visual { position:relative; isolation:isolate; height:220px; padding:12px; }
@@ -161,7 +164,7 @@
 .pet-schedule-copy { min-width:0; overflow-wrap:anywhere; }
 .pet-schedules-page .schedule-filters { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
 .pet-schedules-page .schedule-filters > button { min-height:44px; min-width:0; white-space:normal; padding:10px; line-height:1.4; }
-@media(min-width:480px) { .pet-species-options { grid-template-columns:repeat(3,minmax(0,1fr)); } .pet-form-preview__visual { height:260px; } }
+@media(min-width:480px) { .pet-category-options { grid-template-columns:repeat(4,minmax(0,1fr)); } .pet-species-options { grid-template-columns:repeat(3,minmax(0,1fr)); } .pet-form-preview__visual { height:260px; } }
 @media(min-width:640px) { .pet-schedules-page .schedule-filters { grid-template-columns:repeat(4,minmax(0,1fr)); } .pet-schedule { grid-template-columns:auto minmax(0,1fr); column-gap:20px; align-items:start; } .pet-schedule-actions { grid-column:2; } }
 
 .pet-schedules-header { --member-section-width: calc(1050px - 2 * var(--app-gutter)); }

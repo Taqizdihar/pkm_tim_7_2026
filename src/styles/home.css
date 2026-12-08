@@ -47,7 +47,7 @@
 .gh-categories button.is-active { background: white; color: var(--forest); border-color: #d6e4cc; box-shadow: 0 3px 8px #27482d09; }
 .gh-habitat { position: relative; isolation: isolate; border: 1px solid #d3e1c6; border-radius: 25px; background: #fffdf8; }
 .gh-habitat--koki { border-color: #cde3df; background: #e2f2ef; }
-.gh-habitat--kuning { border-color: #e8d9c1; background: #f5ead7; }
+.gh-habitat--kuning, .gh-habitat--ternak { border-color: #e8d9c1; background: #f5ead7; }
 .gh-habitat-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; color: white; }
 .gh-habitat-heading > div { min-width: 0; padding: 7px 0; color: var(--forest-deep); }
 .gh-habitat-heading h2 { margin: 0; font-size: 1.4rem; }
